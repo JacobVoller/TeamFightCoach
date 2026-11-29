@@ -4,7 +4,7 @@ class CoachStateStore {
 
   emptyStars(): StarMap {
     const o: StarMap = {};
-    allKnownUnits().forEach(u => { o[u.id] = 0; });
+    activeUnits().forEach(u => { o[u.id] = 0; });
     return o;
   }
 
@@ -16,12 +16,48 @@ class CoachStateStore {
 
   emptyGear(): GearTable {
     const o: GearTable = {};
-    allKnownUnits().forEach(u => { o[u.id] = [null, null, null]; });
+    activeUnits().forEach(u => { o[u.id] = [null, null, null]; });
+    return o;
+  }
+
+  /** Zero stars/gear and drop placed units that are not in the active set roster. */
+  isolateRoster(st: CoachState): CoachState {
+    const allow: Record<string, boolean> = {};
+    activeUnits().forEach(u => { allow[u.id] = true; });
+    const stars = emptyStars();
+    Object.keys(st.stars || {}).forEach(id => {
+      if (!allow[id]) return;
+      const n = Math.floor(Number((st.stars || {})[id]));
+      stars[id] = Number.isFinite(n) && n > 0 ? Math.min(3, n) : 0;
+    });
+    const gear = emptyGear();
+    const rawGear = st.gear || {};
+    activeUnits().forEach(u => {
+      const src = rawGear[u.id];
+      if (!Array.isArray(src)) return;
+      for (let i = 0; i < 3; i++) {
+        const e = src[i];
+        if (isEquip(e)) gear[u.id][i] = { kind: e.kind, id: e.id };
+      }
+    });
+    const placed = sanitizePlaced((st.placed || []).filter(p => p && allow[p.id]));
+    return Object.assign({}, st, { stars: stars, gear: gear, placed: placed });
+  }
+
+  sanitizeStars(raw: unknown): StarMap {
+    const o = emptyStars();
+    if (!raw || typeof raw !== "object") return o;
+    const table = raw as Record<string, unknown>;
+    activeUnits().forEach(u => {
+      const n = Math.floor(Number(table[u.id]));
+      o[u.id] = Number.isFinite(n) && n > 0 ? Math.min(3, n) : 0;
+    });
     return o;
   }
 
   defaultState(): CoachState {
     const resolved = resolveSetAndStrategy("", "");
+    applyActiveFromState(resolved);
     return {
       level: "3", xp: "0", gold: "10", hp: "100", stage: "2-1", players: "8", reforger: "0",
       randomize: false, interestDisabled: false,
@@ -71,7 +107,7 @@ class CoachStateStore {
     let used = false;
     if (raw && typeof raw === "object") {
       const table = raw as Record<string, unknown>;
-      allKnownUnits().forEach(u => {
+      activeUnits().forEach(u => {
         const src = table[u.id];
         if (!Array.isArray(src)) return;
         let filled = false;
@@ -86,8 +122,10 @@ class CoachStateStore {
     }
     if (!used && Array.isArray(placedRaw)) {
       placedRaw.forEach(row => {
-        if (!row || !UNIT[String(row.id || "")]) return;
-        heldOf(row).forEach((e, i) => { if (i < 3) o[row.id][i] = { kind: e.kind, id: e.id }; });
+        if (!row || typeof row !== "object") return;
+        const id = String((row as { id?: unknown }).id || "");
+        if (!o[id]) return;
+        heldOf(row as { items?: unknown }).forEach((e, i) => { if (i < 3) o[id][i] = { kind: e.kind, id: e.id }; });
       });
     }
     return o;
@@ -95,6 +133,8 @@ class CoachStateStore {
 
   sanitizePlaced(raw: unknown): PlacedUnit[] {
     if (!Array.isArray(raw)) return [];
+    const allow: Record<string, boolean> = {};
+    activeUnits().forEach(u => { allow[u.id] = true; });
     const out: PlacedUnit[] = [];
     const seen: Record<string, boolean> = {};
     const taken: Record<string, boolean> = {};
@@ -102,7 +142,7 @@ class CoachStateStore {
       if (!row || typeof row !== "object") return;
       const rec = row as { id?: unknown; pos?: unknown; stars?: unknown };
       const id = String(rec.id || "");
-      if (!UNIT[id] || seen[id]) return;
+      if (!allow[id] || seen[id]) return;
       const pos = rec.pos;
       if (!Array.isArray(pos) || pos.length !== 2) return;
       const r = Number(pos[0]);
@@ -167,7 +207,7 @@ class CoachStateStore {
   }
 
   ownedIds(stars: StarMap): string[] {
-    return allKnownUnits().map(u => u.id).filter(id => (stars[id] || 0) > 0);
+    return activeUnits().map(u => u.id).filter(id => (stars[id] || 0) > 0);
   }
 
   nextInterest(gold: number): number | null {

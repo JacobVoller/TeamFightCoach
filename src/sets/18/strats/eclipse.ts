@@ -216,9 +216,8 @@ class EclipseStrategy extends StrategyBase implements Strategy {
           empty = firstEmpty(out, [3, ideal ? ideal[1] : 3]) || empty;
         }
         placeAt(p, empty);
-      } else {
-        out.push(Object.assign({}, p, { pos: ideal ? [ideal[0], ideal[1]] : [row, 0] }));
       }
+      // No empty hex — leave unit owned via stars, do not stack on an occupied cell.
     });
     return out;
   }

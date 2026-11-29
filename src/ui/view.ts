@@ -7,7 +7,8 @@ class CoachView {
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     sprite(kind: keyof SpriteSheets, index: number, size: number, alt: string, fluid?: boolean): string {
@@ -37,6 +38,42 @@ class CoachView {
     }
 
     unitIcon(index: number, size: number, alt: string, fluid?: boolean): string { return coachView.sprite("unit", index, size, alt, fluid); }
+
+    /** Portrait for a unit — monogram chip when fallback (no set sheet yet). */
+    unitPortrait(u: UnitDef | null | undefined, size: number, fluid?: boolean): string {
+      if (!u) return "";
+      if (u.fallback) {
+        const letter = coachView.esc((u.name || "?").charAt(0).toUpperCase());
+        const rad = Math.max(2, Math.round(size * 0.12));
+        const sizeCss = fluid
+          ? "width:100%;height:auto;aspect-ratio:1;min-width:0;min-height:0;"
+          : `width:${  size  }px;height:${  size  }px;min-width:${  size  }px;min-height:${  size  }px;`;
+        const font = Math.max(10, Math.round(size * 0.42));
+        return `<span class="unit-mono" role="img" aria-label="${  coachView.esc(u.name)  }" style="${ 
+          sizeCss 
+          }border-radius:${  rad  }px;font-size:${  font  }px">${  letter  }</span>`;
+      }
+      return coachView.unitIcon(u.sprite, size, u.name, fluid);
+    }
+
+    /** Classify action copy into ACTIONS vs STRATEGY callouts. */
+    actionSection(text: string): "strategy" | "actions" {
+      const t = String(text || "").replace(/^\s+/, "");
+      if (/^(SAVE|STAY|KEEP|HOLD|PIVOT|PLAY|BUILD)\b/.test(t)) return "strategy";
+      if (/^Need\b/.test(t)) return "strategy";
+      if (/Eclipse is already on/.test(t)) return "strategy";
+      if (/Spend all gold/.test(t) && !/^ROLL\b/.test(t) && !/Under \d+ HP/.test(t)) return "strategy";
+      return "actions";
+    }
+
+    /** Move payloads in the same order page() assigns data-i indices. */
+    movesInDisplayOrder(actions: SuggestedAction[]): MoveAction[] {
+      const actionItems = (actions || []).filter((a) => coachView.actionSection(a.text) === "actions");
+      const strategyItems = (actions || []).filter((a) => coachView.actionSection(a.text) === "strategy");
+      const out: MoveAction[] = [];
+      actionItems.concat(strategyItems).forEach((a) => { if (a.move) out.push(a.move); });
+      return out;
+    }
 
     compIcon(index: number, size: number, alt: string, fluid?: boolean): string { return coachView.sprite("comp", index, size, alt, fluid); }
 
@@ -255,9 +292,9 @@ class CoachView {
       const setId = coachApp.st.set || "";
       const disabled = !setId;
       const list = strategiesForSet(setId);
-      const current = activeStrategy();
+      const currentId = coachApp.st.strategy || "";
       const opts = list.map((s) => {
-        const on = current && s.id === current.id;
+        const on = s.id === currentId;
         return `<option value="${  coachView.esc(s.id)  }"${  on ? " selected" : ""  }>${  coachView.esc(s.name)  }</option>`;
       }).join("");
       return `<select class="strategy-select"${  disabled ? " disabled" : "" 
@@ -312,11 +349,11 @@ class CoachView {
           let inner = "";
           if (p && u) {
             inner =
-              `<defs><clipPath id="${  clip  }"><polygon points="${  g.hex(x, y, g.R - 6)  }" /></clipPath></defs>` +
-              `<g clip-path="url(#${  clip  })">` +
+              `<defs><clipPath id="${  coachView.esc(clip)  }"><polygon points="${  g.hex(x, y, g.R - 6)  }" /></clipPath></defs>` +
+              `<g clip-path="url(#${  coachView.esc(clip)  })">` +
               `<foreignObject x="${  x - g.R + 4  }" y="${  y - g.R + 4  }" width="${  size  }" height="${  size  }">` +
               `<div xmlns="http://www.w3.org/1999/xhtml" class="hex-portrait" data-hex="${  key  }" style="width:${  size  }px;height:${  size  }px">${ 
-              coachView.unitIcon(u.sprite, size, u.name) 
+              coachView.unitPortrait(u, size) 
               }</div></foreignObject></g>` +
               `<polygon points="${  g.hex(x, y, g.R - 5)  }" fill="none" stroke="${  starCol  }" stroke-width="2.5" />`;
           }
@@ -347,14 +384,16 @@ class CoachView {
       const recB = recIt ? COMPS.find((x) => x.id === recIt.b) : null;
       const rows = rankOrder.map((id, idx) => {
         const u = UNIT[id];
-        const cells = u.ranked.map((iid) => {
+        if (!u) return "";
+        const cells = (u.ranked || []).map((iid) => {
           const it = ITEM[iid];
+          if (!it) return "";
           const key = `${u.id  }-${  iid}`;
           const open = coachApp.recipe === key;
-          return `<button type="button" class="rank-item${  open ? " open" : ""  }" title="${  coachView.esc(it.short)  } recipe" aria-label="${  coachView.esc(it.short)  } recipe" aria-expanded="${  open  }" data-act="recipe" data-key="${  key  }">${ 
+          return `<button type="button" class="rank-item${  open ? " open" : ""  }" title="${  coachView.esc(it.short)  } recipe" aria-label="${  coachView.esc(it.short)  } recipe" aria-expanded="${  open  }" data-act="recipe" data-key="${  coachView.esc(key)  }">${ 
             coachView.itemIcon(it.sprite, 32, it.short)  }</button>`;
         }).join("");
-        return `<div class="rank-grid"><strong>${  idx + 1  }.</strong>${  coachView.unitIcon(u.sprite, 32, u.name) 
+        return `<div class="rank-grid"><strong>${  idx + 1  }.</strong>${  coachView.unitPortrait(u, 32) 
           }<span style="font-weight:700;color:var(--text-primary);font-size:13px;white-space:normal;overflow:visible;word-break:break-word">${  coachView.esc(u.name)  }</span>${  cells  }</div>`;
       }).join("");
       return `<div class="ranks" data-act="clear-recipe">` +
@@ -474,21 +513,21 @@ class CoachView {
           const aria = have
             ? `Recommended ${  it.short  } for ${  u.name  }, equipped`
             : `Equip recommended ${  it.short  } on ${  u.name}`;
-          return `<button type="button" class="rec-item${  have ? " worn" : ""  }" data-act="equip-rec" data-unit="${  u.id  }" data-item="${  iid  }" title="${  coachView.esc(tip)  }" aria-label="${  coachView.esc(aria)  }">${ 
+          return `<button type="button" class="rec-item${  have ? " worn" : ""  }" data-act="equip-rec" data-unit="${  coachView.esc(u.id)  }" data-item="${  coachView.esc(iid)  }" title="${  coachView.esc(tip)  }" aria-label="${  coachView.esc(aria)  }">${ 
             coachView.heldIcon({ kind: "item", id: iid }, 26)  }</button>`;
         }).join("");
         const recRow = recs
           ? `<div class="rec-row" aria-label="Recommended items for ${  coachView.esc(u.name)  }">${  recs  }</div>`
           : "";
-        return `<div class="chip" data-drop="unit" data-unit="${  u.id  }" style="background:${  unitBg(u)  };--unit-border:${  border  };${  outline  }opacity:${  on || u.fallback ? 1 : 0.7  }">` +
-          `<button type="button" class="ghost" data-act="cycle-star" data-id="${  u.id  }" title="${  coachView.esc(u.fallback ? `${u.name  }*` : u.name)  }" aria-label="${  coachView.esc(u.name)  }${u.fallback ? ", no-Eclipse fallback" : ""  }, ${  starLabel  }, click to cycle star level">${ 
-          coachView.unitIcon(u.sprite, 72, u.name, true)  }</button>` +
+        return `<div class="chip" data-drop="unit" data-unit="${  coachView.esc(u.id)  }" style="background:${  unitBg(u)  };--unit-border:${  border  };${  outline  }opacity:${  on || u.fallback ? 1 : 0.7  }">` +
+          `<button type="button" class="ghost" data-act="cycle-star" data-id="${  coachView.esc(u.id)  }" title="${  coachView.esc(u.fallback ? `${u.name  }*` : u.name)  }" aria-label="${  coachView.esc(u.name)  }${u.fallback ? ", no-Eclipse fallback" : ""  }, ${  starLabel  }, click to cycle star level">${ 
+          coachView.unitPortrait(u, 72, true)  }</button>` +
           `<div class="star-row">${  stars  }</div>${ 
           recRow 
           }<div class="slot-row">${  [0, 1, 2].map((n) => {
             const eq = gearSlots(coachApp.st, u.id)[n];
             const label = eq ? (eq.kind === "item" ? ITEM[eq.id].short : COMPS.find((c) => c.id === eq.id).name) : "Empty item slot";
-            return `<div class="slot${  eq ? " filled" : ""  }" data-drop="slot" data-unit="${  u.id  }" data-n="${  n  }"${ 
+            return `<div class="slot${  eq ? " filled" : ""  }" data-drop="slot" data-unit="${  coachView.esc(u.id)  }" data-n="${  n  }"${ 
               eq ? ' draggable="true" data-drag="slot"' : "" 
               } title="${  coachView.esc(label)  }" aria-label="${  coachView.esc(u.name)  } ${  coachView.esc(label)  }">${ 
               eq ? coachView.heldIcon(eq, 28) : ""  }</div>`;
@@ -581,16 +620,7 @@ class CoachView {
           `<div class="artifact-meta"><span class="artifact-who">${  coachView.esc(a.holder)  }</span> ${  coachView.esc(a.note)  }</div></div></li>`;
       }).join("")  }</ol>` : "");
 
-      const lineSection = function(text: string): string {
-        const t = String(text || "").replace(/^\s+/, "");
-        // Strategy = longer-term notes; actionable ASAP (HP/board/items/craft/econ) stays in ACTIONS.
-        if (/^(SAVE|STAY|KEEP|HOLD|PIVOT|PLAY|BUILD)\b/.test(t)) return "strategy";
-        if (/^Need\b/.test(t)) return "strategy";
-        if (/Eclipse is already on/.test(t)) return "strategy";
-        if (/Spend all gold/.test(t) && !/^ROLL\b/.test(t) && !/Under \d+ HP/.test(t)) return "strategy";
-        return "actions";
-      }
-      coachApp.pendingActionApply = [];
+      let moveIdx = 0;
       const renderActionItems = function(list: SuggestedAction[]): string {
         return list.map((a) => {
           const label = coachView.actionLabel(a);
@@ -600,17 +630,16 @@ class CoachView {
               line  }</button></li>`;
           }
           if (a.place && a.place.loot != null) {
-            return `<li><button type="button" class="craft-btn" data-act="place-loot" data-i="${  a.place.loot  }" data-unit="${  a.place.unit  }" aria-label="${  coachView.esc(label)  }">${ 
+            return `<li><button type="button" class="craft-btn" data-act="place-loot" data-i="${  a.place.loot  }" data-unit="${  coachView.esc(a.place.unit)  }" aria-label="${  coachView.esc(label)  }">${ 
               line  }</button></li>`;
           }
           if (a.place) {
-            return `<li><button type="button" class="craft-btn" data-act="place-comp" data-id="${  a.place.comp  }" data-unit="${  a.place.unit  }"${ 
-              a.place.from ? ` data-from="${  a.place.from  }"` : "" 
+            return `<li><button type="button" class="craft-btn" data-act="place-comp" data-id="${  coachView.esc(a.place.comp)  }" data-unit="${  coachView.esc(a.place.unit)  }"${ 
+              a.place.from ? ` data-from="${  coachView.esc(a.place.from)  }"` : "" 
               } aria-label="${  coachView.esc(label)  }">${  line  }</button></li>`;
           }
           if (a.move) {
-            const mi = coachApp.pendingActionApply.length;
-            coachApp.pendingActionApply.push(a.move);
+            const mi = moveIdx++;
             return `<li><button type="button" class="craft-btn" data-act="apply-move" data-i="${  mi  }" aria-label="${  coachView.esc(label)  }">${ 
               line  }</button></li>`;
           }
@@ -624,8 +653,8 @@ class CoachView {
           : '<p class="action-empty">No immediate actions.</p>';
         return foldCallout(id, title, body, extraClass);
       }
-      const actionItems = actions.filter((a) => lineSection(a.text) === "actions");
-      const strategyItems = actions.filter((a) => lineSection(a.text) === "strategy");
+      const actionItems = actions.filter((a) => coachView.actionSection(a.text) === "actions");
+      const strategyItems = actions.filter((a) => coachView.actionSection(a.text) === "strategy");
       const actionsCallout = sectionCallout("actions", "ACTIONS", actionItems, tone) + sectionCallout("strategy", "STRATEGY", strategyItems, "");
 
       let picker = "";
@@ -640,8 +669,8 @@ class CoachView {
           const starsHere = here ? occupant.stars : 0;
           const stars = [1, 2, 3].map((n) => `<button type="button" class="star sm${  starsHere >= n ? " on" : ""  }" aria-label="${  coachView.esc(u.name)  } ${  n  } star" data-act="put-hex" data-id="${  u.id  }" data-n="${  n  }">${  n  }</button>`).join("");
           return `<div class="chip" style="background:${  unitBg(u)  };${  here ? "outline:2px solid var(--border-focus);" : ""  }opacity:${  onBoard && !here ? 0.7 : 1  }">` +
-            `<button type="button" class="ghost" title="${  coachView.esc(u.name)  }" aria-label="Place ${  coachView.esc(u.name)  }" data-act="put-hex" data-id="${  u.id  }" data-n="${  onBoard ? onBoard.stars : 1  }">${ 
-            coachView.unitIcon(u.sprite, 36, u.name)  }</button>` +
+            `<button type="button" class="ghost" title="${  coachView.esc(u.name)  }" aria-label="Place ${  coachView.esc(u.name)  }" data-act="put-hex" data-id="${  coachView.esc(u.id)  }" data-n="${  onBoard ? onBoard.stars : 1  }">${ 
+            coachView.unitPortrait(u, 36)  }</button>` +
             `<span class="name" style="font-size:9px">${  coachView.esc(u.name)  }</span>` +
             `<div class="star-row">${  stars  }</div></div>`;
         }).join("");
@@ -655,7 +684,7 @@ class CoachView {
         `<a class="rail-btn" href="https://op.gg/tft/summoners/na/iron-XJDQ" target="_blank" rel="noopener noreferrer" title="STATS" aria-label="STATS">` +
         `<span class="rail-icon" aria-hidden="true" style="background-image:url('../assets/rail-stats.png?v=2')"></span></a>` +
         `<hr class="rail-hr">${ 
-        [{ id: "ranks", label: "SUGGESTED ITEMS", icon: "../assets/rail-list.png" }, { id: "grid", label: "RECEPIES", icon: "../assets/rail-grid.png?v=2" }].map((tab) => {
+        [{ id: "ranks", label: "SUGGESTED ITEMS", icon: "../assets/rail-list.png" }, { id: "grid", label: "RECIPES", icon: "../assets/rail-grid.png?v=2" }].map((tab) => {
           const on = coachApp.refTab === tab.id;
           return `<button type="button" class="rail-btn${  on ? " on" : ""  }" title="${  tab.label  }" aria-label="${  tab.label  }" aria-pressed="${  on  }" data-act="rail" data-id="${  tab.id  }">` +
             `<span class="rail-icon" aria-hidden="true" style="background-image:url('${  tab.icon  }')"></span></button>`;
@@ -663,7 +692,7 @@ class CoachView {
 
       let modal = "";
       if (coachApp.refTab) {
-        const modalTitle = coachApp.refTab === "ranks" ? "SUGGESTED ITEMS" : "RECEPIES";
+        const modalTitle = coachApp.refTab === "ranks" ? "SUGGESTED ITEMS" : "RECIPES";
         const craftLegend = coachApp.refTab === "grid"
           ? '<div class="craft-legend"><span class="craft-legend-chip carry">CARRY</span><span class="craft-legend-chip tank">TANK</span><span class="craft-legend-chip special">SPECIAL</span></div>'
           : "";

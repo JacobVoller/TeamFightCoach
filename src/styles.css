@@ -646,6 +646,19 @@ button { color: inherit; }
 }
 .chip .ghost { border: 0; background: transparent; padding: 0; cursor: pointer; line-height: 0; }
 .chip .name { font-size: 10px; font-weight: 700; line-height: 1.1; }
+.unit-mono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: var(--text-primary);
+  background: rgba(140, 144, 150, 0.35);
+  border: 1px solid var(--border-default);
+  line-height: 1;
+  user-select: none;
+}
 .star-row { display: flex; gap: 2px; }
 .star {
   width: 22px;

@@ -20,11 +20,15 @@ class EclipseFixtures {
   }
 
   st(over?: Partial<CoachState>): CoachState {
-    const base = this.state.defaultState();
-    const next = Object.assign({}, base, over);
+    this.state.defaultState();
+    this.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    const next = Object.assign({}, this.state.defaultState(), { set: "set18", strategy: "eclipse" }, over);
+    this.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
     if (over && over.stars) next.stars = Object.assign(this.state.emptyStars(), over.stars);
+    else next.stars = this.state.emptyStars();
     if (over && over.comps) next.comps = Object.assign(this.state.emptyComps(), over.comps);
     if (over && over.gear) next.gear = Object.assign(this.state.emptyGear(), over.gear);
+    else next.gear = this.state.emptyGear();
     return next;
   }
 

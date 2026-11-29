@@ -82,6 +82,8 @@ declare function strategiesForSet(setId: string): StrategyDef[];
 declare function allSets(): SetDef[];
 declare function resolveSetAndStrategy(setId: string, strategyId: string): { set: string; strategy: string };
 declare function applyActiveFromState(st: Pick<CoachState, "set" | "strategy">): void;
+declare function sanitizeStars(raw: unknown): StarMap;
+declare function isolateRoster(st: CoachState): CoachState;
 declare function suggestPositions(placed: PlacedUnit[], st: CoachState | null | undefined): PlacedUnit[];
 declare function placementNotes(placed: PlacedUnit[], st: CoachState | number): PlacementNotes;
 declare function itemNotes(st: CoachState): CoachNote[];

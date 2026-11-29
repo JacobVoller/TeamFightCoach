@@ -25,6 +25,9 @@ jobs:
       - name: Compile
         run: npm run build:compile
 
+      - name: Validate script list
+        run: npm run validate:scripts
+
       - name: Lint
         run: npm run lint
 

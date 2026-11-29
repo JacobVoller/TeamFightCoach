@@ -19,8 +19,8 @@ Add another set the same way when the next season lands.
    ```
    npm run build
    ```
-2. Open `out/index.html` in Chrome (or your default browser) as a `file://` page.
-   - Double-click `out/index.html`, or use the root `index.html` redirect after a build.
+2. Open `out/index.html` in Chrome (or your default browser) as a `file://` page
+   (double-click `out/index.html` after a build).
 3. Assets live at repo-root `assets/`; the page loads them via `../assets/`.
 
 No local server required. Scripts are plain (non-module) JavaScript so they work under `file://` — do not switch them to `type="module"` unless you also serve over HTTP.

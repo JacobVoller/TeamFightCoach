@@ -60,6 +60,14 @@ function sanitizeGear(raw: unknown, placedRaw?: unknown): GearTable {
   return coach.state.sanitizeGear(raw, placedRaw);
 }
 
+function sanitizeStars(raw: unknown): StarMap {
+  return coach.state.sanitizeStars(raw);
+}
+
+function isolateRoster(st: CoachState): CoachState {
+  return coach.state.isolateRoster(st);
+}
+
 function sanitizePlaced(raw: unknown): PlacedUnit[] {
   return coach.state.sanitizePlaced(raw);
 }

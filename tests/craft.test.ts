@@ -18,12 +18,15 @@ class CraftSuite {
   }
 
   st(over?: Partial<CoachState>): CoachState {
+    this.state.defaultState(); // ensure registry defaults exist
     this.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
-    const base = this.state.defaultState();
-    const next = Object.assign({}, base, { set: "set18", strategy: "eclipse" }, over);
+    const next = Object.assign({}, this.state.defaultState(), { set: "set18", strategy: "eclipse" }, over);
+    this.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
     if (over && over.stars) next.stars = Object.assign(this.state.emptyStars(), over.stars);
     if (over && over.comps) next.comps = Object.assign(this.state.emptyComps(), over.comps);
     if (over && over.gear) next.gear = Object.assign(this.state.emptyGear(), over.gear);
+    else next.gear = this.state.emptyGear();
+    next.stars = Object.assign(this.state.emptyStars(), next.stars || {});
     return next;
   }
 }
@@ -104,10 +107,10 @@ describe("item craft helpers", () => {
     assert.deepEqual(JSON.parse(JSON.stringify(made.gear.kayle[0])), { kind: "item", id: "rb" });
   });
 
-  it("craftResult pulls worn comps from the target and other units", () => {
+  it("craftResult pulls worn comps from the named target only", () => {
     const s = suite.st({
       stars: { kayle: 2, leona: 2 },
-      comps: { rod: 0, bow: 0 },
+      comps: { rod: 1, bow: 0 },
       gear: Object.assign(suite.state.emptyGear(), {
         kayle: [{ kind: "comp", id: "bow" }, null, null],
         leona: [{ kind: "comp", id: "rod" }, null, null]
@@ -116,7 +119,39 @@ describe("item craft helpers", () => {
     const made = suite.craft.craftResult(s, suite.ctx.ITEM.rb, "kayle", null);
     assert.ok(made);
     assert.deepEqual(JSON.parse(JSON.stringify(made.gear.kayle[0])), { kind: "item", id: "rb" });
-    assert.equal(made.gear.leona[0], null);
+    assert.equal(made.comps.rod, 0);
+    // Other unit's worn rod must stay — craft only strips the named target.
+    assert.deepEqual(JSON.parse(JSON.stringify(made.gear.leona[0])), { kind: "comp", id: "rod" });
+  });
+
+  it("craftResult prefers bench comps and does not strip another unit", () => {
+    const s = suite.st({
+      stars: { kayle: 2, leona: 2 },
+      comps: { bow: 1, rod: 1 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        kayle: [null, null, null],
+        leona: [{ kind: "comp", id: "bow" }, null, null]
+      })
+    });
+    const made = suite.craft.craftResult(s, suite.ctx.ITEM.rb, "kayle", null);
+    assert.ok(made);
+    assert.equal(made.comps.bow, 0);
+    assert.equal(made.comps.rod, 0);
+    assert.deepEqual(JSON.parse(JSON.stringify(made.gear.kayle[0])), { kind: "item", id: "rb" });
+    assert.deepEqual(JSON.parse(JSON.stringify(made.gear.leona[0])), { kind: "comp", id: "bow" });
+  });
+
+  it("craftResult fails when only a foreign unit wears a needed half", () => {
+    const s = suite.st({
+      stars: { kayle: 2, leona: 2 },
+      comps: { bow: 1, rod: 0 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        kayle: [null, null, null],
+        leona: [{ kind: "comp", id: "rod" }, null, null]
+      })
+    });
+    assert.equal(suite.craft.craftResult(s, suite.ctx.ITEM.rb, "kayle", null), null);
+    assert.deepEqual(JSON.parse(JSON.stringify(s.gear.leona[0])), { kind: "comp", id: "rod" });
   });
 
   it("craftResult rejects duplicate item, TG holder, or missing comps", () => {
@@ -240,7 +275,33 @@ describe("item craft helpers", () => {
     assert.equal(suite.craft.craftWornIncomingResult(tgBusy, "kayle", "gloves", null), null);
   });
 
+  it("craftWornIncomingResult puts Thief's Gloves in slot 0 from glove in slot 1 or 2", () => {
+    const slot1 = suite.st({
+      stars: { kayle: 2 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        kayle: [null, { kind: "comp", id: "gloves" }, null]
+      })
+    });
+    const made1 = suite.craft.craftWornIncomingResult(slot1, "kayle", "gloves", null);
+    assert.ok(made1);
+    assert.equal(made1.item.id, "tg");
+    assert.equal(made1.slotIndex, 0);
+    assert.deepEqual(JSON.parse(JSON.stringify(made1.gear.kayle)), [{ kind: "item", id: "tg" }, null, null]);
+
+    const slot2 = suite.st({
+      stars: { kayle: 2 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        kayle: [null, null, { kind: "comp", id: "gloves" }]
+      })
+    });
+    const made2 = suite.craft.craftWornIncomingResult(slot2, "kayle", "gloves", null);
+    assert.ok(made2);
+    assert.equal(made2.slotIndex, 0);
+    assert.deepEqual(JSON.parse(JSON.stringify(made2.gear.kayle)), [{ kind: "item", id: "tg" }, null, null]);
+  });
+
   it("lex tokenizes units, items, comps and text with word boundaries", () => {
+    suite.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
     const tokens = suite.craft.lex("HOLD Spatula + Tear of the Goddess → Lunar Emblem for Kayle");
     const kinds = tokens.map((t) => t.kind);
     assert.ok(kinds.includes("comp"));

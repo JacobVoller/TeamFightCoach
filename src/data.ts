@@ -5,10 +5,6 @@
 class GameData {
   LS_KEY = "tft-eclipse-coach-v1";
 
-  CARRY = "#e8942a";
-
-  TANK = "#1aa89a";
-
   COMPS: CompDef[] = [];
 
   ITEMS: ItemDef[] = [];
@@ -57,8 +53,6 @@ class GameData {
 }
 const gameData = new GameData();
 const LS_KEY = gameData.LS_KEY;
-const CARRY = gameData.CARRY;
-const TANK = gameData.TANK;
 const COMPS = gameData.COMPS;
 const ITEMS = gameData.ITEMS;
 const ITEM = gameData.ITEM;

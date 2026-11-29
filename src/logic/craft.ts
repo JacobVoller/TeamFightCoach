@@ -50,26 +50,25 @@ class ItemCraft {
     const need: CompBag = {};
     need[item.a] = (need[item.a] || 0) + 1;
     need[item.b] = (need[item.b] || 0) + 1;
-    const pullFrom = function(row: (Equip | null)[] | undefined): void {
-      if (!row) return;
-      for (let i = 0; i < 3; i++) {
-        const e = row[i];
-        if (!e || e.kind !== "comp" || !(need[e.id] > 0)) continue;
-        need[e.id] -= 1;
-        row[i] = null;
-      }
-    }
-    pullFrom(slots);
-    allKnownUnits().forEach(u => {
-      if (u.id === unitId) return;
-      pullFrom(gear[u.id]);
-    });
     const comps = Object.assign({}, st.comps || {});
+    // Prefer bench components first; only strip worn comps from the named target.
     const ids = Object.keys(need);
-    for (let k = 0; k < ids.length; k++) {
-      if ((comps[ids[k]] || 0) < need[ids[k]]) return null;
+    ids.forEach(id => {
+      const take = Math.min(need[id], comps[id] || 0);
+      if (take > 0) {
+        comps[id] -= take;
+        need[id] -= take;
+      }
+    });
+    for (let i = 0; i < 3; i++) {
+      const e = slots[i];
+      if (!e || e.kind !== "comp" || !(need[e.id] > 0)) continue;
+      need[e.id] -= 1;
+      slots[i] = null;
     }
-    ids.forEach(id => { comps[id] -= need[id]; });
+    for (let k = 0; k < ids.length; k++) {
+      if (need[ids[k]] > 0) return null;
+    }
     // After consuming worn comps, TG still needs a fully empty unit.
     if (item.id === "tg" && slots.some(Boolean)) return null;
     let empty = slots.indexOf(null);
@@ -112,7 +111,7 @@ class ItemCraft {
 
   lex(text: string): LexToken[] {
     const dict: Array<{ kind: "unit" | "item" | "comp"; id: string; label: string }> = [];
-    allKnownUnits().forEach(u => { dict.push({ kind: "unit", id: u.id, label: u.name }); });
+    activeUnits().forEach(u => { dict.push({ kind: "unit", id: u.id, label: u.name }); });
     ITEMS.forEach(it => {
       dict.push({ kind: "item", id: it.id, label: it.name });
       if (it.short !== it.name) dict.push({ kind: "item", id: it.id, label: it.short });
@@ -207,11 +206,13 @@ class ItemCraft {
     if (pick.item.id === "tg" && slots.some((e, i) => {
       return e && i !== pick.slotIndex;
     })) return null;
-    slots[pick.slotIndex] = { kind: "item", id: pick.item.id };
     if (pick.item.id === "tg") {
+      slots[0] = { kind: "item", id: pick.item.id };
       slots[1] = null;
       slots[2] = null;
+      return { gear: gear, item: pick.item, slotIndex: 0 };
     }
+    slots[pick.slotIndex] = { kind: "item", id: pick.item.id };
     return { gear: gear, item: pick.item, slotIndex: pick.slotIndex };
   }
 }

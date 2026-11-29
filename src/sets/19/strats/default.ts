@@ -159,9 +159,8 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
           empty = firstEmpty(out, [3, ideal ? ideal[1] : 3]) || empty;
         }
         placeAt(p, empty);
-      } else {
-        out.push(Object.assign({}, p, { pos: ideal ? [ideal[0], ideal[1]] : [row, 0] }));
       }
+      // No empty hex — leave unit owned via stars, do not stack on an occupied cell.
     });
     return out;
   }
@@ -493,7 +492,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
   suggestBuilds(st: CoachState, _eclipse: EclipsePlan): SuggestBuildsResult {
     let pool = Object.assign({}, st.comps);
     let wornPool: Record<string, CompBag> = {};
-    allKnownUnits().forEach((u) => {
+    activeUnits().forEach((u) => {
       wornPool[u.id] = {} as CompBag;
       gearSlots(st, u.id).forEach((e) => {
         if (!e || e.kind !== "comp") return;
@@ -503,29 +502,26 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
     });
     const prio = set19DefaultStrategy.ITEM_PRIO;
     let slots: SlotMap = {};
-    allKnownUnits().forEach((u) => { slots[u.id] = freeSlots(st, u.id); });
+    activeUnits().forEach((u) => { slots[u.id] = freeSlots(st, u.id); });
     const builds: BuildRow[] = [];
     function already(uid: string, iid: string): boolean {
       return worn(st, uid).some((e) => e.kind === "item" && e.id === iid);
     }
     function looseCount(compId: string): number {
       let wornN = 0;
-      allKnownUnits().forEach((u) => { wornN += wornPool[u.id][compId] || 0; });
+      activeUnits().forEach((u) => { wornN += wornPool[u.id][compId] || 0; });
       return (pool[compId] || 0) - wornN;
     }
-    function looseCan(a: string | null | undefined, b: string | null | undefined): boolean {
-      if (a === b) return looseCount(a) >= 2;
-      return looseCount(a) >= 1 && looseCount(b) >= 1;
-    }
     function takeOne(compId: string, prefer: string | null, benchOnly?: boolean): string | null | false {
-      if (!benchOnly && prefer && (wornPool[prefer][compId] || 0) > 0) {
+      if (!benchOnly && prefer && wornPool[prefer] && (wornPool[prefer][compId] || 0) > 0) {
         wornPool[prefer][compId] -= 1;
         pool[compId] -= 1;
         return prefer;
       }
       if (!benchOnly) {
-        for (let i = 0; i < prio.length; i++) {
-          const id = prio[i];
+        const roster = activeUnits();
+        for (let i = 0; i < roster.length; i++) {
+          const id = roster[i].id;
           if ((wornPool[id][compId] || 0) > 0) {
             wornPool[id][compId] -= 1;
             pool[compId] -= 1;
@@ -533,11 +529,10 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
           }
         }
       }
-      if ((pool[compId] || 0) > 0 && looseCount(compId) > 0) {
-        pool[compId] -= 1;
-        return null;
-      }
-      return false;
+      if (benchOnly && looseCount(compId) <= 0) return false;
+      if ((pool[compId] || 0) <= 0 || looseCount(compId) <= 0) return false;
+      pool[compId] -= 1;
+      return null;
     }
     function give(uid: string, item: ItemDef, note: string, force?: boolean): boolean {
       if (!item || !UNIT[uid]) return false;
@@ -545,24 +540,36 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
       if (!set19DefaultStrategy.onSuggestedBoard(st, uid) && (st.stars[uid] || 0) > 0) return false;
       if (already(uid, item.id)) return false;
       if (!item.a || !item.b) return false;
-      if (!canMake(pool, item.a, item.b) && !looseCan(item.a, item.b)) return false;
-      if (!looseCan(item.a, item.b) && !canMake(pool, item.a, item.b)) return false;
-      let offId: string | null = null;
-      let replaced = 0;
-      if ((slots[uid] || 0) <= 0 || holdsTg(st, uid)) {
-        offId = set19DefaultStrategy.upgradeOff(st, uid, item.id);
-        if (!offId) return false;
-        replaced = 1;
-        slots[uid] = (slots[uid] || 0) + 1;
-      }
-      if (!looseCan(item.a, item.b)) return false;
-      const srcA = takeOne(item.a, uid);
-      if (srcA === false) return false;
-      const srcB = takeOne(item.b, uid);
-      if (srcB === false) {
-        // restore A
-        pool[item.a] = (pool[item.a] || 0) + 1;
+      if (!canMake(pool, item.a, item.b)) return false;
+      if (item.id === "tg") {
+        if ((slots[uid] || 0) < 3) return false;
+      } else if (holdsTg(st, uid)) {
         return false;
+      }
+      const snapPool = Object.assign({}, pool);
+      const snapWorn: Record<string, CompBag> = {};
+      activeUnits().forEach((u) => { snapWorn[u.id] = Object.assign({}, wornPool[u.id]); });
+      const snapSlots = Object.assign({}, slots);
+      const srcA = takeOne(item.a, uid);
+      const srcB = takeOne(item.b, uid);
+      if (srcA === false || srcB === false) {
+        pool = snapPool;
+        wornPool = snapWorn;
+        slots = snapSlots;
+        return false;
+      }
+      const replaced = (srcA === uid ? 1 : 0) + (srcB === uid ? 1 : 0);
+      const need = item.id === "tg" ? 3 : (replaced > 0 ? 0 : 1);
+      let offId: string | null = null;
+      if ((slots[uid] || 0) < need) {
+        offId = set19DefaultStrategy.upgradeOff(st, uid, item.id);
+        if (!offId) {
+          pool = snapPool;
+          wornPool = snapWorn;
+          slots = snapSlots;
+          return false;
+        }
+        slots[uid] = (slots[uid] || 0) + 1;
       }
       if (srcA && srcA !== uid) slots[srcA] = (slots[srcA] || 0) + 1;
       if (srcB && srcB !== uid) slots[srcB] = (slots[srcB] || 0) + 1;
@@ -763,7 +770,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
     function claim(id: string | null | undefined): void {
       if (id) claimed[id] = true;
     }
-    allKnownUnits().forEach((u) => {
+    activeUnits().forEach((u) => {
       if (!(st.stars[u.id] > 0)) return;
       worn(st, u.id).forEach((e) => {
         if (e.kind !== "item" || !ITEM[e.id]) return;

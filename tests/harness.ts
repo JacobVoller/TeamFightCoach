@@ -39,6 +39,8 @@ export interface CoachVm {
       missing3: (stars: StarMap, ids: string[]) => string | null;
       unitBg: (u: UnitDef) => string;
       traitTint: (hex: string) => string;
+      sanitizeStars: (raw: unknown) => StarMap;
+      isolateRoster: (st: CoachState) => CoachState;
       [key: string]: unknown;
     };
     board: {
@@ -276,6 +278,9 @@ export interface CoachVm {
     esc: (s: string) => string;
     sprite: (kind: string, index: number, size: number, alt: string, fluid?: boolean) => string;
     unitIcon: (index: number, size: number, alt: string, fluid?: boolean) => string;
+    unitPortrait: (u: UnitDef | null | undefined, size: number, fluid?: boolean) => string;
+    actionSection: (text: string) => "strategy" | "actions";
+    movesInDisplayOrder: (actions: SuggestedAction[]) => MoveAction[];
     compIcon: (index: number, size: number, alt: string, fluid?: boolean) => string;
     itemIcon: (index: number, size: number, alt: string, fluid?: boolean) => string;
     compMark: (c: CompDef | null | undefined, size: number, fluid?: boolean) => string;

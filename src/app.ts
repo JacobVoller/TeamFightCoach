@@ -43,6 +43,7 @@ class CoachApp {
 
     setSt(next: CoachState | ((prev: CoachState) => CoachState)): void {
       coachApp.st = typeof next === "function" ? next(coachApp.st) : next;
+      applyActiveFromState(coachApp.st);
       coachApp.persist();
       coachApp.render();
     }
@@ -52,39 +53,48 @@ class CoachApp {
         const raw = localStorage.getItem(LS_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          const base = Object.assign(defaultState(), parsed, {
-            stars: Object.assign(emptyStars(), parsed.stars || {}),
-            comps: Object.assign(emptyComps(), parsed.comps || {}),
-            placed: Array.isArray(parsed.placed) ? sanitizePlaced(parsed.placed) : [],
-            gear: sanitizeGear(parsed.gear, parsed.placed),
-            loot: sanitizeLoot(parsed.loot),
-            players: PLAYERS.indexOf(String(parsed.players || "")) >= 0 ? String(parsed.players) : "8",
-            reforger: String(Math.max(0, num(parsed.reforger, 0))),
-            randomize: !!parsed.randomize,
-            interestDisabled: !!parsed.interestDisabled,
-            xp: String(clampXp(parsed.level || "3", parsed.xp))
-          });
           const migrated = resolveSetAndStrategy(
             String(parsed.set || ""),
             String(parsed.strategy || "")
           );
-          base.set = migrated.set;
-          base.strategy = migrated.strategy;
-          applyActiveFromState(base);
+          applyActiveFromState(migrated);
+          const level = LEVELS.indexOf(String(parsed.level || "")) >= 0 ? String(parsed.level) : "3";
+          const stage = STAGES.indexOf(String(parsed.stage || "")) >= 0 ? String(parsed.stage) : "2-1";
+          const base: CoachState = {
+            level: level,
+            xp: String(clampXp(level, parsed.xp)),
+            gold: String(Math.max(0, num(parsed.gold, 10))),
+            hp: String(Math.max(0, Math.min(100, num(parsed.hp, 100)))),
+            stage: stage,
+            players: PLAYERS.indexOf(String(parsed.players || "")) >= 0 ? String(parsed.players) : "8",
+            reforger: String(Math.max(0, num(parsed.reforger, 0))),
+            randomize: !!parsed.randomize,
+            interestDisabled: !!parsed.interestDisabled,
+            set: migrated.set,
+            strategy: migrated.strategy,
+            stars: sanitizeStars(parsed.stars),
+            comps: Object.assign(emptyComps(), parsed.comps || {}),
+            placed: Array.isArray(parsed.placed) ? sanitizePlaced(parsed.placed) : [],
+            gear: sanitizeGear(parsed.gear, parsed.placed),
+            loot: sanitizeLoot(parsed.loot)
+          };
           if (!Array.isArray(parsed.placed)) {
             const ecl = eclipsePlan(ownedIds(base.stars), base.comps.spatula, base.comps.tear, base.stage, hasLunarEmblem(base));
             base.placed = migratePlaced(base.stars, ecl, base);
           } else {
-            base.stars = Object.assign(emptyStars(), starsFromPlaced(base.placed), parsed.stars || {});
+            base.stars = Object.assign(sanitizeStars(parsed.stars), starsFromPlaced(base.placed));
+            // Prefer placed star counts when both disagree.
+            (base.placed || []).forEach((p) => { base.stars[p.id] = p.stars || 1; });
           }
           base.placed = suggestPositions(base.placed, base);
-          coachApp.st = base;
+          coachApp.st = isolateRoster(base);
         }
       } catch (e) { /* ignore */ }
       const resolved = resolveSetAndStrategy(coachApp.st.set, coachApp.st.strategy);
       coachApp.st.set = resolved.set;
       coachApp.st.strategy = resolved.strategy;
       applyActiveFromState(coachApp.st);
+      coachApp.st = isolateRoster(coachApp.st);
       coachApp.ready = true;
     }
 
@@ -323,7 +333,12 @@ class CoachApp {
         const ri = coachApp.findWornSlot(gearR, move.from, move.eq.kind, move.eq.id);
         if (ri < 0) return;
         gearR[move.from][ri] = null;
-        coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+        coachApp.craftUndo = {
+          comps: Object.assign({}, coachApp.st.comps),
+          gear: sanitizeGear(coachApp.st.gear),
+          loot: sanitizeLoot(coachApp.st.loot),
+          reforger: String(coachApp.st.reforger)
+        };
         coachApp.setSt((p) => coachApp.fitIfCapChanged(p, Object.assign({}, p, {
             gear: gearR,
             loot: lootR,
@@ -381,8 +396,12 @@ class CoachApp {
       if (!coachApp.craftUndo) return;
       const snap = coachApp.craftUndo;
       coachApp.setSt((prev) => {
-        const patch: { comps: CompBag; gear: GearTable; loot?: Equip[] } = { comps: Object.assign({}, snap.comps), gear: sanitizeGear(snap.gear) };
+        const patch: { comps: CompBag; gear: GearTable; loot?: Equip[]; reforger?: string } = {
+          comps: Object.assign({}, snap.comps),
+          gear: sanitizeGear(snap.gear)
+        };
         if (snap.loot) patch.loot = sanitizeLoot(snap.loot);
+        if (snap.reforger != null) patch.reforger = String(snap.reforger);
         return coachApp.fitIfCapChanged(prev, Object.assign({}, prev, patch));
       });
       coachApp.craftUndo = null;
@@ -449,7 +468,14 @@ class CoachApp {
           }
         }
         if (idx < 0 || idx > 2) return;
-        if (moving.kind === "item" && ITEM[moving.id] && ITEM[moving.id].emblem && gear[unitId].some((e, i) => e && i !== idx && e.kind === "item" && e.id === moving.id)) return;
+        if (moving.kind === "item") {
+          const othersBusy = gear[unitId].some((e, i) => e && i !== idx);
+          if (moving.id === "tg" && othersBusy) return;
+          const destEq = gear[unitId][idx];
+          const destIsTg = !!(destEq && destEq.kind === "item" && destEq.id === "tg");
+          if (holdsTg({ gear: gear }, unitId) && !destIsTg && moving.id !== "tg") return;
+          if (ITEM[moving.id] && ITEM[moving.id].emblem && gear[unitId].some((e, i) => e && i !== idx && e.kind === "item" && e.id === moving.id)) return;
+        }
         const dest = gear[unitId][idx];
         gear[unitId][idx] = moving;
         gear[su][si] = dest;
@@ -580,6 +606,7 @@ class CoachApp {
       const spots = placementNotes(placed, coachApp.st);
       const mistakes = itemNotes(coachApp.st);
       const actions = suggestedActions(coachApp.st, focus, spots, mistakes, built);
+      coachApp.pendingActionApply = coachView.movesInDisplayOrder(actions);
 
       coachApp.root.innerHTML = coachView.page(placed, focus, spots, actions);
 
@@ -912,11 +939,11 @@ class CoachApp {
         if (!t) return;
         const act = t.getAttribute("data-act");
         if (act === "set") {
-          setActiveSet(t.value);
-          const setId = activeSet() ? activeSet().id : t.value;
-          const stratId = activeStrategy() ? activeStrategy().id : "";
+          const resolved = resolveSetAndStrategy(t.value, "");
+          applyActiveFromState(resolved);
           coachApp.setSt((p) => {
-            const next = Object.assign({}, p, { set: setId, strategy: stratId });
+            let next = Object.assign({}, p, { set: resolved.set, strategy: resolved.strategy });
+            next = isolateRoster(next);
             next.placed = suggestPositions(next.placed || [], next);
             return next;
           });
@@ -924,9 +951,9 @@ class CoachApp {
         }
         if (act !== "strategy") return;
         if (!coachApp.st.set) return;
-        setActiveStrategy(t.value);
-        const id = activeStrategy() ? activeStrategy().id : t.value;
-        coachApp.setSt((p) => Object.assign({}, p, { strategy: id }));
+        const resolvedStrat = resolveSetAndStrategy(coachApp.st.set, t.value);
+        applyActiveFromState(resolvedStrat);
+        coachApp.setSt((p) => Object.assign({}, p, { strategy: resolvedStrat.strategy }));
       });
 
       coachApp.root.addEventListener("input", (e) => {

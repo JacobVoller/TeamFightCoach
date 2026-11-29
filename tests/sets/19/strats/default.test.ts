@@ -20,12 +20,15 @@ class Set19Suite {
   }
 
   st(over?: Partial<CoachState>): CoachState {
+    this.state.defaultState();
     this.activate();
-    const base = this.state.defaultState();
-    const next = Object.assign({}, base, { set: "set19", strategy: "default" }, over);
+    const next = Object.assign({}, this.state.defaultState(), { set: "set19", strategy: "default" }, over);
+    this.activate();
     if (over && over.stars) next.stars = Object.assign(this.state.emptyStars(), over.stars);
+    else next.stars = this.state.emptyStars();
     if (over && over.comps) next.comps = Object.assign(this.state.emptyComps(), over.comps);
     if (over && over.gear) next.gear = Object.assign(this.state.emptyGear(), over.gear);
+    else next.gear = this.state.emptyGear();
     return next;
   }
 
@@ -78,8 +81,52 @@ describe("set19-default", () => {
     const known = suite.sets.allKnownUnits().map((u) => u.id);
     assert.ok(known.includes("kayle"));
     assert.ok(known.includes("ziggs"));
-    assert.ok(suite.state.emptyStars().ziggs === 0);
-    assert.ok(suite.state.emptyStars().kayle === 0);
+    assert.equal(suite.state.emptyStars().ziggs, 0);
+    // Active-set stars table — Set 18 ids are not present while Set 19 is active.
+    assert.equal(suite.state.emptyStars().kayle, undefined);
+  });
+
+  it("owned pool / board ignore Set 18 stars after switching to Set 19", () => {
+    suite.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    const prior: CoachState = Object.assign(suite.state.defaultState(), {
+      set: "set18",
+      strategy: "eclipse",
+      stars: Object.assign(suite.state.emptyStars(), { kayle: 3, leona: 2 }),
+      placed: [
+        { id: "kayle", pos: [3, 6] as PosCoord, stars: 3 },
+        { id: "leona", pos: [0, 3] as PosCoord, stars: 2 }
+      ]
+    });
+    suite.sets.applyActiveFromState({ set: "set19", strategy: "default" });
+    const st: CoachState = suite.state.isolateRoster(Object.assign({}, prior, { set: "set19", strategy: "default" }));
+    st.stars = Object.assign(suite.state.emptyStars(), st.stars, { ziggs: 1, kobuko: 1 });
+    assert.equal(st.stars.kayle || 0, 0);
+    assert.ok(!(st.placed || []).some((p) => p.id === "kayle"));
+    const pool = suite.ctx.ownedPlacedPool(st, st.placed || []);
+    assert.ok(!pool.some((p) => p.id === "kayle"));
+    assert.ok(pool.some((p) => p.id === "ziggs"));
+    const notes = suite.strategy.itemNotes!(st);
+    assert.ok(!notes.some((n) => /Kayle/i.test(typeof n === "string" ? n : n.text)));
+  });
+
+  it("suggestBuilds crafts when halves are already worn on the target", () => {
+    const s = suite.st({
+      level: "7",
+      stage: "4-1",
+      stars: { ziggs: 2, kobuko: 2, tristana: 2, lulu: 2 },
+      comps: { bow: 0, rod: 0 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        ziggs: [{ kind: "comp", id: "bow" }, { kind: "comp", id: "rod" }, null]
+      }),
+      placed: [
+        { id: "ziggs", pos: [3, 4] as PosCoord, stars: 2 },
+        { id: "kobuko", pos: [0, 3] as PosCoord, stars: 2 },
+        { id: "tristana", pos: [3, 6] as PosCoord, stars: 2 },
+        { id: "lulu", pos: [3, 3] as PosCoord, stars: 2 }
+      ]
+    });
+    const built = suite.sets.suggestBuilds(s, true);
+    assert.ok(built.builds.some((b) => b.unit === "ziggs" && b.item.id === "rb"));
   });
 
   it("early stage: slam / item-on-2★-Ziggs unlock language", () => {

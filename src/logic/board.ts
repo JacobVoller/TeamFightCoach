@@ -62,14 +62,14 @@ class HexBoard {
 
   sortByStars(ids: string[], byId: Record<string, PlacedUnit | undefined>, preferred: string[]): string[] {
     return ids.slice().sort((a, b) => {
-      const sa = (byId[a] && byId[a].stars) || 0;
-      const sb = (byId[b] && byId[b].stars) || 0;
-      if (sb !== sa) return sb - sa;
       let pa = preferred.indexOf(a);
       let pb = preferred.indexOf(b);
       if (pa < 0) pa = 99;
       if (pb < 0) pb = 99;
-      return pa - pb;
+      if (pa !== pb) return pa - pb;
+      const sa = (byId[a] && byId[a].stars) || 0;
+      const sb = (byId[b] && byId[b].stars) || 0;
+      return sb - sa;
     });
   }
 
@@ -84,15 +84,17 @@ class HexBoard {
     });
   }
 
-  /** Pool of owned units (stars + placed) for board selection. */
+  /** Pool of owned units (stars + placed) for board selection — active set only. */
   ownedPlacedPool(st: CoachState, placed: PlacedUnit[]): PlacedUnit[] {
+    const allow: Record<string, boolean> = {};
+    activeUnits().forEach(u => { allow[u.id] = true; });
     const byId: Record<string, PlacedUnit> = {};
-    allKnownUnits().forEach(u => {
+    activeUnits().forEach(u => {
       const s = (st.stars && st.stars[u.id]) || 0;
       if (s > 0) byId[u.id] = { id: u.id, pos: [0, 0], stars: s };
     });
     (placed || []).forEach(p => {
-      if (!p || !UNIT[p.id]) return;
+      if (!p || !allow[p.id]) return;
       const s = p.stars || (st.stars && st.stars[p.id]) || 1;
       byId[p.id] = Object.assign({ id: p.id, pos: [0, 0] as PosCoord }, byId[p.id] || {}, p, { stars: s });
     });
@@ -115,7 +117,7 @@ class HexBoard {
   migratePlaced(stars: StarMap, eclipse: EclipsePlan, st: Partial<CoachState> | null | undefined): PlacedUnit[] {
     const base = Object.assign({ level: "10", gear: emptyGear(), loot: [] as Equip[] }, st || {}, { stars: stars }) as CoachState;
     let placed: PlacedUnit[] = [];
-    allKnownUnits().forEach(u => {
+    activeUnits().forEach(u => {
       if ((stars[u.id] || 0) > 0) placed = autoPlace(placed, u.id, stars[u.id], base);
     });
     return placed;
@@ -124,7 +126,7 @@ class HexBoard {
   tacticianCount(st: CoachState): number {
     const ids: Record<string, number> = { tcrown: 1, tcape: 1, tshield: 1 };
     let n = 0;
-    allKnownUnits().forEach(u => {
+    activeUnits().forEach(u => {
       worn(st, u.id).forEach(e => {
         if (e && e.kind === "item" && ids[e.id]) n += 1;
       });
@@ -135,10 +137,11 @@ class HexBoard {
     return n;
   }
 
-  /** Board size: min(level, 10) plus +1 per worn/bench Tactician Crown/Cape/Shield. */
+  /** Board size: min(level, 10) plus +1 per worn/bench Tactician, capped at hex count. */
   boardCap(st: CoachState | number): number {
+    const hexMax = BOARD_ROWS * BOARD_COLS;
     const level = typeof st === "number" ? st : Math.min(10, Math.max(3, num(st && st.level, 3)));
     const bonus = typeof st === "number" ? 0 : tacticianCount(st);
-    return Math.min(10, Math.max(3, level)) + bonus;
+    return Math.min(hexMax, Math.min(10, Math.max(3, level)) + bonus);
   }
 }

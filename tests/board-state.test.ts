@@ -18,12 +18,15 @@ class BoardStateSuite {
   }
 
   st(over?: Partial<CoachState>): CoachState {
+    this.state.defaultState();
     this.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
-    const base = this.state.defaultState();
-    const next = Object.assign({}, base, { set: "set18", strategy: "eclipse" }, over);
+    const next = Object.assign({}, this.state.defaultState(), { set: "set18", strategy: "eclipse" }, over);
+    this.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
     if (over && over.stars) next.stars = Object.assign(this.state.emptyStars(), over.stars);
+    else next.stars = this.state.emptyStars();
     if (over && over.comps) next.comps = Object.assign(this.state.emptyComps(), over.comps);
     if (over && over.gear) next.gear = Object.assign(this.state.emptyGear(), over.gear);
+    else next.gear = this.state.emptyGear();
     return next;
   }
 
@@ -57,7 +60,9 @@ describe("board + state helpers", () => {
       b: { id: "b", pos: [0, 1], stars: 3 },
       c: { id: "c", pos: [0, 2], stars: 2 }
     };
-    assert.deepEqual(JSON.parse(JSON.stringify(suite.board.sortByStars(["a", "b", "c"], byId, ["c", "a"]))), ["b", "c", "a"]);
+    // Board priority first; stars only tiebreak within the same priority band.
+    assert.deepEqual(JSON.parse(JSON.stringify(suite.board.sortByStars(["a", "b", "c"], byId, ["c", "a"]))), ["c", "a", "b"]);
+    assert.deepEqual(JSON.parse(JSON.stringify(suite.board.sortByStars(["a", "b"], byId, ["a", "b"]))), ["a", "b"]);
     assert.ok(suite.board.colsCenterFirst(3).indexOf(3) === 0);
   });
 
@@ -93,9 +98,15 @@ describe("board + state helpers", () => {
     assert.equal(suite.board.tacticianCount(s), 2);
     assert.equal(suite.board.boardCap(s), 8); // level 6 + 2 tactician
     assert.equal(suite.board.boardCap(7), 7);
+    const flooded = suite.st({
+      level: "10",
+      loot: Array.from({ length: 40 }, () => ({ kind: "item" as const, id: "tcrown" }))
+    });
+    assert.equal(suite.board.boardCap(flooded), 28); // hex grid cap
   });
 
   it("sanitizeLoot / sanitizeGear / sanitizePlaced / starsFromPlaced / syncBoard", () => {
+    suite.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
     assert.equal(suite.state.sanitizeLoot(null).length, 0);
     assert.deepEqual(
       JSON.parse(JSON.stringify(suite.state.sanitizeLoot([{ kind: "item", id: "rb" }, { kind: "nope" }]))),

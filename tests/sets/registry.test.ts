@@ -100,6 +100,11 @@ describe("set registry / catalogs", () => {
     assert.equal(legacy.set, "set18");
     assert.equal(legacy.strategy, "eclipse");
 
+    // Pre-set-field saves: bare "eclipse" with empty set → Set 18.
+    const bareEclipse = suite.sets.resolveSetAndStrategy("", "eclipse");
+    assert.equal(bareEclipse.set, "set18");
+    assert.equal(bareEclipse.strategy, "eclipse");
+
     // Legacy strategy id is stripped; set stays set19 → "eclipse" missing → first strategy.
     const legacyKeepSet = suite.sets.resolveSetAndStrategy("set19", "set18-eclipse");
     assert.equal(legacyKeepSet.set, "set19");
@@ -146,21 +151,19 @@ describe("set registry / catalogs", () => {
     assert.equal(picked.id, "default");
   });
 
-  it("clearing active set disables strategy dispatch (empty defaults)", () => {
+  it("clearing active set nulls globals; decide still follows st.set/strategy", () => {
     suite.activate("set18", "eclipse");
     assert.equal(suite.sets.setActiveSet(""), null);
     assert.equal(suite.sets.activeSet(), null);
     assert.equal(suite.sets.activeStrategy(), null);
 
-    const st = suite.state.defaultState();
+    const st = Object.assign(suite.state.defaultState(), { set: "set18", strategy: "eclipse" });
+    // defaultState re-applies active; clear again to prove coaching reads st.
+    suite.sets.setActiveSet("");
+    assert.equal(suite.sets.activeStrategy(), null);
     const decided = suite.sets.decide(st);
-    assert.equal(decided.action, "");
-    assert.deepEqual(JSON.parse(JSON.stringify(decided.reasons)), []);
-    assert.equal(decided.eclipse, null);
-
-    assert.deepEqual(JSON.parse(JSON.stringify(suite.sets.itemNotes(st))), []);
-    assert.equal(suite.sets.hasLunarEmblem(st), false);
-    assert.equal(suite.sets.eclipsePlan([], 0, 0, "2-1", false), null);
+    assert.ok(decided.action);
+    assert.ok(Array.isArray(decided.reasons));
 
     const empty = suite.sets.emptyDecide();
     assert.equal(empty.action, "");
@@ -252,7 +255,8 @@ describe("set registry / catalogs", () => {
     );
 
     suite.activate("set50", "probe");
-    const st = suite.state.defaultState();
+    const st = Object.assign(suite.state.defaultState(), { set: "set50", strategy: "probe" });
+    suite.activate("set50", "probe");
     assert.equal(suite.sets.decide(st).action, "PROBE");
 
     // Re-register replaces same id.

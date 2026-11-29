@@ -112,6 +112,8 @@ class SetRegistry {
       if (!set) set = legacy.set;
       strategy = legacy.strategy;
     }
+    // Pre-set-field saves: strategy "eclipse" with empty set → Set 18 Eclipse.
+    if (!set && strategy === "eclipse") set = "set18";
     let setDef = set ? findSet(set) : null;
     if (!setDef) {
       setDef = latestSet();
@@ -122,6 +124,15 @@ class SetRegistry {
     let strat = strategy ? list.filter((s) => s.id === strategy)[0] : null;
     if (!strat) strat = list[0] || null;
     return { set: setDef.id, strategy: strat ? strat.id : "" };
+  }
+
+  /** Resolve strategy from coach state without mutating active globals. */
+  strategyFor(st: Pick<CoachState, "set" | "strategy"> | null | undefined): StrategyDef | null {
+    if (!st) return activeStrategy();
+    const r = resolveSetAndStrategy(st.set, st.strategy);
+    const setDef = findSet(r.set);
+    if (!setDef) return null;
+    return setDef.strategies.filter((s) => s.id === r.strategy)[0] || setDef.strategies[0] || null;
   }
 
   applyActiveFromState(st: Pick<CoachState, "set" | "strategy">): void {
@@ -197,12 +208,10 @@ class SetRegistry {
     for (let i = 0; i < setDef.strategies.length; i++) {
       if (setDef.strategies[i].id === def.id) {
         setDef.strategies[i] = def;
-        if (!this.activeSetId) applyActiveFromState({ set: setDef.id, strategy: def.id });
         return;
       }
     }
     setDef.strategies.push(def);
-    if (!this.activeSetId) applyActiveFromState({ set: setDef.id, strategy: def.id });
   }
 
   setActiveSet(id: string): SetDef | null {
@@ -254,32 +263,32 @@ class SetRegistry {
   }
 
   suggestPositions(placed: PlacedUnit[], st: CoachState | null | undefined): PlacedUnit[] {
-    const s = activeStrategy();
+    const s = st ? this.strategyFor(st) : activeStrategy();
     return s ? s.suggestPositions(placed, st) : (placed || []).slice();
   }
 
   placementNotes(placed: PlacedUnit[], st: CoachState | number): PlacementNotes {
-    const s = activeStrategy();
+    const s = typeof st === "object" && st ? this.strategyFor(st) : activeStrategy();
     return s ? s.placementNotes(placed, st) : emptyPlacement();
   }
 
   itemNotes(st: CoachState): CoachNote[] {
-    const s = activeStrategy();
+    const s = this.strategyFor(st);
     return s ? s.itemNotes(st) : [];
   }
 
   decide(st: CoachState): DecideResult {
-    const s = activeStrategy();
+    const s = this.strategyFor(st);
     return s ? s.decide(st) : emptyDecide();
   }
 
   suggestBuilds(st: CoachState, eclipse: EclipsePlan): SuggestBuildsResult {
-    const s = activeStrategy();
+    const s = this.strategyFor(st);
     return s ? s.suggestBuilds(st, eclipse) : emptyBuilds();
   }
 
   suggestedActions(st: CoachState, focus: DecideResult, spots: PlacementNotes, mistakes: CoachNote[], built: SuggestBuildsResult): SuggestedAction[] {
-    const s = activeStrategy();
+    const s = this.strategyFor(st);
     return s ? s.suggestedActions(st, focus, spots, mistakes, built) : [];
   }
 
@@ -289,17 +298,17 @@ class SetRegistry {
   }
 
   hasLunarEmblem(st: CoachState): boolean {
-    const s = activeStrategy();
+    const s = this.strategyFor(st);
     return s ? s.hasLunarEmblem(st) : false;
   }
 
   relocateDest(st: CoachState, it: ItemDef | null | undefined, fromId: string | null, eclipse: EclipsePlan, claimed: ClaimMap): string | null {
-    const s = activeStrategy();
+    const s = this.strategyFor(st);
     return s ? s.relocateDest(st, it, fromId, eclipse, claimed) : null;
   }
 
   itemDest(it: ItemDef | null | undefined, fromId: string | null, st: CoachState, eclipse: EclipsePlan, claimed: ClaimMap): string | null {
-    const s = activeStrategy();
+    const s = this.strategyFor(st);
     return s && typeof s.itemDest === "function" ? s.itemDest(it, fromId, st, eclipse, claimed) : null;
   }
 }

@@ -9,12 +9,11 @@ class ViewSuite {
   constructor(ctx: CoachVm) {
     this.ctx = ctx;
     this.view = ctx.coachView;
+    ctx.coach.state.defaultState();
     ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
-    const st = ctx.coach.state.defaultState();
-    st.set = "set18";
-    st.strategy = "eclipse";
-    st.stars.kayle = 2;
-    st.stars.leona = 0;
+    const st = Object.assign(ctx.coach.state.defaultState(), { set: "set18", strategy: "eclipse" });
+    ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    st.stars = Object.assign(ctx.coach.state.emptyStars(), { kayle: 2, leona: 0 });
     ctx.coachApp = {
       st: st,
       pick: null,
@@ -32,7 +31,18 @@ const suite = new ViewSuite(loadCoach());
 
 describe("CoachView HTML helpers", () => {
   it("esc encodes HTML entities", () => {
-    assert.equal(suite.view.esc(`a&b<"c">`), "a&amp;b&lt;&quot;c&quot;&gt;");
+    assert.equal(suite.view.esc(`a&b<"c">'`), "a&amp;b&lt;&quot;c&quot;&gt;&#39;");
+  });
+
+  it("unitPortrait uses monogram for fallback units", () => {
+    suite.ctx.coach.sets.applyActiveFromState({ set: "set19", strategy: "default" });
+    const ziggs = suite.ctx.UNIT.ziggs;
+    assert.ok(ziggs && ziggs.fallback);
+    const html = suite.view.unitPortrait(ziggs, 32);
+    assert.match(html, /unit-mono/);
+    assert.match(html, />Z</);
+    assert.doesNotMatch(html, /units\.png/);
+    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
   });
 
   it("sprite / unitIcon / compIcon / itemIcon emit background CSS", () => {
