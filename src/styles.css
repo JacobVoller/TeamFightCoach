@@ -674,17 +674,19 @@ button { color: inherit; }
   line-height: 1;
 }
 .star.on {
-  border-color: transparent;
   color: #1a1a1a;
 }
 .star.on[data-n="1"] {
   background: var(--star-bronze);
+  border-color: var(--border-strong);
 }
 .star.on[data-n="2"] {
   background: var(--star-silver);
+  border-color: var(--border-strong);
 }
 .star.on[data-n="3"] {
   background: var(--star-gold);
+  border-color: var(--border-strong);
 }
 .star.sm { width: 18px; height: 18px; font-size: 10px; }
 
@@ -710,10 +712,12 @@ button { color: inherit; }
   box-sizing: border-box;
   /* Border-box height keeps prior bar size; icons fill the content box (height − border). */
   height: 28px;
-  padding: 0;
+  padding: 0 1px 0 0;
   border-radius: 5px;
-  background: rgba(124, 184, 106, 0.18);
-  border: 1px solid rgba(124, 184, 106, 0.55);
+  /* BiS strip: muted panel + teal left rail (not unit-own green). */
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+  border-left: 3px solid var(--color-secondary);
 }
 .chip .rec-item {
   position: relative;

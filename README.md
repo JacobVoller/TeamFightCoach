@@ -27,6 +27,10 @@ No local server required. Scripts are plain (non-module) JavaScript so they work
 
 Board, gold, items, and other inputs persist in `localStorage` (`tft-eclipse-coach-v1`) for the same browser.
 
+### GitHub Pages
+
+After CI passes on `main`/`master`, the workflow publishes a self-contained site (`out/` + `assets/` as siblings) via GitHub Actions. One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**. The live URL redirects `/` → `/out/`.
+
 ## Test & lint
 
 ```

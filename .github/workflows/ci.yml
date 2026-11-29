@@ -6,6 +6,15 @@ on:
   pull_request:
     branches: [main, master]
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -36,3 +45,44 @@ jobs:
 
       - name: Run tests
         run: npm run test:node
+
+      # Pages artifact keeps ../assets/ working: out/ and assets/ sit as siblings.
+      - name: Prepare GitHub Pages site
+        if: github.event_name == 'push'
+        run: |
+          mkdir -p _site
+          cp -a out _site/out
+          cp -a assets _site/assets
+          cat > _site/index.html << 'EOF'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta http-equiv="refresh" content="0; url=out/">
+            <title>Team Fight Coach</title>
+            <link rel="canonical" href="out/">
+            <script>location.replace("out/" + location.search + location.hash);</script>
+          </head>
+          <body>
+            <p><a href="out/">Open Team Fight Coach</a></p>
+          </body>
+          </html>
+          EOF
+
+      - name: Upload Pages artifact
+        if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
