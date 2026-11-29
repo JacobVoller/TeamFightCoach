@@ -22,7 +22,7 @@ class Set18Catalog implements SetCatalog {
     { id: "aphelios", name: "Aphelios", cost: 4, traits: ["Lunar", "Rapidfire"], ranked: ["rb", "ie", "kraken", "db", "gs", "red"], sprite: 6 },
     { id: "amumu", name: "Amumu", cost: 4, traits: ["Inferno", "Juggernaut"], ranked: ["gargoyle", "warmog", "visage", "sunfire", "vow", "crown"], sprite: 7 },
     { id: "alune", name: "Alune", cost: 5, traits: ["Attuned", "Lunar", "Spellweaver"], ranked: ["shojin", "blue", "arch", "void", "helm", "morello"], sprite: 8 },
-    { id: "xayah", name: "Xayah", cost: 1, traits: ["Elderwood", "Fae", "Rapidfire"], ranked: ["rb", "ie", "kraken", "db", "gs", "red"], sprite: 9, fallback: true }
+    { id: "xayah", name: "Xayah", cost: 1, traits: ["Elderwood", "Fae", "Rapidfire"], ranked: ["rb", "ie", "kraken", "db", "gs", "red"], sprite: 9 }
   ];
 
   readonly traits: SetTraitDef[] = [

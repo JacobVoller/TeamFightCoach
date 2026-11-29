@@ -45,6 +45,16 @@ describe("CoachView HTML helpers", () => {
     suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
   });
 
+  it("unitPortrait uses Set 18 sprite sheet for Xayah (not monogram)", () => {
+    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    const xayah = suite.ctx.UNIT.xayah;
+    assert.ok(xayah);
+    assert.equal(xayah.fallback, undefined);
+    const html = suite.view.unitPortrait(xayah, 72, true);
+    assert.match(html, /units\.png/);
+    assert.doesNotMatch(html, /unit-mono/);
+  });
+
   it("sprite / unitIcon / compIcon / itemIcon emit background CSS", () => {
     const fixed = suite.view.sprite("unit", 0, 32, "Kayle");
     assert.match(fixed, /class="sprite"/);

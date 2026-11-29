@@ -520,7 +520,7 @@ class CoachView {
           ? `<div class="rec-row" aria-label="Recommended items for ${  coachView.esc(u.name)  }">${  recs  }</div>`
           : "";
         return `<div class="chip" data-drop="unit" data-unit="${  coachView.esc(u.id)  }" style="background:${  unitBg(u)  };--unit-border:${  border  };${  outline  }opacity:${  on || u.fallback ? 1 : 0.7  }">` +
-          `<button type="button" class="ghost" data-act="cycle-star" data-id="${  coachView.esc(u.id)  }" title="${  coachView.esc(u.fallback ? `${u.name  }*` : u.name)  }" aria-label="${  coachView.esc(u.name)  }${u.fallback ? ", no-Eclipse fallback" : ""  }, ${  starLabel  }, click to cycle star level">${ 
+          `<button type="button" class="ghost" data-act="cycle-star" data-id="${  coachView.esc(u.id)  }" title="${  coachView.esc(u.fallback ? `${u.name  }*` : u.name)  }" aria-label="${  coachView.esc(u.name)  }${u.fallback ? ", placeholder portrait" : ""  }, ${  starLabel  }, click to cycle star level">${ 
           coachView.unitPortrait(u, 72, true)  }</button>` +
           `<div class="star-row">${  stars  }</div>${ 
           recRow 
