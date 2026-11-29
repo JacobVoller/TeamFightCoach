@@ -100,6 +100,21 @@ describe("set18-eclipse", () => {
     assert.doesNotMatch(noInterest, /^SAVE\b/);
   });
 
+  it("buyXpLine gold cost drops when cheapLevels is on", () => {
+    const s = strat();
+    // Level 3 → 4: normal 6 XP → 8 gold; cheap 4 XP → 4 gold.
+    const normal = s.buyXpLine!(
+      fx.st({ level: "3", xp: "0", gold: "50", interestDisabled: true, cheapLevels: false }),
+      4
+    )!;
+    const cheap = s.buyXpLine!(
+      fx.st({ level: "3", xp: "0", gold: "50", interestDisabled: true, cheapLevels: true }),
+      4
+    )!;
+    assert.match(normal, /BUY XP to level 4 \(8 gold\)/);
+    assert.match(cheap, /BUY XP to level 4 \(4 gold\)/);
+  });
+
   it("ROLL prefers STAR3 with extras near 3★ and labels (1 away)", () => {
     // Kayle is first in STAR3 but has 0 extras; Sejuani 2★ + 5 extras is one shop hit from gold.
     const s = fx.st({
@@ -884,5 +899,52 @@ describe("set18-eclipse", () => {
     assert.ok(raw, fx.texts(actions).join(" | "));
     assert.match(raw, /craft into Hextech Gunblade/);
     assert.doesNotMatch(raw, /Deathblade/);
+  });
+
+  it("COMBINE Bramble on Leona click crafts when both vests are parked on Kayle", () => {
+    // suggestBuilds plans COMBINE using board-wide comps; craftResult must pull them on click.
+    const gear = c.coach.state.emptyGear();
+    gear.kayle = [
+      { kind: "comp", id: "vest" },
+      { kind: "comp", id: "vest" },
+      null
+    ];
+    gear.sejuani = [
+      { kind: "item", id: "gargoyle" },
+      { kind: "item", id: "warmog" },
+      { kind: "item", id: "visage" }
+    ];
+    gear.leona = [null, null, null];
+    const s = fx.st({
+      level: "8", gold: "30", stage: "4-1",
+      stars: { kayle: 2, sejuani: 2, leona: 2, varus: 2, shen: 2, amumu: 1 },
+      comps: {},
+      gear,
+      placed: [
+        { id: "kayle", pos: [3, 6], stars: 2 },
+        { id: "sejuani", pos: [0, 3], stars: 2 },
+        { id: "leona", pos: [0, 4], stars: 2 },
+        { id: "varus", pos: [2, 6], stars: 2 },
+        { id: "shen", pos: [0, 2], stars: 2 },
+        { id: "amumu", pos: [0, 1], stars: 1 }
+      ]
+    });
+    const focus = c.coach.sets.decide(s);
+    const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
+    const spots = c.coach.sets.placementNotes(s.placed, s);
+    const mistakes = c.coach.sets.itemNotes(s, focus.eclipse);
+    const actions = c.coach.sets.suggestedActions(s, focus, spots, mistakes, built);
+    const combine = actions.find((a) => a.craft != null && /Bramble Vest/.test(a.text) && /Leona/.test(a.text));
+    assert.ok(combine, fx.texts(actions).join(" | "));
+    assert.equal(combine.why, "Leona #5");
+    const row = built.builds[combine.craft as number];
+    assert.ok(row);
+    assert.equal(row.unit, "leona");
+    assert.equal(row.item.id, "bramble");
+    const made = c.coach.craft.craftResult(s, row.item, row.unit, row.off);
+    assert.ok(made, "ACTION click must apply COMBINE when comps are worn elsewhere");
+    assert.deepEqual(JSON.parse(JSON.stringify(made.gear.leona[0])), { kind: "item", id: "bramble" });
+    assert.equal(made.gear.kayle[0], null);
+    assert.equal(made.gear.kayle[1], null);
   });
 });

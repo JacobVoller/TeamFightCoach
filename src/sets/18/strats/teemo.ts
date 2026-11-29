@@ -54,7 +54,7 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     const gold = Math.max(0, num(st.gold, 0));
     const goal = Math.min(10, Math.max(level, num(target, level + 1)));
     if (level >= goal) return null;
-    const rem = xpToReach(level, st.xp, goal);
+    const rem = xpToReach(level, st.xp, goal, !!st.cheapLevels);
     const cost = goldToBuyXp(rem);
     const noRoll = opts.noRoll !== false;
     if (rem <= 0) return `LEVEL up to ${  goal  }${noRoll ? ". Do not roll" : ""}`;
@@ -580,7 +580,7 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     // Early levels: 4 @ 2-1, 5 @ 2-5, 6 @ 3-2
     if (level < 4) {
       if (stageGe(stage, "2-1") || allIn || bleed) {
-        const cost4 = goldToBuyXp(xpToReach(level, st.xp, 4));
+        const cost4 = goldToBuyXp(xpToReach(level, st.xp, 4, !!st.cheapLevels));
         if (gold >= cost4 || bleed || allIn) {
           reasons.unshift(teemoStrategy.buyXpLine(st, 4, { spendAll: allIn || bleed }) || "BUY XP to level 4");
           return pack("LEVEL", reasons);
@@ -593,7 +593,7 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     }
     if (level < 5) {
       if (stageGe(stage, "2-5") || allIn || bleed) {
-        const cost5 = goldToBuyXp(xpToReach(level, st.xp, 5));
+        const cost5 = goldToBuyXp(xpToReach(level, st.xp, 5, !!st.cheapLevels));
         if (gold >= cost5 || bleed || allIn) {
           reasons.unshift(teemoStrategy.buyXpLine(st, 5, { spendAll: allIn || bleed }) || "BUY XP to level 5");
           return pack("LEVEL", reasons);
@@ -606,7 +606,7 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     }
     if (level < 6) {
       if (stageGe(stage, "3-2") || allIn || bleed) {
-        const cost6 = goldToBuyXp(xpToReach(level, st.xp, 6));
+        const cost6 = goldToBuyXp(xpToReach(level, st.xp, 6, !!st.cheapLevels));
         if (gold >= cost6 || bleed || allIn) {
           reasons.unshift(teemoStrategy.buyXpLine(st, 6, { spendAll: allIn || bleed }) || "BUY XP to level 6");
           return pack("LEVEL", reasons);
@@ -640,7 +640,7 @@ class TeemoStrategy extends StrategyBase implements Strategy {
 
     // CORE3 done at 6 → level to 7 with 10+ gold leftover
     if (level === 6 && !missCore) {
-      const cost7 = goldToBuyXp(xpToReach(level, st.xp, 7));
+      const cost7 = goldToBuyXp(xpToReach(level, st.xp, 7, !!st.cheapLevels));
       if (gold >= cost7 + 10 || bleed || allIn) {
         reasons.unshift(teemoStrategy.buyXpLine(st, 7, { spendAll: allIn || bleed }) || "BUY XP to level 7");
         return pack("LEVEL", reasons);
@@ -665,7 +665,7 @@ class TeemoStrategy extends StrategyBase implements Strategy {
 
     if (level === 7) {
       reasons.push("PLAY Morgana and Sentinel at level 8 for Invoker 3");
-      const cost8 = goldToBuyXp(xpToReach(level, st.xp, 8));
+      const cost8 = goldToBuyXp(xpToReach(level, st.xp, 8, !!st.cheapLevels));
       if (gold >= cost8 || bleed || allIn) {
         reasons.unshift(teemoStrategy.buyXpLine(st, 8, { spendAll: allIn || bleed }) || "BUY XP to level 8");
         return pack("LEVEL", reasons);
@@ -675,7 +675,7 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     }
 
     if (level === 8) {
-      const to9 = goldToBuyXp(xpToReach(level, st.xp, 9));
+      const to9 = goldToBuyXp(xpToReach(level, st.xp, 9, !!st.cheapLevels));
       if (gold >= to9 || bleed || allIn) {
         reasons.unshift(teemoStrategy.buyXpLine(st, 9, { spendAll: bleed || allIn }) || "BUY XP to level 9");
         reasons.push("PLAY Kog'Maw at level 9 for Invoker 4");

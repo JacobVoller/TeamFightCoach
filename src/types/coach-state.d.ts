@@ -8,6 +8,8 @@ interface CoachState {
   reforger: string;
   randomize: boolean;
   interestDisabled: boolean;
+  /** When true, each level's XP requirement is max(2, normal − 2) (TFT cheap levels). */
+  cheapLevels: boolean;
   /** Active TFT set id (e.g. "set18"). Empty → strategy select disabled. */
   set: string;
   /** Strategy id within the active set (e.g. "eclipse"). */

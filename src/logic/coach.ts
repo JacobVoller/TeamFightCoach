@@ -44,16 +44,16 @@ function sanitizeLoot(raw: unknown): Equip[] {
   return coach.state.sanitizeLoot(raw);
 }
 
-function xpCap(level: number): number {
-  return coach.state.xpCap(level);
+function xpCap(level: number, cheapLevels?: boolean): number {
+  return coach.state.xpCap(level, cheapLevels);
 }
 
-function clampXp(level: string | number | null | undefined, xp: string | number | null | undefined): number {
-  return coach.state.clampXp(level, xp);
+function clampXp(level: string | number | null | undefined, xp: string | number | null | undefined, cheapLevels?: boolean): number {
+  return coach.state.clampXp(level, xp, cheapLevels);
 }
 
-function xpToReach(level: string | number | null | undefined, xp: string | number | null | undefined, target: string | number | null | undefined): number {
-  return coach.state.xpToReach(level, xp, target);
+function xpToReach(level: string | number | null | undefined, xp: string | number | null | undefined, target: string | number | null | undefined, cheapLevels?: boolean): number {
+  return coach.state.xpToReach(level, xp, target, cheapLevels);
 }
 
 function goldToBuyXp(xpAmount: number): number {

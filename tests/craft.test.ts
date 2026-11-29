@@ -109,7 +109,7 @@ describe("item craft helpers", () => {
     assert.deepEqual(JSON.parse(JSON.stringify(made.gear.kayle[0])), { kind: "item", id: "rb" });
   });
 
-  it("craftResult pulls worn comps from the named target only", () => {
+  it("craftResult pulls worn comps from the named target before other units", () => {
     const s = suite.st({
       stars: { kayle: 2, leona: 2 },
       comps: { rod: 1, bow: 0 },
@@ -122,7 +122,7 @@ describe("item craft helpers", () => {
     assert.ok(made);
     assert.deepEqual(JSON.parse(JSON.stringify(made.gear.kayle[0])), { kind: "item", id: "rb" });
     assert.equal(made.comps.rod, 0);
-    // Other unit's worn rod must stay — craft only strips the named target.
+    // Bench covered the rod — other unit's worn rod stays.
     assert.deepEqual(JSON.parse(JSON.stringify(made.gear.leona[0])), { kind: "comp", id: "rod" });
   });
 
@@ -143,7 +143,7 @@ describe("item craft helpers", () => {
     assert.deepEqual(JSON.parse(JSON.stringify(made.gear.leona[0])), { kind: "comp", id: "bow" });
   });
 
-  it("craftResult fails when only a foreign unit wears a needed half", () => {
+  it("craftResult pulls a missing half from another unit (COMBINE click)", () => {
     const s = suite.st({
       stars: { kayle: 2, leona: 2 },
       comps: { bow: 1, rod: 0 },
@@ -152,8 +152,38 @@ describe("item craft helpers", () => {
         leona: [{ kind: "comp", id: "rod" }, null, null]
       })
     });
-    assert.equal(suite.craft.craftResult(s, suite.ctx.ITEM.rb, "kayle", null), null);
-    assert.deepEqual(JSON.parse(JSON.stringify(s.gear.leona[0])), { kind: "comp", id: "rod" });
+    const made = suite.craft.craftResult(s, suite.ctx.ITEM.rb, "kayle", null);
+    assert.ok(made);
+    assert.deepEqual(JSON.parse(JSON.stringify(made.gear.kayle[0])), { kind: "item", id: "rb" });
+    assert.equal(made.gear.leona[0], null);
+    assert.equal(made.comps.bow, 0);
+  });
+
+  it("craftResult COMBINE Bramble from comps parked on another unit", () => {
+    // Mirrors ACTIONS "COMBINE … Bramble Vest, place it on Leona" when both vests sit on Kayle.
+    const s = suite.st({
+      level: "8",
+      stars: { leona: 2, kayle: 2, sejuani: 2 },
+      comps: {},
+      gear: Object.assign(suite.state.emptyGear(), {
+        leona: [null, null, null],
+        kayle: [
+          { kind: "comp", id: "vest" },
+          { kind: "comp", id: "vest" },
+          null
+        ],
+        sejuani: [
+          { kind: "item", id: "gargoyle" },
+          { kind: "item", id: "warmog" },
+          { kind: "item", id: "visage" }
+        ]
+      })
+    });
+    const made = suite.craft.craftResult(s, suite.ctx.ITEM.bramble, "leona", null);
+    assert.ok(made, "click must craft even when components are worn elsewhere");
+    assert.deepEqual(JSON.parse(JSON.stringify(made.gear.leona[0])), { kind: "item", id: "bramble" });
+    assert.equal(made.gear.kayle[0], null);
+    assert.equal(made.gear.kayle[1], null);
   });
 
   it("craftResult rejects duplicate item, TG holder, or missing comps", () => {

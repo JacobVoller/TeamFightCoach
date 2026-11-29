@@ -103,7 +103,7 @@ describe("CoachView HTML helpers", () => {
     assert.match(hold, /tok/);
   });
 
-  it("holdRecipeIcons / needPairIcons / entityIconOnly", () => {
+  it("holdRecipeIcons / needPairIcons / buildListIcons / entityIconOnly", () => {
     const hold = suite.view.holdRecipeIcons("Spatula + Tear of the Goddess → Lunar Emblem", 22);
     assert.ok(hold);
     assert.match(hold, /\+/);
@@ -116,6 +116,17 @@ describe("CoachView HTML helpers", () => {
     assert.equal(suite.view.needPairIcons("not a need line", 22), null);
     assert.ok(suite.view.needPairIcons("Complete: Giant's Belt", 22));
 
+    const build = suite.view.buildListIcons(
+      "Guinsoo's Rageblade, Jeweled Gauntlet, and Rabadon's Deathcap for Kayle",
+      18
+    );
+    assert.ok(build);
+    assert.match(build, /tok/);
+    assert.match(build, /Kayle/);
+    // Names stay in title/alt tooltips only — not as visible <strong> labels.
+    assert.doesNotMatch(build, /<strong>[^<]*(?:Rageblade|Gauntlet|Deathcap)/);
+    assert.equal(suite.view.buildListIcons("for Kayle only", 18), null);
+
     assert.match(
       suite.view.entityIconOnly({ kind: "comp", id: "bow", label: "Bow" }, 18),
       /tok/
@@ -126,7 +137,7 @@ describe("CoachView HTML helpers", () => {
     );
   });
 
-  it("actionRichLine emphasizes verbs and HOLD/NEED icon recipes", () => {
+  it("actionRichLine emphasizes verbs and HOLD/NEED/BUILD icon recipes", () => {
     assert.match(suite.view.actionRichLine("ROLL for Kayle", 22, "tempo"), /<strong>ROLL<\/strong>/);
     assert.match(suite.view.actionRichLine("ROLL for Kayle", 22, "tempo"), /rl-why/);
     const hold = suite.view.actionRichLine(
@@ -141,6 +152,14 @@ describe("CoachView HTML helpers", () => {
       null
     );
     assert.match(need, /NEED/);
+    const build = suite.view.actionRichLine(
+      "BUILD Guinsoo's Rageblade, Jeweled Gauntlet, and Rabadon's Deathcap for Kayle",
+      18,
+      null
+    );
+    assert.match(build, /<strong>BUILD<\/strong>/);
+    assert.match(build, /Kayle/);
+    assert.doesNotMatch(build, /<strong>[^<]*(?:Rageblade|Gauntlet|Deathcap)/);
     assert.match(suite.view.actionRichLine("PLAY Kayle and Leona", 22, null), /PLAY|Kayle/);
     assert.match(suite.view.actionRichLine("<strong>raw</strong>", 22, null), /richline|raw/);
     assert.equal(suite.view.actionLabel({ text: "ROLL", why: "fast" }), "ROLL (fast)");
@@ -260,6 +279,40 @@ describe("CoachView HTML helpers", () => {
     assert.equal(suite.ctx.coach.state.clampXp(3, 0 + 2), 2);
     assert.equal(suite.ctx.coach.state.clampXp(3, 0 + 4), 4);
     assert.equal(suite.ctx.coach.state.clampXp(3, 0), 0);
+  });
+
+  it("CHEAP LEVELS checkbox present; XP meta uses reduced cap when on", () => {
+    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+      set: "set18",
+      strategy: "eclipse",
+      level: "3",
+      xp: "0",
+      cheapLevels: false
+    });
+    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    const offHtml = suite.view.page(
+      [],
+      { action: "ROLL", reasons: [], eclipse: true, traits: [] },
+      { notes: [], bad: {} },
+      []
+    );
+    assert.match(offHtml, /id="chk-cheap-levels"/);
+    assert.match(offHtml, /data-act="toggle-cheap-levels"/);
+    assert.match(offHtml, /CHEAP LEVELS/);
+    assert.match(offHtml, /0 \/ 6 XP/);
+    assert.doesNotMatch(offHtml, /id="chk-cheap-levels"[^>]*checked/);
+
+    suite.ctx.coachApp!.st.cheapLevels = true;
+    const onHtml = suite.view.page(
+      [],
+      { action: "ROLL", reasons: [], eclipse: true, traits: [] },
+      { notes: [], bad: {} },
+      []
+    );
+    assert.match(onHtml, /id="chk-cheap-levels"[^>]*checked/);
+    // Level 3 cheap: cap 4, 0/4 XP, goldToBuyXp(4)=4
+    assert.match(onHtml, /0 \/ 4 XP/);
+    assert.match(onHtml, /data-act="stat-delta" data-key="xp" data-d="1" data-min="0" data-max="3">\+/);
   });
 
   it("unit extras use seg-secondary when on; 3★ disables extras", () => {

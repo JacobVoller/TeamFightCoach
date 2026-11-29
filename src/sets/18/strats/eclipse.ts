@@ -61,7 +61,7 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     const gold = Math.max(0, num(st.gold, 0));
     const goal = Math.min(10, Math.max(level, num(target, level + 1)));
     if (level >= goal) return null;
-    const rem = xpToReach(level, st.xp, goal);
+    const rem = xpToReach(level, st.xp, goal, !!st.cheapLevels);
     const cost = goldToBuyXp(rem);
     const noRoll = opts.noRoll !== false;
     if (rem <= 0) return `LEVEL up to ${  goal  }${noRoll ? ". Do not roll" : ""}`;
@@ -1029,7 +1029,7 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       reasons.push("PIVOT off Eclipse. Play Kayle, Varus, Leona, Sejuani, Shen, Amumu, and Xayah");
       pushTeemoPivot();
       if (level < 6) {
-        const pivotCost = goldToBuyXp(xpToReach(level, st.xp, 6));
+        const pivotCost = goldToBuyXp(xpToReach(level, st.xp, 6, !!st.cheapLevels));
         const pivotLvl = eclipseStrategy.buyXpLine(st, 6, { spendAll: allIn || bleed });
         if (allIn || bleed) {
           reasons.unshift(pivotLvl || "BUY XP to level 6");
@@ -1053,7 +1053,7 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         reasons.unshift(eclipseStrategy.rollUntilLine(eclipseStrategy.star3RollName(st, missP), allIn ? 0 : cutP, gold));
         return pack("ROLL", reasons);
       }
-      if (level >= 6 && !missP && level < 8 && (gold >= goldToBuyXp(xpToReach(level, st.xp, level + 1)) || bleed || allIn)) {
+      if (level >= 6 && !missP && level < 8 && (gold >= goldToBuyXp(xpToReach(level, st.xp, level + 1, !!st.cheapLevels)) || bleed || allIn)) {
         reasons.unshift(eclipseStrategy.buyXpLine(st, level + 1, { spendAll: allIn || bleed }));
         return pack("LEVEL", reasons);
       }
@@ -1096,7 +1096,7 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     // At/after 4-1 with 2 Lunar, no emblem, no spat+tear: level to 8 for Alune — do not roll at 7.
     if (ecl === true && stageGe(stage, "4-1") && nLunar === 2 && !worn && !haveSpatTear && level < 8) {
       reasons.push("Buy XP to 8 and add Alune for Lunar 3 / Eclipse. Do not roll at 7 with only 2 Lunar");
-      const aluneCost = goldToBuyXp(xpToReach(level, st.xp, 8));
+      const aluneCost = goldToBuyXp(xpToReach(level, st.xp, 8, !!st.cheapLevels));
       if (gold >= aluneCost || bleed || allIn) {
         reasons.unshift(eclipseStrategy.buyXpLine(st, 8, { spendAll: allIn || bleed }) || "BUY XP to level 8");
         return withTeemoPivot("LEVEL", reasons);
@@ -1108,7 +1108,7 @@ class EclipseStrategy extends StrategyBase implements Strategy {
 
     if (level < 6) {
       const to6 = eclipseStrategy.buyXpLine(st, 6, { spendAll: allIn || bleed });
-      const cost6 = goldToBuyXp(xpToReach(level, st.xp, 6));
+      const cost6 = goldToBuyXp(xpToReach(level, st.xp, 6, !!st.cheapLevels));
       if (allIn || bleed) {
         reasons.unshift(to6 || "BUY XP to level 6");
         return withTeemoPivot("LEVEL", reasons);
@@ -1157,7 +1157,7 @@ class EclipseStrategy extends StrategyBase implements Strategy {
           ? `PLAY Diana at level ${  dianaLv  }. Play Aphelios and Amumu at level ${  lateLv  } (+${  tactBonus  } board from Tactician)`
           : "PLAY Diana at level 7. Play Aphelios and Amumu at level 8"
       );
-      const nextCost = goldToBuyXp(xpToReach(level, st.xp, level + 1));
+      const nextCost = goldToBuyXp(xpToReach(level, st.xp, level + 1, !!st.cheapLevels));
       if (gold >= nextCost || bleed || allIn) {
         reasons.unshift(eclipseStrategy.buyXpLine(st, level + 1, { spendAll: allIn || bleed }));
         return withTeemoPivot("LEVEL", reasons);
@@ -1182,7 +1182,7 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       return withTeemoPivot("ROLL", reasons);
     }
     // Level 8 with all 3★ — may buy toward 9 when gold/interest allow; no hard block.
-    const to9 = goldToBuyXp(xpToReach(level, st.xp, 9));
+    const to9 = goldToBuyXp(xpToReach(level, st.xp, 9, !!st.cheapLevels));
     if (gold >= to9 || bleed) {
       reasons.unshift(eclipseStrategy.buyXpLine(st, 9, { spendAll: bleed || allIn }));
       return withTeemoPivot("LEVEL", reasons);
@@ -1223,7 +1223,7 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       return looseCount(a) >= 1 && looseCount(b) >= 1;
     }
     const takeOne = function(compId: string, prefer: string | null, benchOnly?: boolean): string | null | false {
-      if (!benchOnly && prefer && (wornPool[prefer][compId] || 0) > 0) {
+      if (!benchOnly && prefer && wornPool[prefer] && (wornPool[prefer][compId] || 0) > 0) {
         wornPool[prefer][compId] -= 1;
         pool[compId] -= 1;
         return prefer;

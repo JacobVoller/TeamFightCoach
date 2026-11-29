@@ -44,7 +44,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
     const gold = Math.max(0, num(st.gold, 0));
     const goal = Math.min(10, Math.max(level, num(target, level + 1)));
     if (level >= goal) return null;
-    const rem = xpToReach(level, st.xp, goal);
+    const rem = xpToReach(level, st.xp, goal, !!st.cheapLevels);
     const cost = goldToBuyXp(rem);
     const noRoll = opts.noRoll !== false;
     if (rem <= 0) return `LEVEL up to ${  goal  }${noRoll ? ". Do not roll" : ""}`;
@@ -388,7 +388,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
     // Level 4 at 2-3
     if (level < 4) {
       if (stageGe(stage, "2-3") || allIn || bleed) {
-        const cost4 = goldToBuyXp(xpToReach(level, st.xp, 4));
+        const cost4 = goldToBuyXp(xpToReach(level, st.xp, 4, !!st.cheapLevels));
         if (gold >= cost4 || bleed || allIn) {
           reasons.unshift(set19DefaultStrategy.buyXpLine(st, 4, { spendAll: allIn || bleed }) || "BUY XP to level 4");
           return pack("LEVEL", reasons);
@@ -403,7 +403,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
     // Level 5 at 3-2
     if (level < 5) {
       if (stageGe(stage, "3-2") || allIn || bleed) {
-        const cost5 = goldToBuyXp(xpToReach(level, st.xp, 5));
+        const cost5 = goldToBuyXp(xpToReach(level, st.xp, 5, !!st.cheapLevels));
         if (gold >= cost5 || bleed || allIn) {
           reasons.unshift(set19DefaultStrategy.buyXpLine(st, 5, { spendAll: allIn || bleed }) || "BUY XP to level 5");
           return pack("LEVEL", reasons);
@@ -448,7 +448,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
       reasons.push("PLAY Swain and Garen for Frontman 2. Unlock / buy Teemo for Hyperpop 5");
       if (level < 6) {
         if (stageGe(stage, "4-1") || allIn || bleed) {
-          const cost6 = goldToBuyXp(xpToReach(level, st.xp, 6));
+          const cost6 = goldToBuyXp(xpToReach(level, st.xp, 6, !!st.cheapLevels));
           if (gold >= cost6 || bleed || allIn) {
             reasons.unshift(set19DefaultStrategy.buyXpLine(st, 6, { spendAll: allIn || bleed }) || "BUY XP to level 6");
             return pack("LEVEL", reasons);
@@ -461,7 +461,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
       }
       if (level < 7) {
         if (stageGe(stage, "5-1") || allIn || bleed) {
-          const cost7 = goldToBuyXp(xpToReach(level, st.xp, 7));
+          const cost7 = goldToBuyXp(xpToReach(level, st.xp, 7, !!st.cheapLevels));
           if (gold >= cost7 || bleed || allIn) {
             reasons.unshift(set19DefaultStrategy.buyXpLine(st, 7, { spendAll: allIn || bleed }) || "BUY XP to level 7");
             return pack("LEVEL", reasons);
@@ -473,7 +473,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
         reasons.unshift(interestSave(gold));
         return pack("HOLD", reasons);
       }
-      if (level < 8 && (allIn || bleed || gold >= goldToBuyXp(xpToReach(level, st.xp, level + 1)))) {
+      if (level < 8 && (allIn || bleed || gold >= goldToBuyXp(xpToReach(level, st.xp, level + 1, !!st.cheapLevels)))) {
         reasons.unshift(set19DefaultStrategy.buyXpLine(st, level + 1, { spendAll: allIn || bleed }));
         return pack("LEVEL", reasons);
       }

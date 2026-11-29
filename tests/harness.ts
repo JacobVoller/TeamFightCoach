@@ -22,15 +22,17 @@ export interface CoachVm {
       starsFromPlaced: (placed: PlacedUnit[]) => StarMap;
       syncBoard: (st: CoachState, placed: PlacedUnit[]) => CoachState;
       eclOf: (st: CoachState) => EclipsePlan;
-      xpCap: (level: number) => number;
+      xpCap: (level: number, cheapLevels?: boolean) => number;
       clampXp: (
         level: string | number | null | undefined,
-        xp: string | number | null | undefined
+        xp: string | number | null | undefined,
+        cheapLevels?: boolean
       ) => number;
       xpToReach: (
         level: string | number | null | undefined,
         xp: string | number | null | undefined,
-        target: string | number | null | undefined
+        target: string | number | null | undefined,
+        cheapLevels?: boolean
       ) => number;
       goldToBuyXp: (xpAmount: number) => number;
       nextInterest: (gold: number) => number | null;
@@ -212,7 +214,8 @@ export interface CoachVm {
   xpToReach: (
     level: string | number | null | undefined,
     xp: string | number | null | undefined,
-    target: string | number | null | undefined
+    target: string | number | null | undefined,
+    cheapLevels?: boolean
   ) => number;
   goldToBuyXp: (xpAmount: number) => number;
   nextInterest: (gold: number) => number | null;
@@ -243,10 +246,11 @@ export interface CoachVm {
   unitBg: (u: UnitDef) => string;
   missing3: (stars: StarMap, ids: string[]) => string | null;
   ownedIds: (stars: StarMap) => string[];
-  xpCap: (level: number) => number;
+  xpCap: (level: number, cheapLevels?: boolean) => number;
   clampXp: (
     level: string | number | null | undefined,
-    xp: string | number | null | undefined
+    xp: string | number | null | undefined,
+    cheapLevels?: boolean
   ) => number;
   sanitizePlaced: (raw: unknown) => PlacedUnit[];
   sanitizeGear: (raw: unknown, placedRaw?: unknown) => GearTable;
@@ -298,6 +302,7 @@ export interface CoachVm {
     entityIconOnly: (tok: { kind: "comp" | "item"; id: string; label: string }, size: number) => string;
     holdRecipeIcons: (rest: string, size: number | null | undefined) => string | null;
     needPairIcons: (rest: string, size: number | null | undefined) => string | null;
+    buildListIcons: (rest: string, size: number | null | undefined) => string | null;
     actionRichLine: (text: string, size: number | null | undefined, why: string | null | undefined) => string;
     actionLabel: (a: SuggestedAction | null | undefined) => string;
     setSelect: () => string;
@@ -311,6 +316,8 @@ export interface CoachVm {
   };
   coachApp?: {
     st: CoachState;
+    pendingCraftApply?: BuildRow[];
+    pendingActionApply?: MoveAction[];
     pick?: PosCoord | null;
     moving?: boolean;
     dragOver?: PosCoord | null;

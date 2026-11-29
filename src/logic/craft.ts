@@ -51,7 +51,8 @@ class ItemCraft {
     need[item.a] = (need[item.a] || 0) + 1;
     need[item.b] = (need[item.b] || 0) + 1;
     const comps = Object.assign({}, st.comps || {});
-    // Prefer bench components first; only strip worn comps from the named target.
+    // Prefer bench, then the named target's worn comps, then other units' worn comps.
+    // (suggestBuilds can plan COMBINE using components parked on anyone; click must match.)
     const ids = Object.keys(need);
     ids.forEach(id => {
       const take = Math.min(need[id], comps[id] || 0);
@@ -60,12 +61,21 @@ class ItemCraft {
         need[id] -= take;
       }
     });
-    for (let i = 0; i < 3; i++) {
-      const e = slots[i];
-      if (!e || e.kind !== "comp" || !(need[e.id] > 0)) continue;
-      need[e.id] -= 1;
-      slots[i] = null;
+    const stripWorn = function(row: (Equip | null)[] | null | undefined): void {
+      if (!row) return;
+      for (let i = 0; i < 3; i++) {
+        const e = row[i];
+        if (!e || e.kind !== "comp" || !(need[e.id] > 0)) continue;
+        need[e.id] -= 1;
+        row[i] = null;
+      }
     }
+    stripWorn(slots);
+    activeUnits().forEach((u) => {
+      if (u.id === unitId) return;
+      if (ids.every((id) => !(need[id] > 0))) return;
+      stripWorn(gear[u.id]);
+    });
     for (let k = 0; k < ids.length; k++) {
       if (need[ids[k]] > 0) return null;
     }

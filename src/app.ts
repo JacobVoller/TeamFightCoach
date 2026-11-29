@@ -10,6 +10,9 @@ class CoachApp {
 
     pendingActionApply: MoveAction[] = [];
 
+    /** Build rows from the last render — craft buttons' data-i indexes into this. */
+    pendingCraftApply: BuildRow[] = [];
+
     pick: PosCoord | null = null;
 
     slotPick: number | null = null;
@@ -36,6 +39,9 @@ class CoachApp {
 
     svgEl: SVGSVGElement | null = null;
 
+    /** Debounce: after HP settles 2s, auto-increment stage. */
+    hpStageTimer: ReturnType<typeof setTimeout> | null = null;
+
     persist(): void {
       if (!coachApp.ready) return;
       try { localStorage.setItem(LS_KEY, JSON.stringify(coachApp.st)); } catch (e) { /* ignore */ }
@@ -60,9 +66,10 @@ class CoachApp {
           applyActiveFromState(migrated);
           const level = LEVELS.indexOf(String(parsed.level || "")) >= 0 ? String(parsed.level) : "3";
           const stage = STAGES.indexOf(String(parsed.stage || "")) >= 0 ? String(parsed.stage) : "2-1";
+          const cheapLevels = !!parsed.cheapLevels;
           const base: CoachState = {
             level: level,
-            xp: String(clampXp(level, parsed.xp)),
+            xp: String(clampXp(level, parsed.xp, cheapLevels)),
             gold: String(Math.max(0, num(parsed.gold, 10))),
             hp: String(Math.max(0, Math.min(100, num(parsed.hp, 100)))),
             stage: stage,
@@ -70,6 +77,7 @@ class CoachApp {
             reforger: String(Math.max(0, num(parsed.reforger, 0))),
             randomize: !!parsed.randomize,
             interestDisabled: !!parsed.interestDisabled,
+            cheapLevels: cheapLevels,
             set: migrated.set,
             strategy: migrated.strategy,
             stars: sanitizeStars(parsed.stars),
@@ -204,7 +212,7 @@ class CoachApp {
       coachApp.setSt((p) => {
         const prev = num(p.level, 3);
         const next = num(v, prev);
-        const xp = next > prev ? 0 : clampXp(next, p.xp);
+        const xp = next > prev ? 0 : clampXp(next, p.xp, !!p.cheapLevels);
         return coachApp.fitBoard(Object.assign({}, p, { level: String(v), xp: String(xp) }));
       });
     }
@@ -615,12 +623,56 @@ class CoachApp {
       coachApp.refTab = null;
       coachApp.recipe = null;
       coachApp.moving = false;
+      coachApp.clearHpStageTimer();
       const next = defaultState();
       const resolved = resolveSetAndStrategy(keepSet || next.set, keepStrat || next.strategy);
       next.set = resolved.set;
       next.strategy = resolved.strategy;
       applyActiveFromState(next);
       coachApp.setSt(next);
+    }
+
+    clearHpStageTimer(): void {
+      if (coachApp.hpStageTimer != null) {
+        clearTimeout(coachApp.hpStageTimer);
+        coachApp.hpStageTimer = null;
+      }
+    }
+
+    /** Restart 2s debounce; when it fires, bump stage once (same path as INCREMENT). */
+    scheduleHpStageBump(): void {
+      coachApp.clearHpStageTimer();
+      coachApp.hpStageTimer = setTimeout(() => {
+        coachApp.hpStageTimer = null;
+        coachApp.incStage();
+      }, 2000);
+    }
+
+    /** Advance one playable stage (skips carousel/special rounds; no-op at max). */
+    incStage(): void {
+      coachApp.setSt((p) => {
+        // Skip carousel (4) and special (7) rounds when advancing.
+        const order: string[] = [];
+        for (let s = 2; s <= 6; s++) for (let r = 1; r <= 7; r++) {
+          if (r === 4 || r === 7) continue;
+          order.push(`${s}-${r}`);
+        }
+        let i = order.indexOf(p.stage);
+        if (i < 0) {
+          // Landed on skipped 4/7 (or unknown) — map to next playable stage.
+          const parts = p.stage.split("-").map((x) => parseInt(x, 10));
+          const s = Number.isFinite(parts[0]) ? parts[0] : 2;
+          const r = Number.isFinite(parts[1]) ? parts[1] : 1;
+          let bump = p.stage;
+          if (r === 4) bump = `${s}-5`;
+          else if (r === 7) bump = s >= 6 ? "6-6" : `${s + 1}-1`;
+          i = order.indexOf(bump);
+          if (i < 0) i = 0;
+          return Object.assign({}, p, { stage: order[i] });
+        }
+        if (i >= order.length - 1) return p;
+        return Object.assign({}, p, { stage: order[i + 1] });
+      });
     }
 
     clampStat(n: number, min: number, max?: number | null): string {
@@ -643,6 +695,7 @@ class CoachApp {
       const mistakes = itemNotes(coachApp.st);
       const actions = suggestedActions(coachApp.st, focus, spots, mistakes, built);
       coachApp.pendingActionApply = coachView.movesInDisplayOrder(actions);
+      coachApp.pendingCraftApply = (built.builds || []).slice();
 
       coachApp.root.innerHTML = coachView.page(placed, focus, spots, actions);
 
@@ -861,29 +914,7 @@ class CoachApp {
           if (i < 0) i = 0;
           if (i < LEVELS.length - 1) coachApp.setLevel(LEVELS[i + 1]);
         }
-        else if (act === "stage-inc") coachApp.setSt((p) => {
-          // Skip carousel (4) and special (7) rounds when advancing.
-          const order: string[] = [];
-          for (let s = 2; s <= 6; s++) for (let r = 1; r <= 7; r++) {
-            if (r === 4 || r === 7) continue;
-            order.push(`${s  }-${  r}`);
-          }
-          let i = order.indexOf(p.stage);
-          if (i < 0) {
-            // Landed on skipped 4/7 (or unknown) — map to next playable stage.
-            const parts = p.stage.split("-").map((x) => parseInt(x, 10));
-            const s = Number.isFinite(parts[0]) ? parts[0] : 2;
-            const r = Number.isFinite(parts[1]) ? parts[1] : 1;
-            let bump = p.stage;
-            if (r === 4) bump = `${s  }-5`;
-            else if (r === 7) bump = s >= 6 ? "6-6" : `${s + 1  }-1`;
-            i = order.indexOf(bump);
-            if (i < 0) i = 0;
-            return Object.assign({}, p, { stage: order[i] });
-          }
-          if (i >= order.length - 1) return p;
-          return Object.assign({}, p, { stage: order[i + 1] });
-        });
+        else if (act === "stage-inc") coachApp.incStage();
         else if (act === "players-dec") coachApp.setSt((p) => {
           let i = PLAYERS.indexOf(String(p.players));
           if (i < 0) i = PLAYERS.length - 1;
@@ -899,7 +930,7 @@ class CoachApp {
           if (act === "stat-delta" && !Number.isFinite(delta)) return;
           coachApp.setSt((p) => {
             const next = Object.assign({}, p);
-            const hi = key === "xp" ? Math.max(0, xpCap(num(p.level, 3)) - 1) : max;
+            const hi = key === "xp" ? Math.max(0, xpCap(num(p.level, 3), !!p.cheapLevels) - 1) : max;
             next[key] = coachApp.clampStat(
               setTo != null && Number.isFinite(setTo) ? setTo : num(p[key], 0) + delta,
               min,
@@ -907,6 +938,7 @@ class CoachApp {
             );
             return next;
           });
+          if (key === "hp") coachApp.scheduleHpStageBump();
         }
         else if (act === "toggle-unit") coachApp.toggleUnit(id);
         else if (act === "cycle-star") {
@@ -944,9 +976,7 @@ class CoachApp {
         }
         else if (act === "add-comp") coachApp.addComp(id, d);
         else if (act === "craft") {
-          const focus = decide(coachApp.st);
-          const built = suggestBuilds(coachApp.st, focus.eclipse);
-          const b = built.builds[Number(t.getAttribute("data-i"))];
+          const b = coachApp.pendingCraftApply[Number(t.getAttribute("data-i"))];
           if (b) coachApp.craftItem(b.item, b.unit, b.off || null);
         }
         else if (act === "place-comp") {
@@ -969,6 +999,15 @@ class CoachApp {
           const interestBox = (t.tagName === "INPUT" ? t : t.querySelector("input[type='checkbox']")) as HTMLInputElement | null;
           const interestOn = interestBox ? !!interestBox.checked : !coachApp.st.interestDisabled;
           coachApp.setSt((p) => Object.assign({}, p, { interestDisabled: interestOn }));
+          return;
+        }
+        else if (act === "toggle-cheap-levels") {
+          const cheapBox = (t.tagName === "INPUT" ? t : t.querySelector("input[type='checkbox']")) as HTMLInputElement | null;
+          const cheapOn = cheapBox ? !!cheapBox.checked : !coachApp.st.cheapLevels;
+          coachApp.setSt((p) => Object.assign({}, p, {
+            cheapLevels: cheapOn,
+            xp: String(clampXp(p.level, p.xp, cheapOn))
+          }));
           return;
         }
         else if (act === "undo") coachApp.undoCraft();
@@ -1021,6 +1060,7 @@ class CoachApp {
         const raw = t.value;
         if (raw === "") {
           coachApp.setSt((p) => { const n2 = Object.assign({}, p); n2[key] = ""; return n2; });
+          if (key === "hp") coachApp.scheduleHpStageBump();
           return;
         }
         if (!/^\d+$/.test(raw)) { coachApp.render(); return; }
@@ -1028,10 +1068,11 @@ class CoachApp {
         if (!Number.isFinite(parsed)) return;
         coachApp.setSt((p) => {
           const n2 = Object.assign({}, p);
-          const hi = key === "xp" ? Math.max(0, xpCap(num(p.level, 3)) - 1) : max;
+          const hi = key === "xp" ? Math.max(0, xpCap(num(p.level, 3), !!p.cheapLevels) - 1) : max;
           n2[key] = coachApp.clampStat(parsed, min, hi);
           return n2;
         });
+        if (key === "hp") coachApp.scheduleHpStageBump();
       });
 
       window.addEventListener("keydown", (e) => {

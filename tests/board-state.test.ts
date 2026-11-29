@@ -202,6 +202,29 @@ describe("board + state helpers", () => {
     assert.match(suite.state.traitTint("#ff8800"), /rgba\(255,136,0,0\.28\)/);
   });
 
+  it("cheapLevels xpCap / xpToReach use max(2, normal-2)", () => {
+    // Normal table: 1:2, 2:2, 3:6, 4:10, 5:20, 6:36, 7:48, 8:76, 9:84
+    assert.equal(suite.state.xpCap(1), 2);
+    assert.equal(suite.state.xpCap(1, true), 2); // floored at 2
+    assert.equal(suite.state.xpCap(2, true), 2);
+    assert.equal(suite.state.xpCap(3), 6);
+    assert.equal(suite.state.xpCap(3, true), 4);
+    assert.equal(suite.state.xpCap(4, true), 8);
+    assert.equal(suite.state.xpCap(5, true), 18);
+    assert.equal(suite.state.xpCap(6, true), 34);
+    assert.equal(suite.state.xpCap(7, true), 46);
+    assert.equal(suite.state.xpCap(8, true), 74);
+    assert.equal(suite.state.xpCap(9, true), 82);
+    assert.equal(suite.state.xpCap(99, true), 0);
+
+    assert.equal(suite.state.clampXp("3", "999", true), 3); // cap 4 → max xp 3
+    assert.equal(suite.state.xpToReach(3, 0, 4), 6);
+    assert.equal(suite.state.xpToReach(3, 0, 4, true), 4);
+    assert.equal(suite.state.xpToReach(5, 0, 6), 20);
+    assert.equal(suite.state.xpToReach(5, 0, 6, true), 18);
+    assert.equal(suite.state.defaultState().cheapLevels, false);
+  });
+
   it("gear holdsTg / freeSlots / isEquip / heldOf edge cases", () => {
     const s = suite.st({
       gear: Object.assign(suite.state.emptyGear(), {

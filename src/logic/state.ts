@@ -85,7 +85,7 @@ class CoachStateStore {
     applyActiveFromState(resolved);
     return {
       level: "3", xp: "0", gold: "10", hp: "100", stage: "2-1", players: "8", reforger: "0",
-      randomize: false, interestDisabled: false,
+      randomize: false, interestDisabled: false, cheapLevels: false,
       set: resolved.set, strategy: resolved.strategy,
       stars: emptyStars(), extras: emptyExtras(),
       comps: emptyComps(), gear: emptyGear(), loot: [], placed: []
@@ -97,24 +97,30 @@ class CoachStateStore {
     return raw.filter(isEquip).map(e => ({ kind: e.kind, id: e.id })).slice(0, 40);
   }
 
-  xpCap(level: number): number {
+  /**
+   * XP needed to advance from `level` to the next.
+   * When `cheapLevels` (TFT "Levels Cost 2 Less XP"): max(2, normal − 2)
+   * so early 2-XP levels stay at 2 and never go free.
+   */
+  xpCap(level: number, cheapLevels?: boolean): number {
     const need = XP_TO_NEXT[level];
-    return need == null ? 0 : need;
+    if (need == null) return 0;
+    return cheapLevels ? Math.max(2, need - 2) : need;
   }
 
-  clampXp(level: string | number | null | undefined, xp: string | number | null | undefined): number {
-    const cap = xpCap(Math.min(10, Math.max(1, num(level, 3))));
+  clampXp(level: string | number | null | undefined, xp: string | number | null | undefined, cheapLevels?: boolean): number {
+    const cap = xpCap(Math.min(10, Math.max(1, num(level, 3))), !!cheapLevels);
     if (cap <= 0) return 0;
     return Math.max(0, Math.min(cap - 1, num(xp, 0)));
   }
 
-  xpToReach(level: string | number | null | undefined, xp: string | number | null | undefined, target: string | number | null | undefined): number {
+  xpToReach(level: string | number | null | undefined, xp: string | number | null | undefined, target: string | number | null | undefined, cheapLevels?: boolean): number {
     let cur = Math.min(10, Math.max(1, num(level, 3)));
-    let remXp = clampXp(cur, xp);
+    let remXp = clampXp(cur, xp, cheapLevels);
     const goal = Math.min(10, Math.max(cur, num(target, cur)));
     let total = 0;
     while (cur < goal) {
-      const need = xpCap(cur);
+      const need = xpCap(cur, cheapLevels);
       if (need <= 0) break;
       total += Math.max(0, need - remXp);
       remXp = 0;

@@ -238,6 +238,35 @@ class CoachView {
       return html;
     }
 
+    /** BUILD "item, item, and item for Unit": completed-item icons only; keep unit names. */
+
+    buildListIcons(rest: string, size: number | null | undefined): string | null {
+      const icon = size == null ? 22 : size;
+      const tokens = lex(rest);
+      let sawItem = false;
+      const html = tokens.map((tok) => {
+        if (tok.kind === "text") {
+          const glue = tok.text;
+          // Drop list punctuation between icons (.tok margin already spaces them).
+          if (/^[\s,]*$/.test(glue) || /^[\s,]*and[\s,]*$/i.test(glue)) return "";
+          return `<span class="rl-text">${  coachView.esc(glue)  }</span>`;
+        }
+        if (tok.kind === "item") {
+          sawItem = true;
+          return coachView.entityIconOnly({ kind: "item", id: tok.id, label: tok.label }, icon);
+        }
+        if (tok.kind === "comp") {
+          sawItem = true;
+          return coachView.entityIconOnly({ kind: "comp", id: tok.id, label: tok.label }, icon);
+        }
+        const u = UNIT[tok.id];
+        if (!u) return "";
+        const unitShown = tok.label || u.name;
+        return `<span class="tok"><strong>${  coachView.esc(unitShown)  }</strong></span>`;
+      }).join("");
+      return sawItem ? html : null;
+    }
+
     actionRichLine(text: string, size: number | null | undefined, why: string | null | undefined): string {
       const s = String(text || "");
       let whyHtml = "";
@@ -267,6 +296,12 @@ class CoachView {
         const need = coachView.needPairIcons(rest, size);
         if (need) {
           return `<span class="richline">${  head  }<span class="rl-text"> \u2014 </span>${  need  }${whyHtml  }</span>`;
+        }
+      }
+      if (key === "BUILD") {
+        const build = coachView.buildListIcons(rest, size);
+        if (build) {
+          return `<span class="richline">${  head  }<span class="rl-text"> \u2014 </span>${  build  }${whyHtml  }</span>`;
         }
       }
       const body = coachView.richLine(rest, size, key === "PLAY").replace(/^<span class="richline">/, "").replace(/<\/span>$/, "");
@@ -472,10 +507,11 @@ class CoachView {
         const minus5 = opts.step5 ? stepBtn(-5, "−5") : "";
         const plus5 = opts.step5 ? stepBtn(5, "+5") : "";
         const plusSteps = (opts.plusSteps || []).map((d) => stepBtn(d, (d > 0 ? "+" : "") + d)).join("");
+        const before = opts.before || "";
         const after = opts.after || "";
         const below = opts.below || "";
         const controls = `<div class="stepper" role="group" aria-label="${  label  }">${ 
-          left  }${minus5  }${opts.noMinus1 ? "" : stepBtn(-1, "−") 
+          before  }${left  }${minus5  }${opts.noMinus1 ? "" : stepBtn(-1, "−") 
           }<input class="stat-input" id="stat-${  key  }" type="text" inputmode="numeric" aria-label="${  label  }" value="${  coachView.esc(coachApp.st[key])  }" data-act="stat-input" data-key="${  key  }" data-min="${  min  }"${  max != null ? ` data-max="${  max  }"` : ""  }>${ 
           stepBtn(1, "+")  }${plusSteps  }${plus5  }${opts.noPlus10 ? "" : stepBtn(10, "+10")  }${after 
           }</div>`;
@@ -749,8 +785,9 @@ class CoachView {
         `<div class="ctrl-block"><div class="label">LEVEL</div><div class="seg-line"><button type="button" class="nudge-wide" aria-label="Increase level" data-act="level-inc">INCREMENT</button><div class="seg-stack"><div class="seg-row" role="group" aria-label="Level">${  levelBtns  }</div></div></div></div>${ 
         (() => {
           const lv = Math.min(10, Math.max(3, num(coachApp.st.level, 3)));
-          const cap = xpCap(lv);
-          const have = clampXp(lv, coachApp.st.xp);
+          const cheap = !!coachApp.st.cheapLevels;
+          const cap = xpCap(lv, cheap);
+          const have = clampXp(lv, coachApp.st.xp, cheap);
           const rem = cap > 0 ? Math.max(0, cap - have) : 0;
           const cost = goldToBuyXp(rem);
           const xpMeta = cap > 0
@@ -765,12 +802,16 @@ class CoachView {
             below: xpMeta,
           });
         })() 
-        }<div class="ctrl-block"><div class="label">PLAYERS</div><div class="seg-line"><button type="button" class="nudge-wide" aria-label="Decrease players" data-act="players-dec">DECREMENT</button><div class="seg-stack"><div class="seg-row" role="group" aria-label="Players">${  playerBtns  }</div></div></div></div>${ 
-        stepper("Gold", "gold", 0, null, { reset: true, resetLabel: "RESET" }) 
         }${stepper("HP", "hp", 0, 100, { step5: true }) 
+        }<div class="ctrl-block"><div class="label">PLAYERS</div><div class="seg-line"><button type="button" class="nudge-wide" aria-label="Decrease players" data-act="players-dec">DECREMENT</button><div class="seg-stack"><div class="seg-row" role="group" aria-label="Players">${  playerBtns  }</div></div></div></div>${ 
+        stepper("Gold", "gold", 0, null, {
+          reset: true,
+          resetLabel: "RESET",
+          before: `<img class="reforger-icon" src="../assets/gold.png" width="28" height="28" alt="Gold">`,
+        }) 
         }<div class="ctrl-block"><div class="label">REFORGER</div><div class="reforger-row" role="group" aria-label="Reforger count">` +
-        `<button type="button" class="icon-btn step-5 accent" aria-label="Decrease reforger" data-act="stat-delta" data-key="reforger" data-d="-1" data-min="0">DECREMENT</button>` +
         `<img class="reforger-icon" src="../assets/reforger.png" width="28" height="28" alt="Reforger">` +
+        `<button type="button" class="icon-btn step-5 accent" aria-label="Decrease reforger" data-act="stat-delta" data-key="reforger" data-d="-1" data-min="0">DECREMENT</button>` +
         `<input class="stat-input" id="stat-reforger" type="text" inputmode="numeric" aria-label="Reforger" value="${  coachView.esc(coachApp.st.reforger)  }" data-act="stat-input" data-key="reforger" data-min="0">` +
         `<button type="button" class="icon-btn step-5 accent" aria-label="Increase reforger" data-act="stat-delta" data-key="reforger" data-d="1" data-min="0">INCREMENT</button>` +
         `</div></div>` +
@@ -788,6 +829,9 @@ class CoachView {
         `<label class="check-row" for="chk-interest" title="When on, you earn no interest. Actions will not tell you to save for interest.">` +
         `<input id="chk-interest" type="checkbox" data-act="toggle-interest"${  coachApp.st.interestDisabled ? " checked" : ""  }>` +
         `<span>INTEREST DISABLED</span></label>` +
+        `<label class="check-row" for="chk-cheap-levels" title="When on, every level-up costs 2 less XP (TFT). Floored at 2.">` +
+        `<input id="chk-cheap-levels" type="checkbox" data-act="toggle-cheap-levels"${  coachApp.st.cheapLevels ? " checked" : ""  }>` +
+        `<span>CHEAP LEVELS</span></label>` +
         `</div></div></div>` +
         `<div class="callout store-card">` +
         `<div class="comp-grid store-strip-split">${  compTiles  }</div>` +
