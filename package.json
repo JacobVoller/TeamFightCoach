@@ -12,7 +12,8 @@
     "lint:fix": "eslint src tests --fix",
     "test:node": "node --test out-tests",
     "test": "npm run prepare:test && npm run test:node",
-    "test:coverage": "npm run prepare:test && c8 npm run test:node"
+    "test:coverage": "npm run prepare:test && c8 npm run test:node",
+    "ci": "npm run build:compile && npm run lint && npm run build:tests && npm run test:node"
   },
   "c8": {
     "include": [
