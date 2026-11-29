@@ -1,0 +1,63 @@
+---
+description: Inventory of existing UI label types; reuse only — no new variants without approval
+globs: src/**/*.{ts,css,html}
+alwaysApply: false
+---
+
+# Label types — reuse only
+
+**Only reuse existing label types below. Do not create new label classes, CSS variants, or visual styles without explicit user approval.** Prefer matching an existing type’s weight/size/role rather than inventing a one-off.
+
+Styles live in `src/styles.css`. Markup is built in `src/ui/view.ts`.
+
+Companion rule: `button-types.mdc` (interactive controls). This file covers non-button text labels and section heads.
+
+## Field / control labels
+
+| Class | Weight / size / role | When to use |
+|---|---|---|
+| `.label` | 11px / 700, uppercase, secondary | Field heads above controls: GOLD, HP, XP, LEVEL, STAGE, PLAYERS, REFORGER, SET, STRATEGY |
+| `.check-row` | 12px / 400, primary; flex row with checkbox | Checkbox / toggle labels (e.g. RANDOMIZED ITEMS, INTEREST DISABLED). Not bold — match normal body weight |
+| `.xp-meta` | 11px / 400, secondary | Quiet meta under XP stepper (have/cap · gold to level) |
+
+## Section / fold heads
+
+| Class | Weight / size / role | When to use |
+|---|---|---|
+| `.callout-lead` | 15px / 800, uppercase | Static callout titles (e.g. BENCH) |
+| `button.fold-head` (+ `.callout-lead`) | 15px / 800, uppercase | Collapsible section titles: ACTIONS, STRATEGY, TRAITS, ARTIFACT |
+| `.actions-h` | 13px / 700, primary | Inline ACTIONS subsection head (if needed inside a callout body) |
+| `.picker-hint` | 12px / 700, secondary | Hex picker instruction line (“Place a unit”, move prompts) |
+| `.board-front` | 11px / 700, tertiary, uppercase | Board orientation tag (FRONT) |
+
+## Muted / empty / helper
+
+| Class | Weight / size / role | When to use |
+|---|---|---|
+| `.muted` | color tertiary (inherits size/weight) | Dim a span inside richer text |
+| `.hint` | 11px, tertiary | Small helper / footer hint under a control |
+| `.bench-empty` | 11px / 600, tertiary | Empty bench drop placeholders |
+| `.bench-lead` | 11px / 800, secondary | Bench lead when not inside a callout (hidden under `.callout`) |
+| `.action-empty` | 13px, secondary | Empty ACTIONS body (“No immediate actions.”) |
+
+## List / matrix / trait labels
+
+| Class | Weight / size / role | When to use |
+|---|---|---|
+| `.trait-name` / `.trait-count` | 13px/700 · 12px/700 | Trait row name and count |
+| `.artifact-n` / `.artifact-name` / `.artifact-who` / `.artifact-meta` | 13px/700 · holder 700 · meta 12px secondary | Artifact list index, name, holder, note |
+| `.rank-h` | 11px / 700, secondary | Recipe matrix column heads (1–6) |
+| `.chip .name` | 10px / 700 | Unit chip name under portrait |
+
+## Example — checkbox labels stay on check-row, not bold
+
+```html
+<!-- ✅ Reuse check-row (400); do not wrap text in strong or add .label -->
+<label class="check-row" for="chk-randomize">
+  <input id="chk-randomize" type="checkbox">
+  <span>RANDOMIZED ITEMS</span>
+</label>
+
+<!-- ❌ Do not bold checkbox copy or invent a new weight class -->
+<label class="check-row"><strong>RANDOMIZED ITEMS</strong></label>
+```

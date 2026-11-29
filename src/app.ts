@@ -1,0 +1,1050 @@
+class CoachApp {
+
+    root = document.getElementById("app");
+
+    st = defaultState();
+
+    ready = false;
+
+    craftUndo: CraftUndo | null = null;
+
+    pendingActionApply: MoveAction[] = [];
+
+    pick: PosCoord | null = null;
+
+    slotPick: number | null = null;
+
+    refTab: string | null = null;
+
+    recipe: string | null = null;
+
+    folded: FoldState = { traits: true, artifacts: true };
+
+    moving = false;
+
+    dragOver: PosCoord | null = null;
+
+    dragging: PosCoord | null = null;
+
+    dragRef: DragPointer | null = null;
+
+    slotDrag: SlotDrag | null = null;
+
+    slotDrop = false;
+
+    skipClick = false;
+
+    svgEl: SVGSVGElement | null = null;
+
+    persist(): void {
+      if (!coachApp.ready) return;
+      try { localStorage.setItem(LS_KEY, JSON.stringify(coachApp.st)); } catch (e) { /* ignore */ }
+    }
+
+    setSt(next: CoachState | ((prev: CoachState) => CoachState)): void {
+      coachApp.st = typeof next === "function" ? next(coachApp.st) : next;
+      coachApp.persist();
+      coachApp.render();
+    }
+
+    loadState(): void {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const base = Object.assign(defaultState(), parsed, {
+            stars: Object.assign(emptyStars(), parsed.stars || {}),
+            comps: Object.assign(emptyComps(), parsed.comps || {}),
+            placed: Array.isArray(parsed.placed) ? sanitizePlaced(parsed.placed) : [],
+            gear: sanitizeGear(parsed.gear, parsed.placed),
+            loot: sanitizeLoot(parsed.loot),
+            players: PLAYERS.indexOf(String(parsed.players || "")) >= 0 ? String(parsed.players) : "8",
+            reforger: String(Math.max(0, num(parsed.reforger, 0))),
+            randomize: !!parsed.randomize,
+            interestDisabled: !!parsed.interestDisabled,
+            xp: String(clampXp(parsed.level || "3", parsed.xp))
+          });
+          const migrated = resolveSetAndStrategy(
+            String(parsed.set || ""),
+            String(parsed.strategy || "")
+          );
+          base.set = migrated.set;
+          base.strategy = migrated.strategy;
+          applyActiveFromState(base);
+          if (!Array.isArray(parsed.placed)) {
+            const ecl = eclipsePlan(ownedIds(base.stars), base.comps.spatula, base.comps.tear, base.stage, hasLunarEmblem(base));
+            base.placed = migratePlaced(base.stars, ecl, base);
+          } else {
+            base.stars = Object.assign(emptyStars(), starsFromPlaced(base.placed), parsed.stars || {});
+          }
+          base.placed = suggestPositions(base.placed, base);
+          coachApp.st = base;
+        }
+      } catch (e) { /* ignore */ }
+      const resolved = resolveSetAndStrategy(coachApp.st.set, coachApp.st.strategy);
+      coachApp.st.set = resolved.set;
+      coachApp.st.strategy = resolved.strategy;
+      applyActiveFromState(coachApp.st);
+      coachApp.ready = true;
+    }
+
+    setStar(id: string, s: number): void {
+      coachApp.setSt((prev) => {
+        const stars = Object.assign({}, prev.stars);
+        stars[id] = s;
+        const next = Object.assign({}, prev, { stars: stars });
+        const board = prev.placed || [];
+        if (s === 0) return syncBoard(next, suggestPositions(removeUnit(board, id), next));
+        return syncBoard(next, autoPlace(board, id, s, next));
+      });
+    }
+
+    toggleUnit(id: string): void {
+      coachApp.setSt((prev) => {
+        const board = prev.placed || [];
+        const owned = (prev.stars[id] || 0) > 0 || board.some((p) => p.id === id);
+        const stars = Object.assign({}, prev.stars);
+        if (owned) {
+          stars[id] = 0;
+          const next = Object.assign({}, prev, { stars: stars });
+          return syncBoard(next, suggestPositions(removeUnit(board, id), next));
+        }
+        stars[id] = 1;
+        const on = Object.assign({}, prev, { stars: stars });
+        return syncBoard(on, autoPlace(board, id, 1, on));
+      });
+    }
+
+    putOnHex(id: string, stars: number): void {
+      if (!coachApp.pick) return;
+      const dest = coachApp.pick;
+      coachApp.setSt((prev) => syncBoard(prev, placeUnit(prev.placed || [], id, dest, stars)));
+      coachApp.pick = null;
+      coachApp.slotPick = null;
+      coachApp.moving = false;
+      coachApp.render();
+    }
+
+    removeOnHex(): void {
+      if (!coachApp.pick) return;
+      const placed = coachApp.st.placed || [];
+      const occ = placed.find((p) => p.pos[0] === coachApp.pick[0] && p.pos[1] === coachApp.pick[1]);
+      if (occ) coachApp.setSt((prev) => syncBoard(prev, removeUnit(prev.placed || [], occ.id)));
+      coachApp.pick = null;
+      coachApp.slotPick = null;
+      coachApp.moving = false;
+      coachApp.render();
+    }
+
+    applyMove(from: PosCoord, to: PosCoord): void {
+      coachApp.setSt((prev) => syncBoard(prev, moveOrSwap(prev.placed || [], from, to)));
+      coachApp.pick = null;
+      coachApp.slotPick = null;
+      coachApp.moving = false;
+      coachApp.dragOver = null;
+      coachApp.dragging = null;
+      coachApp.render();
+    }
+
+    suggestLayout(): void {
+      coachApp.setSt((prev) => syncBoard(prev, suggestPositions(prev.placed || [], prev)));
+      coachApp.pick = null;
+      coachApp.slotPick = null;
+      coachApp.moving = false;
+      coachApp.render();
+    }
+
+    fitBoard(st: CoachState): CoachState {
+      return syncBoard(st, suggestPositions(st.placed || [], st));
+    }
+
+    fitIfCapChanged(prev: CoachState, next: CoachState): CoachState {
+      if (boardCap(prev) === boardCap(next)) return next;
+      return coachApp.fitBoard(next);
+    }
+
+    addComp(id: string, d: number): void {
+      coachApp.setSt((prev) => {
+        const comps = Object.assign({}, prev.comps);
+        comps[id] = Math.max(0, Math.min(10, (prev.comps[id] || 0) + d));
+        return Object.assign({}, prev, { comps: comps });
+      });
+    }
+
+    craftItem(item: ItemDef, unitId: string, offId: string | null | undefined): void {
+      const next = craftResult(coachApp.st, item, unitId, offId);
+      if (!next) return;
+      coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+      coachApp.setSt((prev) => {
+        let loot = sanitizeLoot(prev.loot);
+        if (next.lootAdd) loot = loot.concat([next.lootAdd]);
+        return coachApp.fitIfCapChanged(prev, Object.assign({}, prev, { comps: next.comps, gear: next.gear, loot: loot }));
+      });
+    }
+
+    placeLootOnUnit(index: number | string, unitId: string): void {
+      const gear = sanitizeGear(coachApp.st.gear);
+      const loot = sanitizeLoot(coachApp.st.loot);
+      const li = Number(index);
+      const taken = loot[li];
+      if (!taken || !UNIT[unitId] || !gear[unitId]) return;
+      if (taken.kind === "comp") {
+        const craftedLoot = craftWornIncomingResult(coachApp.st, unitId, taken.id, null);
+        if (craftedLoot) {
+          coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+          loot.splice(li, 1);
+          coachApp.setSt((p) => coachApp.fitIfCapChanged(p, Object.assign({}, p, { gear: craftedLoot.gear, loot: loot })));
+          return;
+        }
+        const cIdx = gear[unitId].indexOf(null);
+        if (cIdx < 0 || holdsTg({ gear: gear }, unitId)) return;
+        coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+        gear[unitId][cIdx] = { kind: "comp", id: taken.id };
+        loot.splice(li, 1);
+        coachApp.setSt((p) => coachApp.fitIfCapChanged(p, Object.assign({}, p, { gear: gear, loot: loot })));
+        return;
+      }
+      if (taken.kind !== "item") return;
+      const idx = gear[unitId].indexOf(null);
+      if (idx < 0) return;
+      if (ITEM[taken.id] && ITEM[taken.id].emblem && gear[unitId].some((e, i) => e && i !== idx && e.kind === "item" && e.id === taken.id)) return;
+      if (taken.id === "tg" && gear[unitId].some(Boolean)) return;
+      if (holdsTg({ gear: gear }, unitId)) return;
+      coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+      gear[unitId][idx] = taken;
+      loot.splice(li, 1);
+      coachApp.setSt((p) => coachApp.fitIfCapChanged(p, Object.assign({}, p, { gear: gear, loot: loot })));
+    }
+
+    findWornSlot(gear: GearTable, unitId: string, kind: EquipKind, id: string): number {
+      const row = gear[unitId];
+      if (!row) return -1;
+      for (let i = 0; i < 3; i++) {
+        if (row[i] && row[i].kind === kind && row[i].id === id) return i;
+      }
+      return -1;
+    }
+
+    canAcceptItem(gear: GearTable, unitId: string, eq: Equip | null | undefined): boolean {
+      if (!eq || !gear[unitId] || !(coachApp.st.stars[unitId] > 0)) return false;
+      if (eq.kind !== "item") return false;
+      if (eq.id === "tg") return !gear[unitId].some(Boolean);
+      if (holdsTg({ gear: gear }, unitId)) return false;
+      if (ITEM[eq.id] && ITEM[eq.id].emblem && gear[unitId].some((e) => e && e.kind === "item" && e.id === eq.id)) return false;
+      return coachApp.firstEmptySlot(gear, unitId) >= 0;
+    }
+
+    /** Transfer one worn item/comp; mutates gear/loot. Returns true if something moved. */
+    transferWornOnce(gear: GearTable, loot: Equip[], fromId: string, toId: string | null, kind: EquipKind, id: string): boolean {
+      const si = coachApp.findWornSlot(gear, fromId, kind, id);
+      if (si < 0) return false;
+      const eq = gear[fromId][si];
+      if (toId == null) {
+        gear[fromId][si] = null;
+        loot.push(eq);
+        return true;
+      }
+      if (!coachApp.canAcceptItem(gear, toId, eq)) return false;
+      const di = coachApp.firstEmptySlot(gear, toId);
+      if (di < 0) return false;
+      gear[toId][di] = eq;
+      gear[fromId][si] = null;
+      return true;
+    }
+
+    applyMoveAction(move: MoveAction | null | undefined): void {
+      if (!move) return;
+      if (move.kind === "steps") {
+        const steps = move.steps || [];
+        if (!steps.length) return;
+        const gearS = sanitizeGear(coachApp.st.gear);
+        const lootS = sanitizeLoot(coachApp.st.loot);
+        let changedS = false;
+        for (let s = 0; s < steps.length; s++) {
+          const step = steps[s];
+          if (!step || step.kind !== "item") continue;
+          if (coachApp.transferWornOnce(gearS, lootS, step.from, step.to, "item", step.item)) changedS = true;
+        }
+        if (!changedS) return;
+        coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+        coachApp.setSt((p) => coachApp.fitIfCapChanged(p, Object.assign({}, p, { gear: gearS, loot: lootS })));
+        return;
+      }
+      if (move.kind === "item") {
+        const gearI = sanitizeGear(coachApp.st.gear);
+        const lootI = sanitizeLoot(coachApp.st.loot);
+        if (!coachApp.transferWornOnce(gearI, lootI, move.from, move.to, "item", move.item)) return;
+        coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+        coachApp.setSt((p) => coachApp.fitIfCapChanged(p, Object.assign({}, p, { gear: gearI, loot: lootI })));
+        return;
+      }
+      if (move.kind === "tank") {
+        const gearT = sanitizeGear(coachApp.st.gear);
+        const lootT = sanitizeLoot(coachApp.st.loot);
+        const fromT = move.from;
+        const toT = move.to;
+        if (!gearT[fromT] || !gearT[toT] || !(coachApp.st.stars[fromT] > 0) || !(coachApp.st.stars[toT] > 0)) return;
+        if (holdsTg({ gear: gearT }, toT)) return;
+        let changedT = false;
+        for (let ti = 0; ti < 3; ti++) {
+          const teq = gearT[fromT][ti];
+          if (!teq || teq.kind !== "item" || !ITEM[teq.id] || ITEM[teq.id].role !== "TANK") continue;
+          if (teq.id === "tg") continue;
+          if (!coachApp.canAcceptItem(gearT, toT, teq)) break;
+          const tEmpty = coachApp.firstEmptySlot(gearT, toT);
+          if (tEmpty < 0) break;
+          gearT[toT][tEmpty] = teq;
+          gearT[fromT][ti] = null;
+          changedT = true;
+        }
+        if (!changedT) return;
+        coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+        coachApp.setSt((p) => coachApp.fitIfCapChanged(p, Object.assign({}, p, { gear: gearT, loot: lootT })));
+        return;
+      }
+      if (move.kind === "extras") {
+        const gearE = sanitizeGear(coachApp.st.gear);
+        const lootE = sanitizeLoot(coachApp.st.loot);
+        const need = Math.max(1, Number(move.count) || 1);
+        let movedE = 0;
+        while (movedE < need) {
+          if (!coachApp.transferWornOnce(gearE, lootE, move.from, move.to, "item", move.item)) break;
+          movedE += 1;
+        }
+        if (!movedE) return;
+        coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+        coachApp.setSt((p) => coachApp.fitIfCapChanged(p, Object.assign({}, p, { gear: gearE, loot: lootE })));
+        return;
+      }
+      if (move.kind === "reforge") {
+        if (!(num(coachApp.st.reforger, 0) > 0) || !move.eq || !move.from) return;
+        const gearR = sanitizeGear(coachApp.st.gear);
+        const lootR = sanitizeLoot(coachApp.st.loot);
+        const ri = coachApp.findWornSlot(gearR, move.from, move.eq.kind, move.eq.id);
+        if (ri < 0) return;
+        gearR[move.from][ri] = null;
+        coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+        coachApp.setSt((p) => coachApp.fitIfCapChanged(p, Object.assign({}, p, {
+            gear: gearR,
+            loot: lootR,
+            reforger: coachApp.clampStat(num(p.reforger, 0) - 1, 0)
+          })));
+      }
+    }
+
+    placeCompOnUnit(compId: string, unitId: string, fromUnit?: string | null): void {
+      if (fromUnit) {
+        let gear = sanitizeGear(coachApp.st.gear);
+        const src = gear[fromUnit];
+        const dest = gear[unitId];
+        if (!src || !dest) return;
+        let si = -1;
+        for (let i = 0; i < 3; i++) {
+          if (src[i] && src[i].kind === "comp" && src[i].id === compId) { si = i; break; }
+        }
+        if (si < 0) return;
+        const sameUnit = fromUnit === unitId;
+        const crafted = craftWornIncomingResult(coachApp.st, unitId, compId, sameUnit ? si : null);
+        if (crafted) {
+          coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear) };
+          gear = crafted.gear;
+          if (gear[fromUnit] && gear[fromUnit][si]) gear[fromUnit][si] = null;
+          coachApp.setGear(gear);
+          return;
+        }
+        const empty = dest.indexOf(null);
+        if (empty < 0) return;
+        coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear) };
+        dest[empty] = src[si];
+        src[si] = null;
+        coachApp.setGear(gear);
+        return;
+      }
+      const craftedBench = craftWornIncomingResult(coachApp.st, unitId, compId, null);
+      if (craftedBench) {
+        if (!((coachApp.st.comps[compId] || 0) > 0)) return;
+        coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear) };
+        coachApp.setSt((prev) => {
+          const comps = Object.assign({}, prev.comps);
+          comps[compId] = Math.max(0, (comps[compId] || 0) - 1);
+          return coachApp.fitIfCapChanged(prev, Object.assign({}, prev, { comps: comps, gear: craftedBench.gear }));
+        });
+        return;
+      }
+      const next = placeCompResult(coachApp.st, compId, unitId);
+      if (!next) return;
+      coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear) };
+      coachApp.setSt((prev) => coachApp.fitIfCapChanged(prev, Object.assign({}, prev, { comps: next.comps, gear: next.gear })));
+    }
+
+    undoCraft(): void {
+      if (!coachApp.craftUndo) return;
+      const snap = coachApp.craftUndo;
+      coachApp.setSt((prev) => {
+        const patch: { comps: CompBag; gear: GearTable; loot?: Equip[] } = { comps: Object.assign({}, snap.comps), gear: sanitizeGear(snap.gear) };
+        if (snap.loot) patch.loot = sanitizeLoot(snap.loot);
+        return coachApp.fitIfCapChanged(prev, Object.assign({}, prev, patch));
+      });
+      coachApp.craftUndo = null;
+      coachApp.render();
+    }
+
+    setGear(gear: GearTable): void {
+      coachApp.setSt((prev) => coachApp.fitIfCapChanged(prev, Object.assign({}, prev, { gear: gear })));
+    }
+
+    firstEmptySlot(gear: GearTable, unitId: string): number {
+      const slots = gear[unitId];
+      if (!slots) return -1;
+      for (let i = 0; i < 3; i++) if (!slots[i]) return i;
+      return -1;
+    }
+
+    applyEquip(raw: string, zone: { getAttribute(name: string): string | null }): void {
+      const parts = String(raw || "").split(":");
+      let gear = sanitizeGear(coachApp.st.gear);
+      const loot = sanitizeLoot(coachApp.st.loot);
+      const dropKind = zone.getAttribute("data-drop");
+
+      if (dropKind === "bench") {
+        if (parts[0] === "comp" || parts[0] === "item") {
+          const addEq = { kind: parts[0], id: parts[1] };
+          if (!isEquip(addEq)) return;
+          if (addEq.kind === "comp") {
+            coachApp.addComp(addEq.id, 1);
+            return;
+          }
+          loot.push(addEq);
+          coachApp.setSt((p) => coachApp.fitIfCapChanged(p, Object.assign({}, p, { loot: loot })));
+          return;
+        }
+        if (parts[0] === "slot") {
+          const bu = parts[1];
+          const bi = Number(parts[2]);
+          if (!gear[bu] || !gear[bu][bi]) return;
+          loot.push(gear[bu][bi]);
+          gear[bu][bi] = null;
+          coachApp.setSt((p) => coachApp.fitIfCapChanged(p, Object.assign({}, p, { gear: gear, loot: loot })));
+        }
+        return;
+      }
+
+      const unitId = zone.getAttribute("data-unit");
+      const idx = dropKind === "slot" ? Number(zone.getAttribute("data-n")) : coachApp.firstEmptySlot(gear, unitId);
+      if (!gear[unitId]) return;
+      if (parts[0] === "slot") {
+        const su = parts[1];
+        const si = Number(parts[2]);
+        if (!gear[su]) return;
+        const moving = gear[su][si];
+        if (!moving || (su === unitId && si === idx)) return;
+        if (moving.kind === "comp") {
+          const slotCraft = craftWornIncomingResult(coachApp.st, unitId, moving.id, su === unitId ? si : null);
+          if (slotCraft) {
+            coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+            gear = slotCraft.gear;
+            if (gear[su] && gear[su][si]) gear[su][si] = null;
+            coachApp.setGear(gear);
+            return;
+          }
+        }
+        if (idx < 0 || idx > 2) return;
+        if (moving.kind === "item" && ITEM[moving.id] && ITEM[moving.id].emblem && gear[unitId].some((e, i) => e && i !== idx && e.kind === "item" && e.id === moving.id)) return;
+        const dest = gear[unitId][idx];
+        gear[unitId][idx] = moving;
+        gear[su][si] = dest;
+        coachApp.setGear(gear);
+        return;
+      }
+      if (parts[0] === "bench-comp") {
+        const cid = parts[1];
+        if (!(coachApp.st.comps[cid] > 0)) return;
+        if (holdsTg({ gear: gear }, unitId)) return;
+        const benchCraft = craftWornIncomingResult(coachApp.st, unitId, cid, null);
+        if (benchCraft) {
+          coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+          coachApp.setSt((p) => {
+            const comps = Object.assign({}, p.comps);
+            comps[cid] = Math.max(0, (comps[cid] || 0) - 1);
+            return coachApp.fitIfCapChanged(p, Object.assign({}, p, { comps: comps, gear: benchCraft.gear }));
+          });
+          return;
+        }
+        if (idx < 0 || idx > 2) return;
+        gear[unitId][idx] = { kind: "comp", id: cid };
+        coachApp.setSt((p) => {
+          const comps = Object.assign({}, p.comps);
+          comps[cid] = Math.max(0, (comps[cid] || 0) - 1);
+          return Object.assign({}, p, { comps: comps, gear: gear });
+        });
+        return;
+      }
+      if (parts[0] === "bench-loot") {
+        if (idx < 0 || idx > 2) return;
+        const li = Number(parts[1]);
+        const taken = loot[li];
+        if (!taken) return;
+        if (taken.kind === "item" && ITEM[taken.id] && ITEM[taken.id].emblem && gear[unitId].some((e, i) => e && i !== idx && e.kind === "item" && e.id === taken.id)) return;
+        if (taken.id === "tg" && gear[unitId].some(Boolean)) return;
+        if (holdsTg({ gear: gear }, unitId) && taken.id !== "tg") return;
+        gear[unitId][idx] = taken;
+        loot.splice(li, 1);
+        coachApp.setSt((p) => coachApp.fitIfCapChanged(p, Object.assign({}, p, { gear: gear, loot: loot })));
+        return;
+      }
+      if (parts[0] !== "item" && parts[0] !== "comp") return;
+      const eq = { kind: parts[0] === "comp" ? "comp" : "item", id: parts[1] };
+      if (!isEquip(eq)) return;
+      if (eq.kind === "comp") {
+        const storeCraft = craftWornIncomingResult(coachApp.st, unitId, eq.id, null);
+        if (storeCraft) {
+          coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+          coachApp.setGear(storeCraft.gear);
+          return;
+        }
+      }
+      if (idx < 0 || idx > 2) return;
+      if (eq.kind === "item" && ITEM[eq.id].emblem && gear[unitId].some((e, i) => e && i !== idx && e.kind === "item" && e.id === eq.id)) return;
+      if (eq.id === "tg" && gear[unitId].some(Boolean)) return;
+      if (holdsTg({ gear: gear }, unitId)) return;
+      gear[unitId][idx] = eq;
+      coachApp.setGear(gear);
+    }
+
+    equipRecommended(unitId: string, itemId: string): void {
+      if (!unitId || !ITEM[itemId]) return;
+      const gear = sanitizeGear(coachApp.st.gear);
+      if (!gear[unitId]) return;
+      const already = gear[unitId].some((e) => e && e.kind === "item" && e.id === itemId);
+      if (already) return;
+      if (coachApp.firstEmptySlot(gear, unitId) < 0) return;
+      coachApp.applyEquip(`item:${  itemId}`, {
+        getAttribute: (attr: string): string | null => {
+          if (attr === "data-drop") return "unit";
+          if (attr === "data-unit") return unitId;
+          return null;
+        }
+      });
+    }
+
+    removeBenchDrag(raw: string): void {
+      const parts = String(raw || "").split(":");
+      if (parts[0] === "bench-comp") {
+        coachApp.addComp(parts[1], -1);
+        return;
+      }
+      if (parts[0] === "bench-loot") {
+        const i = Number(parts[1]);
+        coachApp.setSt((p) => {
+          const loot = sanitizeLoot(p.loot);
+          if (i < 0 || i >= loot.length) return p;
+          loot.splice(i, 1);
+          return coachApp.fitIfCapChanged(p, Object.assign({}, p, { loot: loot }));
+        });
+      }
+    }
+
+    resetAll(): void {
+      const keepSet = coachApp.st.set;
+      const keepStrat = coachApp.st.strategy;
+      coachApp.craftUndo = null;
+      coachApp.pick = null;
+      coachApp.slotPick = null;
+      coachApp.refTab = null;
+      coachApp.recipe = null;
+      coachApp.moving = false;
+      const next = defaultState();
+      const resolved = resolveSetAndStrategy(keepSet || next.set, keepStrat || next.strategy);
+      next.set = resolved.set;
+      next.strategy = resolved.strategy;
+      applyActiveFromState(next);
+      coachApp.setSt(next);
+    }
+
+    clampStat(n: number, min: number, max?: number | null): string {
+      if (n < min) n = min;
+      if (max != null && n > max) n = max;
+      return String(n);
+    }
+
+    render(): void {
+      const active = document.activeElement;
+      const keepId = active && active.id ? active.id : null;
+      const field = active as HTMLInputElement | null;
+      const selStart = keepId && field && typeof field.selectionStart === "number" ? field.selectionStart : null;
+      const selEnd = keepId && field && typeof field.selectionEnd === "number" ? field.selectionEnd : null;
+
+      const placed = coachApp.st.placed || [];
+      const focus = decide(coachApp.st);
+      const built = suggestBuilds(coachApp.st, focus.eclipse);
+      const spots = placementNotes(placed, coachApp.st);
+      const mistakes = itemNotes(coachApp.st);
+      const actions = suggestedActions(coachApp.st, focus, spots, mistakes, built);
+
+      coachApp.root.innerHTML = coachView.page(placed, focus, spots, actions);
+
+      coachApp.bindHex();
+      coachApp.bindCraftGrid();
+      if (keepId) {
+        const el = document.getElementById(keepId);
+        if (el) {
+          el.focus();
+          const input = el as HTMLInputElement;
+          if (selStart != null && input.setSelectionRange) {
+            try { input.setSelectionRange(selStart, selEnd); } catch (e) { /* ignore */ }
+          }
+        }
+      }
+    }
+
+    hexAt(clientX: number, clientY: number): PosCoord | null {
+      const svg = coachApp.svgEl;
+      if (!svg) return null;
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return null;
+      const pt = svg.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      const loc = pt.matrixTransform(ctm.inverse());
+      const g = coachView.hexGeom();
+      let best: PosCoord | null = null, bestD = g.R * g.R;
+      for (let r = 0; r < g.rows; r++) {
+        for (let c = 0; c < g.cols; c++) {
+          const xy = g.ctr(r, c);
+          const d = (loc.x - xy[0]) * (loc.x - xy[0]) + (loc.y - xy[1]) * (loc.y - xy[1]);
+          if (d < bestD) { bestD = d; best = [r, c]; }
+        }
+      }
+      return best;
+    }
+
+    paintDrag(): void {
+      if (!coachApp.svgEl) return;
+      const selKey = coachApp.pick ? coachApp.pick.join(",") : "";
+      const moveKey = coachApp.moving && coachApp.pick ? coachApp.pick.join(",") : "";
+      const overKey = coachApp.dragOver ? coachApp.dragOver.join(",") : "";
+      const dragKey = coachApp.dragging ? coachApp.dragging.join(",") : "";
+      coachApp.svgEl.querySelectorAll("g[data-hex]").forEach((g) => {
+        const key = g.getAttribute("data-hex");
+        const isOver = overKey === key;
+        const isDrag = dragKey === key;
+        const isSel = selKey === key || moveKey === key;
+        (g as SVGElement).style.opacity = isDrag ? "0.55" : "1";
+        const base = g.querySelector("polygon");
+        if (base) base.setAttribute("fill", isSel || isOver ? "var(--fill-accent-subtle)" : "var(--bg-subtle)");
+      });
+    }
+
+    chooseHex(r: number, c: number): void {
+      if (coachApp.moving && coachApp.pick) {
+        if (coachApp.pick[0] === r && coachApp.pick[1] === c) { coachApp.moving = false; coachApp.render(); return; }
+        coachApp.applyMove(coachApp.pick, [r, c]);
+        return;
+      }
+      coachApp.moving = false;
+      coachApp.slotPick = null;
+      coachApp.pick = (coachApp.pick && coachApp.pick[0] === r && coachApp.pick[1] === c) ? null : [r, c];
+      coachApp.render();
+    }
+
+    bindHex(): void {
+      coachApp.svgEl = document.getElementById("hex-board") as unknown as SVGSVGElement | null;
+      if (!coachApp.svgEl) return;
+      coachApp.svgEl.addEventListener("pointermove",  (e: PointerEvent) => {
+        const d = coachApp.dragRef;
+        if (!d) return;
+        if (!d.active) {
+          if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
+          d.active = true;
+          coachApp.dragging = d.from;
+          coachApp.paintDrag();
+          return;
+        }
+        const hit = coachApp.hexAt(e.clientX, e.clientY);
+        const same = coachApp.dragOver && hit && coachApp.dragOver[0] === hit[0] && coachApp.dragOver[1] === hit[1];
+        if (!same) { coachApp.dragOver = hit; coachApp.paintDrag(); }
+      });
+      coachApp.svgEl.addEventListener("pointerup", (e) => {
+        const d = coachApp.dragRef;
+        coachApp.dragRef = null;
+        if (!d) { coachApp.dragging = null; coachApp.dragOver = null; return; }
+        if (!d.active) {
+          coachApp.dragging = null;
+          coachApp.dragOver = null;
+          coachApp.skipClick = true;
+          setTimeout(() => { coachApp.skipClick = false; }, 0);
+          coachApp.chooseHex(d.from[0], d.from[1]);
+          return;
+        }
+        coachApp.skipClick = true;
+        const hit = coachApp.hexAt(e.clientX, e.clientY);
+        if (hit && (hit[0] !== d.from[0] || hit[1] !== d.from[1])) coachApp.applyMove(d.from, hit);
+        else { coachApp.dragging = null; coachApp.dragOver = null; coachApp.render(); }
+        setTimeout(() => { coachApp.skipClick = false; }, 0);
+      });
+      coachApp.svgEl.addEventListener("pointercancel",  () => {
+        coachApp.dragRef = null;
+        coachApp.dragging = null;
+        coachApp.dragOver = null;
+        coachApp.render();
+      });
+      coachApp.svgEl.addEventListener("click", (e) => {
+        const g = (e.target as Element).closest("[data-hex]");
+        if (!g || !coachApp.svgEl.contains(g)) return;
+        if (coachApp.skipClick) { coachApp.skipClick = false; return; }
+        coachApp.chooseHex(Number(g.getAttribute("data-r")), Number(g.getAttribute("data-c")));
+      });
+      coachApp.svgEl.querySelectorAll("g[data-hex]").forEach((g) => {
+        g.addEventListener("pointerdown",  (e: PointerEvent) => {
+          if (e.button != null && e.button !== 0) return;
+          const r = Number(g.getAttribute("data-r"));
+          const c = Number(g.getAttribute("data-c"));
+          const occ = (coachApp.st.placed || []).find((p) => p.pos[0] === r && p.pos[1] === c);
+          if (!occ) return;
+          coachApp.dragRef = { from: [r, c], x: e.clientX, y: e.clientY, active: false };
+          try { coachApp.svgEl.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        });
+      });
+    }
+
+    bindCraftGrid(): void {
+      const grid = document.getElementById("craft-grid");
+      if (!grid) return;
+      grid.addEventListener("mouseover", (e) => {
+        const cell = (e.target as Element).closest("[data-row][data-col]");
+        if (!cell || !grid.contains(cell)) return;
+        const row = cell.getAttribute("data-row");
+        const col = cell.getAttribute("data-col");
+        grid.querySelectorAll(".lit").forEach((el) => { el.classList.remove("lit"); });
+        grid.querySelectorAll(`[data-row="${  row  }"]`).forEach((el) => { el.classList.add("lit"); });
+        grid.querySelectorAll(`[data-col="${  col  }"]`).forEach((el) => { el.classList.add("lit"); });
+      });
+      grid.addEventListener("mouseleave",  () => {
+        grid.querySelectorAll(".lit").forEach((el) => { el.classList.remove("lit"); });
+      });
+    }
+
+    benchDrag: string | null = null;
+
+    dragPayload = "";
+
+    clearDropOn(): void {
+      coachApp.root.querySelectorAll(".drop-on").forEach((n) => { n.classList.remove("drop-on"); });
+    }
+
+    markDropOn(zone: Element | null | undefined): void {
+      coachApp.clearDropOn();
+      if (!zone) return;
+      zone.classList.add("drop-on");
+      if (zone.getAttribute("data-drop") === "bench") {
+        const bar = zone.querySelector(".bench-bar");
+        if (bar) bar.classList.add("drop-on");
+      }
+    }
+  boot(): void {
+
+      coachApp.root.addEventListener("click", (e) => {
+        const stop = (e.target as Element).closest("[data-stop]");
+        const t = (e.target as Element).closest("[data-act]");
+        if (t && t.getAttribute("data-act") === "recipe") {
+          e.stopPropagation();
+          const key = t.getAttribute("data-key");
+          coachApp.recipe = coachApp.recipe === key ? null : key;
+          coachApp.render();
+          return;
+        }
+        if (t && t.getAttribute("data-act") === "clear-recipe") {
+          coachApp.recipe = null;
+          coachApp.render();
+          return;
+        }
+        if (stop) return;
+        if (!t) return;
+        const act = t.getAttribute("data-act");
+        const id = t.getAttribute("data-id");
+        const v = t.getAttribute("data-v");
+        const n = Number(t.getAttribute("data-n"));
+        const d = Number(t.getAttribute("data-d"));
+        if (act === "fold") {
+          coachApp.folded[id] = !coachApp.folded[id];
+          coachApp.render();
+          return;
+        }
+        else if (act === "level") coachApp.setSt((p) => {
+          const prev = num(p.level, 3);
+          const next = num(v, prev);
+          const xp = next > prev ? 0 : clampXp(next, p.xp);
+          return coachApp.fitBoard(Object.assign({}, p, { level: v, xp: String(xp) }));
+        });
+        else if (act === "stage-s") coachApp.setSt((p) => {
+          const r = parseInt(p.stage.split("-")[1] || "1", 10);
+          return Object.assign({}, p, { stage: `${v  }-${  Number.isFinite(r) && r >= 1 && r <= 7 ? r : 1}` });
+        });
+        else if (act === "stage-r") coachApp.setSt((p) => {
+          const s = parseInt(p.stage.split("-")[0] || "2", 10);
+          const stage = Number.isFinite(s) ? s : 2;
+          let r = num(v, 1);
+          // Rounds 4 and 7 are carousel / special — bump past them on select.
+          if (r === 4) r = 5;
+          else if (r === 7) {
+            if (stage >= 6) return Object.assign({}, p, { stage: "6-6" });
+            return Object.assign({}, p, { stage: `${stage + 1  }-1` });
+          }
+          return Object.assign({}, p, { stage: `${stage  }-${  r}` });
+        });
+        else if (act === "level-inc") coachApp.setSt((p) => {
+          let i = LEVELS.indexOf(String(p.level));
+          if (i < 0) i = 0;
+          if (i >= LEVELS.length - 1) return p;
+          return coachApp.fitBoard(Object.assign({}, p, { level: LEVELS[i + 1], xp: "0" }));
+        });
+        else if (act === "stage-inc") coachApp.setSt((p) => {
+          // Skip carousel (4) and special (7) rounds when advancing.
+          const order: string[] = [];
+          for (let s = 2; s <= 6; s++) for (let r = 1; r <= 7; r++) {
+            if (r === 4 || r === 7) continue;
+            order.push(`${s  }-${  r}`);
+          }
+          let i = order.indexOf(p.stage);
+          if (i < 0) {
+            // Landed on skipped 4/7 (or unknown) — map to next playable stage.
+            const parts = p.stage.split("-").map((x) => parseInt(x, 10));
+            const s = Number.isFinite(parts[0]) ? parts[0] : 2;
+            const r = Number.isFinite(parts[1]) ? parts[1] : 1;
+            let bump = p.stage;
+            if (r === 4) bump = `${s  }-5`;
+            else if (r === 7) bump = s >= 6 ? "6-6" : `${s + 1  }-1`;
+            i = order.indexOf(bump);
+            if (i < 0) i = 0;
+            return Object.assign({}, p, { stage: order[i] });
+          }
+          if (i >= order.length - 1) return p;
+          return Object.assign({}, p, { stage: order[i + 1] });
+        });
+        else if (act === "players-dec") coachApp.setSt((p) => {
+          let i = PLAYERS.indexOf(String(p.players));
+          if (i < 0) i = PLAYERS.length - 1;
+          return Object.assign({}, p, { players: PLAYERS[Math.max(0, i - 1)] });
+        });
+        else if (act === "players") coachApp.setSt((p) => Object.assign({}, p, { players: v }));
+        else if (act === "stat-delta" || act === "stat-set") {
+          const key = t.getAttribute("data-key") as StatKey;
+          const min = Number(t.getAttribute("data-min"));
+          const max = t.hasAttribute("data-max") ? Number(t.getAttribute("data-max")) : undefined;
+          const setTo = act === "stat-set" ? Number(t.getAttribute("data-v")) : null;
+          coachApp.setSt((p) => {
+            const next = Object.assign({}, p);
+            const hi = key === "xp" ? Math.max(0, xpCap(num(p.level, 3)) - 1) : max;
+            next[key] = coachApp.clampStat(setTo != null && Number.isFinite(setTo) ? setTo : num(p[key], 0) + d, min, hi);
+            return next;
+          });
+        }
+        else if (act === "toggle-unit") coachApp.toggleUnit(id);
+        else if (act === "cycle-star") {
+          const curCycle = coachApp.st.stars[id] || 0;
+          coachApp.setStar(id, curCycle >= 3 ? 0 : curCycle + 1);
+        }
+        else if (act === "star") {
+          const cur = coachApp.st.stars[id] || 0;
+          coachApp.setStar(id, cur === n ? 0 : n);
+        }
+        else if (act === "equip-rec") coachApp.equipRecommended(t.getAttribute("data-unit"), t.getAttribute("data-item"));
+        else if (act === "to-bench") {
+          if (coachApp.skipClick) { coachApp.skipClick = false; return; }
+          const kind = t.getAttribute("data-drag");
+          if (kind !== "comp" && kind !== "item") return;
+          coachApp.applyEquip(`${kind  }:${  id}`, {
+            getAttribute: (attr: string): string | null => (
+              attr === "data-drop" ? "bench" : null
+            )
+          });
+        }
+        else if (act === "add-comp") coachApp.addComp(id, d);
+        else if (act === "craft") {
+          const focus = decide(coachApp.st);
+          const built = suggestBuilds(coachApp.st, focus.eclipse);
+          const b = built.builds[Number(t.getAttribute("data-i"))];
+          if (b) coachApp.craftItem(b.item, b.unit, b.off || null);
+        }
+        else if (act === "place-comp") {
+          coachApp.placeCompOnUnit(id, t.getAttribute("data-unit"), t.getAttribute("data-from") || null);
+        }
+        else if (act === "place-loot") {
+          coachApp.placeLootOnUnit(t.getAttribute("data-i"), t.getAttribute("data-unit"));
+        }
+        else if (act === "apply-move") {
+          const move = coachApp.pendingActionApply[Number(t.getAttribute("data-i"))];
+          if (move) coachApp.applyMoveAction(move);
+        }
+        else if (act === "toggle-randomize") {
+          const box = (t.tagName === "INPUT" ? t : t.querySelector("input[type='checkbox']")) as HTMLInputElement | null;
+          const on = box ? !!box.checked : !coachApp.st.randomize;
+          coachApp.setSt((p) => Object.assign({}, p, { randomize: on }));
+          return;
+        }
+        else if (act === "toggle-interest") {
+          const interestBox = (t.tagName === "INPUT" ? t : t.querySelector("input[type='checkbox']")) as HTMLInputElement | null;
+          const interestOn = interestBox ? !!interestBox.checked : !coachApp.st.interestDisabled;
+          coachApp.setSt((p) => Object.assign({}, p, { interestDisabled: interestOn }));
+          return;
+        }
+        else if (act === "undo") coachApp.undoCraft();
+        else if (act === "reset") coachApp.resetAll();
+        else if (act === "suggest") coachApp.suggestLayout();
+        else if (act === "put-hex") coachApp.putOnHex(id, n);
+        else if (act === "cancel-move") { coachApp.moving = false; coachApp.render(); }
+        else if (act === "start-move") { coachApp.moving = true; coachApp.render(); }
+        else if (act === "remove-hex") coachApp.removeOnHex();
+        else if (act === "rail") {
+          coachApp.refTab = coachApp.refTab === id ? null : id;
+          coachApp.recipe = null;
+          coachApp.render();
+        }
+        else if (act === "close-modal") {
+          coachApp.refTab = null;
+          coachApp.recipe = null;
+          coachApp.render();
+        }
+      });
+
+      coachApp.root.addEventListener("change", (e) => {
+        const t = e.target as HTMLSelectElement | null;
+        if (!t) return;
+        const act = t.getAttribute("data-act");
+        if (act === "set") {
+          setActiveSet(t.value);
+          const setId = activeSet() ? activeSet().id : t.value;
+          const stratId = activeStrategy() ? activeStrategy().id : "";
+          coachApp.setSt((p) => {
+            const next = Object.assign({}, p, { set: setId, strategy: stratId });
+            next.placed = suggestPositions(next.placed || [], next);
+            return next;
+          });
+          return;
+        }
+        if (act !== "strategy") return;
+        if (!coachApp.st.set) return;
+        setActiveStrategy(t.value);
+        const id = activeStrategy() ? activeStrategy().id : t.value;
+        coachApp.setSt((p) => Object.assign({}, p, { strategy: id }));
+      });
+
+      coachApp.root.addEventListener("input", (e) => {
+        const t = e.target as HTMLInputElement | null;
+        if (!t || t.getAttribute("data-act") !== "stat-input") return;
+        const key = t.getAttribute("data-key") as StatKey;
+        const min = Number(t.getAttribute("data-min"));
+        const max = t.hasAttribute("data-max") ? Number(t.getAttribute("data-max")) : undefined;
+        const raw = t.value;
+        if (raw === "") {
+          coachApp.setSt((p) => { const n2 = Object.assign({}, p); n2[key] = ""; return n2; });
+          return;
+        }
+        if (!/^\d+$/.test(raw)) { coachApp.render(); return; }
+        const parsed = parseInt(raw, 10);
+        if (!Number.isFinite(parsed)) return;
+        coachApp.setSt((p) => {
+          const n2 = Object.assign({}, p);
+          const hi = key === "xp" ? Math.max(0, xpCap(num(p.level, 3)) - 1) : max;
+          n2[key] = coachApp.clampStat(parsed, min, hi);
+          return n2;
+        });
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && coachApp.refTab) {
+          coachApp.refTab = null;
+          coachApp.recipe = null;
+          coachApp.render();
+        }
+      });
+
+      coachApp.root.addEventListener("dragstart", (e) => {
+        const el = (e.target as Element).closest("[data-drag]");
+        if (!el || !coachApp.root.contains(el) || !e.dataTransfer) return;
+        const kind = el.getAttribute("data-drag");
+        coachApp.slotDrop = false;
+        coachApp.slotDrag = kind === "slot" ? { unit: el.getAttribute("data-unit"), n: Number(el.getAttribute("data-n")) } : null;
+        coachApp.benchDrag = (kind === "bench-comp" || kind === "bench-loot") ? kind : null;
+        coachApp.dragPayload = kind === "slot"
+          ? `slot:${  el.getAttribute("data-unit")  }:${  el.getAttribute("data-n")}`
+          : kind === "bench-loot"
+            ? `bench-loot:${  el.getAttribute("data-i")}`
+            : `${kind  }:${  el.getAttribute("data-id")}`;
+        try {
+          e.dataTransfer.setData("text/plain", coachApp.dragPayload);
+          e.dataTransfer.setData("text", coachApp.dragPayload);
+        } catch (err) { /* IE */ }
+        e.dataTransfer.effectAllowed = (kind === "slot" || coachApp.benchDrag) ? "move" : "copy";
+      });
+
+      coachApp.root.addEventListener("dragover", (e) => {
+        const zone = (e.target as Element).closest("[data-drop]");
+        if (!zone || !coachApp.root.contains(zone)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        // dropEffect must match effectAllowed or the browser rejects the drop.
+        if (e.dataTransfer) {
+          const allow = String(e.dataTransfer.effectAllowed || "");
+          e.dataTransfer.dropEffect = (allow === "move" || allow.indexOf("move") === 0) && (coachApp.slotDrag || coachApp.benchDrag) ? "move" : "copy";
+        }
+        coachApp.markDropOn(zone);
+      });
+
+      coachApp.root.addEventListener("drop", (e) => {
+        const zone = (e.target as Element).closest("[data-drop]");
+        if (!zone || !coachApp.root.contains(zone)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        coachApp.slotDrop = true;
+        coachApp.clearDropOn();
+        let raw = "";
+        try { raw = (e.dataTransfer && (e.dataTransfer.getData("text/plain") || e.dataTransfer.getData("text"))) || ""; } catch (err) { raw = ""; }
+        coachApp.applyEquip(raw || coachApp.dragPayload, zone);
+      });
+
+      coachApp.root.addEventListener("dragend", (e) => {
+        coachApp.clearDropOn();
+        const info = coachApp.slotDrag;
+        const bKind = coachApp.benchDrag;
+        const dropped = coachApp.slotDrop;
+        const payload = coachApp.dragPayload;
+        coachApp.slotDrag = null;
+        coachApp.benchDrag = null;
+        coachApp.slotDrop = false;
+        coachApp.dragPayload = "";
+        // Suppress the click that browsers fire after a completed drag on store chips.
+        if (payload.indexOf("comp:") === 0 || payload.indexOf("item:") === 0) {
+          coachApp.skipClick = true;
+          setTimeout(() => { coachApp.skipClick = false; }, 0);
+        }
+        if (bKind && !dropped) {
+          const underB = document.elementFromPoint(e.clientX, e.clientY);
+          const zoneB = underB && underB.closest ? underB.closest("[data-drop]") : null;
+          if (zoneB && coachApp.root.contains(zoneB)) {
+            coachApp.applyEquip(payload, zoneB);
+            return;
+          }
+          coachApp.removeBenchDrag(payload);
+          return;
+        }
+        if (!info || dropped) return;
+        const under = document.elementFromPoint(e.clientX, e.clientY);
+        const zone = under && under.closest ? under.closest("[data-drop]") : null;
+        if (zone && coachApp.root.contains(zone)) {
+          coachApp.applyEquip(`slot:${  info.unit  }:${  info.n}`, zone);
+          return;
+        }
+        const gear = sanitizeGear(coachApp.st.gear);
+        if (!gear[info.unit]) return;
+        gear[info.unit][info.n] = null;
+        coachApp.setGear(gear);
+      });
+
+      coachApp.loadState();
+
+      coachApp.render();
+  }
+}
+const coachApp = new CoachApp();
+coachApp.boot();

@@ -1,0 +1,94 @@
+/*
+ * Cross-file globals. Top-level functions are thin facades over `coach`
+ * (`coach.state`, `coach.board`, `coach.gear`, `coach.craft`, `coach.sets`).
+ * Value globals (COMPS, ITEMS, UNIT, …) alias fields on `gameData`.
+ * GAME_DATA_COMPS / GAME_DATA_ITEMS come from out/data/*.js (compiled from data/*.yaml).
+ */
+declare var GAME_DATA_COMPS: CompDef[];
+declare var GAME_DATA_ITEMS: ItemDef[];
+
+declare function emptyStars(): StarMap;
+declare function emptyComps(): CompBag;
+declare function emptyGear(): GearTable;
+declare function defaultState(): CoachState;
+declare function sanitizeLoot(raw: unknown): Equip[];
+declare function xpCap(level: number): number;
+declare function clampXp(level: string | number | null | undefined, xp: string | number | null | undefined): number;
+declare function xpToReach(level: string | number | null | undefined, xp: string | number | null | undefined, target: string | number | null | undefined): number;
+declare function goldToBuyXp(xpAmount: number): number;
+declare function isEquip(x: unknown): x is Equip;
+declare function heldOf(p: { items?: unknown }): Equip[];
+declare function gearSlots(st: HasGear | null | undefined, id: string): (Equip | null)[];
+declare function worn(st: HasGear | null | undefined, id: string): Equip[];
+declare function sanitizeGear(raw: unknown, placedRaw?: unknown): GearTable;
+declare function sanitizePlaced(raw: unknown): PlacedUnit[];
+declare function starsFromPlaced(placed: PlacedUnit[]): StarMap;
+declare function syncBoard(st: CoachState, placed: PlacedUnit[]): CoachState;
+declare function eclOf(st: CoachState): EclipsePlan;
+declare function hexNeighbors(r: number, c: number): PosCoord[];
+declare function areAdj(a: PosCoord, b: PosCoord): boolean;
+declare function firstEmpty(placed: PlacedUnit[], prefer: PosCoord | null | undefined): PosCoord | null;
+declare function placeUnit(placed: PlacedUnit[], id: string, pos: PosCoord, stars: number): PlacedUnit[];
+declare function moveOrSwap(placed: PlacedUnit[], from: PosCoord, to: PosCoord): PlacedUnit[];
+declare function removeUnit(placed: PlacedUnit[], id: string): PlacedUnit[];
+declare function colsCentered(n: number): number[];
+declare function anchorMid(ids: string[], anchor: string): string[];
+declare function sortByStars(ids: string[], byId: Record<string, PlacedUnit | undefined>, preferred: string[]): string[];
+declare function colsCenterFirst(n: number): number[];
+declare function ownedPlacedPool(st: CoachState, placed: PlacedUnit[]): PlacedUnit[];
+declare function autoPlace(placed: PlacedUnit[], id: string, stars: number, st: CoachState | null | undefined): PlacedUnit[];
+declare function migratePlaced(stars: StarMap, eclipse: EclipsePlan, st: Partial<CoachState> | null | undefined): PlacedUnit[];
+declare function tacticianCount(st: CoachState): number;
+declare function boardCap(st: CoachState | number): number;
+declare function compFull(id: string | null | undefined): string;
+declare function craftLine(item: ItemDef, unitName: string, swapPrefix: string | null | undefined): string;
+declare function holdRecipeLine(aId: string, bId: string, itemId: string): string;
+declare function needPairLine(heldIds: string[], pickIds: string[]): string;
+declare function holdsTg(st: HasGear | null | undefined, id: string): boolean;
+declare function freeSlots(st: HasGear | null | undefined, id: string): number;
+declare function unitBg(u: UnitDef): string;
+declare function num(s: string | number | null | undefined, fallback: number): number;
+declare function stageGe(a: string, b: string): boolean;
+declare function ownedIds(stars: StarMap): string[];
+declare function nextInterest(gold: number): number | null;
+declare function missing3(stars: StarMap, ids: string[]): string | null;
+declare function canMake(pool: CompBag, a: string | null | undefined, b: string | null | undefined): boolean;
+declare function take(pool: CompBag, a: string, b: string): void;
+declare function craftResult(st: CoachState, item: ItemDef | null | undefined, unitId: string | null | undefined, offId: string | null | undefined): CraftResult | null;
+declare function lex(text: string): LexToken[];
+declare function placeCompResult(st: CoachState, compId: string | null | undefined, unitId: string | null | undefined): PlaceCompResult | null;
+declare function pairItem(a: string | null | undefined, b: string | null | undefined): ItemDef | undefined;
+declare function pickWornCraftPair(st: CoachState, unitId: string | null | undefined, incomingId: string | null | undefined, excludeSlot: number | null | undefined): WornCraftPick | null;
+declare function craftWornIncomingResult(st: CoachState, unitId: string | null | undefined, incomingId: string | null | undefined, excludeSlot: number | null | undefined): WornCraftResult | null;
+declare function allKnownUnits(): UnitDef[];
+declare function activeUnits(): UnitDef[];
+declare function activeTraits(): SetTraitDef[];
+declare function activeTraitColors(): Record<string, string>;
+declare function traitUnitIds(name: string): string[];
+declare function activeStoreOrders(): SetStoreOrders;
+declare function registerSet(def: Omit<SetDef, "strategies" | "units" | "traits" | "store"> & {
+  strategies?: StrategyDef[];
+  units?: UnitDef[];
+  traits?: SetTraitDef[];
+  store?: SetStoreOrders;
+}): void;
+declare function registerStrategy(setId: string, def: StrategyDef): void;
+declare function setActiveSet(id: string): SetDef | null;
+declare function setActiveStrategy(id: string): StrategyDef | null;
+declare function activeSet(): SetDef | null;
+declare function activeStrategy(): StrategyDef | null;
+declare function latestSet(): SetDef | null;
+declare function strategiesForSet(setId: string): StrategyDef[];
+declare function allSets(): SetDef[];
+declare function resolveSetAndStrategy(setId: string, strategyId: string): { set: string; strategy: string };
+declare function applyActiveFromState(st: Pick<CoachState, "set" | "strategy">): void;
+declare function suggestPositions(placed: PlacedUnit[], st: CoachState | null | undefined): PlacedUnit[];
+declare function placementNotes(placed: PlacedUnit[], st: CoachState | number): PlacementNotes;
+declare function itemNotes(st: CoachState): CoachNote[];
+declare function decide(st: CoachState): DecideResult;
+declare function suggestBuilds(st: CoachState, eclipse: EclipsePlan): SuggestBuildsResult;
+declare function suggestedActions(st: CoachState, focus: DecideResult, spots: PlacementNotes, mistakes: CoachNote[], built: SuggestBuildsResult): SuggestedAction[];
+declare function eclipsePlan(owned: string[], spat: number, tear: number, stage: string, emblemWorn: boolean): EclipsePlan;
+declare function hasLunarEmblem(st: CoachState): boolean;
+declare function relocateDest(st: CoachState, it: ItemDef | null | undefined, fromId: string | null, eclipse: EclipsePlan, claimed: ClaimMap): string | null;
+declare function itemDest(it: ItemDef | null | undefined, fromId: string | null, st: CoachState, eclipse: EclipsePlan, claimed: ClaimMap): string | null;

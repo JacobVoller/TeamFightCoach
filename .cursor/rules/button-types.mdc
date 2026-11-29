@@ -1,0 +1,71 @@
+---
+description: Inventory of existing UI button types; reuse only — no new variants without approval
+globs: src/**/*.{ts,css,html}
+alwaysApply: false
+---
+
+# Button types — reuse only
+
+**Only reuse existing button types below. Do not create new button classes, CSS variants, or visual styles without explicit user approval.** Prefer matching GOLD/HP control patterns for any new stepper chips.
+
+Styles live in `src/styles.css`. Markup is built in `src/ui/view.ts`.
+
+## Primary actions
+
+| Class | Role | When to use |
+|---|---|---|
+| `.btn` | Standard text action (32px, 13px/700) | UNDO, Move, Remove, Cancel |
+| `.btn.btn-accent` | Emphasized primary action (gold fill) | Toolbar RESET, board UPDATE |
+
+## Stat steppers (GOLD / HP / XP / Reforger)
+
+| Class | Role | When to use |
+|---|---|---|
+| `.icon-btn` | Square ±1 chip (28px, 16px/800) | Single-character `−` / `+` only |
+| `.icon-btn.step-5` | Compact multi-char step (11px/800) | `−5` / `+5`, XP `+2` / `+4`, and any non-±1 numeric step that is not ±10 |
+| `.icon-btn.step-10` | Wider multi-char step (11px) | `−10` / `+10`; also paired with `.accent` for multi-char RESET |
+| `.icon-btn.accent` | Gold-fill accent chip (11px/400) | Stat RESET label; combine with `.step-10` when label length > 1 |
+| `.icon-btn.step-5.accent` | Wide accent label on step-5 sizing | Reforger DECREMENT / INCREMENT |
+| `.icon-btn.nudge` | Block-stacked nudge (legacy) | Prefer `.nudge-wide` for new controls |
+| `.nudge-wide` | Gold INCREMENT/DECREMENT beside segment rows | LEVEL / STAGE / PLAYERS nudges |
+
+Stat value fields use `.stat-input` (not a button). Keep GOLD, HP, and XP steppers on these shared classes so typography matches.
+
+## Segment toggles
+
+| Class | Role | When to use |
+|---|---|---|
+| `.seg` | Segment choice in a row | Level, stage number, players |
+| `.seg.on` | Selected segment | Active value |
+| `.seg.seg-circle.seg-secondary` | Circle secondary round | Stage round 4 |
+| `.seg.seg-diamond.seg-secondary` | Diamond secondary round | Stage round 7 |
+
+## Board / unit / store
+
+| Class | Role | When to use |
+|---|---|---|
+| `.ghost` | Borderless icon hit target | Unit portrait cycle / place |
+| `.star` / `.star.on` / `.star.sm` | Star-level toggles | Unit stars; `.sm` on hex picker |
+| `.item-chip` | Draggable completed item | Store item strip |
+| `.comp-tile` | Draggable component | Store component strip |
+| `.rec-item` / `.rec-item.worn` | Recommended item shortcut | Unit chip best-in-slot |
+| `.rank-item` / `.rank-item.open` | Recipe matrix item | Craft/recipe grid open state |
+
+## Actions / panels / chrome
+
+| Class | Role | When to use |
+|---|---|---|
+| `.craft-btn` | Full-width actionable advice row | ACTIONS craft / place / move lines |
+| `button.fold-head` (+ `.callout-lead`) | Collapsible section header | Foldable callouts |
+| `.rail-btn` / `.rail-btn.on` | Left rail icon tab (or `<a class="rail-btn">`) | Reference panels / external STATS link |
+| `.modal-x` | Modal close control | Recipe/modal dismiss |
+
+## Example — XP chips must match GOLD/HP
+
+```html
+<!-- ✅ XP +2/+4 reuse step-5 like HP +5 -->
+<button type="button" class="icon-btn step-5">+2</button>
+
+<!-- ❌ Do not leave multi-char steps on bare icon-btn (16px/800) -->
+<button type="button" class="icon-btn">+2</button>
+```

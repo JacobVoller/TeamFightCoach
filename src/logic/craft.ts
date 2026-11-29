@@ -1,0 +1,217 @@
+/* Item craft, recipes, lex, worn-craft pairing. */
+class ItemCraft {
+
+  compFull(id: string | null | undefined): string {
+    const c = COMPS.find(x => x.id === id);
+    return c ? (c.full || c.name) : id as string;
+  }
+
+  craftLine(item: ItemDef, unitName: string, swapPrefix: string | null | undefined): string {
+    const make = item && item.role === "SPECIAL"
+      ? `COMBINE ${  compFull(item.a)  } and ${  compFull(item.b)  } to make ${  item.name  } (+1 board slot), place it on ${  unitName}`
+      : `COMBINE ${  compFull(item.a)  } and ${  compFull(item.b)  } to make ${  item.name  }, place it on ${  unitName}`;
+    return swapPrefix ? `${swapPrefix  }. ${  make}` : make;
+  }
+
+  /** HOLD coaching line for a two-component recipe. UI renders icons only (comp + comp → item). */
+  holdRecipeLine(aId: string, bId: string, itemId: string): string {
+    const item = ITEM[itemId];
+    const name = item ? item.name : itemId;
+    return `HOLD ${  compFull(aId)  } + ${  compFull(bId)  } \u2192 ${  name}`;
+  }
+
+  /** Need coaching line for leftover comps + preferred partners. UI renders icons only. */
+  needPairLine(heldIds: string[], pickIds: string[]): string {
+    const held = (heldIds || []).filter(Boolean);
+    const picks = (pickIds || []).filter(Boolean);
+    let line = `Need Complete: ${  held.map(compFull).join(" + ")}`;
+    if (picks.length) {
+      line += `; Pick: ${  picks.map(compFull).join(" \u2192 ")}`;
+    }
+    return line;
+  }
+
+  canMake(pool: CompBag, a: string | null | undefined, b: string | null | undefined): boolean {
+    if (a === b) return pool[a as string] >= 2;
+    return pool[a as string] >= 1 && pool[b as string] >= 1;
+  }
+
+  take(pool: CompBag, a: string, b: string): void {
+    pool[a] -= 1;
+    pool[b] -= 1;
+  }
+
+  craftResult(st: CoachState, item: ItemDef | null | undefined, unitId: string | null | undefined, offId: string | null | undefined): CraftResult | null {
+    if (!item || !unitId || !UNIT[unitId]) return null;
+    const gear = sanitizeGear(st.gear);
+    const slots = gear[unitId];
+    if (!slots || slots.some(e => e && e.kind === "item" && e.id === item.id)) return null;
+    if (slots.some(e => e && e.kind === "item" && e.id === "tg")) return null;
+    const need: CompBag = {};
+    need[item.a] = (need[item.a] || 0) + 1;
+    need[item.b] = (need[item.b] || 0) + 1;
+    const pullFrom = function(row: (Equip | null)[] | undefined): void {
+      if (!row) return;
+      for (let i = 0; i < 3; i++) {
+        const e = row[i];
+        if (!e || e.kind !== "comp" || !(need[e.id] > 0)) continue;
+        need[e.id] -= 1;
+        row[i] = null;
+      }
+    }
+    pullFrom(slots);
+    allKnownUnits().forEach(u => {
+      if (u.id === unitId) return;
+      pullFrom(gear[u.id]);
+    });
+    const comps = Object.assign({}, st.comps || {});
+    const ids = Object.keys(need);
+    for (let k = 0; k < ids.length; k++) {
+      if ((comps[ids[k]] || 0) < need[ids[k]]) return null;
+    }
+    ids.forEach(id => { comps[id] -= need[id]; });
+    // After consuming worn comps, TG still needs a fully empty unit.
+    if (item.id === "tg" && slots.some(Boolean)) return null;
+    let empty = slots.indexOf(null);
+    let lootAdd: Equip | null = null;
+    if (empty < 0) {
+      if (!offId || item.id === "tg") return null;
+      let oi = -1;
+      for (let i = 0; i < 3; i++) {
+        const slot = slots[i];
+        if (slot && slot.kind === "item" && slot.id === offId) { oi = i; break; }
+      }
+      if (oi < 0) return null;
+      const removed = slots[oi];
+      slots[oi] = null;
+      empty = oi;
+      const stNext = Object.assign({}, st, { gear: gear });
+      const toUnit = relocateDest(stNext, ITEM[offId], unitId, eclOf(st), {});
+      if (toUnit && freeSlots(stNext, toUnit) > 0) {
+        const destSlots = gear[toUnit];
+        const di = destSlots.indexOf(null);
+        if (di >= 0) destSlots[di] = removed;
+        else lootAdd = removed;
+      } else {
+        lootAdd = removed;
+      }
+    }
+    if (item.id === "tg") {
+      slots[0] = { kind: "item", id: item.id };
+      slots[1] = null;
+      slots[2] = null;
+    } else {
+      slots[empty] = { kind: "item", id: item.id };
+    }
+    return { comps: comps, gear: gear, lootAdd: lootAdd };
+  }
+
+  isWordChar(ch: string | undefined): boolean {
+    return !!ch && /[A-Za-z0-9']/.test(ch);
+  }
+
+  lex(text: string): LexToken[] {
+    const dict: Array<{ kind: "unit" | "item" | "comp"; id: string; label: string }> = [];
+    allKnownUnits().forEach(u => { dict.push({ kind: "unit", id: u.id, label: u.name }); });
+    ITEMS.forEach(it => {
+      dict.push({ kind: "item", id: it.id, label: it.name });
+      if (it.short !== it.name) dict.push({ kind: "item", id: it.id, label: it.short });
+    });
+    COMPS.forEach(c => {
+      dict.push({ kind: "comp", id: c.id, label: c.full || c.name });
+      if (c.full && c.full !== c.name) dict.push({ kind: "comp", id: c.id, label: c.name });
+    });
+    dict.sort((a, b) => b.label.length - a.label.length);
+    const out: LexToken[] = [];
+    let i = 0;
+    while (i < text.length) {
+      const rest = text.slice(i);
+      let found: { kind: "unit" | "item" | "comp"; id: string; label: string } | null = null;
+      for (let d = 0; d < dict.length; d++) {
+        if (rest.indexOf(dict[d].label) !== 0) continue;
+        const before = i === 0 ? "" : text[i - 1];
+        const after = text[i + dict[d].label.length];
+        if (isWordChar(before) || isWordChar(after)) continue;
+        found = dict[d];
+        break;
+      }
+      if (found) {
+        out.push({ kind: found.kind, id: found.id, label: found.label });
+        i += found.label.length;
+      } else {
+        const last = out[out.length - 1];
+        if (last && last.kind === "text") last.text += text[i];
+        else out.push({ kind: "text", text: text[i] });
+        i += 1;
+      }
+    }
+    return out;
+  }
+
+  placeCompResult(st: CoachState, compId: string | null | undefined, unitId: string | null | undefined): PlaceCompResult | null {
+    if (!compId || !unitId || !UNIT[unitId]) return null;
+    if (!((st.comps[compId] || 0) > 0)) return null;
+    const gear = sanitizeGear(st.gear);
+    const slots = gear[unitId];
+    if (!slots) return null;
+    const empty = slots.indexOf(null);
+    if (empty < 0) return null;
+    const comps = Object.assign({}, st.comps);
+    comps[compId] -= 1;
+    slots[empty] = { kind: "comp", id: compId };
+    return { comps: comps, gear: gear };
+  }
+
+  pairItem(a: string | null | undefined, b: string | null | undefined): ItemDef | undefined {
+    return ITEMS.find(it => {
+      return it.a && it.b && ((it.a === a && it.b === b) || (it.a === b && it.b === a));
+    });
+  }
+
+  /* Prefer a worn component that pairs into a ranked item for the unit;
+     otherwise the first matching gear slot. excludeSlot skips the drag source on same unit. */
+  pickWornCraftPair(st: CoachState, unitId: string | null | undefined, incomingId: string | null | undefined, excludeSlot: number | null | undefined): WornCraftPick | null {
+    if (!incomingId || !unitId || !UNIT[unitId]) return null;
+    const gear = st.gear || {};
+    const slots = gear[unitId];
+    if (!slots) return null;
+    const ranked = UNIT[unitId].ranked || [];
+    let best: WornCraftPick | null = null;
+    for (let i = 0; i < 3; i++) {
+      if (excludeSlot != null && i === excludeSlot) continue;
+      const e = slots[i];
+      if (!e || e.kind !== "comp") continue;
+      const item = pairItem(incomingId, e.id);
+      if (!item) continue;
+      if (slots.some(x => x && x.kind === "item" && x.id === item.id)) continue;
+      const rank = ranked.indexOf(item.id);
+      if (!best) {
+        best = { item: item, slotIndex: i, wornId: e.id, rank: rank };
+        continue;
+      }
+      if (rank >= 0 && (best.rank < 0 || rank < best.rank)) {
+        best = { item: item, slotIndex: i, wornId: e.id, rank: rank };
+      }
+    }
+    return best;
+  }
+
+  /* Combine incoming component with one worn component on unitId. Does not consume the
+     incoming from bench/store/slot — caller removes that source. */
+  craftWornIncomingResult(st: CoachState, unitId: string | null | undefined, incomingId: string | null | undefined, excludeSlot: number | null | undefined): WornCraftResult | null {
+    const pick = pickWornCraftPair(st, unitId, incomingId, excludeSlot);
+    if (!pick) return null;
+    const gear = sanitizeGear(st.gear);
+    const slots = gear[unitId];
+    if (!slots || holdsTg({ gear: gear }, unitId)) return null;
+    if (pick.item.id === "tg" && slots.some((e, i) => {
+      return e && i !== pick.slotIndex;
+    })) return null;
+    slots[pick.slotIndex] = { kind: "item", id: pick.item.id };
+    if (pick.item.id === "tg") {
+      slots[1] = null;
+      slots[2] = null;
+    }
+    return { gear: gear, item: pick.item, slotIndex: pick.slotIndex };
+  }
+}

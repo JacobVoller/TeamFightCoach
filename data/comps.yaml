@@ -1,0 +1,41 @@
+# Component catalog (source of truth). Build emits out/data/comps.js.
+- id: sword
+  name: Sword
+  full: B.F. Sword
+  sprite: 0
+- id: bow
+  name: Bow
+  full: Recurve Bow
+  sprite: 1
+- id: rod
+  name: Rod
+  full: Needlessly Large Rod
+  sprite: 2
+- id: tear
+  name: Tear
+  full: Tear of the Goddess
+  sprite: 3
+- id: vest
+  name: Vest
+  full: Chain Vest
+  sprite: 4
+- id: cloak
+  name: Cloak
+  full: Negatron Cloak
+  sprite: 5
+- id: belt
+  name: Belt
+  full: Giant's Belt
+  sprite: 6
+- id: gloves
+  name: Gloves
+  full: Sparring Gloves
+  sprite: 7
+- id: spatula
+  name: Spatula
+  full: Spatula
+  sprite: 8
+- id: pan
+  name: Pan
+  full: Frying Pan
+  sprite: 9

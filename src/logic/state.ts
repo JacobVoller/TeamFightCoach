@@ -1,0 +1,182 @@
+/* Coach state: stars/gear defaults, sanitize, XP/stage helpers. */
+
+class CoachStateStore {
+
+  emptyStars(): StarMap {
+    const o: StarMap = {};
+    allKnownUnits().forEach(u => { o[u.id] = 0; });
+    return o;
+  }
+
+  emptyComps(): CompBag {
+    const o: CompBag = {};
+    COMPS.forEach(c => { o[c.id] = 0; });
+    return o;
+  }
+
+  emptyGear(): GearTable {
+    const o: GearTable = {};
+    allKnownUnits().forEach(u => { o[u.id] = [null, null, null]; });
+    return o;
+  }
+
+  defaultState(): CoachState {
+    const resolved = resolveSetAndStrategy("", "");
+    return {
+      level: "3", xp: "0", gold: "10", hp: "100", stage: "2-1", players: "8", reforger: "0",
+      randomize: false, interestDisabled: false,
+      set: resolved.set, strategy: resolved.strategy,
+      stars: emptyStars(), comps: emptyComps(), gear: emptyGear(), loot: [], placed: []
+    };
+  }
+
+  sanitizeLoot(raw: unknown): Equip[] {
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(isEquip).map(e => ({ kind: e.kind, id: e.id })).slice(0, 40);
+  }
+
+  xpCap(level: number): number {
+    const need = XP_TO_NEXT[level];
+    return need == null ? 0 : need;
+  }
+
+  clampXp(level: string | number | null | undefined, xp: string | number | null | undefined): number {
+    const cap = xpCap(Math.min(10, Math.max(1, num(level, 3))));
+    if (cap <= 0) return 0;
+    return Math.max(0, Math.min(cap - 1, num(xp, 0)));
+  }
+
+  xpToReach(level: string | number | null | undefined, xp: string | number | null | undefined, target: string | number | null | undefined): number {
+    let cur = Math.min(10, Math.max(1, num(level, 3)));
+    let remXp = clampXp(cur, xp);
+    const goal = Math.min(10, Math.max(cur, num(target, cur)));
+    let total = 0;
+    while (cur < goal) {
+      const need = xpCap(cur);
+      if (need <= 0) break;
+      total += Math.max(0, need - remXp);
+      remXp = 0;
+      cur += 1;
+    }
+    return total;
+  }
+
+  goldToBuyXp(xpAmount: number): number {
+    if (!(xpAmount > 0)) return 0;
+    return Math.ceil(xpAmount / 4) * 4;
+  }
+
+  sanitizeGear(raw: unknown, placedRaw?: unknown): GearTable {
+    const o = emptyGear();
+    let used = false;
+    if (raw && typeof raw === "object") {
+      const table = raw as Record<string, unknown>;
+      allKnownUnits().forEach(u => {
+        const src = table[u.id];
+        if (!Array.isArray(src)) return;
+        let filled = false;
+        for (let i = 0; i < 3; i++) {
+          const e = src[i];
+          if (!isEquip(e)) continue;
+          o[u.id][i] = { kind: e.kind, id: e.id };
+          filled = true;
+        }
+        if (filled) used = true;
+      });
+    }
+    if (!used && Array.isArray(placedRaw)) {
+      placedRaw.forEach(row => {
+        if (!row || !UNIT[String(row.id || "")]) return;
+        heldOf(row).forEach((e, i) => { if (i < 3) o[row.id][i] = { kind: e.kind, id: e.id }; });
+      });
+    }
+    return o;
+  }
+
+  sanitizePlaced(raw: unknown): PlacedUnit[] {
+    if (!Array.isArray(raw)) return [];
+    const out: PlacedUnit[] = [];
+    const seen: Record<string, boolean> = {};
+    const taken: Record<string, boolean> = {};
+    raw.forEach(row => {
+      if (!row || typeof row !== "object") return;
+      const rec = row as { id?: unknown; pos?: unknown; stars?: unknown };
+      const id = String(rec.id || "");
+      if (!UNIT[id] || seen[id]) return;
+      const pos = rec.pos;
+      if (!Array.isArray(pos) || pos.length !== 2) return;
+      const r = Number(pos[0]);
+      const c = Number(pos[1]);
+      if (!Number.isInteger(r) || !Number.isInteger(c) || r < 0 || r >= BOARD_ROWS || c < 0 || c >= BOARD_COLS) return;
+      const key = `${r  },${  c}`;
+      if (taken[key]) return;
+      const stars = rec.stars === 2 || rec.stars === 3 ? rec.stars : 1;
+      seen[id] = true;
+      taken[key] = true;
+      out.push({ id: id, pos: [r, c], stars: stars });
+    });
+    return out;
+  }
+
+  starsFromPlaced(placed: PlacedUnit[]): StarMap {
+    const o = emptyStars();
+    placed.forEach(p => { o[p.id] = p.stars || 1; });
+    return o;
+  }
+
+  syncBoard(st: CoachState, placed: PlacedUnit[]): CoachState {
+    // Keep ownership for units not on the board (owned backlog beyond boardCap).
+    const stars = Object.assign(emptyStars(), st.stars || {});
+    placed.forEach(p => { stars[p.id] = p.stars || 1; });
+    return Object.assign({}, st, { placed: placed, stars: stars });
+  }
+
+  eclOf(st: CoachState): EclipsePlan {
+    return eclipsePlan(ownedIds(st.stars || emptyStars()), st.comps.spatula, st.comps.tear, st.stage, hasLunarEmblem(st));
+  }
+
+  traitTint(hex: string): string {
+    const m = /^#?([0-9a-fA-F]{6})$/.exec(String(hex || ""));
+    if (!m) return "rgba(140,144,150,0.28)";
+    const n = parseInt(m[1], 16);
+    const r = (n >> 16) & 255;
+    const g = (n >> 8) & 255;
+    const b = n & 255;
+    return `rgba(${  r  },${  g  },${  b  },0.28)`;
+  }
+
+  unitBg(u: UnitDef): string {
+    if (u.fallback) return "rgba(140,144,150,0.28)";
+    const colors = activeTraitColors();
+    for (let i = 0; i < (u.traits || []).length; i++) {
+      const hex = colors[u.traits[i]];
+      if (hex) return this.traitTint(hex);
+    }
+    return "rgba(140,144,150,0.28)";
+  }
+
+  num(s: string | number | null | undefined, fallback: number): number {
+    const n = parseInt(s as string, 10);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  stageGe(a: string, b: string): boolean {
+    const as = a.split("-").map(x => parseInt(x, 10));
+    const bs = b.split("-").map(x => parseInt(x, 10));
+    return as[0] > bs[0] || (as[0] === bs[0] && as[1] >= bs[1]);
+  }
+
+  ownedIds(stars: StarMap): string[] {
+    return allKnownUnits().map(u => u.id).filter(id => (stars[id] || 0) > 0);
+  }
+
+  nextInterest(gold: number): number | null {
+    if (gold >= 50) return null;
+    return Math.floor(gold / 10) * 10 + 10;
+  }
+
+  missing3(stars: StarMap, ids: string[]): string | null {
+    for (let i = 0; i < ids.length; i++) if ((stars[ids[i]] || 0) < 3) return ids[i];
+    return null;
+  }
+}

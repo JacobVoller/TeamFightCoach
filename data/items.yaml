@@ -1,0 +1,454 @@
+# Completed-item / emblem catalog (source of truth). Build emits out/data/items.js.
+- id: arch
+  name: Archangel's Staff
+  short: Archangel's
+  role: CARRY
+  a: rod
+  b: tear
+  sprite: 0
+- id: bt
+  name: Bloodthirster
+  short: Bloodthirster
+  role: CARRY
+  a: sword
+  b: cloak
+  sprite: 1
+- id: blue
+  name: Blue Buff
+  short: Blue Buff
+  role: CARRY
+  a: tear
+  b: tear
+  sprite: 2
+- id: db
+  name: Deathblade
+  short: Deathblade
+  role: CARRY
+  a: sword
+  b: sword
+  sprite: 3
+- id: eon
+  name: Edge of Night
+  short: Edge of Night
+  role: CARRY
+  a: sword
+  b: vest
+  sprite: 4
+- id: gs
+  name: Giant Slayer
+  short: Giant Slayer
+  role: CARRY
+  a: bow
+  b: sword
+  sprite: 5
+- id: rb
+  name: Guinsoo's Rageblade
+  short: Rageblade
+  role: CARRY
+  a: bow
+  b: rod
+  sprite: 6
+- id: hoj
+  name: Hand of Justice
+  short: Hand of Justice
+  role: CARRY
+  a: tear
+  b: gloves
+  sprite: 7
+- id: gb
+  name: Hextech Gunblade
+  short: Gunblade
+  role: CARRY
+  a: sword
+  b: rod
+  sprite: 8
+- id: ie
+  name: Infinity Edge
+  short: Infinity Edge
+  role: CARRY
+  a: sword
+  b: gloves
+  sprite: 9
+- id: jg
+  name: Jeweled Gauntlet
+  short: Jeweled Gant.
+  role: CARRY
+  a: gloves
+  b: rod
+  sprite: 10
+- id: kraken
+  name: Kraken's Fury
+  short: Kraken's Fury
+  role: CARRY
+  a: bow
+  b: cloak
+  sprite: 11
+- id: lw
+  name: Last Whisper
+  short: Last Whisper
+  role: CARRY
+  a: bow
+  b: gloves
+  sprite: 12
+- id: morello
+  name: Morellonomicon
+  short: Morello
+  role: CARRY
+  a: belt
+  b: rod
+  sprite: 13
+- id: nashor
+  name: Nashor's Tooth
+  short: Nashor's Tooth
+  role: CARRY
+  a: bow
+  b: belt
+  sprite: 14
+- id: qss
+  name: Quicksilver
+  short: Quicksilver
+  role: CARRY
+  a: cloak
+  b: gloves
+  sprite: 15
+- id: dcap
+  name: Rabadon's Deathcap
+  short: Deathcap
+  role: CARRY
+  a: rod
+  b: rod
+  sprite: 16
+- id: red
+  name: Red Buff
+  short: Red Buff
+  role: CARRY
+  a: bow
+  b: bow
+  sprite: 17
+- id: shojin
+  name: Spear of Shojin
+  short: Shojin
+  role: CARRY
+  a: tear
+  b: sword
+  sprite: 18
+- id: sterak
+  name: Sterak's Gage
+  short: Sterak's
+  role: CARRY
+  a: sword
+  b: belt
+  sprite: 19
+- id: flail
+  name: Striker's Flail
+  short: Striker's Flail
+  role: CARRY
+  a: belt
+  b: gloves
+  sprite: 20
+- id: void
+  name: Void Staff
+  short: Void Staff
+  role: CARRY
+  a: bow
+  b: tear
+  sprite: 21
+- id: helm
+  name: Adaptive Helm
+  short: Adaptive Helm
+  role: TANK
+  a: tear
+  b: cloak
+  sprite: 22
+- id: bramble
+  name: Bramble Vest
+  short: Bramble Vest
+  role: TANK
+  a: vest
+  b: vest
+  sprite: 23
+- id: crown
+  name: Crownguard
+  short: Crownguard
+  role: TANK
+  a: rod
+  b: vest
+  sprite: 24
+- id: claw
+  name: Dragon's Claw
+  short: Dragon's Claw
+  role: TANK
+  a: cloak
+  b: cloak
+  sprite: 25
+- id: even
+  name: Evenshroud
+  short: Evenshroud
+  role: TANK
+  a: cloak
+  b: belt
+  sprite: 26
+- id: gargoyle
+  name: Gargoyle Stoneplate
+  short: Stoneplate
+  role: TANK
+  a: vest
+  b: cloak
+  sprite: 27
+- id: spark
+  name: Ionic Spark
+  short: Ionic Spark
+  role: TANK
+  a: rod
+  b: cloak
+  sprite: 28
+- id: vow
+  name: Protector's Vow
+  short: Protector's Vow
+  role: TANK
+  a: vest
+  b: tear
+  sprite: 29
+- id: visage
+  name: Spirit Visage
+  short: Spirit Visage
+  role: TANK
+  a: belt
+  b: tear
+  sprite: 30
+- id: steadfast
+  name: Steadfast Heart
+  short: Steadfast
+  role: TANK
+  a: vest
+  b: gloves
+  sprite: 31
+- id: sunfire
+  name: Sunfire Cape
+  short: Sunfire Cape
+  role: TANK
+  a: vest
+  b: belt
+  sprite: 32
+- id: tg
+  name: Thief's Gloves
+  short: Thief's Gloves
+  role: TANK
+  a: gloves
+  b: gloves
+  sprite: 33
+- id: titan
+  name: Titan's Resolve
+  short: Titan's Resolve
+  role: TANK
+  a: bow
+  b: vest
+  sprite: 34
+- id: warmog
+  name: Warmog's Armor
+  short: Warmog's
+  role: TANK
+  a: belt
+  b: belt
+  sprite: 35
+- id: tcrown
+  name: Tactician's Crown
+  short: Tact. Crown
+  role: SPECIAL
+  a: spatula
+  b: spatula
+  sprite: 56
+- id: tcape
+  name: Tactician's Cape
+  short: Tact. Cape
+  role: SPECIAL
+  a: spatula
+  b: pan
+  sprite: 57
+- id: tshield
+  name: Tactician's Shield
+  short: Tact. Shield
+  role: SPECIAL
+  a: pan
+  b: pan
+  sprite: 58
+- id: lunar
+  name: Lunar Emblem
+  short: Lunar Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Lunar
+  a: spatula
+  b: tear
+  sprite: 36
+- id: rapid
+  name: Rapidfire Emblem
+  short: Rapidfire Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Rapidfire
+  a: pan
+  b: bow
+  sprite: 45
+- id: inferno
+  name: Inferno Emblem
+  short: Inferno Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Inferno
+  a: spatula
+  b: bow
+  sprite: 37
+- id: elder
+  name: Elderwood Emblem
+  short: Elderwood Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Elderwood
+  a: spatula
+  b: vest
+  sprite: 38
+- id: fae
+  name: Fae Emblem
+  short: Fae Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Fae
+  a: spatula
+  b: sword
+  sprite: 39
+- id: blackthorn
+  name: Blackthorn Emblem
+  short: Blackthorn Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Blackthorn
+  a: spatula
+  b: belt
+  sprite: 40
+- id: blossom
+  name: Blossom Emblem
+  short: Blossom Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Blossom
+  a: spatula
+  b: rod
+  sprite: 41
+- id: primal
+  name: Primal Emblem
+  short: Primal Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Primal
+  a: spatula
+  b: gloves
+  sprite: 42
+- id: sprykin
+  name: Sprykin Emblem
+  short: Sprykin Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Sprykin
+  a: spatula
+  b: cloak
+  sprite: 43
+- id: hunter
+  name: Hunter Emblem
+  short: Hunter Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Hunter
+  a: pan
+  b: sword
+  sprite: 44
+- id: spell
+  name: Spellweaver Emblem
+  short: Spellweaver Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Spellweaver
+  a: pan
+  b: rod
+  sprite: 46
+- id: invoker
+  name: Invoker Emblem
+  short: Invoker Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Invoker
+  a: pan
+  b: tear
+  sprite: 47
+- id: vanguard
+  name: Vanguard Emblem
+  short: Vanguard Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Vanguard
+  a: pan
+  b: vest
+  sprite: 48
+- id: ravager
+  name: Ravager Emblem
+  short: Ravager Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Ravager
+  a: pan
+  b: cloak
+  sprite: 49
+- id: brawler
+  name: Brawler Emblem
+  short: Brawler Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Brawler
+  a: pan
+  b: belt
+  sprite: 50
+- id: exec
+  name: Executioner Emblem
+  short: Executioner Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Executioner
+  a: pan
+  b: gloves
+  sprite: 51
+- id: defender
+  name: Defender Emblem
+  short: Defender Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Defender
+  a: null
+  b: null
+  sprite: 52
+- id: jugger
+  name: Juggernaut Emblem
+  short: Juggernaut Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Juggernaut
+  a: null
+  b: null
+  sprite: 53
+- id: coven
+  name: Coven Emblem
+  short: Coven Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Coven
+  a: null
+  b: null
+  sprite: 54
+- id: flora
+  name: Flora Fatalis Emblem
+  short: Flora Fatalis
+  role: EMBLEM
+  emblem: true
+  trait: Flora Fatalis
+  a: null
+  b: null
+  sprite: 55

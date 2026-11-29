@@ -1,0 +1,8 @@
+{
+  // Node.js Test Runner (connor4312.nodejs-testing) — discovers compiled node:test
+  // files under out-tests/ (same as `npm run test:node` after build:tests).
+  "nodejs-testing.include": ["./out-tests"],
+  "nodejs-testing.exclude": ["**/node_modules/**"],
+  // Harness loads compiled scripts from /out; mirror `npm test`'s build steps.
+  "nodejs-testing.pretest": ["npm", "run", "prepare:test"]
+}

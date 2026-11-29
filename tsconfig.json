@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ES5",
+    "module": "None",
+    "lib": ["DOM", "ES2015"],
+    "rootDir": "src",
+    "outDir": "out",
+    "strict": false,
+    "noImplicitAny": true,
+    "noEmitOnError": true,
+    "skipLibCheck": true,
+    "removeComments": false,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["src/**/*.ts", "src/types/**/*.d.ts"]
+}

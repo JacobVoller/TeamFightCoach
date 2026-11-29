@@ -1,0 +1,750 @@
+/* HTML / view templates for Team Fight Coach. */
+
+class CoachView {
+
+    esc(s: string): string {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    sprite(kind: keyof SpriteSheets, index: number, size: number, alt: string, fluid?: boolean): string {
+      const sh = SHEETS[kind];
+      const c = index % sh.cols;
+      const r = Math.floor(index / sh.cols);
+      const rad = Math.max(2, Math.round(size * 0.12));
+      let sizeCss;
+      let sheetCss;
+      if (fluid) {
+        // Percentage sheet math so the portrait can stretch with the unit chip.
+        const posX = sh.cols <= 1 ? "0%" : `${((c / (sh.cols - 1)) * 100).toFixed(4)  }%`;
+        const posY = sh.rows <= 1 ? "0%" : `${((r / (sh.rows - 1)) * 100).toFixed(4)  }%`;
+        sizeCss = "width:100%;height:auto;aspect-ratio:1;min-width:0;min-height:0;";
+        sheetCss = `background-size:${  sh.cols * 100  }% ${  sh.rows * 100  }%;` +
+          `background-position:${  posX  } ${  posY}`;
+      } else {
+        sizeCss = `width:${  size  }px;height:${  size  }px;min-width:${  size  }px;min-height:${  size  }px;`;
+        sheetCss = `background-size:${  sh.cols * size  }px ${  sh.rows * size  }px;` +
+          `background-position:${  -c * size  }px ${  -r * size  }px`;
+      }
+      return `<span class="sprite" role="img" aria-label="${  coachView.esc(alt)  }" style="${ 
+        sizeCss 
+        }border-radius:${  rad  }px;background-image:url('${  sh.src  }');background-repeat:no-repeat;${ 
+        sheetCss 
+        }"></span>`;
+    }
+
+    unitIcon(index: number, size: number, alt: string, fluid?: boolean): string { return coachView.sprite("unit", index, size, alt, fluid); }
+
+    compIcon(index: number, size: number, alt: string, fluid?: boolean): string { return coachView.sprite("comp", index, size, alt, fluid); }
+
+    itemIcon(index: number, size: number, alt: string, fluid?: boolean): string { return coachView.sprite("item", index, size, alt, fluid); }
+
+    compMark(c: CompDef | null | undefined, size: number, fluid?: boolean): string {
+      if (!c) return "";
+      if (c.sprite != null) return coachView.compIcon(c.sprite, size, c.name, fluid);
+      const sizeCss = fluid
+        ? "width:100%;height:auto;aspect-ratio:1;min-width:0;min-height:0;"
+        : `width:${  size  }px;height:${  size  }px;`;
+      return `<span class="comp-mark" style="${  sizeCss  }font-size:${  Math.max(8, Math.round(size * 0.28))  }px" title="${  coachView.esc(c.full || c.name)  }">${ 
+        coachView.esc(c.mark || String(c.name).slice(0, 3).toUpperCase())  }</span>`;
+    }
+
+    emblemMark(it: ItemDef, size: number, fluid?: boolean): string {
+      // Trait initials — avoid looking like a duplicate of the component row.
+      const bits = String(it.trait || it.short || "?").split(/\s+/).filter(Boolean);
+      const letters = bits.map((w) => w.charAt(0)).join("").slice(0, 2).toUpperCase() || "?";
+      const sizeCss = fluid
+        ? "width:100%;height:auto;aspect-ratio:1;min-width:0;min-height:0;"
+        : `width:${  size  }px;height:${  size  }px;`;
+      return `<span class="emblem-mark" style="${  sizeCss  }font-size:${  Math.max(9, Math.round(size * 0.32))  }px" title="${  coachView.esc(it.short)  }">${ 
+        coachView.esc(letters)  }</span>`;
+    }
+
+    heldIcon(eq: Equip, size: number, fluid?: boolean): string {
+      if (eq.kind === "item") {
+        const it = ITEM[eq.id];
+        if (!it) return "";
+        if (it.sprite == null) return coachView.emblemMark(it, size, fluid);
+        return coachView.itemIcon(it.sprite, size, it.short, fluid);
+      }
+      const c = COMPS.find((x) => x.id === eq.id);
+      return coachView.compMark(c, size, fluid);
+    }
+
+    ACTION_VERBS: Record<string, number> = {
+      SAVE: 1, KEEP: 1, HOLD: 1, BUY: 1, ROLL: 1, PLACE: 1, MOVE: 1, SWAP: 1,
+      COMBINE: 1, CRAFT: 1, BENCH: 1, REMOVE: 1, BUILD: 1, LEVEL: 1,
+      PIVOT: 1, PLAY: 1, STAY: 1, RANDOMIZE: 1, REFORGE: 1
+    };
+
+    unitOwnClass(id: string): string {
+      if (!coachApp.st.stars || !Object.prototype.hasOwnProperty.call(coachApp.st.stars, id)) return "";
+      return coachApp.st.stars[id] > 0 ? "own" : "miss";
+    }
+
+    // Tint names in a "Play A, B, and C" list. Leave PIVOT, Play, and "and" alone.
+
+    markPlayList(tokens: LexToken[], leadingPlay: boolean): void {
+      const consider = function(start: number): number {
+        const idxs: number[] = [];
+        let joined = false;
+        let j = start;
+        for (; j < tokens.length; j++) {
+          const tok = tokens[j];
+          if (tok.kind === "unit") { idxs.push(j); continue; }
+          if (tok.kind !== "text") break;
+          const glue = tok.text;
+          if (/^[\s,]*$/.test(glue)) {
+            if (glue.indexOf(",") >= 0) joined = true;
+            continue;
+          }
+          if (/^[\s,]*and[\s,]*$/i.test(glue)) { joined = true; continue; }
+          break;
+        }
+        if (idxs.length >= 2 && joined) {
+          for (let k = 0; k < idxs.length; k++) tokens[idxs[k]].playList = true;
+        }
+        return j;
+      }
+      let i = 0;
+      if (leadingPlay) i = consider(0);
+      for (; i < tokens.length; i++) {
+        const tok = tokens[i];
+        if (tok.kind === "text" && /(?:^|[^\w])Play\s*$/i.test(tok.text)) i = consider(i + 1) - 1;
+      }
+    }
+
+    richLine(text: string, size: number | null | undefined, leadingPlay?: boolean): string {
+      const icon = size == null ? 22 : size;
+      const tokens = lex(text);
+      coachView.markPlayList(tokens, !!leadingPlay);
+      const html = tokens.map((tok) => {
+        if (tok.kind === "text") return `<span class="rl-text">${  coachView.esc(tok.text)  }</span>`;
+        if (tok.kind === "unit") {
+          const u = UNIT[tok.id];
+          const unitShown = tok.label || u.name;
+          const own = tok.playList ? coachView.unitOwnClass(tok.id) : "";
+          return `<span class="tok"><strong${  own ? ` class="${  own  }"` : ""  }>${  coachView.esc(unitShown)  }</strong></span>`;
+        }
+        if (tok.kind === "item") {
+          const it = ITEM[tok.id];
+          const itemShown = tok.label || it.name;
+          const mark = it.sprite == null ? coachView.emblemMark(it, icon) : coachView.itemIcon(it.sprite, icon, itemShown);
+          return `<span class="tok">${  mark  }<strong>${  coachView.esc(itemShown)  }</strong></span>`;
+        }
+        const c = COMPS.find((x) => x.id === tok.id);
+        const compShown = tok.label || c.full || c.name;
+        return `<span class="tok">${  coachView.compIcon(c.sprite, icon, compShown)  }<strong>${  coachView.esc(compShown)  }</strong></span>`;
+      }).join("");
+      return `<span class="richline">${  html  }</span>`;
+    }
+
+    /** Icon-only mark for a lexed comp/item (tooltip keeps the name). */
+
+    entityIconOnly(tok: { kind: "comp" | "item"; id: string; label: string }, size: number): string {
+      if (tok.kind === "item") {
+        const it = ITEM[tok.id];
+        if (!it) return "";
+        const tip = tok.label || it.name;
+        const m = it.sprite == null ? coachView.emblemMark(it, size) : coachView.itemIcon(it.sprite, size, tip);
+        return `<span class="tok" title="${  coachView.esc(tip)  }">${  m  }</span>`;
+      }
+      const c = COMPS.find((x) => x.id === tok.id);
+      if (!c) return "";
+      const tip = tok.label || c.full || c.name;
+      return `<span class="tok" title="${  coachView.esc(tip)  }">${  coachView.compIcon(c.sprite, size, tip)  }</span>`;
+    }
+
+    /** HOLD "comp + comp → item" (or "comp and comp for item"): icons only, no names. */
+
+    holdRecipeIcons(rest: string, size: number | null | undefined): string | null {
+      const icon = size == null ? 22 : size;
+      const ents: Array<{ kind: "comp" | "item"; id: string; label: string }> = [];
+      lex(rest).forEach((t) => {
+        if (t.kind === "comp" || t.kind === "item") ents.push({ kind: t.kind, id: t.id, label: t.label });
+      });
+      if (ents.length !== 3) return null;
+      if (ents[0].kind !== "comp" || ents[1].kind !== "comp" || ents[2].kind !== "item") return null;
+      return `${coachView.entityIconOnly(ents[0], icon)  }<span class="rl-text">+</span>${  coachView.entityIconOnly(ents[1], icon) 
+        }<span class="rl-text"> \u2192 </span>${  coachView.entityIconOnly(ents[2], icon)}`;
+    }
+
+    /** Need "Complete: comps; Pick: comps": icons only after labels. */
+
+    needPairIcons(rest: string, size: number | null | undefined): string | null {
+      const icon = size == null ? 22 : size;
+      const m = /^Complete:\s*([^;]+?)(?:;\s*Pick:\s*(.+))?$/i.exec(String(rest || "").trim());
+      if (!m) return null;
+      const compsOf = function(chunk: string): Array<{ kind: "comp" | "item"; id: string; label: string }> {
+        const out: Array<{ kind: "comp" | "item"; id: string; label: string }> = [];
+        lex(chunk).forEach((t) => {
+          if (t.kind === "comp") out.push({ kind: t.kind, id: t.id, label: t.label });
+        });
+        return out;
+      }
+      const held = compsOf(m[1]);
+      if (!held.length) return null;
+      let html = `<span class="rl-text">Complete: </span>${ 
+        held.map((t) => coachView.entityIconOnly(t, icon)).join('<span class="rl-text">+</span>')}`;
+      const picks = m[2] ? compsOf(m[2]) : [];
+      if (picks.length) {
+        html += `<span class="rl-text">; Pick: </span>${ 
+          picks.map((t) => coachView.entityIconOnly(t, icon)).join('<span class="rl-text"> \u2192 </span>')}`;
+      }
+      return html;
+    }
+
+    actionRichLine(text: string, size: number | null | undefined, why: string | null | undefined): string {
+      const s = String(text || "");
+      let whyHtml = "";
+      const whyText = String(why || "").trim();
+      if (whyText) {
+        // Avoid doubling if text already ends with the same parenthetical.
+        const already = new RegExp(`\\(\\s*${  whyText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")  }\\s*\\)\\s*$`);
+        if (!already.test(s)) whyHtml = `<span class="rl-why"> (${  coachView.esc(whyText)  })</span>`;
+      }
+      if (/^<strong[\s>]/i.test(s)) return coachView.richLine(s, size) + whyHtml;
+      const i = s.search(/\s/);
+      const first = i < 0 ? s : s.slice(0, i);
+      const rest = i < 0 ? "" : s.slice(i).replace(/^\s+/, "");
+      const m = first.match(/^([A-Za-z]+)([.,:;!?]*)$/);
+      if (!m) return coachView.richLine(s, size) + whyHtml;
+      const key = m[1].toUpperCase();
+      const shown = coachView.ACTION_VERBS[key] ? key : m[1];
+      const head = `<strong>${  coachView.esc(shown)  }${coachView.esc(m[2])  }</strong>`;
+      if (!rest) return `<span class="richline">${  head  }${whyHtml  }</span>`;
+      if (key === "HOLD") {
+        const recipe = coachView.holdRecipeIcons(rest, size);
+        if (recipe) {
+          return `<span class="richline">${  head  }<span class="rl-text"> \u2014 </span>${  recipe  }${whyHtml  }</span>`;
+        }
+      }
+      if (key === "NEED") {
+        const need = coachView.needPairIcons(rest, size);
+        if (need) {
+          return `<span class="richline">${  head  }<span class="rl-text"> \u2014 </span>${  need  }${whyHtml  }</span>`;
+        }
+      }
+      const body = coachView.richLine(rest, size, key === "PLAY").replace(/^<span class="richline">/, "").replace(/<\/span>$/, "");
+      // Wrap separator in .rl-text so flex doesn't discard the spaces around the emdash.
+      return `<span class="richline">${  head  }<span class="rl-text"> \u2014 </span>${  body  }${whyHtml  }</span>`;
+    }
+
+    actionLabel(a: SuggestedAction | null | undefined): string {
+      const t = String((a && a.text) || "");
+      const w = String((a && a.why) || "").trim();
+      if (!w) return t;
+      if (t.indexOf(`(${  w  })`) >= 0) return t;
+      return `${t  } (${  w  })`;
+    }
+
+    setSelect(): string {
+      const current = coachApp.st.set || "";
+      const opts = allSets().map((s) => {
+        const on = s.id === current;
+        const label = String(s.number != null ? s.number : (s.id.match(/\d+/) || [s.id])[0]);
+        return `<option value="${  coachView.esc(s.id)  }"${  on ? " selected" : ""  }>${  coachView.esc(label)  }</option>`;
+      }).join("");
+      return `<select class="set-select" data-act="set" aria-label="Set">${  opts  }</select>`;
+    }
+
+    strategySelect(): string {
+      const setId = coachApp.st.set || "";
+      const disabled = !setId;
+      const list = strategiesForSet(setId);
+      const current = activeStrategy();
+      const opts = list.map((s) => {
+        const on = current && s.id === current.id;
+        return `<option value="${  coachView.esc(s.id)  }"${  on ? " selected" : ""  }>${  coachView.esc(s.name)  }</option>`;
+      }).join("");
+      return `<select class="strategy-select"${  disabled ? " disabled" : "" 
+        } data-act="strategy" aria-label="Strategy">${  opts  }</select>`;
+    }
+
+    hexGeom(): HexGeom {
+      const R = 26, Wd = Math.sqrt(3) * R, OX = 4, OY = 8, cols = 7, rows = 4;
+      return {
+        R: R, Wd: Wd, OX: OX, OY: OY, cols: cols, rows: rows,
+        SW: OX * 2 + Wd * (cols + 0.5),
+        SH: OY + 2 * R + (rows - 1) * 1.5 * R + 12,
+        ctr: (r: number, c: number): PosCoord => (
+          [OX + Wd / 2 + c * Wd + (r % 2 ? Wd / 2 : 0), OY + R + r * 1.5 * R]
+        ),
+        hex: (x: number, y: number, rad: number): string => {
+          const pts: string[] = [];
+          for (let i = 0; i < 6; i++) {
+            const a = ((60 * i - 30) * Math.PI) / 180;
+            pts.push(`${x + rad * Math.cos(a)  },${  y + rad * Math.sin(a)}`);
+          }
+          return pts.join(" ");
+        }
+      };
+    }
+
+    renderHexBoard(placed: PlacedUnit[], bad: Record<string, boolean>): string {
+      const g = coachView.hexGeom();
+      const at: Record<string, PlacedUnit | undefined> = {};
+      placed.forEach((p) => { at[p.pos.join(",")] = p; });
+      const selKey = coachApp.pick ? coachApp.pick.join(",") : "";
+      const moveKey = coachApp.moving && coachApp.pick ? coachApp.pick.join(",") : "";
+      const overKey = coachApp.dragOver ? coachApp.dragOver.join(",") : "";
+      const dragKey = coachApp.dragging ? coachApp.dragging.join(",") : "";
+      let cells = "";
+      for (let r = 0; r < g.rows; r++) {
+        for (let c = 0; c < g.cols; c++) {
+          const xy = g.ctr(r, c), x = xy[0], y = xy[1];
+          const key = `${r  },${  c}`;
+          const p = at[key];
+          const u = p ? UNIT[p.id] : undefined;
+          const isSel = selKey === key || moveKey === key;
+          const isOver = overKey === key;
+          const isDrag = dragKey === key;
+          const isBad = !!(p && bad[p.id]);
+          const starLv = p ? Math.min(3, Math.max(1, p.stars || 1)) : 0;
+          const starCol = starLv === 3 ? "var(--star-gold)" : starLv === 2 ? "var(--star-silver)" : "var(--star-bronze)";
+          const ringCol = isOver || isSel ? "var(--border-focus)" : isBad ? "#e8942a" : "none";
+          const size = 2 * g.R - 8;
+          const clip = p ? `h${  p.id}` : "";
+          const title = p && u ? u.name : (`Empty hex, row ${  r + 1  } col ${  c + 1}`);
+          let inner = "";
+          if (p && u) {
+            inner =
+              `<defs><clipPath id="${  clip  }"><polygon points="${  g.hex(x, y, g.R - 6)  }" /></clipPath></defs>` +
+              `<g clip-path="url(#${  clip  })">` +
+              `<foreignObject x="${  x - g.R + 4  }" y="${  y - g.R + 4  }" width="${  size  }" height="${  size  }">` +
+              `<div xmlns="http://www.w3.org/1999/xhtml" class="hex-portrait" data-hex="${  key  }" style="width:${  size  }px;height:${  size  }px">${ 
+              coachView.unitIcon(u.sprite, size, u.name) 
+              }</div></foreignObject></g>` +
+              `<polygon points="${  g.hex(x, y, g.R - 5)  }" fill="none" stroke="${  starCol  }" stroke-width="2.5" />`;
+          }
+          cells +=
+            `<g data-hex="${  key  }" data-r="${  r  }" data-c="${  c  }" style="cursor:${  p ? "grab" : "pointer"  };opacity:${  isDrag ? "0.55" : "1"  }">` +
+            `<polygon points="${  g.hex(x, y, g.R - 2)  }" fill="${  isSel || isOver ? "var(--fill-accent-subtle)" : "var(--bg-subtle)"  }" stroke="var(--border-default)" stroke-width="1.5" />${ 
+            inner 
+            }<polygon points="${  g.hex(x, y, g.R - 2)  }" fill="transparent" stroke="${  ringCol  }" stroke-width="${  isSel || isOver || isBad ? 2 : 0  }"><title>${  coachView.esc(title)  }</title></polygon>` +
+            `</g>`;
+        }
+      }
+      return `<div class="hex-wrap"><svg id="hex-board" viewBox="0 0 ${  g.SW  } ${  g.SH  }" width="100%" role="img" aria-label="Board positions. Drag a unit to move it, or click a hex to place, replace, or move. Unit names are on hover.">${ 
+        cells  }</svg></div>`;
+    }
+
+    renderRanks(): string {
+      let recIt: ItemDef | undefined;
+      const rankOrder = (activeStrategy() && activeStrategy().rankOrder) || [];
+      if (coachApp.recipe) {
+        for (let i = 0; i < rankOrder.length && !recIt; i++) {
+          const uu = UNIT[rankOrder[i]];
+          for (let j = 0; j < uu.ranked.length; j++) {
+            if (coachApp.recipe === `${uu.id  }-${  uu.ranked[j]}`) { recIt = ITEM[uu.ranked[j]]; break; }
+          }
+        }
+      }
+      const recA = recIt ? COMPS.find((x) => x.id === recIt.a) : null;
+      const recB = recIt ? COMPS.find((x) => x.id === recIt.b) : null;
+      const rows = rankOrder.map((id, idx) => {
+        const u = UNIT[id];
+        const cells = u.ranked.map((iid) => {
+          const it = ITEM[iid];
+          const key = `${u.id  }-${  iid}`;
+          const open = coachApp.recipe === key;
+          return `<button type="button" class="rank-item${  open ? " open" : ""  }" title="${  coachView.esc(it.short)  } recipe" aria-label="${  coachView.esc(it.short)  } recipe" aria-expanded="${  open  }" data-act="recipe" data-key="${  key  }">${ 
+            coachView.itemIcon(it.sprite, 32, it.short)  }</button>`;
+        }).join("");
+        return `<div class="rank-grid"><strong>${  idx + 1  }.</strong>${  coachView.unitIcon(u.sprite, 32, u.name) 
+          }<span style="font-weight:700;color:var(--text-primary);font-size:13px;white-space:normal;overflow:visible;word-break:break-word">${  coachView.esc(u.name)  }</span>${  cells  }</div>`;
+      }).join("");
+      return `<div class="ranks" data-act="clear-recipe">` +
+        `<div class="recipe-line" data-stop="1">` +
+        `<span class="recipe-box${  recA ? " filled" : ""  }">${  recA ? coachView.compIcon(recA.sprite, 36, recA.name) : ""  }</span>` +
+        `<span class="recipe-op">+</span>` +
+        `<span class="recipe-box${  recB ? " filled" : ""  }">${  recB ? coachView.compIcon(recB.sprite, 36, recB.name) : ""  }</span>` +
+        `<span class="recipe-op">=</span>` +
+        `<span class="recipe-box${  recIt ? " filled" : ""  }">${  recIt ? coachView.itemIcon(recIt.sprite, 36, recIt.short) : ""  }</span>` +
+        `</div>` +
+        `<hr class="store-hr">` +
+        `<div class="rank-grid" style="margin-bottom:2px"><div></div><div></div><div></div>${ 
+        [1, 2, 3, 4, 5, 6].map((n) => `<div class="rank-h">${  n  }</div>`).join("") 
+        }</div>${  rows  }</div>`;
+    }
+
+    renderCraftGrid(): string {
+      const axes = COMPS.map((c) => c.id);
+      const heads = axes.map((c) => {
+        const def = COMPS.find((x) => x.id === c);
+        return `<div class="craft-head" data-col="${  c  }" title="${  coachView.esc(def.name)  }">${  coachView.compIcon(def.sprite, 22, c)  }</div>`;
+      }).join("");
+      const body = axes.map((row) => {
+        const def = COMPS.find((x) => x.id === row);
+        const cells = axes.map((col) => {
+          const it = pairItem(row, col);
+          if (!it) {
+            return `<div class="craft-cell empty" data-row="${  row  }" data-col="${  col  }"></div>`;
+          }
+          const role = it.role === "CARRY" ? "carry" : (it.role === "TANK" ? "tank" : (it.role === "SPECIAL" ? "special" : "emblem"));
+          return `<div class="craft-cell ${  role  }" data-row="${  row  }" data-col="${  col  }" title="${  coachView.esc(it.name)  }" aria-label="${  coachView.esc(it.name)  }">${ 
+            coachView.itemIcon(it.sprite, 28, it.name)  }</div>`;
+        }).join("");
+        return `<div class="craft-side" data-row="${  row  }" title="${  coachView.esc(def.name)  }">${  coachView.compIcon(def.sprite, 22, row)  }</div>${  cells}`;
+      }).join("");
+      return `<div class="craft-wrap"><div class="craft-grid" id="craft-grid"><div></div>${  heads  }${body  }</div></div>`;
+    }
+
+    page(placed: PlacedUnit[], focus: DecideResult, spots: PlacementNotes, actions: SuggestedAction[]): string {
+      const tone = focus.action === "PIVOT" ? "warning" : (focus.action === "ROLL" || focus.action === "LEVEL" ? "info" : "");
+      const parts = coachApp.st.stage.split("-").map((x) => parseInt(x, 10));
+      const stageParts = { s: Number.isFinite(parts[0]) ? parts[0] : 2, r: Number.isFinite(parts[1]) ? parts[1] : 1 };
+      const occupant = coachApp.pick ? placed.find((p) => p.pos[0] === coachApp.pick[0] && p.pos[1] === coachApp.pick[1]) : undefined;
+
+      const levelBtns = LEVELS.map((lv) => `<button type="button" class="seg${  coachApp.st.level === lv ? " on" : ""  }" aria-pressed="${  coachApp.st.level === lv  }" aria-label="Level ${  lv  }" data-act="level" data-v="${  lv  }">${  lv  }</button>`).join("");
+      const stageBtns = [2, 3, 4, 5, 6].map((s) => `<button type="button" class="seg${  stageParts.s === s ? " on" : ""  }" aria-pressed="${  stageParts.s === s  }" aria-label="Stage ${  s  }" data-act="stage-s" data-v="${  s  }">${  s  }</button>`).join("");
+      const roundBtns = [1, 2, 3, 4, 5, 6, 7].map((r) => {
+        const shape = r === 4 ? " seg-circle seg-secondary" : (r === 7 ? " seg-diamond seg-secondary" : "");
+        const label = r === 7 ? `<span class="seg-label">${  r  }</span>` : String(r);
+        return `<button type="button" class="seg${  shape  }${stageParts.r === r ? " on" : ""  }" aria-pressed="${  stageParts.r === r  }" aria-label="Round ${  r  }" data-act="stage-r" data-v="${  r  }">${  label  }</button>`;
+      }).join("");
+      const playerBtns = PLAYERS.map((n) => `<button type="button" class="seg${  coachApp.st.players === n ? " on" : ""  }" aria-pressed="${  coachApp.st.players === n  }" aria-label="${  n  } players" data-act="players" data-v="${  n  }">${  n  }</button>`).join("");
+
+      const stepper = function(label: string, key: StatKey, min: number, max: number | null, opts?: StepperOpts): string {
+        opts = opts || {};
+        const stepBtn = function(delta: number, text: string, cls?: string): string {
+          const word = delta < 0 ? "Decrease" : "Increase";
+          const by = Math.abs(delta) === 1 ? "" : ` by ${  Math.abs(delta)}`;
+          // ±1 stays square icon-btn; any other delta is a compact chip (step-5 / step-10).
+          // XP +2/+4 must use step-5 so typography matches GOLD/HP ±5/±10 chips.
+          const abs = Math.abs(delta);
+          const autoCls = abs === 10 ? "step-10" : (abs !== 1 ? "step-5" : "");
+          return `<button type="button" class="icon-btn${  cls ? ` ${  cls}` : (autoCls ? ` ${  autoCls}` : "")  }" aria-label="${  word  } ${  label  }${by  }" data-act="stat-delta" data-key="${  key  }" data-d="${  delta  }" data-min="${  min  }"${  max != null ? ` data-max="${  max  }"` : ""  }>${  text  }</button>`;
+        }
+        const resetText = opts.resetLabel != null ? opts.resetLabel : "0";
+        const left = opts.reset
+          ? `<button type="button" class="icon-btn accent${  String(resetText).length > 1 ? " step-10" : ""  }" aria-label="Reset ${  label  } to 0" data-act="stat-set" data-key="${  key  }" data-v="0" data-min="${  min  }"${  max != null ? ` data-max="${  max  }"` : ""  }>${  resetText  }</button>`
+          : stepBtn(-10, "−10");
+        const minus5 = opts.step5 ? stepBtn(-5, "−5") : "";
+        const plus5 = opts.step5 ? stepBtn(5, "+5") : "";
+        const plusSteps = (opts.plusSteps || []).map((d) => stepBtn(d, (d > 0 ? "+" : "") + d)).join("");
+        const after = opts.after || "";
+        return `<div><div class="label">${  String(label).toUpperCase()  }</div><div class="stepper" role="group" aria-label="${  label  }">${ 
+          left  }${minus5  }${opts.noMinus1 ? "" : stepBtn(-1, "−") 
+          }<input class="stat-input" id="stat-${  key  }" type="text" inputmode="numeric" aria-label="${  label  }" value="${  coachView.esc(coachApp.st[key])  }" data-act="stat-input" data-key="${  key  }" data-min="${  min  }"${  max != null ? ` data-max="${  max  }"` : ""  }>${ 
+          stepBtn(1, "+")  }${plusSteps  }${plus5  }${opts.noPlus10 ? "" : stepBtn(10, "+10")  }${after 
+          }</div></div>`;
+      }
+
+      const benchComps = COMPS.filter((c) => (coachApp.st.comps[c.id] || 0) > 0).map((c) => {
+        const n = coachApp.st.comps[c.id];
+        return `<div class="bench-chip" draggable="true" data-drag="bench-comp" data-id="${  c.id  }" title="${  coachView.esc(c.full || c.name)  } ×${  n  } (drag off to remove)">${ 
+          coachView.compMark(c, 28) 
+          }${n > 1 ? `<span class="bench-qty">${  n  }</span>` : ""  }</div>`;
+      }).join("");
+      const loot = sanitizeLoot(coachApp.st.loot);
+      const benchLoot = loot.map((eq, i) => {
+        const label = eq.kind === "item" ? ITEM[eq.id].short : COMPS.find((c) => c.id === eq.id).name;
+        return `<div class="bench-chip" draggable="true" data-drag="bench-loot" data-i="${  i  }" title="${  coachView.esc(label)  } (drag off to remove)">${ 
+          coachView.heldIcon(eq, 28)  }</div>`;
+      }).join("");
+      const benchBar = `<div class="bench-bar" aria-label="Bench inventory">` +
+        `<div class="bench-row">${ 
+        benchComps || '<span class="bench-empty">Drop components here</span>' 
+        }<span class="bench-sep" aria-hidden="true"></span>${ 
+        benchLoot || '<span class="bench-empty">Drop items here</span>' 
+        }</div></div>`;
+
+      const unitChipHtml = function(u: UnitDef): string {
+        const s = coachApp.st.stars[u.id] || 0;
+        const on = s > 0;
+        const colors = activeTraitColors();
+        const trait = u.traits.filter((t) => colors[t])[0] || "";
+        const border = u.fallback ? "#8c9096" : (colors[trait] || "#8c9096");
+        const outline = on ? `outline:2px solid ${  colors[trait] || "var(--border-focus)"  };` : "";
+        const stars = [1, 2, 3].map((n) => `<button type="button" class="star${  s >= n ? " on" : ""  }" aria-label="${  coachView.esc(u.name)  } ${  n  } star" data-act="star" data-id="${  u.id  }" data-n="${  n  }">${  n  }</button>`).join("");
+        const starLabel = on ? `${s  }-star` : "no stars";
+        const wornItem: Record<string, boolean> = {};
+        gearSlots(coachApp.st, u.id).forEach((e) => {
+          if (e && e.kind === "item") wornItem[e.id] = true;
+        });
+        const recs = (u.ranked || []).slice(0, 3).map((iid) => {
+          const it = ITEM[iid];
+          if (!it) return "";
+          const have = !!wornItem[iid];
+          const tip = have ? `Best: ${  it.short  } (equipped)` : `Best: ${  it.short  } — click to equip`;
+          const aria = have
+            ? `Recommended ${  it.short  } for ${  u.name  }, equipped`
+            : `Equip recommended ${  it.short  } on ${  u.name}`;
+          return `<button type="button" class="rec-item${  have ? " worn" : ""  }" data-act="equip-rec" data-unit="${  u.id  }" data-item="${  iid  }" title="${  coachView.esc(tip)  }" aria-label="${  coachView.esc(aria)  }">${ 
+            coachView.heldIcon({ kind: "item", id: iid }, 26)  }</button>`;
+        }).join("");
+        const recRow = recs
+          ? `<div class="rec-row" aria-label="Recommended items for ${  coachView.esc(u.name)  }">${  recs  }</div>`
+          : "";
+        return `<div class="chip" data-drop="unit" data-unit="${  u.id  }" style="background:${  unitBg(u)  };--unit-border:${  border  };${  outline  }opacity:${  on || u.fallback ? 1 : 0.7  }">` +
+          `<button type="button" class="ghost" data-act="cycle-star" data-id="${  u.id  }" title="${  coachView.esc(u.fallback ? `${u.name  }*` : u.name)  }" aria-label="${  coachView.esc(u.name)  }${u.fallback ? ", no-Eclipse fallback" : ""  }, ${  starLabel  }, click to cycle star level">${ 
+          coachView.unitIcon(u.sprite, 72, u.name, true)  }</button>` +
+          `<div class="star-row">${  stars  }</div>${ 
+          recRow 
+          }<div class="slot-row">${  [0, 1, 2].map((n) => {
+            const eq = gearSlots(coachApp.st, u.id)[n];
+            const label = eq ? (eq.kind === "item" ? ITEM[eq.id].short : COMPS.find((c) => c.id === eq.id).name) : "Empty item slot";
+            return `<div class="slot${  eq ? " filled" : ""  }" data-drop="slot" data-unit="${  u.id  }" data-n="${  n  }"${ 
+              eq ? ' draggable="true" data-drag="slot"' : "" 
+              } title="${  coachView.esc(label)  }" aria-label="${  coachView.esc(u.name)  } ${  coachView.esc(label)  }">${ 
+              eq ? coachView.heldIcon(eq, 28) : ""  }</div>`;
+          }).join("")  }</div></div>`;
+      }
+      const stripUnits = (function (): UnitDef[] {
+        const setUnits = activeUnits();
+        const strat = activeStrategy();
+        const rank = (strat && strat.rankOrder) || [];
+        if (!rank.length) return setUnits;
+        const seen: Record<string, boolean> = {};
+        const ordered: UnitDef[] = [];
+        rank.forEach((id) => {
+          if (!UNIT[id] || seen[id]) return;
+          seen[id] = true;
+          ordered.push(UNIT[id]);
+        });
+        setUnits.forEach((u) => {
+          if (seen[u.id]) return;
+          seen[u.id] = true;
+          ordered.push(u);
+        });
+        return ordered;
+      })();
+      const unitTiles = stripUnits.map((u) => unitChipHtml(u)).join("");
+
+      const storeItemChip = function(it: ItemDef): string {
+        return `<button type="button" class="item-chip" draggable="true" data-act="to-bench" data-drag="item" data-id="${  it.id  }" title="${  coachView.esc(it.name)  }" aria-label="${  coachView.esc(it.name)  }">${ 
+          coachView.heldIcon({ kind: "item", id: it.id }, 36, true)  }</button>`;
+      }
+      const storeCompChip = function(c: CompDef): string {
+        return `<button type="button" class="comp-tile" draggable="true" data-act="to-bench" data-drag="comp" data-id="${  c.id  }" title="${  coachView.esc(c.full || c.name)  }" aria-label="${  coachView.esc(c.full || c.name)  }">${ 
+          coachView.compMark(c, 36, true)  }</button>`;
+      }
+      const storeVhr = '<hr class="store-vhr" aria-hidden="true">';
+      // Even 2-row wrap: columns = ceil(n/2) so row lengths differ by at most 1.
+      const stripGroup = function(label: string, chips: string[], extraClass?: string): string {
+        const cols = Math.max(1, Math.ceil(chips.length / 2));
+        return `<div class="strip-group${  extraClass ? ` ${  extraClass}` : ""  }" style="--cols:${  cols  }" aria-label="${  coachView.esc(label)  }">${ 
+          chips.join("")  }</div>`;
+      }
+
+      const store = activeStoreOrders();
+      const storeItems = store.items.map((id) => ITEM[id]).filter((it) => it && !it.emblem && it.role !== "SPECIAL");
+      const carryItems = storeItems.filter((it) => it.role === "CARRY");
+      const tankItems = storeItems.filter((it) => it.role === "TANK");
+      const itemStrip = `<div class="item-strip store-strip-split" aria-label="Items">${ 
+        stripGroup("Carry items", carryItems.map(storeItemChip)) 
+        }${storeVhr 
+        }${stripGroup("Tank items", tankItems.map(storeItemChip)) 
+        }</div>`;
+
+      const storeComps = store.comps.map((id) => COMPS.find((c) => c.id === id)).filter(Boolean);
+      const specialComps = store.specialComps.map((id) => COMPS.find((c) => c.id === id)).filter(Boolean);
+      const specialItems = store.specialItems.map((id) => ITEM[id]).filter(Boolean);
+      const specialChips = specialComps.map(storeCompChip).concat(specialItems.map(storeItemChip));
+      const emblemChips = store.emblems.map((id) => ITEM[id]).filter((it) => it && it.emblem).map(storeItemChip);
+      const compTiles =
+        stripGroup("Components", storeComps.map(storeCompChip)) +
+        storeVhr +
+        stripGroup("Special components", specialChips) +
+        storeVhr +
+        stripGroup("Emblems", emblemChips, "emblem-group");
+
+      const foldCallout = function(id: string, title: string, body: string, extraClass?: string): string {
+        if (!body) return "";
+        const closed = !!coachApp.folded[id];
+        return `<div class="callout fold${  closed ? " is-collapsed" : ""  }${extraClass ? ` ${  extraClass}` : ""  }">` +
+          `<button type="button" class="callout-lead fold-head" data-act="fold" data-id="${  id  }" aria-expanded="${  closed ? "false" : "true"  }">` +
+          `<span class="fold-arrow" aria-hidden="true"></span>${  title  }</button>` +
+          `<div class="fold-body">${  body  }</div></div>`;
+      }
+      const traits = foldCallout("traits", "TRAITS", `<div class="traits">${  focus.traits.map((t) => {
+        const max = t.need || Math.max(t.n, 1);
+        const pct = Math.max(0, Math.min(100, Math.round((t.n / max) * 100)));
+        const dim = t.name === "Eclipse" && !t.on;
+        const traitColors = activeTraitColors();
+        const col = dim ? "#5a5e66" : (traitColors[t.name] || "#8c9096");
+        const label = t.need ? `${t.n  }/${  t.need}` : String(t.n);
+        return `<div class="trait${  dim ? " dim" : ""  }${t.on ? " on" : ""  }"><span class="trait-name">${  coachView.esc(t.name)  }</span>` +
+          `<div class="trait-track" role="progressbar" aria-label="${  coachView.esc(t.name)  }" aria-valuenow="${  t.n  }" aria-valuemin="0" aria-valuemax="${  max  }">` +
+          `<span class="trait-fill" style="width:${  pct  }%;background:${  col  }"></span></div>` +
+          `<span class="trait-count">${  label  }</span></div>`;
+      }).join("")  }</div>`);
+      const artifactList = (activeStrategy() && activeStrategy().artifacts) || [];
+      const artifacts = foldCallout("artifacts", "ARTIFACT", artifactList.length ? `<ol class="artifact-list">${  artifactList.map((a, i) => {
+        const icon = a.icon ? `<img class="artifact-icon" src="${  coachView.esc(a.icon)  }" alt="" width="28" height="28">` : "";
+        return `<li><span class="artifact-n" aria-hidden="true">${  i + 1  }.</span>${  icon 
+          }<div class="artifact-text"><div class="artifact-name">${  coachView.esc(a.name)  }</div>` +
+          `<div class="artifact-meta"><span class="artifact-who">${  coachView.esc(a.holder)  }</span> ${  coachView.esc(a.note)  }</div></div></li>`;
+      }).join("")  }</ol>` : "");
+
+      const lineSection = function(text: string): string {
+        const t = String(text || "").replace(/^\s+/, "");
+        // Strategy = longer-term notes; actionable ASAP (HP/board/items/craft/econ) stays in ACTIONS.
+        if (/^(SAVE|STAY|KEEP|HOLD|PIVOT|PLAY|BUILD)\b/.test(t)) return "strategy";
+        if (/^Need\b/.test(t)) return "strategy";
+        if (/Eclipse is already on/.test(t)) return "strategy";
+        if (/Spend all gold/.test(t) && !/^ROLL\b/.test(t) && !/Under \d+ HP/.test(t)) return "strategy";
+        return "actions";
+      }
+      coachApp.pendingActionApply = [];
+      const renderActionItems = function(list: SuggestedAction[]): string {
+        return list.map((a) => {
+          const label = coachView.actionLabel(a);
+          const line = coachView.actionRichLine(a.text, 18, a.why);
+          if (a.craft != null) {
+            return `<li><button type="button" class="craft-btn" data-act="craft" data-i="${  a.craft  }" aria-label="${  coachView.esc(label)  }">${ 
+              line  }</button></li>`;
+          }
+          if (a.place && a.place.loot != null) {
+            return `<li><button type="button" class="craft-btn" data-act="place-loot" data-i="${  a.place.loot  }" data-unit="${  a.place.unit  }" aria-label="${  coachView.esc(label)  }">${ 
+              line  }</button></li>`;
+          }
+          if (a.place) {
+            return `<li><button type="button" class="craft-btn" data-act="place-comp" data-id="${  a.place.comp  }" data-unit="${  a.place.unit  }"${ 
+              a.place.from ? ` data-from="${  a.place.from  }"` : "" 
+              } aria-label="${  coachView.esc(label)  }">${  line  }</button></li>`;
+          }
+          if (a.move) {
+            const mi = coachApp.pendingActionApply.length;
+            coachApp.pendingActionApply.push(a.move);
+            return `<li><button type="button" class="craft-btn" data-act="apply-move" data-i="${  mi  }" aria-label="${  coachView.esc(label)  }">${ 
+              line  }</button></li>`;
+          }
+          return `<li>${  line  }</li>`;
+        }).join("");
+      }
+      const sectionCallout = function(id: string, title: string, list: SuggestedAction[], extraClass?: string): string {
+        if (!list.length && id !== "actions") return "";
+        const body = list.length
+          ? `<ol class="action-list">${  renderActionItems(list)  }</ol>`
+          : '<p class="action-empty">No immediate actions.</p>';
+        return foldCallout(id, title, body, extraClass);
+      }
+      const actionItems = actions.filter((a) => lineSection(a.text) === "actions");
+      const strategyItems = actions.filter((a) => lineSection(a.text) === "strategy");
+      const actionsCallout = sectionCallout("actions", "ACTIONS", actionItems, tone) + sectionCallout("strategy", "STRATEGY", strategyItems, "");
+
+      let picker = "";
+      if (coachApp.pick) {
+        const head = coachApp.moving && occupant
+          ? `Click a hex to move ${  UNIT[occupant.id].name  }. An occupied hex swaps.`
+          : occupant ? `Replace ${  UNIT[occupant.id].name}` : "Place a unit";
+        const cancel = coachApp.moving && occupant ? '<div style="margin-bottom:6px"><button type="button" class="btn" data-act="cancel-move">Cancel</button></div>' : "";
+        const units = activeUnits().map((u) => {
+          const onBoard = placed.find((p) => p.id === u.id);
+          const here = occupant && occupant.id === u.id;
+          const starsHere = here ? occupant.stars : 0;
+          const stars = [1, 2, 3].map((n) => `<button type="button" class="star sm${  starsHere >= n ? " on" : ""  }" aria-label="${  coachView.esc(u.name)  } ${  n  } star" data-act="put-hex" data-id="${  u.id  }" data-n="${  n  }">${  n  }</button>`).join("");
+          return `<div class="chip" style="background:${  unitBg(u)  };${  here ? "outline:2px solid var(--border-focus);" : ""  }opacity:${  onBoard && !here ? 0.7 : 1  }">` +
+            `<button type="button" class="ghost" title="${  coachView.esc(u.name)  }" aria-label="Place ${  coachView.esc(u.name)  }" data-act="put-hex" data-id="${  u.id  }" data-n="${  onBoard ? onBoard.stars : 1  }">${ 
+            coachView.unitIcon(u.sprite, 36, u.name)  }</button>` +
+            `<span class="name" style="font-size:9px">${  coachView.esc(u.name)  }</span>` +
+            `<div class="star-row">${  stars  }</div></div>`;
+        }).join("");
+        const boardActs = occupant
+          ? '<div class="gap-6" style="margin-top:4px"><button type="button" class="btn" data-act="start-move">Move</button><button type="button" class="btn" data-act="remove-hex">Remove</button></div>'
+          : "";
+        picker = `<div class="picker"><div class="picker-hint">${  coachView.esc(head)  }</div>${  cancel  }<div class="picker-units">${  units  }</div>${  boardActs  }</div>`;
+      }
+
+      const rail = `<nav class="rail" aria-label="Reference panels">` +
+        `<a class="rail-btn" href="https://op.gg/tft/summoners/na/iron-XJDQ" target="_blank" rel="noopener noreferrer" title="STATS" aria-label="STATS">` +
+        `<span class="rail-icon" aria-hidden="true" style="background-image:url('../assets/rail-stats.png?v=2')"></span></a>` +
+        `<hr class="rail-hr">${ 
+        [{ id: "ranks", label: "SUGGESTED ITEMS", icon: "../assets/rail-list.png" }, { id: "grid", label: "RECEPIES", icon: "../assets/rail-grid.png?v=2" }].map((tab) => {
+          const on = coachApp.refTab === tab.id;
+          return `<button type="button" class="rail-btn${  on ? " on" : ""  }" title="${  tab.label  }" aria-label="${  tab.label  }" aria-pressed="${  on  }" data-act="rail" data-id="${  tab.id  }">` +
+            `<span class="rail-icon" aria-hidden="true" style="background-image:url('${  tab.icon  }')"></span></button>`;
+        }).join("")  }</nav>`;
+
+      let modal = "";
+      if (coachApp.refTab) {
+        const modalTitle = coachApp.refTab === "ranks" ? "SUGGESTED ITEMS" : "RECEPIES";
+        const craftLegend = coachApp.refTab === "grid"
+          ? '<div class="craft-legend"><span class="craft-legend-chip carry">CARRY</span><span class="craft-legend-chip tank">TANK</span><span class="craft-legend-chip special">SPECIAL</span></div>'
+          : "";
+        modal = `<div class="modal-scrim" data-act="close-modal" aria-hidden="true"></div>` +
+          `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="${  modalTitle  }">` +
+          `<div class="modal-head"><h2 class="modal-h">${  modalTitle  }</h2>${  craftLegend  }</div>` +
+          `<button type="button" class="modal-x" aria-label="Close" title="Close" data-act="close-modal">×</button>${ 
+          coachApp.refTab === "ranks" ? coachView.renderRanks() : coachView.renderCraftGrid() 
+          }</div></div>`;
+      }
+
+      return `<div class="page">` +
+        `<button type="button" class="btn btn-accent" data-act="reset">RESET</button>` +
+        `<div class="section"><div class="pad-rail">` +
+        `<div class="main-grid">` +
+        `<div class="board-col">${  actionsCallout 
+        }<div class="callout">` +
+        `<div class="board-actions"><span class="board-front">FRONT</span><button type="button" class="btn btn-accent" data-act="suggest">UPDATE</button></div>${ 
+        coachView.renderHexBoard(placed, spots.bad)  }${picker 
+        }</div>${ 
+        traits 
+        }${artifacts 
+        }</div>` +
+        `<div class="left-col">` +
+        `<div class="callout ctrl-card"><div class="ctrl-grid">` +
+        `<div class="ctrl-col ctrl-col-main">` +
+        `<div class="ctrl-block"><div class="label">STAGE: ${  coachView.esc(coachApp.st.stage)  }</div><div class="seg-line"><button type="button" class="nudge-wide" aria-label="Increase stage" data-act="stage-inc">INCREMENT</button><div class="seg-stack"><div class="seg-row" role="group" aria-label="Stage number">${  stageBtns  }</div>` +
+        `<div class="seg-row" role="group" aria-label="Round">${  roundBtns  }</div></div></div></div>` +
+        `<div class="ctrl-block"><div class="label">LEVEL</div><div class="seg-line"><button type="button" class="nudge-wide" aria-label="Increase level" data-act="level-inc">INCREMENT</button><div class="seg-stack"><div class="seg-row" role="group" aria-label="Level">${  levelBtns  }</div></div></div></div>` +
+        `<div class="ctrl-block"><div class="label">PLAYERS</div><div class="seg-line"><button type="button" class="nudge-wide" aria-label="Decrease players" data-act="players-dec">DECREMENT</button><div class="seg-stack"><div class="seg-row" role="group" aria-label="Players">${  playerBtns  }</div></div></div></div>` +
+        `<div class="ctrl-block"><div class="label">REFORGER</div><div class="reforger-row" role="group" aria-label="Reforger count">` +
+        `<button type="button" class="icon-btn step-5 accent" aria-label="Decrease reforger" data-act="stat-delta" data-key="reforger" data-d="-1" data-min="0">DECREMENT</button>` +
+        `<img class="reforger-icon" src="../assets/reforger.png" width="28" height="28" alt="Reforger">` +
+        `<input class="stat-input" id="stat-reforger" type="text" inputmode="numeric" aria-label="Reforger" value="${  coachView.esc(coachApp.st.reforger)  }" data-act="stat-input" data-key="reforger" data-min="0">` +
+        `<button type="button" class="icon-btn step-5 accent" aria-label="Increase reforger" data-act="stat-delta" data-key="reforger" data-d="1" data-min="0">INCREMENT</button>` +
+        `</div></div>` +
+        `</div>` +
+        `<div class="ctrl-col ctrl-col-stats">` +
+        `<span class="toolbar">` +
+        `<span class="ctrl-block"><span class="label">SET</span>${  coachView.setSelect() 
+        }</span><span class="ctrl-block"><span class="label">STRATEGY</span>${  coachView.strategySelect() 
+        }</span>${coachApp.craftUndo ? '<button type="button" class="btn" data-act="undo">UNDO</button>' : "" 
+        }</span>` +
+
+        `<div class="col" style="gap:4px">${ 
+        stepper("Gold", "gold", 0, null, { reset: true, resetLabel: "RESET" }) 
+        }${stepper("HP", "hp", 0, 100, { step5: true }) 
+        }</div>${ 
+        (() => {
+          const lv = Math.min(10, Math.max(3, num(coachApp.st.level, 3)));
+          const cap = xpCap(lv);
+          const have = clampXp(lv, coachApp.st.xp);
+          const rem = cap > 0 ? Math.max(0, cap - have) : 0;
+          const cost = goldToBuyXp(rem);
+          const xpMeta = cap > 0
+            ? `<span class="xp-meta">${  have  } / ${  cap  } XP · ${  cost  } gold to level</span>`
+            : '<span class="xp-meta">Max level</span>';
+          return `<div class="col xp-block" style="gap:4px">${ 
+            stepper("XP", "xp", 0, cap > 0 ? cap - 1 : 0, { reset: true, resetLabel: "RESET", noMinus1: true, noPlus10: true, plusSteps: [2, 4] }) 
+            }${xpMeta 
+            }<label class="check-row" for="chk-randomize" title="When on, Actions may suggest randomizing weak items or components">` +
+            `<input id="chk-randomize" type="checkbox" data-act="toggle-randomize"${  coachApp.st.randomize ? " checked" : ""  }>` +
+            `<span>RANDOMIZED ITEMS</span></label>` +
+            `<label class="check-row" for="chk-interest" title="When on, you earn no interest. Actions will not tell you to save for interest.">` +
+            `<input id="chk-interest" type="checkbox" data-act="toggle-interest"${  coachApp.st.interestDisabled ? " checked" : ""  }>` +
+            `<span>INTEREST DISABLED</span></label>` +
+            `</div>`;
+        })() 
+        }</div></div></div>` +
+        `<div class="callout store-card">` +
+        `<div class="comp-grid store-strip-split">${  compTiles  }</div>` +
+        `<hr class="store-hr">${ 
+        itemStrip 
+        }</div>` +
+        `<div class="callout bench-callout" data-drop="bench"><div class="callout-lead">BENCH</div>${  benchBar  }</div>` +
+        `<div class="callout">` +
+        `<div class="unit-bar"><div class="unit-grid">${  unitTiles  }</div></div>` +
+        `</div>` +
+        `</div></div></div></div>${ 
+        rail  }${modal 
+        }</div>`;
+    }
+}
+const coachView = new CoachView();
