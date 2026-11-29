@@ -24,6 +24,10 @@ function emptyStars(): StarMap {
   return coach.state.emptyStars();
 }
 
+function emptyExtras(): ExtrasMap {
+  return coach.state.emptyExtras();
+}
+
 function emptyComps(): CompBag {
   return coach.state.emptyComps();
 }
@@ -62,6 +66,10 @@ function sanitizeGear(raw: unknown, placedRaw?: unknown): GearTable {
 
 function sanitizeStars(raw: unknown): StarMap {
   return coach.state.sanitizeStars(raw);
+}
+
+function sanitizeExtras(raw: unknown): ExtrasMap {
+  return coach.state.sanitizeExtras(raw);
 }
 
 function isolateRoster(st: CoachState): CoachState {
@@ -154,6 +162,10 @@ function ownedPlacedPool(st: CoachState, placed: PlacedUnit[]): PlacedUnit[] {
 
 function autoPlace(placed: PlacedUnit[], id: string, stars: number, st: CoachState | null | undefined): PlacedUnit[] {
   return coach.board.autoPlace(placed, id, stars, st);
+}
+
+function fillEmptyFromSuggest(placed: PlacedUnit[], st: CoachState): PlacedUnit[] {
+  return coach.board.fillEmptyFromSuggest(placed, st);
 }
 
 function migratePlaced(stars: StarMap, eclipse: EclipsePlan, st: Partial<CoachState> | null | undefined): PlacedUnit[] {

@@ -41,7 +41,11 @@ describe("CoachView HTML helpers", () => {
     const html = suite.view.unitPortrait(ziggs, 32);
     assert.match(html, /unit-mono/);
     assert.match(html, />Z</);
+    assert.match(html, /--unit-border:#ff5ec8/);
     assert.doesNotMatch(html, /units\.png/);
+    const fluid = suite.view.unitPortrait(ziggs, 72, true);
+    assert.match(fluid, /aspect-ratio:1/);
+    assert.doesNotMatch(fluid, /font-size:/);
     suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
   });
 
@@ -177,5 +181,131 @@ describe("CoachView HTML helpers", () => {
     );
     assert.match(html, /ROLL|Kayle|Gold|HP/i);
     assert.match(html, /set-select|strategy-select/);
+  });
+
+  it("Units strip follows active strategy rankOrder (not full set roster)", () => {
+    const focus: DecideResult = { action: "HOLD", reasons: [], eclipse: true, traits: [] };
+    const spots: PlacementNotes = { notes: [], bad: {} };
+
+    // defaultState() re-applies latest set; always applyActiveFromState after it.
+    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+      set: "set18",
+      strategy: "eclipse"
+    });
+    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    const eclipseHtml = suite.view.page([], focus, spots, []);
+    assert.match(eclipseHtml, /data-unit="kayle"/);
+    assert.match(eclipseHtml, /data-unit="alune"/);
+    assert.doesNotMatch(eclipseHtml, /data-unit="teemo18"/);
+    assert.doesNotMatch(eclipseHtml, /data-unit="alistar"/);
+    assert.doesNotMatch(eclipseHtml, /data-unit="kobuko18"/);
+    assert.doesNotMatch(eclipseHtml, /data-unit="xayah"/);
+
+    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+      set: "set18",
+      strategy: "teemo"
+    });
+    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "teemo" });
+    const teemoHtml = suite.view.page([], focus, spots, []);
+    assert.match(teemoHtml, /data-unit="teemo18"/);
+    assert.match(teemoHtml, /data-unit="alistar"/);
+    assert.match(teemoHtml, /data-unit="kobuko18"/);
+    assert.match(teemoHtml, /unit-mono/);
+    assert.doesNotMatch(teemoHtml, /data-unit="kayle"/);
+    assert.doesNotMatch(teemoHtml, /data-unit="alune"/);
+
+    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+      set: "set18",
+      strategy: "eclipse",
+      stars: Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 2, leona: 0 })
+    });
+    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+  });
+
+  it("XP stepper wires + / +2 / +4 / RESET with stat-delta and caps", () => {
+    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+      set: "set18",
+      strategy: "eclipse",
+      level: "3",
+      xp: "0"
+    });
+    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    const html = suite.view.page(
+      [],
+      { action: "ROLL", reasons: [], eclipse: true, traits: [] },
+      { notes: [], bad: {} },
+      []
+    );
+    // Level 3 → xpCap 6 → max xp 5 on controls.
+    assert.match(
+      html,
+      /data-act="stat-delta" data-key="xp" data-d="1" data-min="0" data-max="5">\+/
+    );
+    assert.match(
+      html,
+      /data-act="stat-delta" data-key="xp" data-d="2" data-min="0" data-max="5"[^>]*>\+2/
+    );
+    assert.match(
+      html,
+      /data-act="stat-delta" data-key="xp" data-d="4" data-min="0" data-max="5"[^>]*>\+4/
+    );
+    assert.match(
+      html,
+      /data-act="stat-set" data-key="xp" data-v="0"[^>]*>RESET/
+    );
+    // +1 / +2 use same clamp ceiling the click handler applies for XP.
+    const hi = Math.max(0, suite.ctx.coach.state.xpCap(3) - 1);
+    assert.equal(hi, 5);
+    assert.equal(suite.ctx.coach.state.clampXp(3, 0 + 1), 1);
+    assert.equal(suite.ctx.coach.state.clampXp(3, 0 + 2), 2);
+    assert.equal(suite.ctx.coach.state.clampXp(3, 0 + 4), 4);
+    assert.equal(suite.ctx.coach.state.clampXp(3, 0), 0);
+  });
+
+  it("unit extras use seg-secondary when on; 3★ disables extras", () => {
+    suite.ctx.coachApp!.st.stars = Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 2, leona: 3 });
+    suite.ctx.coachApp!.st.extras = Object.assign(suite.ctx.coach.state.emptyExtras(), { kayle: 3, leona: 2 });
+    const html = suite.view.page(
+      [
+        { id: "kayle", pos: [3, 6], stars: 2 },
+        { id: "leona", pos: [0, 3], stars: 3 }
+      ],
+      { action: "ROLL", reasons: ["ROLL for Kayle"], eclipse: true, traits: [] },
+      { notes: [], bad: {} },
+      []
+    );
+    // 2★ with extras=3: lit segs use secondary (teal), not bare gold .seg.on.
+    assert.match(html, /class="seg on seg-secondary"[^>]*data-act="extras" data-id="kayle" data-extra="3"/);
+    // 3★: extras controls disabled and not lit (extras forced off visually).
+    assert.match(html, /data-act="extras" data-id="leona" data-extra="1" disabled/);
+    assert.doesNotMatch(html, /class="seg on[^"]*"[^>]*data-act="extras" data-id="leona"/);
+  });
+
+  it("unowned unit keeps extras 1 enabled (click → ★1 in app handler)", () => {
+    // stars default 0 / unowned: extras segs must stay clickable so extras "1" can activate ★1.
+    suite.ctx.coachApp!.st.stars = suite.ctx.coach.state.emptyStars();
+    suite.ctx.coachApp!.st.extras = suite.ctx.coach.state.emptyExtras();
+    const html = suite.view.page(
+      [],
+      { action: "HOLD", reasons: [], eclipse: true, traits: [] },
+      { notes: [], bad: {} },
+      []
+    );
+    assert.match(html, /data-act="extras" data-id="kayle" data-extra="1"/);
+    assert.doesNotMatch(html, /data-act="extras" data-id="kayle" data-extra="1" disabled/);
+  });
+
+  it("1★ unit keeps extras 2 enabled (click → ★2 in app handler)", () => {
+    // 1★: extras "2" promotes to ★2 (clears extras); must stay clickable — not disabled.
+    suite.ctx.coachApp!.st.stars = Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 1 });
+    suite.ctx.coachApp!.st.extras = Object.assign(suite.ctx.coach.state.emptyExtras(), { kayle: 3 });
+    const html = suite.view.page(
+      [{ id: "kayle", pos: [3, 6], stars: 1 }],
+      { action: "HOLD", reasons: [], eclipse: true, traits: [] },
+      { notes: [], bad: {} },
+      []
+    );
+    assert.match(html, /data-act="extras" data-id="kayle" data-extra="2"/);
+    assert.doesNotMatch(html, /data-act="extras" data-id="kayle" data-extra="2" disabled/);
   });
 });

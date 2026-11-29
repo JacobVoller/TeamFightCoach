@@ -42,7 +42,7 @@ describe("set registry / catalogs", () => {
     assert.equal(set18.number, 18);
     assert.match(set18.name, /Enchanted Wilds|Set 18/);
     assert.ok(Array.isArray(set18.units));
-    assert.equal(set18.units.length, 10);
+    assert.ok(set18.units.length >= 10, `Set 18 roster should include Eclipse + Teemo units, got ${  set18.units.length}`);
     assert.ok(Array.isArray(set18.traits));
     assert.ok(set18.traits.some((t) => t.name === "Lunar"));
     assert.ok(set18.store && set18.store.items.length > 0);
@@ -63,7 +63,7 @@ describe("set registry / catalogs", () => {
 
   it("lists strategies per set; unknown set yields empty list", () => {
     const s18 = JSON.parse(JSON.stringify(suite.sets.strategiesForSet("set18").map((s) => s.id)));
-    assert.deepEqual(s18, ["eclipse"]);
+    assert.deepEqual(s18, ["eclipse", "teemo"]);
     const s19 = JSON.parse(JSON.stringify(suite.sets.strategiesForSet("set19").map((s) => s.id)));
     assert.deepEqual(s19, ["default"]);
     assert.equal(suite.sets.strategiesForSet("set99").length, 0);

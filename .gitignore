@@ -7,6 +7,9 @@ out-tests/
 coverage/
 node_modules/
 
+# GitHub Pages staging (npm run package:pages)
+_site/
+
 # Environment / secrets
 .env
 .env.*

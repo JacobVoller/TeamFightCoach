@@ -8,6 +8,13 @@ class CoachStateStore {
     return o;
   }
 
+  /** Bench fodder counts (extra 1★ copies beyond star level); default 0 per active unit. */
+  emptyExtras(): ExtrasMap {
+    const o: ExtrasMap = {};
+    activeUnits().forEach(u => { o[u.id] = 0; });
+    return o;
+  }
+
   emptyComps(): CompBag {
     const o: CompBag = {};
     COMPS.forEach(c => { o[c.id] = 0; });
@@ -20,7 +27,7 @@ class CoachStateStore {
     return o;
   }
 
-  /** Zero stars/gear and drop placed units that are not in the active set roster. */
+  /** Zero stars/gear/extras and drop placed units that are not in the active set roster. */
   isolateRoster(st: CoachState): CoachState {
     const allow: Record<string, boolean> = {};
     activeUnits().forEach(u => { allow[u.id] = true; });
@@ -29,6 +36,12 @@ class CoachStateStore {
       if (!allow[id]) return;
       const n = Math.floor(Number((st.stars || {})[id]));
       stars[id] = Number.isFinite(n) && n > 0 ? Math.min(3, n) : 0;
+    });
+    const extras = emptyExtras();
+    Object.keys(st.extras || {}).forEach(id => {
+      if (!allow[id]) return;
+      const n = Math.floor(Number((st.extras || {})[id]));
+      extras[id] = Number.isFinite(n) && n > 0 ? Math.min(5, n) : 0;
     });
     const gear = emptyGear();
     const rawGear = st.gear || {};
@@ -41,7 +54,7 @@ class CoachStateStore {
       }
     });
     const placed = sanitizePlaced((st.placed || []).filter(p => p && allow[p.id]));
-    return Object.assign({}, st, { stars: stars, gear: gear, placed: placed });
+    return Object.assign({}, st, { stars: stars, extras: extras, gear: gear, placed: placed });
   }
 
   sanitizeStars(raw: unknown): StarMap {
@@ -55,6 +68,18 @@ class CoachStateStore {
     return o;
   }
 
+  /** Sanitize extras map: active-set ids only, floor to int, clamp 0–5. */
+  sanitizeExtras(raw: unknown): ExtrasMap {
+    const o = emptyExtras();
+    if (!raw || typeof raw !== "object") return o;
+    const table = raw as Record<string, unknown>;
+    activeUnits().forEach(u => {
+      const n = Math.floor(Number(table[u.id]));
+      o[u.id] = Number.isFinite(n) && n > 0 ? Math.min(5, n) : 0;
+    });
+    return o;
+  }
+
   defaultState(): CoachState {
     const resolved = resolveSetAndStrategy("", "");
     applyActiveFromState(resolved);
@@ -62,7 +87,8 @@ class CoachStateStore {
       level: "3", xp: "0", gold: "10", hp: "100", stage: "2-1", players: "8", reforger: "0",
       randomize: false, interestDisabled: false,
       set: resolved.set, strategy: resolved.strategy,
-      stars: emptyStars(), comps: emptyComps(), gear: emptyGear(), loot: [], placed: []
+      stars: emptyStars(), extras: emptyExtras(),
+      comps: emptyComps(), gear: emptyGear(), loot: [], placed: []
     };
   }
 
@@ -186,7 +212,6 @@ class CoachStateStore {
   }
 
   unitBg(u: UnitDef): string {
-    if (u.fallback) return "rgba(140,144,150,0.28)";
     const colors = activeTraitColors();
     for (let i = 0; i < (u.traits || []).length; i++) {
       const hex = colors[u.traits[i]];

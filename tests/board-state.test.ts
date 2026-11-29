@@ -24,6 +24,8 @@ class BoardStateSuite {
     this.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
     if (over && over.stars) next.stars = Object.assign(this.state.emptyStars(), over.stars);
     else next.stars = this.state.emptyStars();
+    if (over && over.extras) next.extras = Object.assign(this.state.emptyExtras(), over.extras);
+    else next.extras = this.state.emptyExtras();
     if (over && over.comps) next.comps = Object.assign(this.state.emptyComps(), over.comps);
     if (over && over.gear) next.gear = Object.assign(this.state.emptyGear(), over.gear);
     else next.gear = this.state.emptyGear();
@@ -105,6 +107,35 @@ describe("board + state helpers", () => {
     assert.equal(suite.board.boardCap(flooded), 28); // hex grid cap
   });
 
+  it("sanitizeExtras clamps 0–5 and drops unknown / inactive ids", () => {
+    suite.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    assert.equal(suite.state.sanitizeExtras(null).kayle, 0);
+    const cleaned = suite.state.sanitizeExtras({
+      kayle: 5.9,
+      leona: -2,
+      varus: "3",
+      nobody: 4,
+      shen: 99
+    });
+    assert.equal(cleaned.kayle, 5);
+    assert.equal(cleaned.leona, 0);
+    assert.equal(cleaned.varus, 3);
+    assert.equal(cleaned.shen, 5);
+    assert.equal(cleaned.nobody, undefined);
+
+    // Set switch isolates extras like stars (Set 18 ids dropped on Set 19).
+    const prior = Object.assign(suite.state.defaultState(), {
+      set: "set18",
+      strategy: "eclipse",
+      extras: Object.assign(suite.state.emptyExtras(), { kayle: 4, leona: 2 })
+    });
+    suite.sets.applyActiveFromState({ set: "set19", strategy: "default" });
+    const isolated = suite.state.isolateRoster(Object.assign({}, prior, { set: "set19", strategy: "default" }));
+    assert.equal(Object.prototype.hasOwnProperty.call(isolated.extras, "kayle"), false);
+    assert.equal(isolated.extras.ziggs, 0);
+    suite.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+  });
+
   it("sanitizeLoot / sanitizeGear / sanitizePlaced / starsFromPlaced / syncBoard", () => {
     suite.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
     assert.equal(suite.state.sanitizeLoot(null).length, 0);
@@ -162,8 +193,11 @@ describe("board + state helpers", () => {
 
     const kayle = suite.ctx.UNIT.kayle;
     assert.match(suite.state.unitBg(kayle), /^rgba\(/);
+    // Fallback units still use trait tint (Set 19 monogram chips); gray only when no trait color.
     const fallback = Object.assign({}, kayle, { fallback: true });
-    assert.equal(suite.state.unitBg(fallback), "rgba(140,144,150,0.28)");
+    assert.equal(suite.state.unitBg(fallback), suite.state.unitBg(kayle));
+    const noTrait = Object.assign({}, kayle, { fallback: true, traits: [] });
+    assert.equal(suite.state.unitBg(noTrait), "rgba(140,144,150,0.28)");
     assert.equal(suite.state.traitTint("not-hex"), "rgba(140,144,150,0.28)");
     assert.match(suite.state.traitTint("#ff8800"), /rgba\(255,136,0,0\.28\)/);
   });
@@ -211,6 +245,7 @@ describe("board + state helpers", () => {
     assert.ok(Array.isArray(suite.ctx.removeUnit([], "x")));
     assert.ok(Array.isArray(suite.ctx.migratePlaced({}, null, st)));
     assert.ok(Array.isArray(suite.ctx.autoPlace([], "kayle", 1, st)));
+    assert.ok(Array.isArray(suite.ctx.fillEmptyFromSuggest([], st)));
     assert.ok(Array.isArray(suite.ctx.ownedPlacedPool(st, [])));
     assert.equal(suite.ctx.holdsTg(st, "kayle"), false);
     assert.equal(suite.ctx.freeSlots(st, "kayle"), 3);

@@ -248,7 +248,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
       if (worn(st, id).some((e) => e.kind === "item" && e.id === it.id)) return false;
       return freeSlots(st, id) > 0;
     }
-    // Before Kobuko: slam first completed item onto 2★ Ziggs (unlock clock).
+    // Before Kobuko: craft first completed item onto 2★ Ziggs (unlock clock).
     if (!(st.stars.kobuko > 0) && (st.stars.ziggs || 0) >= 2 && ok("ziggs")) {
       if (it.role !== "SPECIAL" && it.id !== "tg") return "ziggs";
     }
@@ -353,7 +353,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
     const reasons: Array<string | null> = [];
 
     if (ecl === false) {
-      reasons.push("STRATEGY: Hyperpop contested or opener dead — prefer Ionic Spark Jinx Fast 9 if you slammed tank items, or Classical Jhin if AD / Classical was open");
+      reasons.push("STRATEGY: Hyperpop contested or opener dead — prefer Ionic Spark Jinx Fast 9 if you crafted tank items, or Classical Jhin if AD / Classical was open");
       reasons.push("STRATEGY: Lock a Fast 9 plan by 4-1; do not sit contested Hyperpop");
       if (level < 7) {
         const to7 = set19DefaultStrategy.buyXpLine(st, Math.min(7, level + 1), { spendAll: allIn || bleed });
@@ -379,7 +379,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
       reasons.push("STRATEGY: Scout contested Hyperpop at 3-2 — if two others are already in, pivot to Jinx or Jhin");
     }
     if (stageGe(stage, "4-1") && ecl === true) {
-      reasons.push("STRATEGY: Lock Hyperpop by 4-1 — slam remaining components; hold Teemo comps or strip via Hype removers later");
+      reasons.push("STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later");
     }
     if (hyperN && hyperN.n >= 3 && hyperN.n < 5 && stageGe(stage, "4-1")) {
       reasons.push("STRATEGY: Need Hyperpop 5 (Teemo) — boards stuck at 3–4 Hyperpop placed much worse on PBE");
@@ -481,7 +481,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
         reasons.unshift("ROLL. Spend all gold");
         return pack("ROLL", reasons);
       }
-      reasons.unshift("Play the board — slam Teemo BiS when he arrives");
+      reasons.unshift("Play the board — craft Teemo BiS when he arrives");
       return pack("HOLD", reasons);
     }
 
@@ -593,7 +593,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
       const th = tactHolder();
       if (th) give(th, ITEM[row[0]], tactNote);
     });
-    // BiS first: Tristana → Kobuko → Teemo → Ziggs unlock slam
+    // BiS first: Tristana → Kobuko → Teemo → Ziggs unlock craft
     prio.forEach((uid) => {
       const top = UNIT[uid].ranked[0];
       if (top && ITEM[top] && !ITEM[top].emblem) give(uid, ITEM[top], `${UNIT[uid].name  } #1`);
@@ -706,7 +706,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
     const h = String(hint || "").trim();
     if (h) return h;
     if (!unitId || !UNIT[unitId]) return "park until pair";
-    if (unitId === "ziggs" && !(st.stars.kobuko > 0)) return "Kobuko unlock slam";
+    if (unitId === "ziggs" && !(st.stars.kobuko > 0)) return "Kobuko unlock craft";
     const ranked = UNIT[unitId].ranked || [];
     for (let i = 0; i < ranked.length; i++) {
       const it = ITEM[ranked[i]];
@@ -739,7 +739,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
     if (!it || !dest || !UNIT[dest]) return "";
     const ranked = set19DefaultStrategy.rankedWhy(dest, it.id);
     if (ranked) return ranked;
-    if (dest === "ziggs" && !(st.stars.kobuko > 0)) return "Kobuko unlock slam";
+    if (dest === "ziggs" && !(st.stars.kobuko > 0)) return "Kobuko unlock craft";
     if (it.id === "tg") return "empty carry for TG";
     if (it.role === "SPECIAL") return "+1 board slot";
     if (it.role === "TANK" && set19DefaultStrategy.TANK_IDS.indexOf(dest) >= 0) return "primary tank";

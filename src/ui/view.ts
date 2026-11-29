@@ -45,13 +45,17 @@ class CoachView {
       if (u.fallback) {
         const letter = coachView.esc((u.name || "?").charAt(0).toUpperCase());
         const rad = Math.max(2, Math.round(size * 0.12));
+        const colors = activeTraitColors();
+        const trait = (u.traits || []).filter((t) => colors[t])[0] || "";
+        const accent = colors[trait] || "#8c9096";
+        // Fluid: omit fixed font-size — CSS scales letter with the chip (.unit-grid .ghost).
         const sizeCss = fluid
           ? "width:100%;height:auto;aspect-ratio:1;min-width:0;min-height:0;"
           : `width:${  size  }px;height:${  size  }px;min-width:${  size  }px;min-height:${  size  }px;`;
-        const font = Math.max(10, Math.round(size * 0.42));
+        const fontCss = fluid ? "" : `font-size:${  Math.max(10, Math.round(size * 0.42))  }px;`;
         return `<span class="unit-mono" role="img" aria-label="${  coachView.esc(u.name)  }" style="${ 
           sizeCss 
-          }border-radius:${  rad  }px;font-size:${  font  }px">${  letter  }</span>`;
+          }border-radius:${  rad  }px;${  fontCss  }--unit-border:${  accent  }">${  letter  }</span>`;
       }
       return coachView.unitIcon(u.sprite, size, u.name, fluid);
     }
@@ -445,7 +449,10 @@ class CoachView {
         const label = r === 7 ? `<span class="seg-label">${  r  }</span>` : String(r);
         return `<button type="button" class="seg${  shape  }${stageParts.r === r ? " on" : ""  }" aria-pressed="${  stageParts.r === r  }" aria-label="Round ${  r  }" data-act="stage-r" data-v="${  r  }">${  label  }</button>`;
       }).join("");
-      const playerBtns = PLAYERS.map((n) => `<button type="button" class="seg${  coachApp.st.players === n ? " on" : ""  }" aria-pressed="${  coachApp.st.players === n  }" aria-label="${  n  } players" data-act="players" data-v="${  n  }">${  n  }</button>`).join("");
+      const playerBtns = PLAYERS.map((n) => {
+        const lp = Number(n) <= 4 ? " player-win" : " player-lose";
+        return `<button type="button" class="seg${  lp  }${  coachApp.st.players === n ? " on" : ""  }" aria-pressed="${  coachApp.st.players === n  }" aria-label="${  n  } players" data-act="players" data-v="${  n  }">${  n  }</button>`;
+      }).join("");
 
       const stepper = function(label: string, key: StatKey, min: number, max: number | null, opts?: StepperOpts): string {
         opts = opts || {};
@@ -466,11 +473,15 @@ class CoachView {
         const plus5 = opts.step5 ? stepBtn(5, "+5") : "";
         const plusSteps = (opts.plusSteps || []).map((d) => stepBtn(d, (d > 0 ? "+" : "") + d)).join("");
         const after = opts.after || "";
-        return `<div><div class="label">${  String(label).toUpperCase()  }</div><div class="stepper" role="group" aria-label="${  label  }">${ 
+        const below = opts.below || "";
+        const controls = `<div class="stepper" role="group" aria-label="${  label  }">${ 
           left  }${minus5  }${opts.noMinus1 ? "" : stepBtn(-1, "−") 
           }<input class="stat-input" id="stat-${  key  }" type="text" inputmode="numeric" aria-label="${  label  }" value="${  coachView.esc(coachApp.st[key])  }" data-act="stat-input" data-key="${  key  }" data-min="${  min  }"${  max != null ? ` data-max="${  max  }"` : ""  }>${ 
           stepBtn(1, "+")  }${plusSteps  }${plus5  }${opts.noPlus10 ? "" : stepBtn(10, "+10")  }${after 
-          }</div></div>`;
+          }</div>`;
+        return `<div class="ctrl-block"><div class="label">${  String(label).toUpperCase()  }</div>${ 
+          below ? `<div>${  controls  }${below  }</div>` : controls 
+          }</div>`;
       }
 
       const benchComps = COMPS.filter((c) => (coachApp.st.comps[c.id] || 0) > 0).map((c) => {
@@ -497,10 +508,20 @@ class CoachView {
         const on = s > 0;
         const colors = activeTraitColors();
         const trait = u.traits.filter((t) => colors[t])[0] || "";
-        const border = u.fallback ? "#8c9096" : (colors[trait] || "#8c9096");
+        const border = colors[trait] || "#8c9096";
         const outline = on ? `outline:2px solid ${  colors[trait] || "var(--border-focus)"  };` : "";
         const stars = [1, 2, 3].map((n) => `<button type="button" class="star${  s >= n ? " on" : ""  }" aria-label="${  coachView.esc(u.name)  } ${  n  } star" data-act="star" data-id="${  u.id  }" data-n="${  n  }">${  n  }</button>`).join("");
         const starLabel = on ? `${s  }-star` : "no stars";
+        // Extra bench copies (1–5): above portrait, .seg + .seg-secondary when on (teal, not gold).
+        // 3★ disables extras (no fodder toward a further star).
+        const gold = s === 3;
+        const x = gold ? 0 : ((coachApp.st.extras && coachApp.st.extras[u.id]) || 0);
+        const extras = [1, 2, 3, 4, 5].map((n) => {
+          const lit = x >= n;
+          const onCls = lit ? " on seg-secondary" : "";
+          const disabled = gold ? " disabled" : "";
+          return `<button type="button" class="seg${  onCls  }" aria-pressed="${  lit  }" aria-label="${  coachView.esc(u.name)  } ${  n  } extra cop${  n === 1 ? "y" : "ies"  }" title="${  gold ? "Extras unavailable at 3★" : "Extra copies (bench fodder)"  }" data-act="extras" data-id="${  u.id  }" data-extra="${  n  }"${  disabled  }>${  n  }</button>`;
+        }).join("");
         const wornItem: Record<string, boolean> = {};
         gearSlots(coachApp.st, u.id).forEach((e) => {
           if (e && e.kind === "item") wornItem[e.id] = true;
@@ -520,6 +541,7 @@ class CoachView {
           ? `<div class="rec-row" aria-label="Recommended items for ${  coachView.esc(u.name)  }">${  recs  }</div>`
           : "";
         return `<div class="chip" data-drop="unit" data-unit="${  coachView.esc(u.id)  }" style="background:${  unitBg(u)  };--unit-border:${  border  };${  outline  }opacity:${  on || u.fallback ? 1 : 0.7  }">` +
+          `<div class="seg-row" aria-label="Extra copies for ${  coachView.esc(u.name)  }">${  extras  }</div>` +
           `<button type="button" class="ghost" data-act="cycle-star" data-id="${  coachView.esc(u.id)  }" title="${  coachView.esc(u.fallback ? `${u.name  }*` : u.name)  }" aria-label="${  coachView.esc(u.name)  }${u.fallback ? ", placeholder portrait" : ""  }, ${  starLabel  }, click to cycle star level">${ 
           coachView.unitPortrait(u, 72, true)  }</button>` +
           `<div class="star-row">${  stars  }</div>${ 
@@ -533,6 +555,8 @@ class CoachView {
               eq ? coachView.heldIcon(eq, 28) : ""  }</div>`;
           }).join("")  }</div></div>`;
       }
+      /* Strategy strip: rankOrder only. Set catalog may hold every set unit for
+         registry/lookup; the Units UI must not dump the full set onto every strategy. */
       const stripUnits = (function (): UnitDef[] {
         const setUnits = activeUnits();
         const strat = activeStrategy();
@@ -544,11 +568,6 @@ class CoachView {
           if (!UNIT[id] || seen[id]) return;
           seen[id] = true;
           ordered.push(UNIT[id]);
-        });
-        setUnits.forEach((u) => {
-          if (seen[u.id]) return;
-          seen[u.id] = true;
-          ordered.push(u);
         });
         return ordered;
       })();
@@ -564,8 +583,10 @@ class CoachView {
       }
       const storeVhr = '<hr class="store-vhr" aria-hidden="true">';
       // Even 2-row wrap: columns = ceil(n/2) so row lengths differ by at most 1.
-      const stripGroup = function(label: string, chips: string[], extraClass?: string): string {
-        const cols = Math.max(1, Math.ceil(chips.length / 2));
+      // Optional colsOverride forces a fixed column count (e.g. spat+pan row / tactician row).
+      const stripGroup = function(label: string, chips: string[], extraClass?: string, colsOverride?: number): string {
+        if (!chips.length) return "";
+        const cols = colsOverride != null ? Math.max(1, colsOverride) : Math.max(1, Math.ceil(chips.length / 2));
         return `<div class="strip-group${  extraClass ? ` ${  extraClass}` : ""  }" style="--cols:${  cols  }" aria-label="${  coachView.esc(label)  }">${ 
           chips.join("")  }</div>`;
       }
@@ -583,12 +604,17 @@ class CoachView {
       const storeComps = store.comps.map((id) => COMPS.find((c) => c.id === id)).filter(Boolean);
       const specialComps = store.specialComps.map((id) => COMPS.find((c) => c.id === id)).filter(Boolean);
       const specialItems = store.specialItems.map((id) => ITEM[id]).filter(Boolean);
-      const specialChips = specialComps.map(storeCompChip).concat(specialItems.map(storeItemChip));
+      // Two stacked grids (no extra VHR): spat+pan @2cols, then Crown/Cape/Shield @3cols.
+      const specialPan = stripGroup("Spatula and pan", specialComps.map(storeCompChip), "special-pan", specialComps.length || 2);
+      const specialTact = stripGroup("Tactician items", specialItems.map(storeItemChip), "special-tact", specialItems.length || 3);
+      const specialCluster = (specialPan || specialTact)
+        ? `<div class="special-cluster" aria-label="Special components">${  specialPan  }${  specialTact  }</div>`
+        : "";
       const emblemChips = store.emblems.map((id) => ITEM[id]).filter((it) => it && it.emblem).map(storeItemChip);
       const compTiles =
         stripGroup("Components", storeComps.map(storeCompChip)) +
         storeVhr +
-        stripGroup("Special components", specialChips) +
+        specialCluster +
         storeVhr +
         stripGroup("Emblems", emblemChips, "emblem-group");
 
@@ -663,7 +689,7 @@ class CoachView {
           ? `Click a hex to move ${  UNIT[occupant.id].name  }. An occupied hex swaps.`
           : occupant ? `Replace ${  UNIT[occupant.id].name}` : "Place a unit";
         const cancel = coachApp.moving && occupant ? '<div style="margin-bottom:6px"><button type="button" class="btn" data-act="cancel-move">Cancel</button></div>' : "";
-        const units = activeUnits().map((u) => {
+        const units = stripUnits.map((u) => {
           const onBoard = placed.find((p) => p.id === u.id);
           const here = occupant && occupant.id === u.id;
           const starsHere = here ? occupant.stars : 0;
@@ -705,7 +731,6 @@ class CoachView {
       }
 
       return `<div class="page">` +
-        `<button type="button" class="btn btn-accent" data-act="reset">RESET</button>` +
         `<div class="section"><div class="pad-rail">` +
         `<div class="main-grid">` +
         `<div class="board-col">${  actionsCallout 
@@ -721,9 +746,29 @@ class CoachView {
         `<div class="ctrl-col ctrl-col-main">` +
         `<div class="ctrl-block"><div class="label">STAGE: ${  coachView.esc(coachApp.st.stage)  }</div><div class="seg-line"><button type="button" class="nudge-wide" aria-label="Increase stage" data-act="stage-inc">INCREMENT</button><div class="seg-stack"><div class="seg-row" role="group" aria-label="Stage number">${  stageBtns  }</div>` +
         `<div class="seg-row" role="group" aria-label="Round">${  roundBtns  }</div></div></div></div>` +
-        `<div class="ctrl-block"><div class="label">LEVEL</div><div class="seg-line"><button type="button" class="nudge-wide" aria-label="Increase level" data-act="level-inc">INCREMENT</button><div class="seg-stack"><div class="seg-row" role="group" aria-label="Level">${  levelBtns  }</div></div></div></div>` +
-        `<div class="ctrl-block"><div class="label">PLAYERS</div><div class="seg-line"><button type="button" class="nudge-wide" aria-label="Decrease players" data-act="players-dec">DECREMENT</button><div class="seg-stack"><div class="seg-row" role="group" aria-label="Players">${  playerBtns  }</div></div></div></div>` +
-        `<div class="ctrl-block"><div class="label">REFORGER</div><div class="reforger-row" role="group" aria-label="Reforger count">` +
+        `<div class="ctrl-block"><div class="label">LEVEL</div><div class="seg-line"><button type="button" class="nudge-wide" aria-label="Increase level" data-act="level-inc">INCREMENT</button><div class="seg-stack"><div class="seg-row" role="group" aria-label="Level">${  levelBtns  }</div></div></div></div>${ 
+        (() => {
+          const lv = Math.min(10, Math.max(3, num(coachApp.st.level, 3)));
+          const cap = xpCap(lv);
+          const have = clampXp(lv, coachApp.st.xp);
+          const rem = cap > 0 ? Math.max(0, cap - have) : 0;
+          const cost = goldToBuyXp(rem);
+          const xpMeta = cap > 0
+            ? `<span class="xp-meta">${  have  } / ${  cap  } XP · ${  cost  } gold to level</span>`
+            : '<span class="xp-meta">Max level</span>';
+          return stepper("XP", "xp", 0, cap > 0 ? cap - 1 : 0, {
+            reset: true,
+            resetLabel: "RESET",
+            noMinus1: true,
+            noPlus10: true,
+            plusSteps: [2, 4],
+            below: xpMeta,
+          });
+        })() 
+        }<div class="ctrl-block"><div class="label">PLAYERS</div><div class="seg-line"><button type="button" class="nudge-wide" aria-label="Decrease players" data-act="players-dec">DECREMENT</button><div class="seg-stack"><div class="seg-row" role="group" aria-label="Players">${  playerBtns  }</div></div></div></div>${ 
+        stepper("Gold", "gold", 0, null, { reset: true, resetLabel: "RESET" }) 
+        }${stepper("HP", "hp", 0, 100, { step5: true }) 
+        }<div class="ctrl-block"><div class="label">REFORGER</div><div class="reforger-row" role="group" aria-label="Reforger count">` +
         `<button type="button" class="icon-btn step-5 accent" aria-label="Decrease reforger" data-act="stat-delta" data-key="reforger" data-d="-1" data-min="0">DECREMENT</button>` +
         `<img class="reforger-icon" src="../assets/reforger.png" width="28" height="28" alt="Reforger">` +
         `<input class="stat-input" id="stat-reforger" type="text" inputmode="numeric" aria-label="Reforger" value="${  coachView.esc(coachApp.st.reforger)  }" data-act="stat-input" data-key="reforger" data-min="0">` +
@@ -734,34 +779,16 @@ class CoachView {
         `<span class="toolbar">` +
         `<span class="ctrl-block"><span class="label">SET</span>${  coachView.setSelect() 
         }</span><span class="ctrl-block"><span class="label">STRATEGY</span>${  coachView.strategySelect() 
-        }</span>${coachApp.craftUndo ? '<button type="button" class="btn" data-act="undo">UNDO</button>' : "" 
+        }</span><button type="button" class="btn btn-accent" data-act="reset">RESET</button>${ 
+        coachApp.craftUndo ? '<button type="button" class="btn" data-act="undo">UNDO</button>' : "" 
         }</span>` +
-
-        `<div class="col" style="gap:4px">${ 
-        stepper("Gold", "gold", 0, null, { reset: true, resetLabel: "RESET" }) 
-        }${stepper("HP", "hp", 0, 100, { step5: true }) 
-        }</div>${ 
-        (() => {
-          const lv = Math.min(10, Math.max(3, num(coachApp.st.level, 3)));
-          const cap = xpCap(lv);
-          const have = clampXp(lv, coachApp.st.xp);
-          const rem = cap > 0 ? Math.max(0, cap - have) : 0;
-          const cost = goldToBuyXp(rem);
-          const xpMeta = cap > 0
-            ? `<span class="xp-meta">${  have  } / ${  cap  } XP · ${  cost  } gold to level</span>`
-            : '<span class="xp-meta">Max level</span>';
-          return `<div class="col xp-block" style="gap:4px">${ 
-            stepper("XP", "xp", 0, cap > 0 ? cap - 1 : 0, { reset: true, resetLabel: "RESET", noMinus1: true, noPlus10: true, plusSteps: [2, 4] }) 
-            }${xpMeta 
-            }<label class="check-row" for="chk-randomize" title="When on, Actions may suggest randomizing weak items or components">` +
-            `<input id="chk-randomize" type="checkbox" data-act="toggle-randomize"${  coachApp.st.randomize ? " checked" : ""  }>` +
-            `<span>RANDOMIZED ITEMS</span></label>` +
-            `<label class="check-row" for="chk-interest" title="When on, you earn no interest. Actions will not tell you to save for interest.">` +
-            `<input id="chk-interest" type="checkbox" data-act="toggle-interest"${  coachApp.st.interestDisabled ? " checked" : ""  }>` +
-            `<span>INTEREST DISABLED</span></label>` +
-            `</div>`;
-        })() 
-        }</div></div></div>` +
+        `<label class="check-row" for="chk-randomize" title="When on, Actions may suggest randomizing weak items or components">` +
+        `<input id="chk-randomize" type="checkbox" data-act="toggle-randomize"${  coachApp.st.randomize ? " checked" : ""  }>` +
+        `<span>RANDOMIZED ITEMS</span></label>` +
+        `<label class="check-row" for="chk-interest" title="When on, you earn no interest. Actions will not tell you to save for interest.">` +
+        `<input id="chk-interest" type="checkbox" data-act="toggle-interest"${  coachApp.st.interestDisabled ? " checked" : ""  }>` +
+        `<span>INTEREST DISABLED</span></label>` +
+        `</div></div></div>` +
         `<div class="callout store-card">` +
         `<div class="comp-grid store-strip-split">${  compTiles  }</div>` +
         `<hr class="store-hr">${ 

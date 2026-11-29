@@ -13,6 +13,7 @@ export interface CoachVm {
     state: {
       defaultState: () => CoachState;
       emptyStars: () => StarMap;
+      emptyExtras: () => ExtrasMap;
       emptyComps: () => CompBag;
       emptyGear: () => GearTable;
       sanitizeGear: (raw: unknown, placedRaw?: unknown) => GearTable;
@@ -40,6 +41,7 @@ export interface CoachVm {
       unitBg: (u: UnitDef) => string;
       traitTint: (hex: string) => string;
       sanitizeStars: (raw: unknown) => StarMap;
+      sanitizeExtras: (raw: unknown) => ExtrasMap;
       isolateRoster: (st: CoachState) => CoachState;
       [key: string]: unknown;
     };
@@ -66,6 +68,7 @@ export interface CoachVm {
         stars: number,
         st: CoachState | null | undefined
       ) => PlacedUnit[];
+      fillEmptyFromSuggest: (placed: PlacedUnit[], st: CoachState) => PlacedUnit[];
       migratePlaced: (
         stars: StarMap,
         eclipse: EclipsePlan,
@@ -228,6 +231,7 @@ export interface CoachVm {
     stars: number,
     st: CoachState | null | undefined
   ) => PlacedUnit[];
+  fillEmptyFromSuggest: (placed: PlacedUnit[], st: CoachState) => PlacedUnit[];
   migratePlaced: (
     stars: StarMap,
     eclipse: EclipsePlan,
@@ -255,9 +259,11 @@ export interface CoachVm {
   isEquip: (x: unknown) => x is Equip;
   heldOf: (p: { items?: unknown }) => Equip[];
   emptyStars: () => StarMap;
+  emptyExtras: () => ExtrasMap;
   emptyComps: () => CompBag;
   emptyGear: () => GearTable;
   defaultState: () => CoachState;
+  sanitizeExtras: (raw: unknown) => ExtrasMap;
   saveLine?: unknown;
   buyXpLine?: unknown;
   set19DefaultStrategy: StrategyDef & {
@@ -385,6 +391,7 @@ class CoachPage {
       "logic/coach.js",
       "sets/18/set.js",
       "sets/18/strats/eclipse.js",
+      "sets/18/strats/teemo.js",
       "sets/19/set.js",
       "sets/19/strats/default.js",
       // UI scripts (view before app) match index.html; tests use logic globals only.

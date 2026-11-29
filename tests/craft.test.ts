@@ -23,10 +23,12 @@ class CraftSuite {
     const next = Object.assign({}, this.state.defaultState(), { set: "set18", strategy: "eclipse" }, over);
     this.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
     if (over && over.stars) next.stars = Object.assign(this.state.emptyStars(), over.stars);
+    if (over && over.extras) next.extras = Object.assign(this.state.emptyExtras(), over.extras);
     if (over && over.comps) next.comps = Object.assign(this.state.emptyComps(), over.comps);
     if (over && over.gear) next.gear = Object.assign(this.state.emptyGear(), over.gear);
     else next.gear = this.state.emptyGear();
     next.stars = Object.assign(this.state.emptyStars(), next.stars || {});
+    next.extras = Object.assign(this.state.emptyExtras(), next.extras || {});
     return next;
   }
 }

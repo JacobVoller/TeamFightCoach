@@ -46,28 +46,11 @@ jobs:
       - name: Run tests
         run: npm run test:node
 
-      # Pages artifact keeps ../assets/ working: out/ and assets/ sit as siblings.
+      # Flatten out/ → _site/ root; rewrite ../assets → assets for root URLs.
+      # Local file:// opens of out/ keep ../assets/ (sibling of out/).
       - name: Prepare GitHub Pages site
         if: github.event_name == 'push'
-        run: |
-          mkdir -p _site
-          cp -a out _site/out
-          cp -a assets _site/assets
-          cat > _site/index.html << 'EOF'
-          <!DOCTYPE html>
-          <html lang="en">
-          <head>
-            <meta charset="utf-8">
-            <meta http-equiv="refresh" content="0; url=out/">
-            <title>Team Fight Coach</title>
-            <link rel="canonical" href="out/">
-            <script>location.replace("out/" + location.search + location.hash);</script>
-          </head>
-          <body>
-            <p><a href="out/">Open Team Fight Coach</a></p>
-          </body>
-          </html>
-          EOF
+        run: node scripts/package-pages.js
 
       - name: Upload Pages artifact
         if: github.event_name == 'push'

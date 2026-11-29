@@ -20,7 +20,13 @@
   --color-secondary: var(--tank); /* secondary accent = tank/recipe teal */
   --unit-own: #7CB86A;
   --unit-miss: #E86B5C;
+  --player-win: var(--unit-own);
+  --player-lose: var(--unit-miss);
+  --player-win-muted: rgba(124, 184, 106, 0.22);
+  --player-lose-muted: rgba(232, 107, 92, 0.22);
   --rail-width: 56px;
+  /* Outer inset from viewport edge; also chrome → content gap below toolbar/stats. */
+  --page-pad: 12px;
 }
 
 * { box-sizing: border-box; }
@@ -38,8 +44,8 @@ button { color: inherit; }
 #app { min-height: 100vh; }
 
 .page { width: 100%; min-height: 100vh; background: var(--fill-bg); }
-.section { padding: 8px 12px 24px; }
-.pad-rail { padding-left: 68px; }
+.section { padding: var(--page-pad) var(--page-pad) 24px; }
+.pad-rail { padding-left: calc(var(--rail-width) + var(--page-pad)); }
 
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; padding-top: 8px; }
 .col { display: flex; flex-direction: column; }
@@ -136,6 +142,32 @@ button { color: inherit; }
   background: var(--color-secondary);
   color: #fff;
 }
+/* PLAYERS: top-4 win LP (green) / bottom-4 lose LP (red) */
+.seg.player-win {
+  border-color: #3d4a38;
+  background: var(--player-win-muted);
+  color: var(--text-primary);
+}
+.seg.player-win.on {
+  border-color: var(--player-win);
+  background: var(--player-win);
+  color: #1a1a1a;
+}
+.seg.player-lose {
+  border-color: #4a3836;
+  background: var(--player-lose-muted);
+  color: var(--text-primary);
+}
+.seg.player-lose.on {
+  border-color: var(--player-lose);
+  background: var(--player-lose);
+  color: #1a1a1a;
+}
+.seg:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  color: var(--text-tertiary, #8a8680);
+}
 
 .btn {
   height: 32px;
@@ -201,6 +233,27 @@ button { color: inherit; }
 .icon-btn.nudge { display: block; margin-bottom: 4px; }
 .ctrl-block { display: flex; flex-direction: column; min-width: 0; }
 .ctrl-block .label { margin-bottom: 4px; }
+/* Top-right ctrl labels: high-contrast on dark UI */
+.ctrl-card .label {
+  color: #fff;
+}
+/* STAGE / LEVEL / PLAYERS / REFORGER / GOLD / HP / XP: label | controls, shared label column */
+.ctrl-col-main .ctrl-block {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  column-gap: 4px;
+  align-items: start;
+}
+.ctrl-col-main .ctrl-block .label {
+  margin-bottom: 0;
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  white-space: nowrap;
+}
+.ctrl-col-main .ctrl-block .stepper {
+  min-height: 28px;
+}
 .nudge-wide {
   display: inline-flex;
   align-items: center;
@@ -274,12 +327,22 @@ button { color: inherit; }
 }
 .ctrl-col-stats .toolbar .ctrl-block {
   flex-shrink: 0;
+  align-items: stretch;
+}
+/* Stacked SET/STRATEGY: label left edge flush with select left edge. */
+.ctrl-col-stats .toolbar .ctrl-block .label {
+  margin-left: 0;
+  padding-left: 0;
+}
+.ctrl-col-stats .toolbar .set-select,
+.ctrl-col-stats .toolbar .strategy-select {
+  margin-left: 0;
+  width: 100%;
 }
 .ctrl-col-stats .toolbar .btn {
   align-self: flex-end;
 }
-.xp-block .check-row { padding-top: 4px; }
-.xp-block .check-row:first-of-type { margin-top: 12px; }
+.ctrl-col-stats > .check-row:first-of-type { margin-top: 4px; }
 .check-row input { width: 16px; height: 16px; accent-color: #FFB60D; cursor: pointer; }
 .bench-bar {
   border: 1px solid var(--border-default);
@@ -340,7 +403,7 @@ button { color: inherit; }
   color: var(--text-tertiary);
   font-weight: 600;
 }
-.board-col .callout { margin-bottom: 8px; }
+.board-col .callout { margin-bottom: var(--page-pad); }
 .board-col .callout:last-child { margin-bottom: 0; }
 .callout .bench-bar {
   margin-bottom: 0;
@@ -380,7 +443,6 @@ button { color: inherit; }
   font-weight: 400;
   color: var(--text-secondary);
   margin-top: 2px;
-  margin-left: 8px;
   white-space: nowrap;
 }
 
@@ -393,7 +455,7 @@ button { color: inherit; }
 @media (max-width: 900px) {
   .main-grid { grid-template-columns: 1fr; }
 }
-.left-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.left-col { display: flex; flex-direction: column; gap: var(--page-pad); min-width: 0; }
 
 .unit-bar {
   display: flex;
@@ -435,16 +497,28 @@ button { color: inherit; }
   outline: none;
   cursor: pointer;
   box-sizing: border-box;
+  /* cq units scale monogram letters with the portrait box. */
+  container-type: inline-size;
 }
-/* Square sprite fills to the border; button clips corners (inline radius would inset). */
-.unit-grid .chip .ghost .sprite {
+/* Square sprite / monogram fills to the border; button clips corners (inline radius would inset). */
+.unit-grid .chip .ghost .sprite,
+.unit-grid .chip .ghost .unit-mono {
   border-radius: 0 !important;
-  display: block;
+  display: flex !important;
   width: 100% !important;
   height: auto !important;
   aspect-ratio: 1;
   min-width: 0 !important;
   min-height: 0 !important;
+}
+.unit-grid .chip .ghost .sprite {
+  display: block !important;
+}
+.unit-grid .chip .ghost .unit-mono {
+  align-items: center;
+  justify-content: center;
+  /* Match non-fluid size * 0.42 relative to the stretched portrait. */
+  font-size: 42cqw;
 }
 .unit-grid .chip .slot {
   width: 32px;
@@ -455,6 +529,23 @@ button { color: inherit; }
   width: 26px;
   height: 26px;
   font-size: 12px;
+}
+/* Extras (1–5): compact .seg row above portrait — not level-star chrome. */
+.unit-grid .chip > .seg-row {
+  width: 100%;
+  gap: 1px;
+  align-items: center;
+  justify-content: center;
+}
+.unit-grid .chip > .seg-row > .seg {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  height: 16px;
+  padding: 0;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 600;
 }
 .item-strip {
   display: flex;
@@ -535,6 +626,19 @@ button { color: inherit; }
   min-width: 0;
   align-content: flex-start;
 }
+/* Specials sit between VHRs as one cluster: spat+pan row, then 3 tacticians. */
+.store-strip-split .special-cluster {
+  display: flex;
+  flex-direction: column;
+  gap: var(--store-gap, 4px);
+  flex: 0 1 auto;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+}
+.store-strip-split .special-cluster .strip-group {
+  flex: none;
+}
 /* Store strip: one icon pitch for comps, items, and emblems. */
 .store-card {
   container-type: inline-size;
@@ -610,7 +714,11 @@ button { color: inherit; }
 }
 /* Still too tight for preferred 2-row pitch: full-width groups shrink tracks via minmax. */
 @container store (max-width: 300px) {
-  .store-strip-split .strip-group {
+  .store-strip-split .strip-group,
+  .store-strip-split .special-cluster {
+    width: 100%;
+  }
+  .store-strip-split .special-cluster .strip-group {
     width: 100%;
   }
 }
@@ -633,6 +741,7 @@ button { color: inherit; }
 .bench-chip[draggable="true"] { cursor: grab; }
 
 .chip {
+  position: relative;
   border: 1px solid var(--border-default);
   background: var(--bg-elevated);
   border-radius: 8px;
@@ -654,10 +763,12 @@ button { color: inherit; }
   font-weight: 800;
   letter-spacing: 0;
   color: var(--text-primary);
-  background: rgba(140, 144, 150, 0.35);
-  border: 1px solid var(--border-default);
+  /* Trait border on the chip tints the placeholder so Set 19 monograms read as icons. */
+  background: color-mix(in srgb, var(--unit-border, #8c9096) 42%, #1a1a1a);
+  border: 1px solid var(--unit-border, var(--border-default));
   line-height: 1;
   user-select: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
 }
 .star-row { display: flex; gap: 2px; }
 .star {
@@ -1017,13 +1128,6 @@ button.fold-head {
   justify-content: center;
 }
 .toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; align-items: flex-start; }
-/* Page RESET pinned to viewport top-right (same .btn.btn-accent type). */
-.page > .btn[data-act="reset"] {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 50;
-}
 .set-select,
 .strategy-select {
   height: 32px;
@@ -1284,11 +1388,11 @@ a.rail-btn { text-decoration: none; }
 }
 
 @media (max-width: 720px) {
-  .pad-rail { padding-left: 68px; }
+  .pad-rail { padding-left: calc(var(--rail-width) + var(--page-pad)); }
   .ctrl-grid {
     grid-template-columns: 1fr;
   }
-  /* Stats (SET/STRATEGY/GOLD/HP) on top; STAGE/LEVEL/PLAYERS below when stacked. */
+  /* SET/STRATEGY + checkboxes on top; STAGE…XP column below when stacked. */
   .ctrl-col-stats { order: 1; }
   .ctrl-col-main { order: 2; }
   .ctrl-col-stats .toolbar {

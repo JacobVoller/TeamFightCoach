@@ -13,6 +13,11 @@ interface CoachState {
   /** Strategy id within the active set (e.g. "eclipse"). */
   strategy: string;
   stars: StarMap;
+  /**
+   * Bench fodder toward the next star: extra 1★-equivalent copies not already
+   * reflected in `stars[id]` (0–5). At 2★ with 5 extras, one more copy → 3★.
+   */
+  extras: ExtrasMap;
   comps: CompBag;
   gear: GearTable;
   loot: Equip[];

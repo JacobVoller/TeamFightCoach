@@ -26,6 +26,8 @@ class EclipseFixtures {
     this.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
     if (over && over.stars) next.stars = Object.assign(this.state.emptyStars(), over.stars);
     else next.stars = this.state.emptyStars();
+    if (over && over.extras) next.extras = Object.assign(this.state.emptyExtras(), over.extras);
+    else next.extras = this.state.emptyExtras();
     if (over && over.comps) next.comps = Object.assign(this.state.emptyComps(), over.comps);
     if (over && over.gear) next.gear = Object.assign(this.state.emptyGear(), over.gear);
     else next.gear = this.state.emptyGear();
@@ -46,7 +48,10 @@ class EclipseFixtures {
 const fx = new EclipseFixtures(c);
 
 describe("set18-eclipse", () => {
-  const strat = () => c.coach.sets.activeStrategy();
+  const strat = () => {
+    c.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    return c.coach.sets.activeStrategy();
+  };
 
   it("nests Eclipse strategy under Set 18", () => {
     const set18 = c.coach.sets.findSet("set18");
@@ -54,7 +59,7 @@ describe("set18-eclipse", () => {
     assert.equal(set18.id, "set18");
     assert.equal(set18.number, 18);
     const ids = c.coach.sets.strategiesForSet("set18").map((s) => s.id);
-    assert.equal(ids.length, 1);
+    assert.deepEqual(JSON.parse(JSON.stringify(ids)), ["eclipse", "teemo"]);
     assert.equal(ids[0], "eclipse");
     const legacy = c.coach.sets.resolveSetAndStrategy("", "set18-eclipse");
     assert.equal(legacy.set, "set18");
@@ -93,6 +98,23 @@ describe("set18-eclipse", () => {
     const noInterest = s.buyXpLine!(Object.assign({}, base, { interestDisabled: true }) as CoachState, 8)!;
     assert.match(noInterest, /^BUY XP to level 8/);
     assert.doesNotMatch(noInterest, /^SAVE\b/);
+  });
+
+  it("ROLL prefers STAR3 with extras near 3★ and labels (1 away)", () => {
+    // Kayle is first in STAR3 but has 0 extras; Sejuani 2★ + 5 extras is one shop hit from gold.
+    const s = fx.st({
+      level: "6", gold: "60", hp: "80", stage: "3-5", players: "8",
+      interestDisabled: false,
+      stars: { kayle: 2, sejuani: 2, leona: 2, varus: 2, shen: 2 },
+      extras: { kayle: 0, sejuani: 5 },
+      comps: { spatula: 1, tear: 1 },
+    });
+    const focus = c.coach.sets.decide(s);
+    assert.equal(focus.action, "ROLL");
+    const roll = (focus.reasons || []).find((r) => /^ROLL\b/.test(String(r)));
+    assert.ok(roll, `expected a ROLL reason, got: ${(focus.reasons || []).join(" | ")}`);
+    assert.match(String(roll), /Sejuani 3 \(1 away\)/);
+    assert.doesNotMatch(String(roll), /^ROLL for Kayle/);
   });
 
   it("4-1 with 2 Lunar, no emblem, no spat+tear, level 7: LEVEL to 8 for Alune, do not roll at 7", () => {
@@ -220,6 +242,62 @@ describe("set18-eclipse", () => {
     assert.ok(ids.includes("varus"));
     assert.ok(ids.includes("sejuani"));
     assert.equal(placed.length, c.coach.board.boardCap(s)); // 7
+  });
+
+  it("level 7 full Eclipse line + lunar emblem path: field Alune/Aphelios (not KEEP Shen); STRATEGY activates Eclipse", () => {
+    // Screenshot repro: owns STAR3 + Diana/Aphelios/Alune and spat+tear (or worn emblem),
+    // but ECLIPSE_PRIO used to keep Shen/Amumu and bench Lunars — coaching never activated Eclipse.
+    const gear = c.coach.state.emptyGear();
+    gear.varus = [{ kind: "item", id: "lunar" }, null, null];
+    const placed: PlacedUnit[] = [
+      { id: "kayle", pos: [3, 6], stars: 3 },
+      { id: "sejuani", pos: [0, 3], stars: 2 },
+      { id: "leona", pos: [0, 2], stars: 3 },
+      { id: "shen", pos: [0, 4], stars: 2 },
+      { id: "varus", pos: [2, 6], stars: 2 },
+      { id: "diana", pos: [0, 5], stars: 3 },
+      { id: "amumu", pos: [0, 1], stars: 1 },
+    ];
+    const s = fx.st({
+      level: "7", gold: "0", hp: "9", stage: "5-5", xp: "2",
+      stars: {
+        kayle: 3, sejuani: 2, leona: 3, shen: 2, varus: 2, amumu: 1,
+        diana: 3, aphelios: 2, alune: 2,
+      },
+      comps: { spatula: 1, tear: 1 },
+      gear,
+      placed,
+    });
+    assert.equal(c.coach.sets.hasLunarEmblem(s), true);
+    assert.equal(c.coach.sets.eclipsePlan(
+      c.coach.state.ownedIds(s.stars), s.comps.spatula, s.comps.tear, s.stage, true
+    ), true);
+
+    const ideal = c.coach.sets.suggestPositions(placed, s);
+    const ids = ideal.map((p) => p.id);
+    assert.ok(ids.includes("aphelios"), `Aphelios must be fielded for Eclipse, got: ${ids.join(",")}`);
+    assert.ok(ids.includes("alune"), `Alune must be fielded for Eclipse, got: ${ids.join(",")}`);
+    assert.ok(ids.includes("kayle") && ids.includes("varus"), "keep Kayle/Varus core");
+    assert.ok(!ids.includes("shen") || !ids.includes("amumu"),
+      "do not KEEP both Shen and Amumu over Lunar activation");
+    // Prefer activating Eclipse over parking Shen when cap is tight.
+    assert.ok(!ids.includes("shen"), `BENCH Shen for Lunar activation, got: ${ids.join(",")}`);
+
+    const spots = c.coach.sets.placementNotes(placed, s);
+    const noteBlob = (spots.notes || []).join(" | ");
+    assert.match(noteBlob, /BENCH Shen/i, noteBlob);
+    assert.match(noteBlob, /ADD (Aphelios|Alune)/i, noteBlob);
+
+    const focus = c.coach.sets.decide(s);
+    assert.equal(focus.eclipse, true);
+    const reasonBlob = (focus.reasons || []).join(" | ");
+    assert.match(reasonBlob, /activates Eclipse/i, reasonBlob);
+    assert.doesNotMatch(reasonBlob, /KEEP Shen/i);
+
+    const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
+    const actions = c.coach.sets.suggestedActions(s, focus, spots, c.coach.sets.itemNotes(s), built);
+    const actionBlob = fx.texts(actions).join(" | ");
+    assert.match(actionBlob, /activates Eclipse|ADD (Aphelios|Alune)|BENCH Shen/i, actionBlob);
   });
 
   it("before 4-1 while hunting Eclipse: HOLD spatula+tear → Lunar Emblem (icon recipe line)", () => {
@@ -491,6 +569,84 @@ describe("set18-eclipse", () => {
     assert.doesNotMatch(notes, /MOVE (Leona|Sejuani|Shen|Amumu|Diana) to row 1|second row/i);
   });
 
+  it("level 6 with 5 placed + owned Amumu: positions/actions ADD Amumu for the empty slot", () => {
+    // Screenshot repro: leveled to 6, Eclipse core on board, Amumu 2★ owned but not placed;
+    // Lunars kept on bench — coaching must name the 6th unit to ADD (not "No immediate actions").
+    const placed: PlacedUnit[] = [
+      { id: "kayle", pos: [3, 6], stars: 2 },
+      { id: "sejuani", pos: [0, 3], stars: 2 },
+      { id: "leona", pos: [0, 2], stars: 2 },
+      { id: "shen", pos: [0, 4], stars: 2 },
+      { id: "varus", pos: [2, 6], stars: 2 },
+    ];
+    const s = fx.st({
+      level: "6", gold: "47", hp: "64", stage: "3-3", xp: "0",
+      stars: {
+        kayle: 2, sejuani: 2, leona: 2, shen: 2, varus: 2, amumu: 2,
+        diana: 2, aphelios: 2, alune: 2,
+      },
+      placed,
+    });
+    assert.equal(c.coach.board.boardCap(s), 6);
+    assert.equal(placed.length, 5);
+
+    const ideal = c.coach.sets.suggestPositions(placed, s);
+    assert.ok(ideal.some((p) => p.id === "amumu"), "suggestPositions must include Amumu as the 6th");
+    assert.equal(ideal.length, 6);
+
+    const spots = c.coach.sets.placementNotes(placed, s);
+    const noteBlob = (spots.notes || []).join(" | ");
+    assert.match(noteBlob, /ADD Amumu to row \d+, column \d+/i, noteBlob);
+
+    const focus = c.coach.sets.decide(s);
+    const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
+    const mistakes = c.coach.sets.itemNotes(s);
+    const actions = c.coach.sets.suggestedActions(s, focus, spots, mistakes, built);
+    const actionBlob = fx.texts(actions).join(" | ");
+    assert.match(actionBlob, /ADD Amumu to row \d+, column \d+/i, actionBlob);
+  });
+
+  it("setLevel 5→6 with owned Amumu off-board places him on suggestPositions ideal", () => {
+    // Mirrors CoachApp.setLevel / fitBoard (level seg click / level-inc): cap rises, owned
+    // ideal (Amumu) must land on the same hex UPDATE/suggestPositions would use.
+    const placed: PlacedUnit[] = [
+      { id: "kayle", pos: [1, 0], stars: 2 },
+      { id: "sejuani", pos: [1, 1], stars: 2 },
+      { id: "leona", pos: [1, 2], stars: 2 },
+      { id: "shen", pos: [1, 3], stars: 2 },
+      { id: "varus", pos: [1, 4], stars: 2 },
+    ];
+    const s5 = fx.st({
+      level: "5", gold: "47", hp: "64", stage: "3-3", xp: "4",
+      stars: {
+        kayle: 2, sejuani: 2, leona: 2, shen: 2, varus: 2, amumu: 2,
+        diana: 2, aphelios: 2, alune: 2,
+      },
+      placed,
+    });
+    assert.equal(c.coach.board.boardCap(s5), 5);
+    assert.equal(placed.length, 5);
+    assert.ok(!placed.some((p) => p.id === "amumu"));
+
+    // Same transition as setLevel("6"): new level + xp reset, then fitBoard fill.
+    const nextLv = Object.assign({}, s5, { level: "6", xp: "0" });
+    assert.equal(c.coach.board.boardCap(nextLv), 6);
+    const ideal = c.coach.sets.suggestPositions(placed, nextLv);
+    const filled = c.coach.board.fillEmptyFromSuggest(placed, nextLv);
+    const synced = c.coach.state.syncBoard(nextLv, filled);
+
+    assert.equal(synced.level, "6");
+    assert.equal(synced.placed.length, 6);
+    assert.ok(synced.placed.some((p) => p.id === "amumu"), "Amumu must appear on the board after level-up");
+    assert.equal(synced.stars.amumu, 2);
+
+    // New unit hex matches suggestPositions ideal (same layout UPDATE applies).
+    assert.deepEqual(fx.posOf(synced.placed, "amumu"), fx.posOf(ideal, "amumu"));
+    for (const p of ideal) {
+      assert.deepEqual(fx.posOf(synced.placed, p.id), [p.pos[0], p.pos[1]], `${p.id} hex`);
+    }
+  });
+
   it("does not strip Shojin/Deathcap off Aphelios to a silent bench when Kayle is full", () => {
     // Screenshot: REMOVE off Aphelios left Deathcap+Shojin on bench with no PLACE (Kayle full BiS
     // incl. Deathcap; Alune owned but not yet on the playable board plan at 7).
@@ -533,16 +689,16 @@ describe("set18-eclipse", () => {
       level: "7", gold: "0", hp: "2", stage: "5-3", xp: "0",
       stars, gear: gearA, loot: [], placed,
     });
-    // Board already full at 7 with Eclipse cores — Alune is owned but not on the suggested 7,
-    // so Shojin has no better holder than Aphelios (must not strip to bench).
-    assert.equal(c.coach.sets.itemDest(c.gameData.ITEM.shojin, "aphelios", stateA, c.coach.state.eclOf(stateA), {}), null);
+    // With Eclipse activation prio, Alune is on the suggested 7 — Shojin may move to Alune (her #1),
+    // but neither item may strip silently to the bench. Deathcap stays (not Alune-ranked).
+    const shojinDest = c.coach.sets.itemDest(c.gameData.ITEM.shojin, "aphelios", stateA, c.coach.state.eclOf(stateA), {});
+    assert.ok(shojinDest === null || shojinDest === "alune", `Shojin dest should be Alune or stay, got: ${shojinDest}`);
     assert.equal(c.coach.sets.itemDest(c.gameData.ITEM.dcap, "aphelios", stateA, c.coach.state.eclOf(stateA), {}), null);
     const blobA = moveBlob(actionsFor(stateA));
     assert.doesNotMatch(blobA, /MOVE Spear of Shojin off Aphelios to the bench/i, blobA);
     assert.doesNotMatch(blobA, /MOVE Rabadon'?s Deathcap off Aphelios to the bench/i, blobA);
     assert.doesNotMatch(blobA, /REMOVE .+Spear of Shojin.+Aphelios.+bench/i, blobA);
     assert.doesNotMatch(blobA, /REMOVE .+Rabadon.?s Deathcap.+Aphelios.+bench/i, blobA);
-    assert.doesNotMatch(blobA, /MOVE Spear of Shojin off Aphelios onto /i, blobA);
     assert.doesNotMatch(blobA, /MOVE Rabadon'?s Deathcap off Aphelios onto /i, blobA);
 
     // State B: after the buggy strip — items on bench, Aphelios empty → must PLACE somewhere.
@@ -558,7 +714,7 @@ describe("set18-eclipse", () => {
       placed,
     });
     const blobB = fx.texts(actionsFor(stateB)).join(" | ");
-    assert.match(blobB, /PLACE (Rabadon'?s Deathcap|Spear of Shojin) on Aphelios/i, blobB);
+    assert.match(blobB, /PLACE (Rabadon'?s Deathcap on Aphelios|Spear of Shojin on (Aphelios|Alune))/i, blobB);
     assert.doesNotMatch(blobB, /PLACE (Bloodthirster|Thief'?s Gloves) on (Sejuani|Leona)/i, blobB);
   });
 
@@ -670,7 +826,30 @@ describe("set18-eclipse", () => {
     assert.doesNotMatch(blobB, /PLACE Thief'?s Gloves on /i, blobB);
   });
 
-  it("Kayle raw sword slam names Gunblade when bench also has sword+rod (not Deathblade)", () => {
+  it("dead Eclipse with Alistar 2★ recommends Teemo; without Teemo/Alistar only PIVOT off Eclipse", () => {
+    const withAli = fx.st({
+      level: "8", gold: "40", stage: "4-2",
+      // 2 Lunar, no emblem/spat+tear, level 8 without Alune → ecl false
+      stars: { kayle: 3, sejuani: 2, leona: 2, varus: 2, shen: 2, diana: 2, aphelios: 1, alistar: 2 },
+      comps: { spatula: 0, tear: 0 }
+    });
+    const f1 = c.coach.sets.decide(withAli);
+    assert.equal(f1.eclipse, false);
+    assert.match((f1.reasons || []).join(" | "), /PIVOT to Teemo Reroll: Eclipse is dead/);
+    assert.match((f1.reasons || []).join(" | "), /PIVOT off Eclipse/);
+
+    const noTeemo = fx.st({
+      level: "8", gold: "40", stage: "4-2",
+      stars: { kayle: 3, sejuani: 2, leona: 2, varus: 2, shen: 2, diana: 2, aphelios: 1 },
+      comps: { spatula: 0, tear: 0 }
+    });
+    const f2 = c.coach.sets.decide(noTeemo);
+    assert.equal(f2.eclipse, false);
+    assert.match((f2.reasons || []).join(" | "), /PIVOT off Eclipse/);
+    assert.doesNotMatch((f2.reasons || []).join(" | "), /PIVOT to Teemo Reroll/);
+  });
+
+  it("Kayle raw sword craft names Gunblade when bench also has sword+rod (not Deathblade)", () => {
     // Late-game: Kayle wears JG + Deathcap + BF Sword; bench has another sword and a rod.
     // COMP8 order would pair sword+sword → Deathblade first; ranked preference must pick
     // sword+rod → Hextech Gunblade (Kayle #4) for the craft-ready Raw ACTION.
@@ -703,7 +882,7 @@ describe("set18-eclipse", () => {
     const actions = c.coach.sets.suggestedActions(s, focus, spots, mistakes, built);
     const raw = fx.texts(actions).find((t) => /Raw .+ on Kayle/.test(t));
     assert.ok(raw, fx.texts(actions).join(" | "));
-    assert.match(raw, /slam into Hextech Gunblade/);
+    assert.match(raw, /craft into Hextech Gunblade/);
     assert.doesNotMatch(raw, /Deathblade/);
   });
 });

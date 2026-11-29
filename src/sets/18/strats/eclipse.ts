@@ -10,6 +10,16 @@ class EclipseStrategy extends StrategyBase implements Strategy {
   // Board inclusion (do not bench Varus for a 1★ Lunar)
   ECLIPSE_PRIO: string[] = ["kayle", "varus", "sejuani", "leona", "shen", "amumu", "diana", "aphelios", "alune"];
 
+  /**
+   * When Eclipse can be fielded now (3 Lunar, or 2 Lunar + emblem/spat+tear) and the board
+   * has room for Kayle/Varus/Sejuani/Leona plus the Lunar bodies, prefer Diana/Aphelios/Alune
+   * over Shen/Amumu so coaching does not KEEP Shen instead of activating Eclipse.
+   */
+  ECLIPSE_ACTIVATE_PRIO: string[] = ["kayle", "varus", "sejuani", "leona", "diana", "aphelios", "alune", "shen", "amumu"];
+
+  /** Units strip / recipe matrix order — Solar then Inferno (Shen 4th); not board priority. */
+  STRIP_ORDER: string[] = ["kayle", "sejuani", "leona", "shen", "varus", "amumu", "diana", "aphelios", "alune"];
+
   PIVOT_PRIO: string[] = ["kayle", "varus", "sejuani", "leona", "shen", "amumu", "xayah"];
 
   // Item craft / place / move (Kayle, then Sejuani, then Varus)
@@ -70,6 +80,51 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     return eclipseStrategy.saveLine(gold, floor);
   }
 
+  /** Bench fodder count for a unit (extra 1★ copies beyond star level), clamped 0–5. */
+  extrasOf(st: CoachState, id: string): number {
+    const n = Math.floor(Number((st.extras || {})[id]));
+    return Number.isFinite(n) && n > 0 ? Math.min(5, n) : 0;
+  }
+
+  /** True when a fielded 2★ is one shop copy from 3★ (5 extras). */
+  nearThreeStar(st: CoachState, id: string): boolean {
+    return (st.stars[id] || 0) === 2 && eclipseStrategy.extrasOf(st, id) >= 5;
+  }
+
+  /**
+   * STAR3 hunt target. When any owned 2★ has extras > 0, prefer the closest to 3★
+   * (extras >= 5 first). When all extras are 0 (default), keep STAR3 list order via missing3
+   * so coaching stays unchanged until the player marks bench fodder.
+   */
+  star3HuntTarget(st: CoachState): string | null {
+    const stars = st.stars || {};
+    const notDone = eclipseStrategy.STAR3.filter((id) => (stars[id] || 0) < 3);
+    if (!notDone.length) return null;
+    let best: string | null = null;
+    let bestScore = 0;
+    for (let i = 0; i < notDone.length; i++) {
+      const id = notDone[i];
+      const s = stars[id] || 0;
+      if (s !== 2) continue;
+      const x = eclipseStrategy.extrasOf(st, id);
+      if (!(x > 0)) continue;
+      // 5 extras = one shop hit from gold; otherwise higher fodder ranks higher.
+      const score = x >= 5 ? 100 + x : 50 + x;
+      if (score > bestScore) {
+        bestScore = score;
+        best = id;
+      }
+    }
+    if (best) return best;
+    return missing3(stars, eclipseStrategy.STAR3);
+  }
+
+  /** ROLL label for a STAR3 unit; appends "(1 away)" when 2★ + 5 extras. */
+  star3RollName(st: CoachState, id: string): string {
+    const base = `${UNIT[id].name  } 3`;
+    return eclipseStrategy.nearThreeStar(st, id) ? `${base  } (1 away)` : base;
+  }
+
   /* Targeted trait thresholds; unit lists come from set18 traits. */
   traitIds(name: string): string[] {
     const setDef = findSet("set18");
@@ -83,9 +138,18 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     { name: "Rapidfire", ids: this.traitIds("Rapidfire"), need: 3 },
     { name: "Defender", ids: this.traitIds("Defender"), need: 2 },
     { name: "Juggernaut", ids: this.traitIds("Juggernaut"), need: 2 },
-    { name: "Elderwood", ids: this.traitIds("Elderwood"), need: 2 },
+    { name: "Elderwood", ids: this.traitIds("Elderwood"), need: 3 },
     { name: "Fae", ids: this.traitIds("Fae"), need: 2 }
   ];
+
+  /** Dead Eclipse with Teemo/Alistar → recommend Teemo Reroll (never auto-switches strategy). */
+  teemoPivotReason(st: CoachState, ecl: EclipsePlan): string | null {
+    const hasTeemoCore = (st.stars.teemo18 || 0) >= 2 || (st.stars.alistar || 0) >= 2;
+    if (ecl === false && hasTeemoCore) {
+      return "PIVOT to Teemo Reroll: Eclipse is dead and you hold Teemo/Alistar (switch STRATEGY to Teemo Reroll)";
+    }
+    return null;
+  }
 
   onBoard(st: CoachState, id: string): boolean {
     return (st.placed || []).some((p) => p.id === id);
@@ -129,12 +193,57 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     return ids.slice(0, Math.max(0, cap)).map((id) => byId[id]);
   }
 
+  /**
+   * True when owned pieces can turn Eclipse on without benching Kayle/Varus/Sejuani/Leona:
+   * 3 Lunar needs cap ≥ 7 (core 4 + Diana/Aphelios/Alune); 2 Lunar + emblem needs cap ≥ 6.
+   */
+  canFieldEclipse(st: CoachState, owned: string[], worn: boolean, haveSpatTear: boolean): boolean {
+    const n = eclipseStrategy.lunarCount(owned);
+    const cap = boardCap(st);
+    if (n >= 3) return cap >= 7;
+    if (n >= 2 && (worn || haveSpatTear)) return cap >= 6;
+    return false;
+  }
+
+  /** Board inclusion order for the current state (pivot / hunt / activate Eclipse). */
+  boardPrefer(st: CoachState): string[] {
+    const ecl = eclOf(st);
+    if (ecl === false) return eclipseStrategy.PIVOT_PRIO;
+    const owned = ownedIds(st.stars);
+    const worn = eclipseStrategy.hasLunarEmblem(st);
+    const haveSpatTear = (st.comps.spatula || 0) >= 1 && (st.comps.tear || 0) >= 1;
+    if (eclipseStrategy.canFieldEclipse(st, owned, worn, haveSpatTear)) {
+      return eclipseStrategy.ECLIPSE_ACTIVATE_PRIO;
+    }
+    return eclipseStrategy.ECLIPSE_PRIO;
+  }
+
+  /** Solar 3 + Lunar 3 among currently placed units (worn Lunar Emblem counts). */
+  eclipseActiveOnBoard(st: CoachState): boolean {
+    const ids = (st.placed || []).map((p) => p.id);
+    const solar = eclipseStrategy.traitIds("Solar").filter((id) => ids.indexOf(id) >= 0).length;
+    let lunar = eclipseStrategy.traitIds("Lunar").filter((id) => ids.indexOf(id) >= 0).length;
+    const extra = eclipseStrategy.emblemBonus(st);
+    lunar += extra.Lunar || 0;
+    return solar >= 3 && lunar >= 3;
+  }
+
+  /** STRATEGY tip when pieces are ready but Eclipse is not yet fielded. */
+  eclipseActivateReason(st: CoachState, ecl: EclipsePlan, owned: string[], worn: boolean, haveSpatTear: boolean, nLunar: number): string | null {
+    if (ecl !== true) return null;
+    if (!eclipseStrategy.canFieldEclipse(st, owned, worn, haveSpatTear)) return null;
+    if (eclipseStrategy.eclipseActiveOnBoard(st)) return null;
+    if (nLunar >= 3) return "PLAY Aphelios and Alune — activates Eclipse";
+    if (haveSpatTear && !worn) return "PLAY Aphelios with Lunar Emblem — activates Eclipse";
+    if (worn) return "PLAY Aphelios — Lunar Emblem activates Eclipse";
+    return null;
+  }
+
   /** Unit ids the current board plan keeps in play (not benched for a higher-prio / higher-★ unit). */
   suggestedBoardIds(st: CoachState | null | undefined): Record<string, boolean> {
     const out: Record<string, boolean> = {};
     if (!st) return out;
-    const ecl = eclOf(st);
-    const prefer = ecl === false ? eclipseStrategy.PIVOT_PRIO : eclipseStrategy.ECLIPSE_PRIO;
+    const prefer = eclipseStrategy.boardPrefer(st);
     const pool = ownedPlacedPool(st, st.placed || []);
     eclipseStrategy.selectForBoard(pool, boardCap(st), prefer).forEach((p) => { out[p.id] = true; });
     return out;
@@ -148,8 +257,7 @@ class EclipseStrategy extends StrategyBase implements Strategy {
 
   suggestPositions(placed: PlacedUnit[], st: CoachState | null | undefined): PlacedUnit[] {
     const pool = st ? ownedPlacedPool(st, placed) : (placed || []).slice();
-    const ecl = st ? eclOf(st) : null;
-    const prefer = ecl === false ? eclipseStrategy.PIVOT_PRIO : eclipseStrategy.ECLIPSE_PRIO;
+    const prefer = st ? eclipseStrategy.boardPrefer(st) : eclipseStrategy.ECLIPSE_PRIO;
     const selected = st ? eclipseStrategy.selectForBoard(pool, boardCap(st), prefer) : pool;
     const layout = eclipseStrategy.layoutMap(selected);
     const out: PlacedUnit[] = [];
@@ -229,8 +337,12 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     const cap = typeof st === "number" ? Math.max(3, num(st, 3)) : boardCap(st);
     // Hex notes follow suggestPositions (row pack/center from POS_STD; Kayle beside Lunar).
     const idealById: Record<string, PlacedUnit | undefined> = {};
+    const ideals: PlacedUnit[] = [];
     if (typeof st === "object" && st) {
-      eclipseStrategy.suggestPositions(placed, st).forEach((p) => { idealById[p.id] = p; });
+      eclipseStrategy.suggestPositions(placed, st).forEach((p) => {
+        idealById[p.id] = p;
+        ideals.push(p);
+      });
     }
     const drop = placed.filter((p) => !idealById[p.id]);
     if (drop.length) {
@@ -242,6 +354,12 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       const extra = placed.length - cap;
       notes.push(`BENCH ${  extra  }${extra === 1 ? " unit" : " units"  }. Board only has ${  cap  } slots`);
     }
+    // Empty board slots: tell the player which owned unit to ADD (and where).
+    // selectForBoard already picked up to boardCap from the owned pool; missing ideals are the fills.
+    ideals.forEach((want) => {
+      if (byId[want.id] || !want.pos) return;
+      notes.push(`ADD ${  UNIT[want.id].name  } to row ${  want.pos[0] + 1  }, column ${  want.pos[1] + 1}`);
+    });
     eclipseStrategy.CARRY_IDS.concat(eclipseStrategy.BACK_LUNAR).forEach((id) => {
       const p = byId[id];
       if (p && p.pos[0] === 0) {
@@ -767,16 +885,16 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         });
       }
     }
-    // Slam warning: raw components still worn when a completed item can be crafted (esp. ≥4-1).
+    // Craft warning: raw components still worn when a completed item can be crafted (esp. ≥4-1).
     if (late) {
-      const slamSeen: Record<string, boolean> = {};
+      const craftSeen: Record<string, boolean> = {};
       activeUnits().forEach((u) => {
         if (!(st.stars[u.id] > 0)) return;
         const held = worn(st, u.id);
         held.forEach((e) => {
           if (e.kind !== "comp") return;
           const key = `${u.id  }:${  e.id}`;
-          if (slamSeen[key]) return;
+          if (craftSeen[key]) return;
           // Pair with another worn/bench copy into the best ranked (else role-fit) completed item.
           // Do not take the first COMP8 match — e.g. bench sword before rod would label
           // Deathblade instead of Kayle's ranked Gunblade (sword+rod).
@@ -808,9 +926,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
             consider(cid, pairItem(e.id, cid));
           });
           if (!crafted) return;
-          slamSeen[key] = true;
+          craftSeen[key] = true;
           notes.push({
-            text: `Raw ${  compFull(e.id)  } on ${  u.name  } — slam into ${  crafted.name}`,
+            text: `Raw ${  compFull(e.id)  } on ${  u.name  } — craft into ${  crafted.name}`,
             why: "craft ready"
           });
         });
@@ -902,9 +1020,14 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       return { action: action, reasons: r.slice(0, lobby || hpLine ? 5 : 4), eclipse: ecl, traits: traits };
     }
     const reasons: Array<string | null> = [];
+    const pushTeemoPivot = function(): void {
+      const tip = eclipseStrategy.teemoPivotReason(st, ecl);
+      if (tip) reasons.push(tip);
+    };
 
     if (ecl === false) {
       reasons.push("PIVOT off Eclipse. Play Kayle, Varus, Leona, Sejuani, Shen, Amumu, and Xayah");
+      pushTeemoPivot();
       if (level < 6) {
         const pivotCost = goldToBuyXp(xpToReach(level, st.xp, 6));
         const pivotLvl = eclipseStrategy.buyXpLine(st, 6, { spendAll: allIn || bleed });
@@ -924,10 +1047,10 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         reasons.unshift(interestSave(gold));
         return pack("HOLD", reasons);
       }
-      const missP = missing3(st.stars, eclipseStrategy.STAR3);
+      const missP = eclipseStrategy.star3HuntTarget(st);
       const cutP = noInterest ? 0 : (late ? 30 : 50);
       if (missP && level >= 6 && (gold > cutP || bleed || allIn)) {
-        reasons.unshift(eclipseStrategy.rollUntilLine(`${UNIT[missP].name  } 3`, allIn ? 0 : cutP, gold));
+        reasons.unshift(eclipseStrategy.rollUntilLine(eclipseStrategy.star3RollName(st, missP), allIn ? 0 : cutP, gold));
         return pack("ROLL", reasons);
       }
       if (level >= 6 && !missP && level < 8 && (gold >= goldToBuyXp(xpToReach(level, st.xp, level + 1)) || bleed || allIn)) {
@@ -954,17 +1077,33 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       reasons.push(holdRecipeLine("spatula", "tear", "lunar"));
     }
 
+    // Ready to field Eclipse (full Lunar line or emblem path) — do not bury under KEEP Shen / STAR3 hold.
+    const activateTip = eclipseStrategy.eclipseActivateReason(st, ecl, owned, worn, haveSpatTear, nLunar);
+    if (activateTip) reasons.push(activateTip);
+
+    // Teemo pivot tip right after the main action line path starts — inserted before each pack().
+    const withTeemoPivot = function(action: string, list: Array<string | null | undefined>): DecideResult {
+      const tip = eclipseStrategy.teemoPivotReason(st, ecl);
+      const body = (list || []).slice();
+      if (tip) {
+        // Place immediately after the primary action line (index 0) so pack() trimming keeps it.
+        if (body.length) body.splice(1, 0, tip);
+        else body.push(tip);
+      }
+      return pack(action, body);
+    };
+
     // At/after 4-1 with 2 Lunar, no emblem, no spat+tear: level to 8 for Alune — do not roll at 7.
     if (ecl === true && stageGe(stage, "4-1") && nLunar === 2 && !worn && !haveSpatTear && level < 8) {
       reasons.push("Buy XP to 8 and add Alune for Lunar 3 / Eclipse. Do not roll at 7 with only 2 Lunar");
       const aluneCost = goldToBuyXp(xpToReach(level, st.xp, 8));
       if (gold >= aluneCost || bleed || allIn) {
         reasons.unshift(eclipseStrategy.buyXpLine(st, 8, { spendAll: allIn || bleed }) || "BUY XP to level 8");
-        return pack("LEVEL", reasons);
+        return withTeemoPivot("LEVEL", reasons);
       }
       // buyXpLine caps SAVE at 50 / skips SAVE when interestDisabled (never SAVE-to-72 for XP cost)
       reasons.unshift(eclipseStrategy.buyXpLine(st, 8) || "BUY XP to level 8");
-      return pack("LEVEL", reasons);
+      return withTeemoPivot("LEVEL", reasons);
     }
 
     if (level < 6) {
@@ -972,38 +1111,40 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       const cost6 = goldToBuyXp(xpToReach(level, st.xp, 6));
       if (allIn || bleed) {
         reasons.unshift(to6 || "BUY XP to level 6");
-        return pack("LEVEL", reasons);
+        return withTeemoPivot("LEVEL", reasons);
       }
       const ready6 = stageGe(stage, "3-2") || gold >= (noInterest ? cost6 : Math.max(50, cost6));
       if (ready6 && gold >= cost6) {
         reasons.unshift(to6 || "BUY XP to level 6");
-        return pack("LEVEL", reasons);
+        return withTeemoPivot("LEVEL", reasons);
       }
       if (ready6) {
         reasons.unshift(eclipseStrategy.buyXpLine(st, 6) || "BUY XP to level 6");
-        return pack(noInterest ? "LEVEL" : "HOLD", reasons);
+        return withTeemoPivot(noInterest ? "LEVEL" : "HOLD", reasons);
       }
       reasons.unshift(interestSave(gold));
-      return pack("HOLD", reasons);
+      return withTeemoPivot("HOLD", reasons);
     }
 
-    const miss = missing3(st.stars, eclipseStrategy.STAR3);
+    const miss = eclipseStrategy.star3HuntTarget(st);
     if (miss) {
-      const who = `${UNIT[miss].name  } 3`;
+      const who = eclipseStrategy.star3RollName(st, miss);
       const stay = (allIn || late)
         ? (level >= 8 ? "After rolling, spend leftover gold" : `After ${  who  }, buy XP to level 8`)
         : (level >= 7
           ? `Hold XP until ${  UNIT[miss].name  } is 3-star`
           : "STAY at level 6. Hold XP until 3-stars are done");
       const rollCut = allIn || noInterest ? 0 : late ? 30 : 50;
+      // De-emphasize far 2★ targets only when another STAR3 is closer (star3HuntTarget).
+      // Default extras=0 must still ROLL — do not HOLD solely because fodder is unset.
       if (gold > rollCut || bleed || allIn) {
         reasons.unshift(stay);
         reasons.unshift(eclipseStrategy.rollUntilLine(who, rollCut, gold));
-        return pack("ROLL", reasons);
+        return withTeemoPivot("ROLL", reasons);
       }
       reasons.unshift(stay);
       reasons.unshift(noInterest ? null : eclipseStrategy.saveLine(gold, rollCut || 50));
-      return pack("HOLD", reasons);
+      return withTeemoPivot("HOLD", reasons);
     }
 
     // All STAR3 are 3★ — level to 8+, allow 9+. Optional caution only when Eclipse is already on at 8 via emblem.
@@ -1019,10 +1160,10 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       const nextCost = goldToBuyXp(xpToReach(level, st.xp, level + 1));
       if (gold >= nextCost || bleed || allIn) {
         reasons.unshift(eclipseStrategy.buyXpLine(st, level + 1, { spendAll: allIn || bleed }));
-        return pack("LEVEL", reasons);
+        return withTeemoPivot("LEVEL", reasons);
       }
       reasons.unshift(eclipseStrategy.buyXpLine(st, level + 1));
-      return pack("LEVEL", reasons);
+      return withTeemoPivot("LEVEL", reasons);
     }
     const eclOn = traits.some((t) => t.name === "Eclipse" && t.on);
     if (eclOn && level >= 8 && level < 9) {
@@ -1031,23 +1172,23 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     if (level >= 9) {
       if (allIn && gold > 0) {
         reasons.unshift("ROLL. Spend all gold");
-        return pack("ROLL", reasons);
+        return withTeemoPivot("ROLL", reasons);
       }
       reasons.unshift("Play the board");
-      return pack("HOLD", reasons);
+      return withTeemoPivot("HOLD", reasons);
     }
     if (allIn && gold > 0) {
       reasons.unshift("ROLL. Spend all gold");
-      return pack("ROLL", reasons);
+      return withTeemoPivot("ROLL", reasons);
     }
     // Level 8 with all 3★ — may buy toward 9 when gold/interest allow; no hard block.
     const to9 = goldToBuyXp(xpToReach(level, st.xp, 9));
     if (gold >= to9 || bleed) {
       reasons.unshift(eclipseStrategy.buyXpLine(st, 9, { spendAll: bleed || allIn }));
-      return pack("LEVEL", reasons);
+      return withTeemoPivot("LEVEL", reasons);
     }
     if (!noInterest) reasons.unshift(eclipseStrategy.saveLine(gold, 50));
-    return pack("HOLD", reasons);
+    return withTeemoPivot("HOLD", reasons);
   }
 
   suggestBuilds(st: CoachState, eclipse: EclipsePlan): SuggestBuildsResult {
@@ -1459,7 +1600,7 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     const classify = function(text: string, craft: number | null | undefined, place: PlaceAction | null | undefined): string {
       const t = String(text || "").replace(/^\s+/, "");
       if (/Under \d+ HP|spend everything|spend to stabilize/i.test(t)) return "hp";
-      if (/^BENCH\b/.test(t) || /^MOVE .+ to (the )?(front|back) row/.test(t)
+      if (/^BENCH\b/.test(t) || /^ADD\b/.test(t) || /^MOVE .+ to (the )?(front|back) row/.test(t)
         || /^MOVE .+ to row \d/.test(t) || /^MOVE Kayle next to/.test(t)) return "board";
       if (/^Raw /i.test(t) || /^MOVE .+ off .+ onto /.test(t) || /^MOVE .+ off .+ to the bench/.test(t)
         || /^SWAP .+ off /.test(t) || /^REMOVE /.test(t) || /^MOVE tank items/.test(t)) return "items";
@@ -1723,7 +1864,7 @@ const eclipseStrategy = new EclipseStrategy();
 registerStrategy("set18", {
   id: "eclipse",
   name: "Eclipse",
-  rankOrder: eclipseStrategy.ECLIPSE_PRIO,
+  rankOrder: eclipseStrategy.STRIP_ORDER,
   pivotPrio: eclipseStrategy.PIVOT_PRIO,
   itemPrio: eclipseStrategy.ITEM_PRIO,
   star3: eclipseStrategy.STAR3,

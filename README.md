@@ -9,6 +9,7 @@ New sets register under `src/sets/<N>/` with their own strategies. The UI expose
 | Set | Strategy | Focus |
 | --- | --- | --- |
 | 18 Enchanted Wilds | Eclipse | Solar / Lunar / Inferno / Rapidfire Eclipse line |
+| 18 Enchanted Wilds | Teemo Reroll | Backup when Eclipse units are contested |
 | 19 Prismatic Tour | Default | Hyperpop reroll |
 
 Add another set the same way when the next season lands.
@@ -29,7 +30,7 @@ Board, gold, items, and other inputs persist in `localStorage` (`tft-eclipse-coa
 
 ### GitHub Pages
 
-After CI passes on `main`/`master`, the workflow publishes a self-contained site (`out/` + `assets/` as siblings) via GitHub Actions. One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**. The live URL redirects `/` → `/out/`.
+After CI passes on `main`/`master`, the workflow publishes a self-contained site via GitHub Actions: compiled app files at the Pages root with `assets/` beside them (CI rewrites `../assets/` → `assets/` for root serving; local `out/` + `../assets/` is unchanged). Pages requires a **public** repo on GitHub Free (or Pro+ for private). Source must be **GitHub Actions** under Settings → Pages. Live URL: `https://jacobvoller.com/TeamFightCoach/` (no `/out/`).
 
 ## Test & lint
 

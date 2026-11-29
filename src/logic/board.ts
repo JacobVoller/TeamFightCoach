@@ -114,6 +114,18 @@ class HexBoard {
     return suggestPositions(next, st2);
   }
 
+  /**
+   * Fill empty board slots with owned ideal units from suggestPositions.
+   * When under cap, apply the full UPDATE layout (add missing ideals + rearrange to ideals).
+   * When already at/over cap, leave placement unchanged.
+   */
+  fillEmptyFromSuggest(placed: PlacedUnit[], st: CoachState): PlacedUnit[] {
+    const cur = (placed || []).slice();
+    const cap = boardCap(st);
+    if (cur.length >= cap) return cur;
+    return suggestPositions(cur, st);
+  }
+
   migratePlaced(stars: StarMap, eclipse: EclipsePlan, st: Partial<CoachState> | null | undefined): PlacedUnit[] {
     const base = Object.assign({ level: "10", gear: emptyGear(), loot: [] as Equip[] }, st || {}, { stars: stars }) as CoachState;
     let placed: PlacedUnit[] = [];

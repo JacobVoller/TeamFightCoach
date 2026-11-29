@@ -73,6 +73,7 @@ class CoachApp {
             set: migrated.set,
             strategy: migrated.strategy,
             stars: sanitizeStars(parsed.stars),
+            extras: sanitizeExtras(parsed.extras),
             comps: Object.assign(emptyComps(), parsed.comps || {}),
             placed: Array.isArray(parsed.placed) ? sanitizePlaced(parsed.placed) : [],
             gear: sanitizeGear(parsed.gear, parsed.placed),
@@ -102,10 +103,32 @@ class CoachApp {
       coachApp.setSt((prev) => {
         const stars = Object.assign({}, prev.stars);
         stars[id] = s;
-        const next = Object.assign({}, prev, { stars: stars });
+        const extras = Object.assign({}, prev.extras || emptyExtras());
+        // Extras are bench fodder toward the next star — clear on any star-level change
+        // (including unowned / 3★, where extras stay 0).
+        extras[id] = 0;
+        const next = Object.assign({}, prev, { stars: stars, extras: extras });
         const board = prev.placed || [];
         if (s === 0) return syncBoard(next, suggestPositions(removeUnit(board, id), next));
         return syncBoard(next, autoPlace(board, id, s, next));
+      });
+    }
+
+    /** Set bench extras (1–5) for a unit; clicking the current value clears to 0. */
+    setExtras(id: string, n: number): void {
+      coachApp.setSt((prev) => {
+        const extras = Object.assign({}, prev.extras || emptyExtras());
+        const star = prev.stars[id] || 0;
+        // Unowned / 3★: no bench fodder — keep cleared and ignore clicks.
+        // (Unowned + extras "1" → setStar 1; 1★ + extras "2" → setStar 2 — both in click handler.)
+        if (star === 0 || star >= 3) {
+          extras[id] = 0;
+          return Object.assign({}, prev, { extras: extras });
+        }
+        const cur = extras[id] || 0;
+        const next = n === cur ? 0 : Math.max(0, Math.min(5, Math.floor(n)));
+        extras[id] = next;
+        return Object.assign({}, prev, { extras: extras });
       });
     }
 
@@ -114,13 +137,15 @@ class CoachApp {
         const board = prev.placed || [];
         const owned = (prev.stars[id] || 0) > 0 || board.some((p) => p.id === id);
         const stars = Object.assign({}, prev.stars);
+        const extras = Object.assign({}, prev.extras || emptyExtras());
         if (owned) {
           stars[id] = 0;
-          const next = Object.assign({}, prev, { stars: stars });
+          extras[id] = 0;
+          const next = Object.assign({}, prev, { stars: stars, extras: extras });
           return syncBoard(next, suggestPositions(removeUnit(board, id), next));
         }
         stars[id] = 1;
-        const on = Object.assign({}, prev, { stars: stars });
+        const on = Object.assign({}, prev, { stars: stars, extras: extras });
         return syncBoard(on, autoPlace(board, id, 1, on));
       });
     }
@@ -164,13 +189,24 @@ class CoachApp {
       coachApp.render();
     }
 
+    /** On level / board-cap rise: fill empty slots and arrange to the same ideals as UPDATE. */
     fitBoard(st: CoachState): CoachState {
-      return syncBoard(st, suggestPositions(st.placed || [], st));
+      return syncBoard(st, fillEmptyFromSuggest(st.placed || [], st));
     }
 
     fitIfCapChanged(prev: CoachState, next: CoachState): CoachState {
       if (boardCap(prev) === boardCap(next)) return next;
       return coachApp.fitBoard(next);
+    }
+
+    /** Level segment / INCREMENT — raises cap then auto-fills owned ideals into empty slots. */
+    setLevel(v: string): void {
+      coachApp.setSt((p) => {
+        const prev = num(p.level, 3);
+        const next = num(v, prev);
+        const xp = next > prev ? 0 : clampXp(next, p.xp);
+        return coachApp.fitBoard(Object.assign({}, p, { level: String(v), xp: String(xp) }));
+      });
     }
 
     addComp(id: string, d: number): void {
@@ -771,8 +807,14 @@ class CoachApp {
   boot(): void {
 
       coachApp.root.addEventListener("click", (e) => {
-        const stop = (e.target as Element).closest("[data-stop]");
-        const t = (e.target as Element).closest("[data-act]");
+        // Clicks on button label text can target a Text node (no .closest) — climb to Element.
+        const raw = e.target as Node | null;
+        const from = raw && raw.nodeType === 1
+          ? raw as Element
+          : (raw && (raw as ChildNode).parentElement);
+        if (!from) return;
+        const stop = from.closest("[data-stop]");
+        const t = from.closest("[data-act]");
         if (t && t.getAttribute("data-act") === "recipe") {
           e.stopPropagation();
           const key = t.getAttribute("data-key");
@@ -797,12 +839,7 @@ class CoachApp {
           coachApp.render();
           return;
         }
-        else if (act === "level") coachApp.setSt((p) => {
-          const prev = num(p.level, 3);
-          const next = num(v, prev);
-          const xp = next > prev ? 0 : clampXp(next, p.xp);
-          return coachApp.fitBoard(Object.assign({}, p, { level: v, xp: String(xp) }));
-        });
+        else if (act === "level") coachApp.setLevel(v);
         else if (act === "stage-s") coachApp.setSt((p) => {
           const r = parseInt(p.stage.split("-")[1] || "1", 10);
           return Object.assign({}, p, { stage: `${v  }-${  Number.isFinite(r) && r >= 1 && r <= 7 ? r : 1}` });
@@ -819,12 +856,11 @@ class CoachApp {
           }
           return Object.assign({}, p, { stage: `${stage  }-${  r}` });
         });
-        else if (act === "level-inc") coachApp.setSt((p) => {
-          let i = LEVELS.indexOf(String(p.level));
+        else if (act === "level-inc") {
+          let i = LEVELS.indexOf(String(coachApp.st.level));
           if (i < 0) i = 0;
-          if (i >= LEVELS.length - 1) return p;
-          return coachApp.fitBoard(Object.assign({}, p, { level: LEVELS[i + 1], xp: "0" }));
-        });
+          if (i < LEVELS.length - 1) coachApp.setLevel(LEVELS[i + 1]);
+        }
         else if (act === "stage-inc") coachApp.setSt((p) => {
           // Skip carousel (4) and special (7) rounds when advancing.
           const order: string[] = [];
@@ -859,10 +895,16 @@ class CoachApp {
           const min = Number(t.getAttribute("data-min"));
           const max = t.hasAttribute("data-max") ? Number(t.getAttribute("data-max")) : undefined;
           const setTo = act === "stat-set" ? Number(t.getAttribute("data-v")) : null;
+          const delta = act === "stat-delta" ? Number(t.getAttribute("data-d")) : 0;
+          if (act === "stat-delta" && !Number.isFinite(delta)) return;
           coachApp.setSt((p) => {
             const next = Object.assign({}, p);
             const hi = key === "xp" ? Math.max(0, xpCap(num(p.level, 3)) - 1) : max;
-            next[key] = coachApp.clampStat(setTo != null && Number.isFinite(setTo) ? setTo : num(p[key], 0) + d, min, hi);
+            next[key] = coachApp.clampStat(
+              setTo != null && Number.isFinite(setTo) ? setTo : num(p[key], 0) + delta,
+              min,
+              hi
+            );
             return next;
           });
         }
@@ -874,6 +916,20 @@ class CoachApp {
         else if (act === "star") {
           const cur = coachApp.st.stars[id] || 0;
           coachApp.setStar(id, cur === n ? 0 : n);
+        }
+        else if (act === "extras") {
+          const extraN = Number(t.getAttribute("data-extra"));
+          const want = Number.isFinite(extraN) ? extraN : n;
+          const curStars = coachApp.st.stars[id] || 0;
+          // Unowned: extras "1" activates ★1 (extras stay 0); 2–5 are no-ops until owned.
+          // 1★: extras "2" promotes to ★2 (extras cleared via setStar); 1/3/4/5 set extras.
+          if (curStars === 0) {
+            if (want === 1) coachApp.setStar(id, 1);
+          } else if (curStars === 1 && want === 2) {
+            coachApp.setStar(id, 2);
+          } else {
+            coachApp.setExtras(id, want);
+          }
         }
         else if (act === "equip-rec") coachApp.equipRecommended(t.getAttribute("data-unit"), t.getAttribute("data-item"));
         else if (act === "to-bench") {

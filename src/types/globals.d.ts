@@ -8,6 +8,7 @@ declare var GAME_DATA_COMPS: CompDef[];
 declare var GAME_DATA_ITEMS: ItemDef[];
 
 declare function emptyStars(): StarMap;
+declare function emptyExtras(): ExtrasMap;
 declare function emptyComps(): CompBag;
 declare function emptyGear(): GearTable;
 declare function defaultState(): CoachState;
@@ -37,6 +38,7 @@ declare function sortByStars(ids: string[], byId: Record<string, PlacedUnit | un
 declare function colsCenterFirst(n: number): number[];
 declare function ownedPlacedPool(st: CoachState, placed: PlacedUnit[]): PlacedUnit[];
 declare function autoPlace(placed: PlacedUnit[], id: string, stars: number, st: CoachState | null | undefined): PlacedUnit[];
+declare function fillEmptyFromSuggest(placed: PlacedUnit[], st: CoachState): PlacedUnit[];
 declare function migratePlaced(stars: StarMap, eclipse: EclipsePlan, st: Partial<CoachState> | null | undefined): PlacedUnit[];
 declare function tacticianCount(st: CoachState): number;
 declare function boardCap(st: CoachState | number): number;
@@ -83,6 +85,7 @@ declare function allSets(): SetDef[];
 declare function resolveSetAndStrategy(setId: string, strategyId: string): { set: string; strategy: string };
 declare function applyActiveFromState(st: Pick<CoachState, "set" | "strategy">): void;
 declare function sanitizeStars(raw: unknown): StarMap;
+declare function sanitizeExtras(raw: unknown): ExtrasMap;
 declare function isolateRoster(st: CoachState): CoachState;
 declare function suggestPositions(placed: PlacedUnit[], st: CoachState | null | undefined): PlacedUnit[];
 declare function placementNotes(placed: PlacedUnit[], st: CoachState | number): PlacementNotes;

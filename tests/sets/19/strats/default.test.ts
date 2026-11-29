@@ -26,6 +26,8 @@ class Set19Suite {
     this.activate();
     if (over && over.stars) next.stars = Object.assign(this.state.emptyStars(), over.stars);
     else next.stars = this.state.emptyStars();
+    if (over && over.extras) next.extras = Object.assign(this.state.emptyExtras(), over.extras);
+    else next.extras = this.state.emptyExtras();
     if (over && over.comps) next.comps = Object.assign(this.state.emptyComps(), over.comps);
     if (over && over.gear) next.gear = Object.assign(this.state.emptyGear(), over.gear);
     else next.gear = this.state.emptyGear();
@@ -129,7 +131,7 @@ describe("set19-default", () => {
     assert.ok(built.builds.some((b) => b.unit === "ziggs" && b.item.id === "rb"));
   });
 
-  it("early stage: slam / item-on-2★-Ziggs unlock language", () => {
+  it("early stage: craft / item-on-2★-Ziggs unlock language", () => {
     const s = suite.st({
       level: "4", gold: "20", stage: "2-3",
       stars: { ziggs: 2 }
@@ -306,7 +308,7 @@ describe("set19-default", () => {
     assert.ok(notes.bad.tristana || notes.bad.kobuko || notes.bad.teemo);
   });
 
-  it("itemDest slams unlock item on 2★ Ziggs before Kobuko", () => {
+  it("itemDest crafts unlock item on 2★ Ziggs before Kobuko", () => {
     const s = suite.st({
       level: "4",
       stars: { ziggs: 2 },

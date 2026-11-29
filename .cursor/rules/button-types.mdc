@@ -37,6 +37,8 @@ Stat value fields use `.stat-input` (not a button). Keep GOLD, HP, and XP steppe
 |---|---|---|
 | `.seg` | Segment choice in a row | Level, stage number, players |
 | `.seg.on` | Selected segment | Active value |
+| `.seg.player-win` / `.on` | Muted → full green | PLAYERS 1–4 (win LP) |
+| `.seg.player-lose` / `.on` | Muted → full red | PLAYERS 5–8 (lose LP) |
 | `.seg.seg-circle.seg-secondary` | Circle secondary round | Stage round 4 |
 | `.seg.seg-diamond.seg-secondary` | Diamond secondary round | Stage round 7 |
 

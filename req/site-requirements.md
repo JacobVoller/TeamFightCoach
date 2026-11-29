@@ -41,7 +41,7 @@ Offline **Eclipse Coach** for TFT Set 18 (Enchanted Wilds). TypeScript under `sr
 - Tracks level, stage, lobby size, gold / XP / HP, reforger count, owned units (stars), components, equipped gear, and hex placement.
 - Runs coaching rules (`decide`, item craft/place suggestions, trait progress, position notes) and shows prioritized **ACTIONS** + longer-term **STRATEGY** lists.
 - Optional **RANDOMIZED ITEMS** and **DISABLE INTEREST** toggles.
-- **Contested** tracking is removed (not in `defaultState`).
+- **Contested** tracking is game state (`CoachState.contested`): a checkbox on each unit tile; strategies read it for pivot / scout tips.
 
 ### Main UI surfaces (`src/app.ts` → `out/app.js`)
 
@@ -78,14 +78,14 @@ Offline **Eclipse Coach** for TFT Set 18 (Enchanted Wilds). TypeScript under `sr
 
 ## 2. Current season meta
 
-**Set 18 — Enchanted Wilds / Eclipse line** (patch **18.7**). Source of truth: `src/` → `out/`. Active strategy id: `eclipse` under set `set18`.
+**Set 18 — Enchanted Wilds** (patch **18.7**). Source of truth: `src/` → `out/`. Strategies under `set18`: **Eclipse** (default) and **Teemo Reroll** (backup when Eclipse units are contested).
 
 ### Traits
 
 - **Eclipse (hidden):** needs **3 Solar + 3 Lunar**. Progress shown as `min(3, Solar) + min(3, Lunar)` toward 6; **on** only when both sides ≥ 3.
 - **Lunar 3:** 3 Lunar units (Diana, Aphelios, Alune), *or* **2 Lunar units + a worn Lunar Emblem on a unit that is on the board**. Emblem on a Lunar unit does not add a stack. Spatula+Tear in inventory keeps you on the Eclipse *plan* but does **not** flip Eclipse trait on.
 - **Solar 3:** Kayle, Sejuani, Leona. **Inferno 3:** Varus, Shen, Amumu. **Rapidfire 3:** Kayle, Varus, Aphelios, Xayah.
-- **Secondary in trait panel:** Defender (Leona/Shen, need 2), Juggernaut (Sejuani/Amumu, need 2), Elderwood / Fae (Xayah stubs, need 2).
+- **Secondary in trait panel:** Defender (Leona/Shen/Rammus, need 2), Juggernaut (Sejuani/Amumu, need 2), Elderwood (Xayah/Alistar/LeBlanc/Hecarim, need **3**), Fae (Xayah, need 2), plus Sprykin / Invoker / Brawler / Spellweaver / Vanguard for Teemo Reroll.
 - **Tactician items (SPECIAL, +1 board slot each):** Crown / Cape / Shield. Board size = `min(level, 10) +` worn/bench Tactician count (`boardCap`).
 
 ### Units (roster)
@@ -129,7 +129,7 @@ Ranked items from each unit’s `ranked` in `src/data.ts` (cheat sheet / SUGGEST
 | Amumu | Stoneplate, Warmog’s, Spirit Visage, Sunfire, Protector’s Vow, Crownguard |
 | Alune | Shojin, Blue Buff, Archangel’s, Void Staff, Adaptive Helm, Morello |
 
-**Item order:** Kayle’s 3-item core first (Rageblade, JG, Deathcap — checked on **Kayle’s own slots**). Then Sejuani 3 tank items. Then Varus. Never put carry items on Diana / Aphelios / Alune / tanks. Slam leftover component pairs by stage 4. Lunar Emblem → Varus (or a non-Lunar tank). Skip other emblems in `suggestBuilds`.
+**Item order:** Kayle’s 3-item core first (Rageblade, JG, Deathcap — checked on **Kayle’s own slots**). Then Sejuani 3 tank items. Then Varus. Never put carry items on Diana / Aphelios / Alune / tanks. Craft leftover component pairs by stage 4. Lunar Emblem → Varus (or a non-Lunar tank). Skip other emblems in `suggestBuilds`.
 
 **PLACE / REMOVE guards** (avoid advice loops):
 
@@ -166,13 +166,26 @@ Ideal coords (`POS_FRONT` / `POS_STD` / `POS_DBL`); `suggestPositions` then **pa
 
 ---
 
+### Teemo Reroll (`id: "teemo"`)
+
+Backup when Eclipse units are contested (Kayle / Sejuani / Leona / Diana / Aphelios / Alune). Zero overlap with Eclipse cores.
+
+- **Roster:** Teemo (`teemo18`), Alistar, LeBlanc, Kobuko (`kobuko18`), Veigar, Hecarim, Morgana, Sentinel; flex Rammus; level-9 Kog'Maw.
+- **Traits (need = first breakpoint):** Sprykin 3, Invoker 3, Elderwood 3, Brawler 2, Spellweaver 2, Vanguard 2.
+- **`BOARD_PRIO`:** teemo18 → alistar → leblanc → kobuko18 → veigar → hecarim → morgana → sentinel → kogmaw → rammus.
+- **`ITEM_PRIO`:** teemo18 → alistar → leblanc → morgana → kobuko18 → sentinel → hecarim → rammus → veigar.
+- **Positions:** tanks row 0 (Alistar `[0,3]`); Teemo `[3,6]`, LeBlanc `[3,5]`; without Teemo, backliners pack centered on row 3.
+- **Leveling:** 4 @ 2-1, 5 @ 2-5, 6 @ 3-2; slow-roll above 50 at 6 until Teemo+Alistar 3★; then 7 → 8 (Morgana/Sentinel) → 9 (Kog'Maw). Never “Do not level to 9.”
+- **Eclipse pivot tip:** contested Kayle (or ≥2 of TEEMO_PIVOT_CORE) before 4-1, or dead Eclipse with Teemo/Alistar 2★ — STRATEGY recommends switching; never auto-switches.
+
 ## 3. Tests & tooling
 
 | Piece | Role |
 |-------|------|
-| `tests/harness.ts` | Loads `out/data.js`, `out/logic.js`, `out/sets/18/set.js`, `out/sets/18/strats/eclipse.js` (and set 19) into a `vm` context |
-| `tests/game.test.ts` | Game core: recipes, `defaultState` (no `contested`), board primitives, XP math (no `saveLine`/`buyXpLine` globals) |
-| `tests/sets/18/strats/eclipse.test.ts` | Set/strategy nesting + migration, SAVE cap 50, interestDisabled, board/item/position/PLACE-REMOVE rules, ASAP vs STRATEGY split |
+| `tests/harness.ts` | Loads `out/data.js`, `out/logic.js`, `out/sets/18/set.js`, `out/sets/18/strats/eclipse.js`, `out/sets/18/strats/teemo.js` (and set 19) into a `vm` context |
+| `tests/game.test.ts` | Game core: recipes, `defaultState` (`contested: {}`), isolateRoster contested sanitize, board primitives, XP math (no `saveLine`/`buyXpLine` globals) |
+| `tests/sets/18/strats/eclipse.test.ts` | Set/strategy nesting + migration, SAVE cap 50, interestDisabled, board/item/position/PLACE-REMOVE rules, ASAP vs STRATEGY split, Teemo pivot hooks |
+| `tests/sets/18/strats/teemo.test.ts` | Teemo Reroll registration, set data ids, economy, level/roll plan, contested tip, item routing / Morgana rule, positions, ASAP vs STRATEGY |
 | `tsconfig.tests.json` | Compiles `tests/**/*.ts` → CommonJS under `out-tests/` |
 | `npm test` | `npm run prepare:test` (src + tests) then `node --test out-tests/game.test.js out-tests/sets` |
 | `.vscode` | Node.js Test Explorer (`connor4312.nodejs-testing`); `nodejs-testing.pretest` runs `npm run prepare:test` so harness sees fresh `out/` + `out-tests/` |
