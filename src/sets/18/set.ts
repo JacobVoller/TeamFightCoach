@@ -23,17 +23,17 @@ class Set18Catalog implements SetCatalog {
     { id: "aphelios", name: "Aphelios", cost: 4, traits: ["Lunar", "Rapidfire"], ranked: ["rb", "ie", "kraken", "db", "gs", "red"], sprite: 6 },
     { id: "alune", name: "Alune", cost: 5, traits: ["Attuned", "Lunar", "Spellweaver"], ranked: ["shojin", "blue", "arch", "void", "helm", "morello"], sprite: 8 },
     { id: "xayah", name: "Xayah", cost: 1, traits: ["Elderwood", "Fae", "Rapidfire"], ranked: ["rb", "ie", "kraken", "db", "gs", "red"], sprite: 9 },
-    /* Teemo Reroll units — teemo18/kobuko18 avoid Set 19 id collisions. fallback: true until assets/units.png has art. */
-    { id: "teemo18", name: "Teemo", cost: 2, traits: ["Sprykin", "Invoker"], ranked: ["jg", "shojin", "flail", "dcap", "blue", "gb"], sprite: 0, fallback: true },
-    { id: "alistar", name: "Alistar", cost: 2, traits: ["Elderwood", "Brawler"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 0, fallback: true },
-    { id: "leblanc", name: "LeBlanc", cost: 2, traits: ["Elderwood", "Spellweaver"], ranked: ["blue", "dcap", "shojin", "void", "jg", "arch"], sprite: 0, fallback: true },
-    { id: "kobuko18", name: "Kobuko", cost: 1, traits: ["Sprykin", "Brawler"], ranked: ["warmog", "gargoyle", "visage", "sunfire", "bramble", "claw"], sprite: 0, fallback: true },
-    { id: "veigar", name: "Veigar", cost: 1, traits: ["Blackthorn", "Sprykin", "Spellweaver"], ranked: ["blue", "jg", "dcap", "shojin", "arch", "void"], sprite: 0, fallback: true },
-    { id: "hecarim", name: "Hecarim", cost: 3, traits: ["Elderwood", "Vanguard"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "bramble"], sprite: 0, fallback: true },
-    { id: "morgana", name: "Morgana", cost: 4, traits: ["Coven", "Invoker"], ranked: ["helm", "morello", "void", "shojin", "blue", "arch"], sprite: 0, fallback: true },
-    { id: "sentinel", name: "Sentinel", cost: 4, traits: ["Riftbeast", "Vanguard", "Invoker"], ranked: ["gargoyle", "visage", "vow", "warmog", "crown", "sunfire"], sprite: 0, fallback: true },
-    { id: "rammus", name: "Rammus", cost: 3, traits: ["Sprykin", "Defender"], ranked: ["gargoyle", "crown", "visage", "warmog", "claw", "sunfire"], sprite: 0, fallback: true },
-    { id: "kogmaw", name: "Kog'Maw", cost: 3, traits: ["Caustic", "Adaptor", "Invoker"], ranked: [], sprite: 0, fallback: true }
+    /* Teemo Reroll units — teemo18/kobuko18 avoid Set 19 id collisions. Sprites 10–19 = row 2 of units.png. */
+    { id: "teemo18", name: "Teemo", cost: 2, traits: ["Sprykin", "Invoker"], ranked: ["jg", "shojin", "flail", "dcap", "blue", "gb"], sprite: 10 },
+    { id: "alistar", name: "Alistar", cost: 2, traits: ["Elderwood", "Brawler"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 11 },
+    { id: "leblanc", name: "LeBlanc", cost: 2, traits: ["Elderwood", "Spellweaver"], ranked: ["blue", "dcap", "shojin", "void", "jg", "arch"], sprite: 12 },
+    { id: "kobuko18", name: "Kobuko", cost: 1, traits: ["Sprykin", "Brawler"], ranked: ["warmog", "gargoyle", "visage", "sunfire", "bramble", "claw"], sprite: 13 },
+    { id: "veigar", name: "Veigar", cost: 1, traits: ["Blackthorn", "Sprykin", "Spellweaver"], ranked: ["blue", "jg", "dcap", "shojin", "arch", "void"], sprite: 14 },
+    { id: "hecarim", name: "Hecarim", cost: 3, traits: ["Elderwood", "Vanguard"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "bramble"], sprite: 15 },
+    { id: "morgana", name: "Morgana", cost: 4, traits: ["Coven", "Invoker"], ranked: ["helm", "morello", "void", "shojin", "blue", "arch"], sprite: 16 },
+    { id: "sentinel", name: "Sentinel", cost: 4, traits: ["Riftbeast", "Vanguard", "Invoker"], ranked: ["gargoyle", "visage", "vow", "warmog", "crown", "sunfire"], sprite: 17 },
+    { id: "rammus", name: "Rammus", cost: 3, traits: ["Sprykin", "Defender"], ranked: ["gargoyle", "crown", "visage", "warmog", "claw", "sunfire"], sprite: 18 },
+    { id: "kogmaw", name: "Kog'Maw", cost: 3, traits: ["Caustic", "Adaptor", "Invoker"], ranked: [], sprite: 19 }
   ];
 
   readonly traits: SetTraitDef[] = [

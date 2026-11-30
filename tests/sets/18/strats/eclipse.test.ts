@@ -383,6 +383,59 @@ describe("set18-eclipse", () => {
     assert.equal(ecl.on, false);
   });
 
+  it("prefers Varus over Sejuani for Lunar Emblem — never MOVE off Varus onto Sejuani", () => {
+    // Screenshot case: 3★ Varus full (Lunar + combat items), Sejuani has a free slot.
+    // Old LUNAR freer treated Sejuani as a "better emblem holder" and stripped Varus.
+    const gear = c.coach.state.emptyGear();
+    gear.varus = [
+      { kind: "item", id: "lunar" },
+      { kind: "item", id: "shojin" },
+      { kind: "item", id: "rb" },
+    ];
+    gear.sejuani = [{ kind: "item", id: "warmog" }, { kind: "item", id: "gargoyle" }, null];
+    gear.kayle = [{ kind: "item", id: "jg" }, { kind: "item", id: "dcap" }, null];
+    const s = fx.st({
+      level: "7", gold: "0", hp: "41", stage: "4-6",
+      stars: { kayle: 2, sejuani: 2, leona: 2, shen: 2, varus: 3, diana: 1, amumu: 2 },
+      gear,
+      placed: [
+        { id: "sejuani", pos: [0, 2], stars: 2 },
+        { id: "leona", pos: [0, 3], stars: 2 },
+        { id: "shen", pos: [0, 4], stars: 2 },
+        { id: "amumu", pos: [0, 1], stars: 2 },
+        { id: "diana", pos: [0, 5], stars: 1 },
+        { id: "kayle", pos: [3, 6], stars: 2 },
+        { id: "varus", pos: [2, 6], stars: 3 },
+      ],
+    });
+    const notes = fx.texts(c.coach.sets.itemNotes(s));
+    const blob = notes.join(" | ");
+    assert.doesNotMatch(blob, /MOVE Lunar Emblem off Varus onto Sejuani/i, blob);
+    assert.doesNotMatch(blob, /MOVE Lunar Emblem off Varus/i, blob);
+    const strat = c.coach.sets.activeStrategy();
+    assert.equal(strat.relocateDest(s, c.ITEM.lunar, "varus", true, {}), null);
+
+    // Sejuani holding Lunar with Varus open → MOVE onto Varus (preferred holder).
+    const gear2 = c.coach.state.emptyGear();
+    gear2.sejuani = [{ kind: "item", id: "lunar" }, { kind: "item", id: "warmog" }, null];
+    gear2.varus = [{ kind: "item", id: "shojin" }, null, null];
+    const s2 = fx.st({
+      level: "7", stage: "4-6",
+      stars: { kayle: 2, sejuani: 2, leona: 2, varus: 2, diana: 1 },
+      gear: gear2,
+      placed: [
+        { id: "sejuani", pos: [0, 3], stars: 2 },
+        { id: "leona", pos: [0, 2], stars: 2 },
+        { id: "kayle", pos: [3, 6], stars: 2 },
+        { id: "varus", pos: [2, 6], stars: 2 },
+        { id: "diana", pos: [0, 5], stars: 1 },
+      ],
+    });
+    const notes2 = fx.texts(c.coach.sets.itemNotes(s2)).join(" | ");
+    assert.match(notes2, /MOVE Lunar Emblem off Sejuani onto Varus/i, notes2);
+    assert.equal(c.coach.sets.activeStrategy().relocateDest(s2, c.ITEM.lunar, "sejuani", true, {}), "varus");
+  });
+
   it("after all STAR3 are 3-star at level 6/7: LEVEL toward 8+, no 'Do not level to 9'", () => {
     const s = fx.st({
       level: "7", gold: "80", stage: "5-1",

@@ -9,7 +9,7 @@ class Set19Catalog implements SetCatalog {
   readonly hyperpop = ["ziggs", "kobuko", "lulu", "tristana", "teemo"];
   readonly frontman = ["kobuko", "swain", "garen"];
 
-  /** Hyperpop reroll roster (Comp A). Sprite art deferred — fallback chips until Set 19 sheet lands. */
+  /** Hyperpop reroll roster (Comp A). No TFT19 sheet on CDN yet — monogram chips (fallback: true). */
   readonly units: UnitDef[] = [
     { id: "ziggs", name: "Ziggs", cost: 1, traits: ["Hyperpop"], ranked: ["ie", "lw", "shojin", "rb", "gs", "db"], sprite: 0, fallback: true },
     { id: "kobuko", name: "Kobuko", cost: 1, traits: ["Hyperpop", "Frontman"], ranked: ["gargoyle", "warmog", "visage", "bramble", "claw", "sunfire"], sprite: 1, fallback: true },

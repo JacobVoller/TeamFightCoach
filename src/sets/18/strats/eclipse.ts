@@ -25,6 +25,12 @@ class EclipseStrategy extends StrategyBase implements Strategy {
   // Item craft / place / move (Kayle, then Sejuani, then Varus)
   ITEM_PRIO: string[] = ["kayle", "sejuani", "varus", "leona", "shen", "amumu", "diana", "xayah"];
 
+  /**
+   * Lunar Emblem holders: Varus first (adjacent units gain AS from him as Lunar), then tanks.
+   * Never prefer Sejuani/Leona/etc. over an already-equipped Varus.
+   */
+  LUNAR_EMBLEM_PRIO: string[] = ["varus", "sejuani", "leona", "shen", "amumu"];
+
   FRONT: string[] = ["amumu", "leona", "sejuani", "shen", "diana"];
 
   TANK_IDS: string[] = ["sejuani", "leona", "shen", "amumu", "diana"];
@@ -517,10 +523,14 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     return UNIT[uid] && UNIT[uid].traits.indexOf(it.trait) < 0;
   }
 
-  /** Prefer Varus (Lunar), then tanks, then any other non-trait holder on the suggested board. */
+  /**
+   * Prefer Varus for Lunar Emblem (adjacent AS), then tanks, then other non-trait holders.
+   * When relocating off a unit, only suggest a strictly better-ranked holder — never Sejuani over Varus.
+   */
   emblemHolderDest(it: ItemDef, fromId: string | null, st: CoachState, eclipse: EclipsePlan, claimed: ClaimMap): string | null {
     claimed = claimed || {};
-    const prio = eclipse === false ? eclipseStrategy.PIVOT_PRIO : eclipseStrategy.ECLIPSE_PRIO;
+    const holders = it.trait === "Lunar" ? eclipseStrategy.LUNAR_EMBLEM_PRIO : ["sejuani", "leona", "shen", "amumu"];
+    const fallback = eclipse === false ? eclipseStrategy.PIVOT_PRIO : eclipseStrategy.ECLIPSE_PRIO;
     const ok = function(id: string): boolean {
       if (id === fromId || !(st.stars[id] > 0) || !eclipseStrategy.onSuggestedBoard(st, id) || claimed[id]) return false;
       if (!eclipseStrategy.canHoldEmblemTrait(id, it)) return false;
@@ -528,10 +538,16 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       if (worn(st, id).some((e) => e.kind === "item" && e.id === it.id)) return false;
       return freeSlots(st, id) > 0;
     }
-    if (it.trait === "Lunar" && ok("varus")) return "varus";
-    const tank = ["sejuani", "leona", "shen", "amumu"].filter(ok)[0];
-    if (tank) return tank;
-    return prio.filter(ok)[0] || null;
+    const fromRank = fromId ? holders.indexOf(fromId) : -1;
+    // Placement: first eligible. Relocation: only a strictly better rank than fromId.
+    const ranked = holders.filter((id) => {
+      if (!ok(id)) return false;
+      if (fromId == null || fromRank < 0) return true;
+      return holders.indexOf(id) < fromRank;
+    });
+    if (ranked[0]) return ranked[0];
+    if (fromId == null || fromRank < 0) return fallback.filter(ok)[0] || null;
+    return null;
   }
 
   /** Where a removed item should go: another unit with free slots, else null (bench). */
@@ -853,11 +869,13 @@ class EclipseStrategy extends StrategyBase implements Strategy {
           });
         }
       });
-      if (completed.some((it) => it.id === "lunar") && stars >= 3 && held.length >= 3) {
+      // Lunar Emblem: upgrade toward Varus (adjacent AS). Never strip Varus for a tank "better holder".
+      if (completed.some((it) => it.id === "lunar")) {
         const lunarDest = eclipseStrategy.relocateDest(st, ITEM.lunar, u.id, eclipse, claimed);
         if (lunarDest && lunarDest !== u.id && claimed[lunarDest] !== "tg") {
           moveOnto(ITEM.lunar, u.id, u.name, lunarDest);
-        } else {
+        } else if (stars >= 3 && held.length >= 3 && u.id !== "varus") {
+          // Free a 3★ slot on a non-preferred holder when nowhere better exists.
           moveOnto(ITEM.lunar, u.id, u.name, null);
         }
       }

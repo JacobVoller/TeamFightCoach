@@ -46,6 +46,24 @@ describe("CoachView HTML helpers", () => {
     const fluid = suite.view.unitPortrait(ziggs, 72, true);
     assert.match(fluid, /aspect-ratio:1/);
     assert.doesNotMatch(fluid, /font-size:/);
+    // Set 19 Default strip has no CDN sheet yet — every Hyperpop unit stays monogram.
+    const focus: DecideResult = { action: "HOLD", reasons: [], eclipse: true, traits: [] };
+    const spots: PlacementNotes = { notes: [], bad: {} };
+    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+      set: "set19",
+      strategy: "default"
+    });
+    suite.ctx.coach.sets.applyActiveFromState({ set: "set19", strategy: "default" });
+    const page = suite.view.page([], focus, spots, []);
+    assert.match(page, /data-unit="ziggs"/);
+    assert.match(page, /data-unit="tristana"/);
+    assert.match(page, /unit-mono/);
+    assert.doesNotMatch(page, /data-unit="kayle"/);
+    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+      set: "set18",
+      strategy: "eclipse",
+      stars: Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 2, leona: 0 })
+    });
     suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
   });
 
@@ -57,6 +75,22 @@ describe("CoachView HTML helpers", () => {
     const html = suite.view.unitPortrait(xayah, 72, true);
     assert.match(html, /units\.png/);
     assert.doesNotMatch(html, /unit-mono/);
+  });
+
+  it("unitPortrait uses Set 18 sprite sheet for Teemo Reroll units (not monogram)", () => {
+    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "teemo" });
+    const teemo = suite.ctx.UNIT.teemo18;
+    assert.ok(teemo);
+    assert.equal(teemo.fallback, undefined);
+    assert.equal(teemo.sprite, 10);
+    const html = suite.view.unitPortrait(teemo, 72, true);
+    assert.match(html, /units\.png/);
+    assert.doesNotMatch(html, /unit-mono/);
+    // Row 2 of a 10×2 sheet: index 10 → background-position Y = 100%.
+    assert.match(html, /background-position:[^;]*100(?:\.0+)?%/);
+    const alistar = suite.ctx.UNIT.alistar;
+    assert.ok(alistar && alistar.fallback === undefined && alistar.sprite === 11);
+    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
   });
 
   it("sprite / unitIcon / compIcon / itemIcon emit background CSS", () => {
@@ -229,7 +263,8 @@ describe("CoachView HTML helpers", () => {
     assert.match(teemoHtml, /data-unit="teemo18"/);
     assert.match(teemoHtml, /data-unit="alistar"/);
     assert.match(teemoHtml, /data-unit="kobuko18"/);
-    assert.match(teemoHtml, /unit-mono/);
+    assert.match(teemoHtml, /units\.png/);
+    assert.doesNotMatch(teemoHtml, /unit-mono/);
     assert.doesNotMatch(teemoHtml, /data-unit="kayle"/);
     assert.doesNotMatch(teemoHtml, /data-unit="alune"/);
 
