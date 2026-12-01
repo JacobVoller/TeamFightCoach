@@ -36,34 +36,56 @@ describe("CoachView HTML helpers", () => {
 
   it("unitPortrait uses monogram for fallback units", () => {
     suite.ctx.coach.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
-    const ziggs = suite.ctx.UNIT.ziggs;
-    assert.ok(ziggs && ziggs.fallback);
-    const html = suite.view.unitPortrait(ziggs, 32);
+    const stub: UnitDef = {
+      id: "stub-fallback",
+      name: "Ziggs",
+      cost: 1,
+      traits: ["Hyperpop"],
+      ranked: [],
+      sprite: 0,
+      fallback: true
+    };
+    const html = suite.view.unitPortrait(stub, 32);
     assert.match(html, /unit-mono/);
     assert.match(html, />Z</);
     assert.match(html, /--unit-border:#ff5ec8/);
     assert.doesNotMatch(html, /units\.png/);
-    const fluid = suite.view.unitPortrait(ziggs, 72, true);
+    const fluid = suite.view.unitPortrait(stub, 72, true);
     assert.match(fluid, /aspect-ratio:1/);
     assert.doesNotMatch(fluid, /font-size:/);
-    // Set 19 Default strip has no CDN sheet yet — every Hyperpop unit stays monogram.
-    const focus: DecideResult = { action: "HOLD", reasons: [], eclipse: true, traits: [] };
-    const spots: PlacementNotes = { notes: [], bad: {} };
-    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
-      set: "set19",
-      strategy: "hyperpop-reroll"
-    });
-    suite.ctx.coach.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
-    const page = suite.view.page([], focus, spots, []);
-    assert.match(page, /data-unit="ziggs"/);
-    assert.match(page, /data-unit="tristana"/);
-    assert.match(page, /unit-mono/);
-    assert.doesNotMatch(page, /data-unit="kayle"/);
-    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
-      set: "set18",
-      strategy: "eclipse",
-      stars: Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 2, leona: 0 })
-    });
+  });
+
+  it("unitPortrait uses Set 19 sprite sheet for strategy units (not monogram)", () => {
+    const strategies = ["hyperpop-reroll", "ionic", "jhin"] as const;
+    const sampleByStrat: Record<(typeof strategies)[number], string[]> = {
+      "hyperpop-reroll": ["ziggs", "teemo", "tristana", "kobuko"],
+      ionic: ["elise", "jinx", "gwen", "leona19"],
+      jhin: ["jhin", "thresh", "samira", "vladimir"]
+    };
+    for (const strat of strategies) {
+      suite.ctx.coach.sets.applyActiveFromState({ set: "set19", strategy: strat });
+      for (const id of sampleByStrat[strat]) {
+        const u = suite.ctx.UNIT[id];
+        assert.ok(u, `${strat}:${id}`);
+        assert.equal(u.fallback, undefined, `${id} should not be fallback`);
+        assert.ok(u.sprite >= 20 && u.sprite <= 50, `${id} sprite ${u.sprite}`);
+        const html = suite.view.unitPortrait(u, 72, true);
+        assert.match(html, /units\.png/);
+        assert.doesNotMatch(html, /unit-mono/);
+      }
+    }
+    // Full catalog: no Set 19 unit remains a monogram.
+    const all = Object.values(suite.ctx.UNIT).filter((u) => u && u.sprite >= 20 && u.sprite <= 50);
+    assert.ok(all.length >= 31);
+    for (const u of all) {
+      assert.equal(u.fallback, undefined, u.id);
+    }
+    assert.equal(suite.ctx.UNIT.leona19?.id, "leona19");
+    assert.equal(suite.ctx.UNIT.teemo?.id, "teemo");
+    assert.equal(suite.ctx.UNIT.kobuko?.id, "kobuko");
+    // Row 3 of a 10×6 sheet: index 20 → Y = 2/5 = 40%.
+    const ziggsHtml = suite.view.unitPortrait(suite.ctx.UNIT.ziggs, 72, true);
+    assert.match(ziggsHtml, /background-position:[^;]*40(?:\.0+)?%/);
     suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
   });
 
@@ -86,8 +108,8 @@ describe("CoachView HTML helpers", () => {
     const html = suite.view.unitPortrait(teemo, 72, true);
     assert.match(html, /units\.png/);
     assert.doesNotMatch(html, /unit-mono/);
-    // Row 2 of a 10×2 sheet: index 10 → background-position Y = 100%.
-    assert.match(html, /background-position:[^;]*100(?:\.0+)?%/);
+    // Row 2 of a 10×6 sheet: index 10 → background-position Y = 1/5 = 20%.
+    assert.match(html, /background-position:[^;]*20(?:\.0+)?%/);
     const alistar = suite.ctx.UNIT.alistar;
     assert.ok(alistar && alistar.fallback === undefined && alistar.sprite === 11);
     suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });

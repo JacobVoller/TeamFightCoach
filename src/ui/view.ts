@@ -480,7 +480,7 @@ class CoachView {
       const occupant = coachApp.pick ? placed.find((p) => p.pos[0] === coachApp.pick[0] && p.pos[1] === coachApp.pick[1]) : undefined;
 
       const levelBtns = LEVELS.map((lv) => `<button type="button" class="seg${  coachApp.st.level === lv ? " on" : ""  }" aria-pressed="${  coachApp.st.level === lv  }" aria-label="Level ${  lv  }" data-act="level" data-v="${  lv  }">${  lv  }</button>`).join("");
-      const stageBtns = [2, 3, 4, 5, 6].map((s) => `<button type="button" class="seg${  stageParts.s === s ? " on" : ""  }" aria-pressed="${  stageParts.s === s  }" aria-label="Stage ${  s  }" data-act="stage-s" data-v="${  s  }">${  s  }</button>`).join("");
+      const stageBtns = [2, 3, 4, 5, 6, 7].map((s) => `<button type="button" class="seg${  stageParts.s === s ? " on" : ""  }" aria-pressed="${  stageParts.s === s  }" aria-label="Stage ${  s  }" data-act="stage-s" data-v="${  s  }">${  s  }</button>`).join("");
       const roundBtns = [1, 2, 3, 4, 5, 6, 7].map((r) => {
         const shape = r === 4 ? " seg-circle seg-secondary" : (r === 7 ? " seg-diamond seg-secondary" : "");
         const label = r === 7 ? `<span class="seg-label">${  r  }</span>` : String(r);

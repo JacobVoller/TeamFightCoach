@@ -653,7 +653,7 @@ class CoachApp {
       coachApp.setSt((p) => {
         // Skip carousel (4) and special (7) rounds when advancing.
         const order: string[] = [];
-        for (let s = 2; s <= 6; s++) for (let r = 1; r <= 7; r++) {
+        for (let s = 2; s <= 7; s++) for (let r = 1; r <= 7; r++) {
           if (r === 4 || r === 7) continue;
           order.push(`${s}-${r}`);
         }
@@ -665,7 +665,7 @@ class CoachApp {
           const r = Number.isFinite(parts[1]) ? parts[1] : 1;
           let bump = p.stage;
           if (r === 4) bump = `${s}-5`;
-          else if (r === 7) bump = s >= 6 ? "6-6" : `${s + 1}-1`;
+          else if (r === 7) bump = s >= 7 ? "7-6" : `${s + 1}-1`;
           i = order.indexOf(bump);
           if (i < 0) i = 0;
           return Object.assign({}, p, { stage: order[i] });
@@ -904,8 +904,8 @@ class CoachApp {
           // Rounds 4 and 7 are carousel / special — bump past them on select.
           if (r === 4) r = 5;
           else if (r === 7) {
-            if (stage >= 6) return Object.assign({}, p, { stage: "6-6" });
-            return Object.assign({}, p, { stage: `${stage + 1  }-1` });
+            if (stage >= 7) return Object.assign({}, p, { stage: "7-6" });
+            return Object.assign({}, p, { stage: `${stage + 1}-1` });
           }
           return Object.assign({}, p, { stage: `${stage  }-${  r}` });
         });

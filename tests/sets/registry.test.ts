@@ -56,6 +56,14 @@ describe("set registry / catalogs", () => {
     assert.ok(set19.units.length >= 30, `Set 19 roster should include Comp A/B/C units, got ${set19.units.length}`);
     assert.ok(set19.traits.some((t) => t.name === "Hyperpop"));
     assert.deepEqual(JSON.parse(JSON.stringify(set19.store.emblems)), []);
+    // Real portraits on units.png rows 3–6 (sprites 20–50) — not letter monograms.
+    for (const u of set19.units) {
+      assert.equal(u.fallback, undefined, `${u.id} should not use monogram fallback`);
+      assert.ok(u.sprite >= 20 && u.sprite <= 50, `${u.id} sprite ${u.sprite}`);
+    }
+    assert.ok(set19.units.some((u) => u.id === "leona19"));
+    assert.ok(set19.units.some((u) => u.id === "teemo"));
+    assert.ok(set19.units.some((u) => u.id === "kobuko"));
 
     assert.equal(suite.sets.findSet("set99"), null);
     assert.equal(suite.sets.latestSet()!.id, "set19");

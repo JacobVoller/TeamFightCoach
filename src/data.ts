@@ -18,8 +18,7 @@ class GameData {
 
   STAGES: string[] = (() => {
     const o = ["1-2", "1-3", "1-4"];
-    for (let s = 2; s <= 6; s++) for (let r = 1; r <= 7; r++) o.push(`${s  }-${  r}`);
-    o.push("7-1");
+    for (let s = 2; s <= 7; s++) for (let r = 1; r <= 7; r++) o.push(`${s}-${r}`);
     return o;
   })();
 
@@ -35,7 +34,7 @@ class GameData {
   BOARD_COLS = 7;
 
   SHEETS: SpriteSheets = {
-    unit: { src: "../assets/units.png", cols: 10, rows: 2 },
+    unit: { src: "../assets/units.png", cols: 10, rows: 6 },
     comp: { src: "../assets/comps.png", cols: 10, rows: 1 },
     item: { src: "../assets/items.png", cols: 8, rows: 8 }
   };

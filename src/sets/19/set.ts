@@ -11,45 +11,48 @@ class Set19Catalog implements SetCatalog {
   readonly ionicSpark = ["elise", "yunara", "annie", "tibbers", "aurora", "shyvana", "jinx", "gwen", "lux"];
   readonly classical = ["katarina", "nasus", "renata", "samira", "jhin", "thresh"];
 
-  /** Comp A/B/C rosters. No TFT19 sheet on CDN yet — monogram chips (fallback: true). */
+  /**
+   * Comp A/B/C rosters. Sprites 20–50 = rows 3–6 of assets/units.png
+   * (official TFT square portraits from the League wiki; CDragon/Data Dragon still lack TFT19 sheets).
+   */
   readonly units: UnitDef[] = [
-    /* Comp A — Hyperpop */
-    { id: "ziggs", name: "Ziggs", cost: 1, traits: ["Hyperpop", "Arcanist", "Swiftstriker"], ranked: ["ie", "lw", "shojin", "rb", "gs", "db"], sprite: 0, fallback: true },
-    { id: "kobuko", name: "Kobuko", cost: 1, traits: ["Hyperpop", "Frontman"], ranked: ["gargoyle", "warmog", "visage", "bramble", "claw", "sunfire"], sprite: 1, fallback: true },
-    { id: "lulu", name: "Lulu", cost: 2, traits: ["Hyperpop", "Choreographer"], ranked: ["shojin", "blue", "arch", "morello", "void", "helm"], sprite: 2, fallback: true },
-    { id: "tristana", name: "Tristana", cost: 2, traits: ["Hyperpop", "Hitmaker"], ranked: ["ie", "lw", "shojin", "gs", "db", "red"], sprite: 3, fallback: true },
-    { id: "teemo", name: "Teemo", cost: 5, traits: ["Hyperpop", "Hype Man"], ranked: ["morello", "shojin", "void", "arch", "blue", "jg"], sprite: 4, fallback: true },
-    { id: "swain", name: "Swain", cost: 3, traits: ["Rock", "Arcanist", "Frontman"], ranked: ["gargoyle", "warmog", "visage", "sunfire", "vow", "crown"], sprite: 5, fallback: true },
-    { id: "garen", name: "Garen", cost: 4, traits: ["Synthwave", "Choreographer"], ranked: ["gargoyle", "warmog", "visage", "bramble", "claw", "steadfast"], sprite: 6, fallback: true },
+    /* Comp A — Hyperpop — sprites 20–26 */
+    { id: "ziggs", name: "Ziggs", cost: 1, traits: ["Hyperpop", "Arcanist", "Swiftstriker"], ranked: ["ie", "lw", "shojin", "rb", "gs", "db"], sprite: 20 },
+    { id: "kobuko", name: "Kobuko", cost: 1, traits: ["Hyperpop", "Frontman"], ranked: ["gargoyle", "warmog", "visage", "bramble", "claw", "sunfire"], sprite: 21 },
+    { id: "lulu", name: "Lulu", cost: 2, traits: ["Hyperpop", "Choreographer"], ranked: ["shojin", "blue", "arch", "morello", "void", "helm"], sprite: 22 },
+    { id: "tristana", name: "Tristana", cost: 2, traits: ["Hyperpop", "Hitmaker"], ranked: ["ie", "lw", "shojin", "gs", "db", "red"], sprite: 23 },
+    { id: "teemo", name: "Teemo", cost: 5, traits: ["Hyperpop", "Hype Man"], ranked: ["morello", "shojin", "void", "arch", "blue", "jg"], sprite: 24 },
+    { id: "swain", name: "Swain", cost: 3, traits: ["Rock", "Arcanist", "Frontman"], ranked: ["gargoyle", "warmog", "visage", "sunfire", "vow", "crown"], sprite: 25 },
+    { id: "garen", name: "Garen", cost: 4, traits: ["Synthwave", "Choreographer"], ranked: ["gargoyle", "warmog", "visage", "bramble", "claw", "steadfast"], sprite: 26 },
 
-    /* Comp B — Ionic Spark (+ early bodies) */
+    /* Comp B — Ionic Spark (+ early bodies) — sprites 27–50 */
     // PROVISIONAL: no cited BiS, tank leftovers only
-    { id: "elise", name: "Elise", cost: 1, traits: ["Ionic Spark", "Frontman"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 0, fallback: true },
+    { id: "elise", name: "Elise", cost: 1, traits: ["Ionic Spark", "Frontman"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 27 },
     // PROVISIONAL: early AD leftovers until Jinx
-    { id: "yunara", name: "Yunara", cost: 1, traits: ["Ionic Spark", "Swiftstriker"], ranked: ["rb", "ie", "lw", "gs", "db", "red"], sprite: 0, fallback: true },
-    { id: "katarina", name: "Katarina", cost: 1, traits: ["Classical", "Slayer"], ranked: ["ie", "lw", "gs", "db", "rb", "red"], sprite: 0, fallback: true },
-    { id: "annie", name: "Annie", cost: 2, traits: ["Ionic Spark", "Arcanist", "Juggernaut"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 0, fallback: true },
-    { id: "nasus", name: "Nasus", cost: 2, traits: ["Classical", "Bodyguard"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 0, fallback: true },
-    { id: "lucian", name: "Lucian", cost: 2, traits: ["Jazz", "Hitmaker", "Encore"], ranked: ["ie", "lw", "rb", "gs", "db", "red"], sprite: 0, fallback: true },
-    { id: "renata", name: "Renata", cost: 2, traits: ["Classical", "Choreographer"], ranked: ["shojin", "blue", "arch", "morello", "void", "helm"], sprite: 0, fallback: true },
-    { id: "lux", name: "Lux", cost: 2, traits: ["Ionic Spark", "Prodigy"], ranked: ["blue", "jg", "dcap", "shojin", "arch", "void"], sprite: 0, fallback: true },
-    { id: "tibbers", name: "Tibbers", cost: 3, traits: ["Ionic Spark", "Bodyguard"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 0, fallback: true },
-    { id: "ksante", name: "K'Sante", cost: 3, traits: ["Heartsteel", "Bodyguard"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 0, fallback: true },
-    { id: "galio", name: "Galio", cost: 3, traits: ["Jazz", "Frontman"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 0, fallback: true },
-    { id: "aurora", name: "Aurora", cost: 4, traits: ["Ionic Spark", "Renegade"], ranked: ["jg", "eon", "hoj", "ie", "gs", "flail"], sprite: 0, fallback: true },
-    { id: "shyvana", name: "Shyvana", cost: 4, traits: ["Ionic Spark", "Frontman"], ranked: ["gargoyle", "visage", "warmog", "crown", "steadfast", "claw"], sprite: 0, fallback: true },
-    { id: "jinx", name: "Jinx", cost: 4, traits: ["Ionic Spark", "Hitmaker"], ranked: ["rb", "ie", "lw", "red", "gs", "db"], sprite: 0, fallback: true },
-    { id: "jhin", name: "Jhin", cost: 4, traits: ["Classical", "Encore"], ranked: ["lw", "ie", "db", "flail", "gs", "rb"], sprite: 0, fallback: true },
-    { id: "thresh", name: "Thresh", cost: 4, traits: ["Classical", "Frontman"], ranked: ["crown", "gargoyle", "visage", "warmog", "steadfast", "claw"], sprite: 0, fallback: true },
+    { id: "yunara", name: "Yunara", cost: 1, traits: ["Ionic Spark", "Swiftstriker"], ranked: ["rb", "ie", "lw", "gs", "db", "red"], sprite: 28 },
+    { id: "katarina", name: "Katarina", cost: 1, traits: ["Classical", "Slayer"], ranked: ["ie", "lw", "gs", "db", "rb", "red"], sprite: 29 },
+    { id: "annie", name: "Annie", cost: 2, traits: ["Ionic Spark", "Arcanist", "Juggernaut"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 30 },
+    { id: "nasus", name: "Nasus", cost: 2, traits: ["Classical", "Bodyguard"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 31 },
+    { id: "lucian", name: "Lucian", cost: 2, traits: ["Jazz", "Hitmaker", "Encore"], ranked: ["ie", "lw", "rb", "gs", "db", "red"], sprite: 32 },
+    { id: "renata", name: "Renata", cost: 2, traits: ["Classical", "Choreographer"], ranked: ["shojin", "blue", "arch", "morello", "void", "helm"], sprite: 33 },
+    { id: "lux", name: "Lux", cost: 2, traits: ["Ionic Spark", "Prodigy"], ranked: ["blue", "jg", "dcap", "shojin", "arch", "void"], sprite: 34 },
+    { id: "tibbers", name: "Tibbers", cost: 3, traits: ["Ionic Spark", "Bodyguard"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 35 },
+    { id: "ksante", name: "K'Sante", cost: 3, traits: ["Heartsteel", "Bodyguard"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 36 },
+    { id: "galio", name: "Galio", cost: 3, traits: ["Jazz", "Frontman"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 37 },
+    { id: "aurora", name: "Aurora", cost: 4, traits: ["Ionic Spark", "Renegade"], ranked: ["jg", "eon", "hoj", "ie", "gs", "flail"], sprite: 38 },
+    { id: "shyvana", name: "Shyvana", cost: 4, traits: ["Ionic Spark", "Frontman"], ranked: ["gargoyle", "visage", "warmog", "crown", "steadfast", "claw"], sprite: 39 },
+    { id: "jinx", name: "Jinx", cost: 4, traits: ["Ionic Spark", "Hitmaker"], ranked: ["rb", "ie", "lw", "red", "gs", "db"], sprite: 40 },
+    { id: "jhin", name: "Jhin", cost: 4, traits: ["Classical", "Encore"], ranked: ["lw", "ie", "db", "flail", "gs", "rb"], sprite: 41 },
+    { id: "thresh", name: "Thresh", cost: 4, traits: ["Classical", "Frontman"], ranked: ["crown", "gargoyle", "visage", "warmog", "steadfast", "claw"], sprite: 42 },
     // PROVISIONAL: holder/order not confirmed on Blitz/TFT Flow text — leftover AP sink after Jhin
-    { id: "mel", name: "Mel", cost: 4, traits: ["R&B", "Arcanist"], ranked: ["blue", "jg", "void", "morello", "dcap", "arch"], sprite: 0, fallback: true },
-    { id: "leona19", name: "Leona", cost: 4, traits: ["K/DA", "Bodyguard", "Manager"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 0, fallback: true },
-    { id: "gwen", name: "Gwen", cost: 5, traits: ["Ionic Spark", "Melodic Heart"], ranked: ["eon", "hoj", "jg", "ie", "gs", "flail"], sprite: 0, fallback: true },
-    { id: "vladimir", name: "Vladimir", cost: 5, traits: ["Classical", "Arcanist"], ranked: ["blue", "jg", "dcap", "arch", "morello", "void"], sprite: 0, fallback: true },
-    { id: "missfortune", name: "Miss Fortune", cost: 5, traits: ["8-Bit", "Hitmaker"], ranked: [], sprite: 0, fallback: true },
-    { id: "rell", name: "Rell", cost: 5, traits: ["R&B", "Beat Master"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 0, fallback: true },
-    { id: "smeech", name: "Smeech", cost: 7, traits: ["Jazz", "Slayer"], ranked: [], sprite: 0, fallback: true },
-    { id: "samira", name: "Samira", cost: 2, traits: ["Classical", "Renegade", "Trickshot"], ranked: ["ie", "lw", "rb", "gs", "db", "red"], sprite: 0, fallback: true }
+    { id: "mel", name: "Mel", cost: 4, traits: ["R&B", "Arcanist"], ranked: ["blue", "jg", "void", "morello", "dcap", "arch"], sprite: 43 },
+    { id: "leona19", name: "Leona", cost: 4, traits: ["K/DA", "Bodyguard", "Manager"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 44 },
+    { id: "gwen", name: "Gwen", cost: 5, traits: ["Ionic Spark", "Melodic Heart"], ranked: ["eon", "hoj", "jg", "ie", "gs", "flail"], sprite: 45 },
+    { id: "vladimir", name: "Vladimir", cost: 5, traits: ["Classical", "Arcanist"], ranked: ["blue", "jg", "dcap", "arch", "morello", "void"], sprite: 46 },
+    { id: "missfortune", name: "Miss Fortune", cost: 5, traits: ["8-Bit", "Hitmaker"], ranked: [], sprite: 47 },
+    { id: "rell", name: "Rell", cost: 5, traits: ["R&B", "Beat Master"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 48 },
+    { id: "smeech", name: "Smeech", cost: 7, traits: ["Jazz", "Slayer"], ranked: [], sprite: 49 },
+    { id: "samira", name: "Samira", cost: 2, traits: ["Classical", "Renegade", "Trickshot"], ranked: ["ie", "lw", "rb", "gs", "db", "red"], sprite: 50 }
   ];
 
   readonly traits: SetTraitDef[] = [
