@@ -800,6 +800,7 @@ class CoachView {
         `<div class="ctrl-col ctrl-col-main">` +
         `<div class="ctrl-block"><div class="label">STAGE: ${  coachView.esc(coachApp.st.stage)  }</div><div class="seg-line"><button type="button" class="nudge-wide" aria-label="Increase stage" data-act="stage-inc">INCREMENT</button><div class="seg-stack"><div class="seg-row" role="group" aria-label="Stage number">${  stageBtns  }</div>` +
         `<div class="seg-row" role="group" aria-label="Round">${  roundBtns  }</div></div></div></div>` +
+        `<hr class="ctrl-hr">` +
         `<div class="ctrl-block"><div class="label">LEVEL</div><div class="seg-line"><button type="button" class="nudge-wide" aria-label="Increase level" data-act="level-inc">INCREMENT</button><div class="seg-stack"><div class="seg-row" role="group" aria-label="Level">${  levelBtns  }</div></div></div></div>${ 
         (() => {
           const lv = Math.min(10, Math.max(3, num(coachApp.st.level, 3)));
@@ -820,8 +821,9 @@ class CoachView {
             below: xpMeta,
           });
         })() 
-        }${stepper("HP", "hp", 0, 100, { step5: true }) 
-        }<div class="ctrl-block"><div class="label">PLAYERS</div><div class="seg-line"><button type="button" class="nudge-wide" aria-label="Decrease players" data-act="players-dec">DECREMENT</button><div class="seg-stack"><div class="seg-row" role="group" aria-label="Players">${  playerBtns  }</div></div></div></div>${ 
+        }<hr class="ctrl-hr">${stepper("HP", "hp", 0, 100, { step5: true }) 
+        }<div class="ctrl-block"><div class="label">PLAYERS</div><div class="seg-line"><button type="button" class="nudge-wide" aria-label="Decrease players" data-act="players-dec">DECREMENT</button><div class="seg-stack"><div class="seg-row" role="group" aria-label="Players">${  playerBtns  }</div></div></div></div>` +
+        `<hr class="ctrl-hr">${ 
         stepper("Gold", "gold", 0, null, {
           reset: true,
           resetLabel: "RESET",

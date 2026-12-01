@@ -320,6 +320,13 @@ button { color: inherit; }
   flex-direction: column;
   align-items: stretch;
 }
+/* Thin gold-tinted rules between STAGE | LEVEL+XP | HP+PLAYERS | GOLD+REFORGER */
+.ctrl-hr {
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--border-focus) 32%, var(--border-default));
+  margin: 0;
+  width: 100%;
+}
 .ctrl-col-stats .toolbar {
   margin-left: 0;
   align-self: stretch;
