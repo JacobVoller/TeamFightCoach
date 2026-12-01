@@ -234,6 +234,39 @@ describe("CoachView HTML helpers", () => {
     );
     assert.match(html, /ROLL|Kayle|Gold|HP/i);
     assert.match(html, /set-select|strategy-select/);
+    // STRATEGY callout always present (empty state when no strategy tips).
+    assert.match(html, /data-id="strategy"/);
+    assert.match(html, />STRATEGY</);
+    assert.match(html, /No strategy notes/);
+  });
+
+  it("actionSection routes STRATEGY: / BUILD / SAVE tips into STRATEGY callout DOM", () => {
+    assert.equal(suite.view.actionSection("STRATEGY: Lock Hyperpop by 4-1"), "strategy");
+    assert.equal(suite.view.actionSection("BUILD Rageblade for Kayle"), "strategy");
+    assert.equal(suite.view.actionSection("SAVE to 50 gold."), "strategy");
+    assert.equal(suite.view.actionSection("ROLL for Ziggs"), "actions");
+
+    const html = suite.view.page(
+      [],
+      { action: "HOLD", reasons: [], eclipse: true, traits: [] },
+      { notes: [], bad: {} },
+      [
+        { text: "ROLL for Ziggs", craft: null, place: null, move: null, why: null },
+        { text: "STRATEGY: Lock Hyperpop by 4-1 — craft remaining components", craft: null, place: null, move: null, why: null },
+        { text: "BUILD Guinsoo's Rageblade for Kayle", craft: null, place: null, move: null, why: null }
+      ]
+    );
+    assert.match(html, /data-id="actions"/);
+    assert.match(html, /data-id="strategy"/);
+    // STRATEGY tips must sit under the STRATEGY fold, not only under ACTIONS.
+    const stratBlock = html.match(/data-id="strategy"[\s\S]*?<\/div><\/div>/);
+    assert.ok(stratBlock, "STRATEGY fold markup present");
+    assert.match(stratBlock![0], /STRATEGY: Lock Hyperpop|Lock Hyperpop/);
+    assert.match(stratBlock![0], /BUILD|Rageblade|Guinsoo/);
+    const actionsBlock = html.match(/data-id="actions"[\s\S]*?<\/div><\/div>/);
+    assert.ok(actionsBlock, "ACTIONS fold markup present");
+    assert.match(actionsBlock![0], /ROLL for Ziggs|Ziggs/);
+    assert.doesNotMatch(actionsBlock![0], /Lock Hyperpop/);
   });
 
   it("Units strip follows active strategy rankOrder (not full set roster)", () => {

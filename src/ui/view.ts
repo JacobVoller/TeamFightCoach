@@ -63,6 +63,8 @@ class CoachView {
     /** Classify action copy into ACTIONS vs STRATEGY callouts. */
     actionSection(text: string): "strategy" | "actions" {
       const t = String(text || "").replace(/^\s+/, "");
+      // Set 19+ tips often use an explicit STRATEGY: prefix (must not land under ACTIONS).
+      if (/^STRATEGY:/i.test(t)) return "strategy";
       if (/^(SAVE|STAY|KEEP|HOLD|PIVOT|PLAY|BUILD)\b/.test(t)) return "strategy";
       if (/^Need\b/.test(t)) return "strategy";
       if (/Eclipse is already on/.test(t)) return "strategy";
@@ -118,7 +120,7 @@ class CoachView {
     ACTION_VERBS: Record<string, number> = {
       SAVE: 1, KEEP: 1, HOLD: 1, BUY: 1, ROLL: 1, PLACE: 1, MOVE: 1, SWAP: 1,
       COMBINE: 1, CRAFT: 1, BENCH: 1, REMOVE: 1, BUILD: 1, LEVEL: 1,
-      PIVOT: 1, PLAY: 1, STAY: 1, RANDOMIZE: 1, REFORGE: 1
+      PIVOT: 1, PLAY: 1, STAY: 1, RANDOMIZE: 1, REFORGE: 1, STRATEGY: 1
     };
 
     unitOwnClass(id: string): string {
@@ -727,10 +729,12 @@ class CoachView {
         }).join("");
       }
       const sectionCallout = function(id: string, title: string, list: SuggestedAction[], extraClass?: string): string {
-        if (!list.length && id !== "actions") return "";
+        // ACTIONS + STRATEGY always render so both headers stay visible in the tips column.
+        if (!list.length && id !== "actions" && id !== "strategy") return "";
+        const empty = id === "strategy" ? "No strategy notes." : "No immediate actions.";
         const body = list.length
           ? `<ol class="action-list">${  renderActionItems(list)  }</ol>`
-          : '<p class="action-empty">No immediate actions.</p>';
+          : `<p class="action-empty">${  empty  }</p>`;
         return foldCallout(id, title, body, extraClass);
       }
       const actionItems = actions.filter((a) => coachView.actionSection(a.text) === "actions");

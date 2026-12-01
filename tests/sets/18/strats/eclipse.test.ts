@@ -548,9 +548,10 @@ describe("set18-eclipse", () => {
     const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
     const spots = c.coach.sets.placementNotes(s.placed, s);
     const actions = c.coach.sets.suggestedActions(s, focus, spots, mistakes, built);
-    // Mirror app.ts lineSection: BUILD is STRATEGY, not the ASAP ACTIONS list.
+    // Mirror coachView.actionSection: BUILD is STRATEGY, not the ASAP ACTIONS list.
     function lineSection(text: string | undefined): "strategy" | "actions" {
       const t = String(text || "").replace(/^\s+/, "");
+      if (/^STRATEGY:/i.test(t)) return "strategy";
       if (/^(SAVE|STAY|KEEP|HOLD|PIVOT|PLAY|BUILD)\b/.test(t)) return "strategy";
       if (/^Need\b/.test(t)) return "strategy";
       if (/Eclipse is already on/.test(t)) return "strategy";
