@@ -329,6 +329,45 @@ describe("set18-eclipse", () => {
     assert.doesNotMatch(hold, /Spatula and Tear of the Goddess for Lunar Emblem/);
   });
 
+  it("before 4-1 with Lunar Emblem already on Varus: no HOLD spatula+tear → Lunar Emblem", () => {
+    // Screenshot case: still hunting Eclipse (ecl null) but emblem is already crafted/equipped.
+    const gear = c.coach.state.emptyGear();
+    gear.varus = [
+      { kind: "item", id: "lunar" },
+      { kind: "item", id: "rb" },
+      { kind: "item", id: "rb" },
+    ];
+    const s = fx.st({
+      level: "5", gold: "43", stage: "3-3",
+      stars: { kayle: 1, sejuani: 2, leona: 2, varus: 2, diana: 1 },
+      comps: { spatula: 0, tear: 1, bow: 1, sword: 1 },
+      gear,
+      placed: [
+        { id: "kayle", pos: [3, 6], stars: 1 },
+        { id: "sejuani", pos: [0, 3], stars: 2 },
+        { id: "leona", pos: [0, 2], stars: 2 },
+        { id: "varus", pos: [2, 6], stars: 2 },
+        { id: "diana", pos: [0, 5], stars: 1 },
+      ],
+    });
+    assert.equal(c.coach.sets.hasLunarEmblem(s), true);
+    const focus = c.coach.sets.decide(s);
+    assert.equal(focus.eclipse, null);
+    const reasonBlob = (focus.reasons || []).join(" | ");
+    assert.match(reasonBlob, /KEEP Diana, Aphelios, and Alune/);
+    assert.ok(
+      !(focus.reasons || []).some((r) => String(r) === c.holdRecipeLine("spatula", "tear", "lunar")),
+      `must not HOLD spatula+tear for Lunar when emblem owned, got: ${reasonBlob}`
+    );
+    // Spatula/tear leftovers must not reserve or place "for Lunar Emblem" once owned.
+    const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
+    assert.ok(!(built.builds || []).some((b) => b.item && b.item.id === "lunar"), "must not craft another Lunar Emblem");
+    assert.ok(
+      !(built.places || []).some((p) => (p.comp === "spatula" || p.comp === "tear") && /Lunar Emblem/i.test(p.why || "")),
+      `places must not park spatula/tear for Lunar Emblem, got: ${JSON.stringify(built.places)}`
+    );
+  });
+
   it("leftover comps emit Need Complete/Pick icon recipe line (not prose names)", () => {
     const s = fx.st({
       level: "7", gold: "40", stage: "4-1",
@@ -533,6 +572,51 @@ describe("set18-eclipse", () => {
     }
   });
 
+  it("artifact + 2 top BiS fills Kayle — no BUILD third item or MOVE onto her", () => {
+    // Kayle wears generic artifact + Rageblade + JG (2 of top 3). Artifact credit covers Deathcap.
+    // Bar is full — STRATEGY must not Need/BUILD Deathcap; ACTIONS must not MOVE/PLACE onto her.
+    const gear = c.coach.state.emptyGear();
+    gear.kayle = [
+      { kind: "item", id: "artifact" },
+      { kind: "item", id: "rb" },
+      { kind: "item", id: "jg" },
+    ];
+    // Tempting Deathcap parked on Aphelios — must not MOVE onto full Kayle.
+    gear.aphelios = [{ kind: "item", id: "dcap" }, null, null];
+    const s = fx.st({
+      level: "8", gold: "50", stage: "4-2",
+      stars: { kayle: 2, sejuani: 2, varus: 2, aphelios: 2, leona: 2 },
+      comps: { rod: 2 },
+      gear,
+      placed: [
+        { id: "kayle", pos: [3, 6], stars: 2 },
+        { id: "sejuani", pos: [0, 3], stars: 2 },
+        { id: "varus", pos: [2, 5], stars: 2 },
+        { id: "aphelios", pos: [3, 5], stars: 2 },
+        { id: "leona", pos: [0, 4], stars: 2 },
+      ],
+    });
+    assert.deepEqual(JSON.parse(JSON.stringify(c.coach.gear.remainingBisNeed(s, "kayle", 3))), []);
+    assert.equal(c.coach.gear.freeSlots(s, "kayle"), 0);
+
+    const mistakes = c.coach.sets.itemNotes(s);
+    const noteBlob = mistakes.map((n) => (typeof n === "string" ? n : n.text || "")).join(" | ");
+    assert.doesNotMatch(noteBlob, /BUILD .+ for Kayle/i, noteBlob);
+
+    const focus = c.coach.sets.decide(s);
+    const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
+    assert.ok(!(built.builds || []).some((b) => b.unit === "kayle" && b.item && b.item.id === "dcap"));
+    const spots = c.coach.sets.placementNotes(s.placed, s);
+    const actions = c.coach.sets.suggestedActions(s, focus, spots, mistakes, built);
+    const lines = fx.texts(actions);
+    assert.ok(!lines.some((t) => /^BUILD\b/.test(t) && /for Kayle/.test(t)), lines.join(" | "));
+    assert.ok(!lines.some((t) => /^Need\b/.test(t) && /Deathcap/i.test(t)), lines.join(" | "));
+    // Deathcap may still MOVE onto Varus (open carry); it must not target full Kayle.
+    assert.ok(!lines.some((t) => /\bonto Kayle\b/.test(t)), lines.join(" | "));
+    assert.ok(!lines.some((t) => /^PLACE .+ on Kayle\b/.test(t)), lines.join(" | "));
+    assert.ok(!lines.some((t) => /COMBINE .+ place it on Kayle\b/.test(t)), lines.join(" | "));
+  });
+
   it("Kayle is in the back-row corner [3,6] and adjacent to a Lunar in STD and DBL", () => {
     const std = fx.st({
       level: "8", stage: "4-2",
@@ -559,6 +643,43 @@ describe("set18-eclipse", () => {
       assert.ok(c.coach.board.areAdj(k2.pos, lp.pos), `Kayle must touch ${  lid  } in Double Lunar`);
     }
     assert.deepEqual(fx.posOf(dblPos, "varus"), [2, 5], "with Kayle, Double Lunar keeps Varus at [2,5]");
+  });
+
+  it("without Aphelios, Alune sits adjacent to Kayle/Varus (no ghost Aphelios gap)", () => {
+    // Screenshot repro: Kayle + Varus + Alune on board, Aphelios not owned — Alune must not
+    // keep POS_STD [3,4] which reserves [3,5] for missing Aphelios.
+    const s = fx.st({
+      level: "7", stage: "4-2",
+      stars: { kayle: 2, varus: 1, alune: 1, leona: 2, sejuani: 2, shen: 2, amumu: 1 },
+    });
+    const placed = c.coach.sets.suggestPositions([], s);
+    const kayle = placed.find((p) => p.id === "kayle");
+    const varus = placed.find((p) => p.id === "varus");
+    const alune = placed.find((p) => p.id === "alune");
+    assert.ok(kayle, "Kayle should be placed");
+    assert.ok(varus, "Varus should be placed");
+    assert.ok(alune, "Alune should be placed");
+    assert.ok(!placed.some((p) => p.id === "aphelios"), "Aphelios must not be on the board");
+    assert.deepEqual(fx.posOf(placed, "alune"), [3, 5], "Alune takes Aphelios's Kayle-adjacent hex");
+    assert.notDeepEqual(fx.posOf(placed, "alune"), [3, 4], "do not leave Alune on the Aphelios-reserved offset");
+    assert.ok(c.coach.board.areAdj(alune.pos, kayle.pos), "Alune must be adjacent to Kayle");
+    assert.ok(c.coach.board.areAdj(alune.pos, varus.pos), "Alune should also touch Varus in the Kayle clump");
+  });
+
+  it("with Aphelios + Alune, Double Lunar keeps Aphelios beside Kayle and Alune on the other touch hex", () => {
+    const s = fx.st({
+      level: "8", stage: "4-5",
+      stars: { kayle: 2, varus: 1, aphelios: 1, alune: 1, leona: 2, sejuani: 2, shen: 2 },
+    });
+    const placed = c.coach.sets.suggestPositions([], s);
+    assert.deepEqual(fx.posOf(placed, "aphelios"), [3, 5], "Aphelios keeps the Kayle-adjacent STD hex");
+    assert.deepEqual(fx.posOf(placed, "alune"), [2, 6], "Alune uses the other Kayle-touch hex (POS_DBL)");
+    const kayle = placed.find((p) => p.id === "kayle");
+    const aph = placed.find((p) => p.id === "aphelios");
+    const alune = placed.find((p) => p.id === "alune");
+    assert.ok(kayle && aph && alune);
+    assert.ok(c.coach.board.areAdj(kayle.pos, aph.pos), "Aphelios adjacent to Kayle");
+    assert.ok(c.coach.board.areAdj(kayle.pos, alune.pos), "Alune adjacent to Kayle");
   });
 
   it("without Kayle, Varus is on the back row (row 3), not stranded on row 2", () => {
@@ -786,6 +907,97 @@ describe("set18-eclipse", () => {
     assert.doesNotMatch(blobB, /PLACE (Bloodthirster|Thief'?s Gloves) on (Sejuani|Leona)/i, blobB);
   });
 
+  it("does not flip-flop Void Staff between Alune and Aphelios", () => {
+    // Screenshot / angry-user case: coach said MOVE Void Aphelios→Alune, then Alune→Aphelios
+    // (and onto a full Aphelios with Lunar Emblem). Void is ranked on Alune — keep it there.
+    const placed: PlacedUnit[] = [
+      { id: "kayle", pos: [3, 6], stars: 2 },
+      { id: "aphelios", pos: [3, 5], stars: 2 },
+      { id: "alune", pos: [3, 4], stars: 2 },
+      { id: "sejuani", pos: [0, 3], stars: 2 },
+      { id: "diana", pos: [0, 5], stars: 2 },
+      { id: "leona", pos: [0, 2], stars: 2 },
+      { id: "shen", pos: [0, 4], stars: 2 },
+    ];
+    const stars = {
+      kayle: 2, aphelios: 2, alune: 2, sejuani: 2, diana: 2, leona: 2, shen: 2, varus: 2,
+    };
+    function actionsFor(s: CoachState): SuggestedAction[] {
+      const focus = c.coach.sets.decide(s);
+      const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
+      const spots = c.coach.sets.placementNotes(s.placed, s);
+      const mistakes = c.coach.sets.itemNotes(s);
+      return c.coach.sets.suggestedActions(s, focus, spots, mistakes, built);
+    }
+    function voidMoves(blob: string): string[] {
+      return blob.split(" | ").filter((t) => /Void Staff/i.test(t) && /MOVE .+ off .+ onto /i.test(t));
+    }
+
+    // Carries full so overflow park is the only itemDest path (mirrors late Eclipse board).
+    const fullCarries = (): GearTable => {
+      const gear = c.coach.state.emptyGear();
+      gear.kayle = [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, { kind: "item", id: "dcap" }];
+      gear.varus = [{ kind: "item", id: "ie" }, { kind: "item", id: "db" }, { kind: "item", id: "lw" }];
+      gear.sejuani = [{ kind: "item", id: "warmog" }, { kind: "item", id: "bramble" }, { kind: "item", id: "claw" }];
+      return gear;
+    };
+
+    // State A: Void on Aphelios, Alune has room → one-way MOVE to Alune (ranked holder) is OK.
+    const gearA = fullCarries();
+    gearA.aphelios = [{ kind: "item", id: "void" }, { kind: "item", id: "db" }, null];
+    gearA.alune = [{ kind: "item", id: "sunfire" }, { kind: "item", id: "spark" }, null];
+    const stateA = fx.st({
+      level: "7", gold: "51", hp: "40", stage: "5-5", xp: "46",
+      stars, gear: gearA, placed,
+    });
+    const ecl = c.coach.state.eclOf(stateA);
+    assert.equal(
+      c.coach.sets.itemDest(c.gameData.ITEM.void, "aphelios", stateA, ecl, {}),
+      "alune",
+      "Void on Aphelios should relocate once onto ranked Alune"
+    );
+    const blobA = fx.texts(actionsFor(stateA)).join(" | ");
+    assert.match(blobA, /MOVE Void Staff off Aphelios onto Alune/i, blobA);
+    assert.doesNotMatch(blobA, /MOVE Void Staff off Alune onto Aphelios/i, blobA);
+
+    // State B: Void already on Alune, Aphelios has a free slot — must NOT bounce back.
+    const gearB = fullCarries();
+    gearB.aphelios = [{ kind: "item", id: "db" }, { kind: "item", id: "kraken" }, null];
+    gearB.alune = [{ kind: "item", id: "void" }, { kind: "item", id: "sunfire" }, { kind: "item", id: "spark" }];
+    const stateB = fx.st({
+      level: "7", gold: "51", hp: "40", stage: "5-5", xp: "46",
+      stars, gear: gearB, placed,
+    });
+    assert.equal(
+      c.coach.sets.itemDest(c.gameData.ITEM.void, "alune", stateB, c.coach.state.eclOf(stateB), {}),
+      null,
+      "Void already on Alune must stay (no Aphelios park bounce)"
+    );
+    const blobB = fx.texts(actionsFor(stateB)).join(" | ");
+    assert.doesNotMatch(blobB, /MOVE Void Staff off Alune onto Aphelios/i, blobB);
+    assert.equal(voidMoves(blobB).length, 0, `no Void MOVE tips when stable on Alune, got: ${blobB}`);
+
+    // State C: screenshot — Void on Alune, Aphelios full (Deathblade / Hurricane / Lunar Emblem).
+    const gearC = fullCarries();
+    gearC.aphelios = [{ kind: "item", id: "db" }, { kind: "item", id: "kraken" }, { kind: "item", id: "lunar" }];
+    gearC.alune = [{ kind: "item", id: "void" }, { kind: "item", id: "sunfire" }, { kind: "item", id: "spark" }];
+    const stateC = fx.st({
+      level: "7", gold: "51", hp: "40", stage: "5-5", xp: "46",
+      stars, gear: gearC, placed,
+    });
+    assert.equal(
+      c.coach.sets.itemDest(c.gameData.ITEM.void, "alune", stateC, c.coach.state.eclOf(stateC), {}),
+      null
+    );
+    const blobC = fx.texts(actionsFor(stateC)).join(" | ");
+    assert.doesNotMatch(blobC, /MOVE Void Staff off Alune onto Aphelios/i, blobC);
+
+    // Across the flip-flop pair: never emit opposing Void MOVE tips for the same decide path.
+    const opposing = voidMoves(blobA).some((a) => /off Aphelios onto Alune/i.test(a))
+      && voidMoves(blobB).some((b) => /off Alune onto Aphelios/i.test(b));
+    assert.equal(opposing, false, "must not advise Aphelios→Alune then Alune→Aphelios across stable states");
+  });
+
   it("does not PLACE↔REMOVE bounce Bloodthirster / Thief's Gloves when carries are full", () => {
     // Screenshot loop: carries full → PLACE BT on Sejuani / TG on Leona → MOVE back to bench → PLACE again.
     const placed: PlacedUnit[] = [
@@ -999,5 +1211,99 @@ describe("set18-eclipse", () => {
     assert.deepEqual(JSON.parse(JSON.stringify(made.gear.leona[0])), { kind: "item", id: "bramble" });
     assert.equal(made.gear.kayle[0], null);
     assert.equal(made.gear.kayle[1], null);
+  });
+
+  it("does not COMBINE Spirit Visage onto Leona when she already has it (bench belt+tear)", () => {
+    // Screenshot / angry-user: ACTIONS said COMBINE Belt+Tear → Spirit Visage on Leona (Leona #3)
+    // while Leona already wore Gargoyle + Warmog + Spirit Visage (full). Prefer another tank that
+    // still needs Visage, or emit no Visage COMBINE if nobody does.
+    const gear = c.coach.state.emptyGear();
+    gear.kayle = [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, null];
+    gear.varus = [{ kind: "item", id: "rb" }, { kind: "item", id: "shojin" }, null];
+    gear.sejuani = [
+      { kind: "item", id: "claw" },
+      { kind: "item", id: "vow" },
+      { kind: "item", id: "bramble" }
+    ];
+    gear.leona = [
+      { kind: "item", id: "gargoyle" },
+      { kind: "item", id: "warmog" },
+      { kind: "item", id: "visage" }
+    ];
+    gear.shen = [null, null, null];
+    gear.amumu = [null, null, null];
+    const placed: PlacedUnit[] = [
+      { id: "kayle", pos: [3, 6], stars: 2 },
+      { id: "varus", pos: [2, 6], stars: 2 },
+      { id: "sejuani", pos: [0, 3], stars: 2 },
+      { id: "leona", pos: [0, 2], stars: 2 },
+      { id: "shen", pos: [0, 4], stars: 2 },
+      { id: "amumu", pos: [0, 1], stars: 1 },
+      { id: "diana", pos: [0, 5], stars: 2 },
+      { id: "aphelios", pos: [3, 5], stars: 1 }
+    ];
+    const s = fx.st({
+      level: "7", gold: "51", hp: "72", stage: "4-5",
+      stars: { kayle: 2, varus: 2, sejuani: 2, leona: 2, shen: 2, amumu: 1, diana: 2, aphelios: 1 },
+      comps: { belt: 1, tear: 1, bow: 1, vest: 1, cloak: 1 },
+      gear,
+      placed
+    });
+    assert.equal(c.coach.gear.freeSlots(s, "leona"), 0);
+    assert.ok(c.coach.gear.worn(s, "leona").some((e) => e.kind === "item" && e.id === "visage"));
+
+    const focus = c.coach.sets.decide(s);
+    const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
+    const leonaVisage = built.builds.filter((b) => b.unit === "leona" && b.item && b.item.id === "visage");
+    assert.equal(leonaVisage.length, 0, "suggestBuilds must not plan Visage on Leona when she owns it");
+
+    const spots = c.coach.sets.placementNotes(s.placed, s);
+    const mistakes = c.coach.sets.itemNotes(s);
+    const actions = c.coach.sets.suggestedActions(s, focus, spots, mistakes, built);
+    const blob = fx.texts(actions).join(" | ");
+    assert.doesNotMatch(blob, /Spirit Visage.*Leona|Leona.*Spirit Visage/i, blob);
+
+    const visageBuilds = built.builds.filter((b) => b.item && b.item.id === "visage");
+    if (visageBuilds.length) {
+      // Belt+tear should go to a tank that still needs Visage (Sejuani), not a duplicate on Leona.
+      assert.ok(visageBuilds.every((b) => b.unit !== "leona"));
+      assert.ok(
+        visageBuilds.some((b) => b.unit === "sejuani"),
+        `expected Sejuani Visage craft when she lacks it, got: ${visageBuilds.map((b) => b.unit).join(",")}`
+      );
+    }
+
+    // Every ranked Visage holder already owns one → no Visage COMBINE at all.
+    const gearFull = c.coach.state.emptyGear();
+    gearFull.kayle = [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, { kind: "item", id: "dcap" }];
+    gearFull.varus = [{ kind: "item", id: "ie" }, { kind: "item", id: "db" }, { kind: "item", id: "lw" }];
+    const tankVisage = [
+      { kind: "item" as const, id: "gargoyle" },
+      { kind: "item" as const, id: "warmog" },
+      { kind: "item" as const, id: "visage" }
+    ];
+    gearFull.sejuani = tankVisage.slice();
+    gearFull.leona = tankVisage.slice();
+    gearFull.shen = tankVisage.slice();
+    gearFull.amumu = tankVisage.slice();
+    gearFull.diana = tankVisage.slice(); // Diana #4 is also Visage — must own it too
+    const sNone = fx.st({
+      level: "7", gold: "51", hp: "72", stage: "4-5",
+      stars: { kayle: 2, varus: 2, sejuani: 2, leona: 2, shen: 2, amumu: 1, diana: 2, aphelios: 1 },
+      comps: { belt: 1, tear: 1 },
+      gear: gearFull,
+      placed
+    });
+    const focusNone = c.coach.sets.decide(sNone);
+    const builtNone = c.coach.sets.suggestBuilds(sNone, focusNone.eclipse);
+    assert.equal(
+      builtNone.builds.filter((b) => b.item && b.item.id === "visage").length,
+      0,
+      "no Visage COMBINE when every ranked holder already has one"
+    );
+    const actionsNone = c.coach.sets.suggestedActions(
+      sNone, focusNone, c.coach.sets.placementNotes(sNone.placed, sNone), c.coach.sets.itemNotes(sNone), builtNone
+    );
+    assert.doesNotMatch(fx.texts(actionsNone).join(" | "), /Spirit Visage/i);
   });
 });

@@ -53,7 +53,7 @@ describe("set registry / catalogs", () => {
     assert.equal(set19.number, 19);
     assert.match(set19.name, /Prismatic Tour|Set 19/);
     assert.ok(Array.isArray(set19.units));
-    assert.equal(set19.units.length, 7);
+    assert.ok(set19.units.length >= 30, `Set 19 roster should include Comp A/B/C units, got ${set19.units.length}`);
     assert.ok(set19.traits.some((t) => t.name === "Hyperpop"));
     assert.deepEqual(JSON.parse(JSON.stringify(set19.store.emblems)), []);
 
@@ -65,7 +65,7 @@ describe("set registry / catalogs", () => {
     const s18 = JSON.parse(JSON.stringify(suite.sets.strategiesForSet("set18").map((s) => s.id)));
     assert.deepEqual(s18, ["eclipse", "teemo"]);
     const s19 = JSON.parse(JSON.stringify(suite.sets.strategiesForSet("set19").map((s) => s.id)));
-    assert.deepEqual(s19, ["default"]);
+    assert.deepEqual(s19, ["hyperpop-reroll", "ionic", "jhin"]);
     assert.equal(suite.sets.strategiesForSet("set99").length, 0);
   });
 
@@ -77,7 +77,7 @@ describe("set registry / catalogs", () => {
     const b = suite.sets.migrateLegacyStrategyId("set19-default");
     assert.ok(b);
     assert.equal(b.set, "set19");
-    assert.equal(b.strategy, "default");
+    assert.equal(b.strategy, "default"); // raw parse; resolve maps default → hyperpop-reroll
     assert.equal(suite.sets.migrateLegacyStrategyId(""), null);
     assert.equal(suite.sets.migrateLegacyStrategyId("eclipse"), null);
     assert.equal(suite.sets.migrateLegacyStrategyId("set18"), null);
@@ -86,7 +86,7 @@ describe("set registry / catalogs", () => {
   it("resolveSetAndStrategy defaults to latest set / first strategy; migrates legacy ids", () => {
     const empty = suite.sets.resolveSetAndStrategy("", "");
     assert.equal(empty.set, "set19");
-    assert.equal(empty.strategy, "default");
+    assert.equal(empty.strategy, "hyperpop-reroll");
 
     const set18First = suite.sets.resolveSetAndStrategy("set18", "");
     assert.equal(set18First.set, "set18");
@@ -108,12 +108,12 @@ describe("set registry / catalogs", () => {
     // Legacy strategy id is stripped; set stays set19 → "eclipse" missing → first strategy.
     const legacyKeepSet = suite.sets.resolveSetAndStrategy("set19", "set18-eclipse");
     assert.equal(legacyKeepSet.set, "set19");
-    assert.equal(legacyKeepSet.strategy, "default");
+    assert.equal(legacyKeepSet.strategy, "hyperpop-reroll");
 
     // Unknown set → latest; unknown strategy on that set → first strategy.
     const unknown = suite.sets.resolveSetAndStrategy("set99", "nope");
     assert.equal(unknown.set, "set19");
-    assert.equal(unknown.strategy, "default");
+    assert.equal(unknown.strategy, "hyperpop-reroll");
   });
 
   it("switching sets keeps matching strategy or falls back to first", () => {
@@ -125,9 +125,9 @@ describe("set registry / catalogs", () => {
     assert.ok(to19);
     assert.equal(to19.id, "set19");
     // "eclipse" is not on set19 → first strategy.
-    assert.equal(suite.sets.activeStrategy()!.id, "default");
+    assert.equal(suite.sets.activeStrategy()!.id, "hyperpop-reroll");
 
-    suite.activate("set19", "default");
+    suite.activate("set19", "hyperpop-reroll");
     suite.sets.setActiveSet("set18");
     assert.equal(suite.sets.activeSet()!.id, "set18");
     assert.equal(suite.sets.activeStrategy()!.id, "eclipse");
@@ -145,10 +145,10 @@ describe("set registry / catalogs", () => {
     assert.equal(kept!.id, "eclipse");
     assert.equal(suite.sets.activeStrategy()!.id, "eclipse");
 
-    suite.activate("set19", "default");
-    const picked = suite.sets.setActiveStrategy("default");
+    suite.activate("set19", "hyperpop-reroll");
+    const picked = suite.sets.setActiveStrategy("hyperpop-reroll");
     assert.ok(picked);
-    assert.equal(picked.id, "default");
+    assert.equal(picked.id, "hyperpop-reroll");
   });
 
   it("clearing active set nulls globals; decide still follows st.set/strategy", () => {
@@ -171,16 +171,19 @@ describe("set registry / catalogs", () => {
     assert.equal(suite.sets.emptyBuilds().builds.length, 0);
 
     // Restore so later tests / shared vm stay usable.
-    suite.activate("set19", "default");
+    suite.activate("set19", "hyperpop-reroll");
   });
 
   it("activeUnits / activeTraits / activeStoreOrders follow the active set", () => {
-    suite.activate("set19", "default");
-    const set19Ids = suite.ids(suite.sets.activeUnits()).sort();
-    assert.deepEqual(set19Ids, [
-      "garen", "kobuko", "lulu", "swain", "teemo", "tristana", "ziggs"
-    ]);
+    suite.activate("set19", "hyperpop-reroll");
+    const set19Ids = suite.ids(suite.sets.activeUnits());
+    ["ziggs", "kobuko", "jinx", "jhin", "leona19", "smeech"].forEach((id) => {
+      assert.ok(set19Ids.includes(id), `missing ${id}`);
+    });
+    assert.equal(set19Ids.length, suite.sets.findSet("set19")!.units.length);
     assert.ok(suite.sets.activeTraits().some((t) => t.name === "Hyperpop"));
+    assert.ok(suite.sets.activeTraits().some((t) => t.name === "Ionic Spark"));
+    assert.ok(suite.sets.activeTraits().some((t) => t.name === "Classical"));
     assert.equal(suite.sets.activeStoreOrders().emblems.length, 0);
     assert.ok(suite.sets.activeTraitColors().Hyperpop);
 
@@ -200,7 +203,7 @@ describe("set registry / catalogs", () => {
     assert.equal(suite.sets.activeTraits().length, 0);
     assert.equal(suite.sets.activeStoreOrders().items.length, 0);
 
-    suite.activate("set19", "default");
+    suite.activate("set19", "hyperpop-reroll");
   });
 
   it("allKnownUnits merges every registered set roster", () => {
@@ -269,6 +272,6 @@ describe("set registry / catalogs", () => {
     assert.equal(suite.sets.activeStrategy()!.name, "Probe v2");
     assert.equal(suite.sets.decide(st).action, "PROBE2");
 
-    suite.activate("set19", "default");
+    suite.activate("set19", "hyperpop-reroll");
   });
 });

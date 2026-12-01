@@ -9,6 +9,60 @@ class Gear {
     return false;
   }
 
+  /** Generic artifact store item — completed special, not a component recipe. */
+  isArtifactItem(id: string | null | undefined): boolean {
+    if (!id) return false;
+    const it = ITEM[id];
+    return !!(it && it.artifact);
+  }
+
+  /**
+   * Equip quality rank for upgrade/BiS planning.
+   * Equipped generic artifacts count as the best slot (rank 0).
+   */
+  itemEquipRank(uid: string, iid: string): number {
+    if (isArtifactItem(iid)) return 0;
+    if (!UNIT[uid] || !UNIT[uid].ranked) return 999;
+    const i = UNIT[uid].ranked.indexOf(iid);
+    return i < 0 ? 999 : i;
+  }
+
+  /** How many BiS-quality slots worn artifacts fill on this unit. */
+  artifactBisCredit(st: HasGear | null | undefined, id: string): number {
+    return worn(st, id).filter((e) => e.kind === "item" && isArtifactItem(e.id)).length;
+  }
+
+  /**
+   * Ranked item ids still needed for this unit's top BiS plan.
+   * Equipped artifacts consume one top slot each (same credit as the recommended strip).
+   */
+  remainingBisNeed(st: HasGear | null | undefined, id: string, limit?: number): string[] {
+    const cap = limit == null ? 3 : Math.max(0, limit | 0);
+    const ranked = (UNIT[id] && UNIT[id].ranked) || [];
+    const top: string[] = [];
+    for (let i = 0; i < ranked.length && top.length < cap; i++) {
+      const iid = ranked[i];
+      if (!ITEM[iid] || isArtifactItem(iid) || ITEM[iid].emblem) continue;
+      top.push(iid);
+    }
+    const wornItem: Record<string, boolean> = {};
+    worn(st, id).forEach((e) => {
+      if (e.kind === "item") wornItem[e.id] = true;
+    });
+    let credit = artifactBisCredit(st, id);
+    const missing: string[] = [];
+    for (let i = 0; i < top.length; i++) {
+      const iid = top[i];
+      if (wornItem[iid]) continue;
+      if (credit > 0) {
+        credit -= 1;
+        continue;
+      }
+      missing.push(iid);
+    }
+    return missing;
+  }
+
   heldOf(p: { items?: unknown }): Equip[] {
     const items = Array.isArray(p.items) ? p.items : [];
     return items.filter(isEquip).slice(0, 3);

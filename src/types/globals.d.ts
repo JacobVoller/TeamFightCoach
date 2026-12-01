@@ -48,6 +48,10 @@ declare function holdRecipeLine(aId: string, bId: string, itemId: string): strin
 declare function needPairLine(heldIds: string[], pickIds: string[]): string;
 declare function holdsTg(st: HasGear | null | undefined, id: string): boolean;
 declare function freeSlots(st: HasGear | null | undefined, id: string): number;
+declare function isArtifactItem(id: string | null | undefined): boolean;
+declare function itemEquipRank(uid: string, iid: string): number;
+declare function artifactBisCredit(st: HasGear | null | undefined, id: string): number;
+declare function remainingBisNeed(st: HasGear | null | undefined, id: string, limit?: number): string[];
 declare function unitBg(u: UnitDef): string;
 declare function num(s: string | number | null | undefined, fallback: number): number;
 declare function stageGe(a: string, b: string): boolean;

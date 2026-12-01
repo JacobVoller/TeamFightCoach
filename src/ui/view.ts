@@ -562,7 +562,20 @@ class CoachView {
         gearSlots(coachApp.st, u.id).forEach((e) => {
           if (e && e.kind === "item") wornItem[e.id] = true;
         });
-        const recs = (u.ranked || []).slice(0, 3).map((iid) => {
+        // Artifacts never appear in the recommended strip; each equipped artifact
+        // consumes one BiS slot (premium gear), so the next ranked items show instead.
+        let bisCredit = artifactBisCredit(coachApp.st, u.id);
+        const recIds: string[] = [];
+        (u.ranked || []).forEach((iid) => {
+          if (recIds.length >= 3) return;
+          if (isArtifactItem(iid) || !ITEM[iid]) return;
+          if (!wornItem[iid] && bisCredit > 0) {
+            bisCredit -= 1;
+            return;
+          }
+          recIds.push(iid);
+        });
+        const recs = recIds.map((iid) => {
           const it = ITEM[iid];
           if (!it) return "";
           const have = !!wornItem[iid];
@@ -640,9 +653,14 @@ class CoachView {
       const storeComps = store.comps.map((id) => COMPS.find((c) => c.id === id)).filter(Boolean);
       const specialComps = store.specialComps.map((id) => COMPS.find((c) => c.id === id)).filter(Boolean);
       const specialItems = store.specialItems.map((id) => ITEM[id]).filter(Boolean);
-      // Two stacked grids (no extra VHR): spat+pan @2cols, then Crown/Cape/Shield @3cols.
-      const specialPan = stripGroup("Spatula and pan", specialComps.map(storeCompChip), "special-pan", specialComps.length || 2);
-      const specialTact = stripGroup("Tactician items", specialItems.map(storeItemChip), "special-tact", specialItems.length || 3);
+      // Artifacts sit in the spat/pan row (right of pan); craftable tacticians stay below.
+      const specialArtifacts = specialItems.filter((it) => it.artifact);
+      const tactItems = specialItems.filter((it) => !it.artifact);
+      const specialPanChips = specialComps.map(storeCompChip).concat(specialArtifacts.map(storeItemChip));
+      const specialPanCols = specialPanChips.length || 2;
+      // Two stacked grids (no extra VHR): spat+pan[+artifact], then Crown/Cape/Shield.
+      const specialPan = stripGroup("Spatula, pan, and artifact", specialPanChips, "special-pan", specialPanCols);
+      const specialTact = stripGroup("Tactician items", tactItems.map(storeItemChip), "special-tact", tactItems.length || 3);
       const specialCluster = (specialPan || specialTact)
         ? `<div class="special-cluster" aria-label="Special components">${  specialPan  }${  specialTact  }</div>`
         : "";
@@ -820,9 +838,8 @@ class CoachView {
         `<span class="toolbar">` +
         `<span class="ctrl-block"><span class="label">SET</span>${  coachView.setSelect() 
         }</span><span class="ctrl-block"><span class="label">STRATEGY</span>${  coachView.strategySelect() 
-        }</span><button type="button" class="btn btn-accent" data-act="reset">RESET</button>${ 
-        coachApp.craftUndo ? '<button type="button" class="btn" data-act="undo">UNDO</button>' : "" 
-        }</span>` +
+        }</span><button type="button" class="btn btn-accent" data-act="reset">RESET</button>` +
+        `</span>` +
         `<label class="check-row" for="chk-randomize" title="When on, Actions may suggest randomizing weak items or components">` +
         `<input id="chk-randomize" type="checkbox" data-act="toggle-randomize"${  coachApp.st.randomize ? " checked" : ""  }>` +
         `<span>RANDOMIZED ITEMS</span></label>` +

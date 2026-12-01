@@ -121,6 +121,8 @@ class SetRegistry {
     }
     if (!setDef) return { set: "", strategy: "" };
     const list = setDef.strategies;
+    // Legacy Set 19 id "default" → Hyperpop Reroll
+    if (strategy === "default" && setDef.id === "set19") strategy = "hyperpop-reroll";
     let strat = strategy ? list.filter((s) => s.id === strategy)[0] : null;
     if (!strat) strat = list[0] || null;
     return { set: setDef.id, strategy: strat ? strat.id : "" };

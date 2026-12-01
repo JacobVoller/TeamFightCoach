@@ -80,6 +80,19 @@ Offline **Eclipse Coach** for TFT Set 18 (Enchanted Wilds). TypeScript under `sr
 
 **Set 18 — Enchanted Wilds** (patch **18.7**). Source of truth: `src/` → `out/`. Strategies under `set18`: **Eclipse** (default) and **Teemo Reroll** (backup when Eclipse units are contested).
 
+**Set 19 — Prismatic Tour** (patch **19.1**, live Dec 2 2026). Strategies under `set19` (registration order = strategies[0] default):
+
+| Strategy | Id | Style |
+|---|---|---|
+| **Hyperpop Reroll** | `hyperpop-reroll` | Level-5 slowroll (Comp A) — default |
+| **Ionic Spark** | `ionic` | Fast 9 Jinx + Gwen (Comp B) |
+| **Classical Jhin** | `jhin` | Fast 9 Jhin carry (Comp C) |
+
+- **Hyperpop board:** Ziggs, Kobuko, Lulu, Tristana, Teemo, Swain, Garen. Traits: Hyperpop 5, Frontman 2 (**Kobuko + Swain** — Garen is Synthwave/Choreographer, not Frontman). 3★: Ziggs/Kobuko/Lulu/Tristana. Level 4@2-3, 5@3-2, slowroll above 50 until 3★s, then 6@4-1 / 7@5-1.
+- **Ionic board:** Elise, Annie, Tibbers, Shyvana, Aurora, Jinx, Gwen; at 9 Miss Fortune + Leona (`leona19`). Level 4@2-1 … 8@4-2, push 9. Tank items on Shyvana first (Jinx quest), then Jinx RB/IE/LW, then Gwen. Annie dies in front of Tibbers.
+- **Classical Jhin board:** Jhin, Thresh, Mel, Nasus, K'Sante, Lucian, Galio, Vladimir; Smeech optional at 9 (flex Rell / Miss Fortune). Nasus is **not** an unlock. Level 4@2-1 … 8@4-2, push 9. Vladimir unlock: solo front two rows for one combat at 8. Set 19 Leona id is `leona19` (Set 18 keeps `leona`).
+- **Pivots:** STRATEGY-only `PIVOT to …` lines when the current opener/comp is dead; coach never auto-switches. Contested checkbox is **not** used for Set 19 pivots in this pass.
+
 ### Traits
 
 - **Eclipse (hidden):** needs **3 Solar + 3 Lunar**. Progress shown as `min(3, Solar) + min(3, Lunar)` toward 6; **on** only when both sides ≥ 3.
@@ -186,6 +199,9 @@ Backup when Eclipse units are contested (Kayle / Sejuani / Leona / Diana / Aphel
 | `tests/game.test.ts` | Game core: recipes, `defaultState` (`contested: {}`), isolateRoster contested sanitize, board primitives, XP math (no `saveLine`/`buyXpLine` globals) |
 | `tests/sets/18/strats/eclipse.test.ts` | Set/strategy nesting + migration, SAVE cap 50, interestDisabled, board/item/position/PLACE-REMOVE rules, ASAP vs STRATEGY split, Teemo pivot hooks |
 | `tests/sets/18/strats/teemo.test.ts` | Teemo Reroll registration, set data ids, economy, level/roll plan, contested tip, item routing / Morgana rule, positions, ASAP vs STRATEGY |
+| `tests/sets/19/strats/hyperpop-reroll.test.ts` | Hyperpop Reroll (default): registration, roster/traits (Garen not Frontman, `leona19`), econ, unlock slam, positions, items |
+| `tests/sets/19/strats/ionic.test.ts` | Ionic Spark: Fast 9 levels, no lv5 slowroll, positions/Annie, tank→Shyvana then Jinx crafts, dead-opener pivot |
+| `tests/sets/19/strats/jhin.test.ts` | Classical Jhin: Fast 9 levels, Vladimir solo-front, Jhin/Thresh items, Classical-by-2-5 tip, dead-opener pivot |
 | `tsconfig.tests.json` | Compiles `tests/**/*.ts` → CommonJS under `out-tests/` |
 | `npm test` | `npm run prepare:test` (src + tests) then `node --test out-tests/game.test.js out-tests/sets` |
 | `.vscode` | Node.js Test Explorer (`connor4312.nodejs-testing`); `nodejs-testing.pretest` runs `npm run prepare:test` so harness sees fresh `out/` + `out-tests/` |

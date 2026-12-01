@@ -1010,7 +1010,6 @@ class CoachApp {
           }));
           return;
         }
-        else if (act === "undo") coachApp.undoCraft();
         else if (act === "reset") coachApp.resetAll();
         else if (act === "suggest") coachApp.suggestLayout();
         else if (act === "put-hex") coachApp.putOnHex(id, n);

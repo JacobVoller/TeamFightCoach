@@ -60,7 +60,7 @@ class Set18Catalog implements SetCatalog {
   readonly store: SetStoreOrders = {
     comps: ["rod", "tear", "sword", "bow", "vest", "belt", "cloak", "gloves"],
     specialComps: ["spatula", "pan"],
-    specialItems: ["tcrown", "tcape", "tshield"],
+    specialItems: ["artifact", "tcrown", "tcape", "tshield"],
     items: [
       "rb", "gargoyle", "warmog", "jg", "visage", "ie", "dcap", "kraken", "db", "shojin",
       "eon", "crown", "gs", "red", "sunfire", "blue", "lw", "hoj", "arch", "bramble",

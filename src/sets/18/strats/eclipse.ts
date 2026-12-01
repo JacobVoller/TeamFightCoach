@@ -169,6 +169,14 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     });
   }
 
+  /** True when Lunar Emblem is already crafted (any unit gear or loot) — do not HOLD/craft another. */
+  ownsLunarEmblem(st: CoachState): boolean {
+    if (activeUnits().some((u) => worn(st, u.id).some((e) => e.kind === "item" && e.id === "lunar"))) {
+      return true;
+    }
+    return sanitizeLoot(st.loot).some((e) => e && e.kind === "item" && e.id === "lunar");
+  }
+
   emblemBonus(st: CoachState): TraitBonus {
     const extra: TraitBonus = {};
     activeUnits().forEach((u) => {
@@ -187,7 +195,15 @@ class EclipseStrategy extends StrategyBase implements Strategy {
   layoutMap(selected: PlacedUnit[]): PosMap {
     const ids: Record<string, boolean> = {};
     (selected || []).forEach((p) => { ids[p.id] = true; });
+    // Both Lunars: Aphelios beside Kayle, Alune on the other Kayle-touch hex (POS_DBL).
     if (ids.aphelios && ids.alune) return eclipseStrategy.POS_DBL;
+    // Alune without Aphelios: take Aphelios's Kayle-adjacent hex so we do not leave a ghost
+    // gap at [3,5] that parks Alune at [3,4] away from Kayle/Varus.
+    if (ids.alune && !ids.aphelios) {
+      return Object.assign({}, eclipseStrategy.POS_STD, {
+        alune: eclipseStrategy.POS_STD.aphelios,
+      });
+    }
     return eclipseStrategy.POS_STD;
   }
 
@@ -490,9 +506,7 @@ class EclipseStrategy extends StrategyBase implements Strategy {
   }
 
   itemRank(uid: string, iid: string): number {
-    if (!UNIT[uid] || !UNIT[uid].ranked) return 999;
-    const i = UNIT[uid].ranked.indexOf(iid);
-    return i < 0 ? 999 : i;
+    return itemEquipRank(uid, iid);
   }
 
   /** Completed item to remove for an upgrade onto a full unit; null if no clear upgrade (incl. already top 3). */
@@ -500,6 +514,8 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     if (!incomingId || !ITEM[incomingId] || incomingId === "tg" || holdsTg(st, uid)) return null;
     const held = worn(st, uid).filter((e) => e.kind === "item");
     if (held.length < 3) return null;
+    // Artifact credit + worn top BiS already fills the plan — do not shove more gear on.
+    if (remainingBisNeed(st, uid, 3).length === 0) return null;
     const inRank = eclipseStrategy.itemRank(uid, incomingId);
     if (inRank >= 999) return null;
     let worst = null;
@@ -600,9 +616,24 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     if (ranked) return ranked;
     const primary = prio.filter((id) => ok(id, false))[0];
     if (primary) return primary;
-    // Alune for Shojin (ranked) before a generic Aphelios park (Deathcap/JG never dump on Alune).
+    // Lunar overflow: Alune for ranked Shojin/Void before a generic Aphelios park.
+    // Stability — never Alune↔Aphelios ping-pong: relocating off a BACK_LUNAR body only goes to a
+    // strictly better holder (better ranked match, or earlier park slot when neither is ranked).
     const rankedOverflow = overflow.filter((id) => ok(id, true) && UNIT[id].ranked.indexOf(it.id) >= 0)[0];
-    if (rankedOverflow) return rankedOverflow;
+    if (rankedOverflow) {
+      if (fromId == null || overflow.indexOf(fromId) < 0) return rankedOverflow;
+      if (eclipseStrategy.itemRank(rankedOverflow, it.id) < eclipseStrategy.itemRank(fromId, it.id)) {
+        return rankedOverflow;
+      }
+    }
+    if (fromId && overflow.indexOf(fromId) >= 0) {
+      // Already parked on a Lunar backliner. Keep ranked items (e.g. Void on Alune).
+      if (eclipseStrategy.itemRank(fromId, it.id) < 999) return null;
+      // Unranked park: allow a one-way climb toward Aphelios (earlier in BACK_LUNAR), never reverse.
+      const park = "aphelios";
+      if (overflow.indexOf(fromId) > overflow.indexOf(park) && ok(park, true)) return park;
+      return null;
+    }
     return overflow.filter((id) => id === "aphelios" && ok(id, true))[0] || null;
   }
 
@@ -882,9 +913,8 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     });
     if ((st.stars.kayle || 0) > 0) {
       // Kayle core must be on Kayle herself — an item on Aphelios does not count.
-      const kayleGot: Record<string, boolean> = {};
-      worn(st, "kayle").forEach((e) => { if (e.kind === "item") kayleGot[e.id] = true; });
-      const missing = ["rb", "jg", "dcap"].filter((id) => !kayleGot[id]).map((id) => ITEM[id].name);
+      // Artifacts consume a top BiS slot (remainingBisNeed), so artifact + 2 of top 3 ⇒ done.
+      const missing = remainingBisNeed(st, "kayle", 3).map((id) => ITEM[id].name);
       if (missing.length && (worn(st, "kayle").length > 0 || st.stars.kayle >= 2)) {
         notes.push(`BUILD ${  nameList(missing)  } for Kayle`);
       }
@@ -1021,8 +1051,8 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     const lobby = allIn ? `${players  } players left. Spend all gold` : null;
     const hpPressure = function(): string | null {
       if (!bleed) return null;
-      if (hp < 30) return `Under ${  hp  } HP — spend everything to stabilize`;
-      return `Under ${  hp  } HP — spend to stabilize`;
+      if (hp < 30) return "Under 30 HP — spend everything to stabilize";
+      return `Under ${hpCut} HP — spend to stabilize`;
     }
     const interestSave = function(amount: number): string | null {
       if (noInterest) return null;
@@ -1092,7 +1122,10 @@ class EclipseStrategy extends StrategyBase implements Strategy {
 
     if (ecl === null) {
       reasons.push("KEEP Diana, Aphelios, and Alune");
-      reasons.push(holdRecipeLine("spatula", "tear", "lunar"));
+      // Spatula+Tear HOLD is only while hunting the emblem — skip once Lunar Emblem is owned.
+      if (!eclipseStrategy.ownsLunarEmblem(st)) {
+        reasons.push(holdRecipeLine("spatula", "tear", "lunar"));
+      }
     }
 
     // Ready to field Eclipse (full Lunar line or emblem path) — do not bury under KEEP Shen / STAR3 hold.
@@ -1148,7 +1181,7 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     if (miss) {
       const who = eclipseStrategy.star3RollName(st, miss);
       const stay = (allIn || late)
-        ? (level >= 8 ? "After rolling, spend leftover gold" : `After ${  who  }, buy XP to level 8`)
+        ? (level >= 8 ? null : `After ${  who  }, buy XP to level 8`)
         : (level >= 7
           ? `Hold XP until ${  UNIT[miss].name  } is 3-star`
           : "STAY at level 6. Hold XP until 3-stars are done");
@@ -1225,11 +1258,14 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     activeUnits().forEach((u) => { slots[u.id] = freeSlots(st, u.id); });
     const builds: BuildRow[] = [];
     const owned = ownedIds(st.stars);
-    const wornEmblem = eclipseStrategy.hasLunarEmblem(st);
-    const haveEmblem = !wornEmblem && eclipseStrategy.lunarCount(owned) >= 2 && canMake(pool, "spatula", "tear");
+    const ownEmblem = eclipseStrategy.ownsLunarEmblem(st);
+    // Craft Lunar Emblem only when none is owned yet (board, bench gear, or loot).
+    const haveEmblem = !ownEmblem && eclipseStrategy.lunarCount(owned) >= 2 && canMake(pool, "spatula", "tear");
     let reservedEmblem: boolean | string = false;
+    // Worn now, or already planned in this suggestBuilds pass — never COMBINE a duplicate onto them.
     const already = function(uid: string, iid: string): boolean {
-      return worn(st, uid).some((e) => e.kind === "item" && e.id === iid);
+      if (worn(st, uid).some((e) => e.kind === "item" && e.id === iid)) return true;
+      return builds.some((b) => b.unit === uid && b.item && b.item.id === iid);
     }
     const looseCount = function(compId: string): number {
       let wornN = 0;
@@ -1323,7 +1359,7 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         takeOne("spatula", null);
         takeOne("tear", null);
       }
-    } else if (eclipse !== false && canMake(pool, "spatula", "tear") && eclipseStrategy.lunarCount(owned) < 2) {
+    } else if (!ownEmblem && eclipse !== false && canMake(pool, "spatula", "tear") && eclipseStrategy.lunarCount(owned) < 2) {
       const emblemPark = eclipseStrategy.onSuggestedBoard(st, "varus") ? "varus" : (eclipseStrategy.bestHolder("spatula", st, eclipse, slots) || "varus");
       takeOne("spatula", emblemPark);
       takeOne("tear", emblemPark);
@@ -1342,13 +1378,19 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       if (th) give(th, ITEM[row[0]], tactNote);
     });
     prio.forEach((uid) => {
+      const need = remainingBisNeed(st, uid, 3);
       const top = UNIT[uid].ranked[0];
-      if (top && ITEM[top] && !ITEM[top].emblem) give(uid, ITEM[top], `${UNIT[uid].name  } #1`);
+      if (top && ITEM[top] && !ITEM[top].emblem && need.indexOf(top) >= 0) {
+        give(uid, ITEM[top], `${UNIT[uid].name  } #1`);
+      }
     });
     prio.forEach((uid) => {
-      UNIT[uid].ranked.forEach((iid) => {
+      const need = remainingBisNeed(st, uid, 3);
+      UNIT[uid].ranked.forEach((iid, idx) => {
         if (!ITEM[iid] || ITEM[iid].emblem) return;
-        give(uid, ITEM[iid], `${UNIT[uid].name  } #${  UNIT[uid].ranked.indexOf(iid) + 1}`);
+        // Skip top-3 slots already filled by worn BiS + artifact credit.
+        if (idx < 3 && need.indexOf(iid) < 0) return;
+        give(uid, ITEM[iid], `${UNIT[uid].name  } #${  idx + 1}`);
       });
     });
     let progressed = true;
@@ -1357,9 +1399,11 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       for (let i = 0; i < prio.length; i++) {
         const uid = prio[i];
         if (!(st.stars[uid] > 0) || (slots[uid] || 0) <= 0) continue;
+        const need = remainingBisNeed(st, uid, 3);
         for (let j = 0; j < UNIT[uid].ranked.length; j++) {
           const rid = UNIT[uid].ranked[j];
           if (!ITEM[rid] || ITEM[rid].emblem) continue;
+          if (j < 3 && need.indexOf(rid) < 0) continue;
           if (give(uid, ITEM[rid], `Leftover for ${  UNIT[uid].name}`)) { progressed = true; break; }
         }
         if (progressed) break;
@@ -1399,7 +1443,7 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     COMP8.concat(["spatula", "pan"]).forEach((c) => {
       if (!(pool[c] > 0)) return;
       let why = "";
-      if (c === "spatula" && eclipse !== false) why = "for Lunar Emblem";
+      if (c === "spatula" && eclipse !== false && !ownEmblem) why = "for Lunar Emblem";
       else if (c === "spatula" && (pool.spatula || 0) >= 2) why = "for Tactician's Crown";
       else if (c === "spatula" && (pool.pan || 0) >= 1) why = "for Tactician's Cape";
       else if (c === "pan" && (pool.pan || 0) >= 2) why = "for Tactician's Shield";
@@ -1420,11 +1464,14 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         picks.push(id);
       }
       prio.forEach((uid) => {
-        UNIT[uid].ranked.forEach((iid) => {
+        const need = remainingBisNeed(st, uid, 3);
+        UNIT[uid].ranked.forEach((iid, idx) => {
           if (picks.length >= 3) return;
           const it = ITEM[iid];
           if (!it || it.emblem) return;
           if (worn(st, uid).some((e) => e.kind === "item" && e.id === iid)) return;
+          // Top-3 slots already filled by worn BiS + artifact credit — do not Need partners for them.
+          if (idx < 3 && need.indexOf(iid) < 0) return;
           leftoverIds.forEach((c) => {
             if (it.a !== c && it.b !== c) return;
             const other = it.a === c ? it.b : it.a;
@@ -1448,11 +1495,14 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       const uid = prio[i];
       if (!(st.stars[uid] > 0)) continue;
       const ranked = UNIT[uid].ranked;
+      const need = remainingBisNeed(st, uid, 3);
       for (let j = 0; j < ranked.length; j++) {
         const it = ITEM[ranked[j]];
         if (!it || it.emblem) continue;
         if (it.a !== compId && it.b !== compId) continue;
         if (worn(st, uid).some((e) => e.kind === "item" && e.id === it.id)) continue;
+        // Artifact credit already covers this top BiS slot — comps for it are not useful.
+        if (j < 3 && need.indexOf(it.id) < 0) continue;
         return true;
       }
     }
@@ -1668,6 +1718,8 @@ class EclipseStrategy extends StrategyBase implements Strategy {
 };
 (built.builds || []).forEach((b, i) => {
       if (!b.have || !eclipseStrategy.onSuggestedBoard(st, b.unit)) return;
+      // Defense: never emit COMBINE for an item the target already wears (e.g. second Spirit Visage).
+      if (b.item && worn(st, b.unit).some((e) => e.kind === "item" && e.id === b.item.id)) return;
       add(craftText(b), i, null, null, eclipseStrategy.combineWhy(b.note, b.item, b.unit));
       // Crafts that need a free slot claim it so completed loot does not pile onto the same unit.
       if (!b.off && b.item) reserveSlot(b.unit, { kind: "item", id: b.item.id });
@@ -1749,7 +1801,7 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       if (!dest || freeSlots(virt, dest) <= 0 || holdsTg(virt, dest)) return;
       if (worn(st, dest).some((e) => e.kind === "comp" && e.id === c)) return;
       let spatWhy = "";
-      if (c === "spatula" && focus.eclipse !== false) spatWhy = "for Lunar Emblem";
+      if (c === "spatula" && focus.eclipse !== false && !eclipseStrategy.ownsLunarEmblem(st)) spatWhy = "for Lunar Emblem";
       else if (c === "spatula" && (st.comps.spatula || 0) >= 2) spatWhy = "for Tactician's Crown";
       else if (c === "spatula" && (st.comps.pan || 0) >= 1) spatWhy = "for Tactician's Cape";
       else if (c === "pan" && (st.comps.pan || 0) >= 2) spatWhy = "for Tactician's Shield";

@@ -1,9 +1,9 @@
-/* Set 19 — Default (Hyperpop reroll) strategy.
-   Comp A from req/set19-strategy.md. Scout/pivot guidance is STRATEGY text only —
-   no alternate Ionic Spark / Classical board engines in this pass. */
-class Set19DefaultStrategy extends StrategyBase implements Strategy {
-  id = "default";
-  name = "Default";
+/* Set 19 — Hyperpop Reroll strategy (Comp A).
+   Comp A from req/set19-strategy.md. Pivot tips are STRATEGY-only (never auto-switch).
+   Contested checkbox is intentionally omitted — pivots use dead-opener / item signals. */
+class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
+  id = "hyperpop-reroll";
+  name = "Hyperpop Reroll";
 
   STAR3: string[] = ["ziggs", "kobuko", "lulu", "tristana"];
   BOARD_PRIO: string[] = ["ziggs", "kobuko", "tristana", "lulu", "teemo", "swain", "garen"];
@@ -50,14 +50,14 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
     if (rem <= 0) return `LEVEL up to ${  goal  }${noRoll ? ". Do not roll" : ""}`;
     if (gold >= cost || opts.spendAll) return `BUY XP to level ${  goal  } (${  cost  } gold)${  noRoll ? ". Do not roll" : ""}`;
     if (st.interestDisabled) return `BUY XP to level ${  goal  } (${  cost  } gold)${  noRoll ? ". Do not roll" : ""}`;
-    return set19DefaultStrategy.saveLine(gold, cost);
+    return set19HyperpopRerollStrategy.saveLine(gold, cost);
   }
   rollUntilLine(unitName: string, floor: number, gold: number): string | null {
     if (gold > floor) {
       if (!(floor > 0)) return `ROLL for ${  unitName  }. Spend all gold`;
       return `ROLL for ${  unitName  } until ${  floor  } gold`;
     }
-    return set19DefaultStrategy.saveLine(gold, floor);
+    return set19HyperpopRerollStrategy.saveLine(gold, floor);
   }
 
   onBoard(st: CoachState, id: string): boolean {
@@ -65,6 +65,67 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
   }
   hasLunarEmblem(_st: CoachState): boolean {
     return false;
+  }
+
+  /** Tank-item slam path toward Ionic Spark (vest/cloak/belt crafts or Annie 2★ / Shyvana). */
+  ionicOpenerReady(st: CoachState): boolean {
+    if ((st.stars.annie || 0) >= 2 || (st.stars.shyvana || 0) > 0) return true;
+    const tankIds = ["gargoyle", "warmog", "visage", "crown", "bramble", "claw", "sunfire", "steadfast", "vow"];
+    const holders = ["elise", "annie", "shyvana", "tibbers", "kobuko", "swain", "garen"];
+    for (let i = 0; i < holders.length; i++) {
+      const id = holders[i];
+      if (!(st.stars[id] > 0)) continue;
+      if (worn(st, id).some((e) => e.kind === "item" && tankIds.indexOf(e.id) >= 0)) return true;
+    }
+    const comps = st.comps || {};
+    // Completed tank crafts already slam from vest/cloak/belt — also count owned pairs as slam signal
+    if ((comps.vest || 0) + (comps.cloak || 0) + (comps.belt || 0) >= 2) return true;
+    return false;
+  }
+
+  /** AD / Classical path toward Classical Jhin. */
+  jhinOpenerReady(st: CoachState): boolean {
+    if ((st.stars.jhin || 0) > 0 || (st.stars.thresh || 0) > 0) return true;
+    const classical = set19HyperpopRerollStrategy.traitIds("Classical");
+    const nClassical = classical.filter((id) => (st.stars[id] || 0) > 0).length;
+    if (nClassical >= 2) return true;
+    const adDone = ["lw", "ie", "db"];
+    const holders = ownedIds(st.stars);
+    for (let i = 0; i < holders.length; i++) {
+      if (worn(st, holders[i]).some((e) => e.kind === "item" && adDone.indexOf(e.id) >= 0)) return true;
+    }
+    const comps = st.comps || {};
+    if ((comps.sword || 0) + (comps.bow || 0) + (comps.gloves || 0) >= 2) return true;
+    return false;
+  }
+
+  /**
+   * STRATEGY-only pivot tip when Hyperpop opener is dead (ecl === false).
+   * Contested input is intentionally ignored — use item / opener signals only.
+   */
+  pivotReason(st: CoachState, ecl: EclipsePlan): string | null {
+    if (ecl !== false) return null;
+    const stage = STAGES.indexOf(st.stage) >= 0 ? st.stage : "2-1";
+    if (!stageGe(stage, "3-2")) return null;
+    const ionic = set19HyperpopRerollStrategy.ionicOpenerReady(st);
+    const jhin = set19HyperpopRerollStrategy.jhinOpenerReady(st);
+    if (ionic && jhin) {
+      // Prefer the line whose items were already slammed
+      const tankLead = set19HyperpopRerollStrategy.ionicOpenerReady(st);
+      if (tankLead && ((st.stars.annie || 0) >= 2 || (st.stars.shyvana || 0) > 0
+        || worn(st, "shyvana").some((e) => e.kind === "item")
+        || worn(st, "annie").some((e) => e.kind === "item"))) {
+        return "PIVOT to Ionic Spark: Hyperpop opener is dead (switch STRATEGY to Ionic Spark)";
+      }
+      if ((st.stars.jhin || 0) > 0 || (st.stars.thresh || 0) > 0
+        || worn(st, "jhin").some((e) => e.kind === "item")) {
+        return "PIVOT to Classical Jhin: Hyperpop opener is dead (switch STRATEGY to Classical Jhin)";
+      }
+      return "PIVOT to Ionic Spark: Hyperpop opener is dead (switch STRATEGY to Ionic Spark)";
+    }
+    if (ionic) return "PIVOT to Ionic Spark: Hyperpop opener is dead (switch STRATEGY to Ionic Spark)";
+    if (jhin) return "PIVOT to Classical Jhin: Hyperpop opener is dead (switch STRATEGY to Classical Jhin)";
+    return null;
   }
 
   /** Commit flag: null = unlock clock, true = Hyperpop line, false = pivot notes only. */
@@ -79,7 +140,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
   }
 
   traitCounts(owned: string[]): TraitCountRow[] {
-    return set19DefaultStrategy.TARGET_TRAITS.map((r) => {
+    return set19HyperpopRerollStrategy.TARGET_TRAITS.map((r) => {
       const n = r.ids.filter((id) => owned.indexOf(id) >= 0).length;
       return { name: r.name, n: n, need: r.need, on: n >= r.need };
     });
@@ -88,26 +149,26 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
   selectForBoard(pool: PlacedUnit[], cap: number, prefer: string[]): PlacedUnit[] {
     const byId: Record<string, PlacedUnit | undefined> = {};
     pool.forEach((p) => { byId[p.id] = p; });
-    const ids = sortByStars(pool.map((p) => p.id), byId, prefer || set19DefaultStrategy.BOARD_PRIO);
+    const ids = sortByStars(pool.map((p) => p.id), byId, prefer || set19HyperpopRerollStrategy.BOARD_PRIO);
     return ids.slice(0, Math.max(0, cap)).map((id) => byId[id]);
   }
   suggestedBoardIds(st: CoachState | null | undefined): Record<string, boolean> {
     const out: Record<string, boolean> = {};
     if (!st) return out;
     const pool = ownedPlacedPool(st, st.placed || []);
-    set19DefaultStrategy.selectForBoard(pool, boardCap(st), set19DefaultStrategy.BOARD_PRIO).forEach((p) => { out[p.id] = true; });
+    set19HyperpopRerollStrategy.selectForBoard(pool, boardCap(st), set19HyperpopRerollStrategy.BOARD_PRIO).forEach((p) => { out[p.id] = true; });
     return out;
   }
   onSuggestedBoard(st: CoachState, id: string): boolean {
-    const board = set19DefaultStrategy.suggestedBoardIds(st);
+    const board = set19HyperpopRerollStrategy.suggestedBoardIds(st);
     if (!Object.keys(board).length) return (st.stars[id] || 0) > 0;
     return !!board[id];
   }
 
   suggestPositions(placed: PlacedUnit[], st: CoachState | null | undefined): PlacedUnit[] {
     const pool = st ? ownedPlacedPool(st, placed) : (placed || []).slice();
-    const selected = st ? set19DefaultStrategy.selectForBoard(pool, boardCap(st), set19DefaultStrategy.BOARD_PRIO) : pool;
-    const layout = set19DefaultStrategy.POS_STD;
+    const selected = st ? set19HyperpopRerollStrategy.selectForBoard(pool, boardCap(st), set19HyperpopRerollStrategy.BOARD_PRIO) : pool;
+    const layout = set19HyperpopRerollStrategy.POS_STD;
     const out: PlacedUnit[] = [];
     const used: Record<string, boolean> = {};
     function placeAt(p: PlacedUnit, pos: PosCoord | null | undefined): boolean {
@@ -116,16 +177,16 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
       out.push(Object.assign({}, p, { pos: [pos[0], pos[1]] }));
       return true;
     }
-    const frontSelected = selected.filter((p) => set19DefaultStrategy.FRONT.indexOf(p.id) >= 0);
+    const frontSelected = selected.filter((p) => set19HyperpopRerollStrategy.FRONT.indexOf(p.id) >= 0);
     frontSelected.sort((a, b) => {
-      const ca = (set19DefaultStrategy.POS_FRONT[a.id] && set19DefaultStrategy.POS_FRONT[a.id][1]) || 3;
-      const cb = (set19DefaultStrategy.POS_FRONT[b.id] && set19DefaultStrategy.POS_FRONT[b.id][1]) || 3;
+      const ca = (set19HyperpopRerollStrategy.POS_FRONT[a.id] && set19HyperpopRerollStrategy.POS_FRONT[a.id][1]) || 3;
+      const cb = (set19HyperpopRerollStrategy.POS_FRONT[b.id] && set19HyperpopRerollStrategy.POS_FRONT[b.id][1]) || 3;
       return ca - cb;
     });
     const frontCols = colsCentered(frontSelected.length);
     const frontColById: Record<string, number> = {};
     frontSelected.forEach((p, i) => { frontColById[p.id] = frontCols[i]; });
-    const backSelected = selected.filter((p) => set19DefaultStrategy.FRONT.indexOf(p.id) < 0);
+    const backSelected = selected.filter((p) => set19HyperpopRerollStrategy.FRONT.indexOf(p.id) < 0);
     backSelected.sort((a, b) => {
       let ca = (layout[a.id] && layout[a.id][1]);
       let cb = (layout[b.id] && layout[b.id][1]);
@@ -134,28 +195,28 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
       return cb - ca; // higher col first (back corner right)
     });
     const order = selected.slice().sort((a, b) => {
-      let pa = set19DefaultStrategy.BOARD_PRIO.indexOf(a.id); if (pa < 0) pa = 99;
-      let pb = set19DefaultStrategy.BOARD_PRIO.indexOf(b.id); if (pb < 0) pb = 99;
+      let pa = set19HyperpopRerollStrategy.BOARD_PRIO.indexOf(a.id); if (pa < 0) pa = 99;
+      let pb = set19HyperpopRerollStrategy.BOARD_PRIO.indexOf(b.id); if (pb < 0) pb = 99;
       return pa - pb;
     });
     order.forEach((p) => {
       const ideal = layout[p.id];
-      if (set19DefaultStrategy.FRONT.indexOf(p.id) >= 0 && frontColById[p.id] !== undefined) {
+      if (set19HyperpopRerollStrategy.FRONT.indexOf(p.id) >= 0 && frontColById[p.id] !== undefined) {
         if (placeAt(p, [0, frontColById[p.id]])) return;
       }
       if (ideal && placeAt(p, ideal)) return;
-      let row = set19DefaultStrategy.FRONT.indexOf(p.id) >= 0 ? 0 : 3;
+      let row = set19HyperpopRerollStrategy.FRONT.indexOf(p.id) >= 0 ? 0 : 3;
       if (ideal) row = ideal[0];
-      if (set19DefaultStrategy.FRONT.indexOf(p.id) >= 0) row = 0;
-      if (set19DefaultStrategy.CARRY_IDS.indexOf(p.id) >= 0 || set19DefaultStrategy.EARLY_CARRY.indexOf(p.id) >= 0) {
+      if (set19HyperpopRerollStrategy.FRONT.indexOf(p.id) >= 0) row = 0;
+      if (set19HyperpopRerollStrategy.CARRY_IDS.indexOf(p.id) >= 0 || set19HyperpopRerollStrategy.EARLY_CARRY.indexOf(p.id) >= 0) {
         if (row === 0) row = 3;
       }
       let empty = firstEmpty(out, ideal || [row, 3]);
       if (empty) {
-        if (set19DefaultStrategy.FRONT.indexOf(p.id) >= 0 && empty[0] !== 0) {
+        if (set19HyperpopRerollStrategy.FRONT.indexOf(p.id) >= 0 && empty[0] !== 0) {
           empty = firstEmpty(out, [0, ideal ? ideal[1] : 3]) || empty;
         }
-        if ((set19DefaultStrategy.CARRY_IDS.indexOf(p.id) >= 0 || set19DefaultStrategy.EARLY_CARRY.indexOf(p.id) >= 0) && empty[0] === 0) {
+        if ((set19HyperpopRerollStrategy.CARRY_IDS.indexOf(p.id) >= 0 || set19HyperpopRerollStrategy.EARLY_CARRY.indexOf(p.id) >= 0) && empty[0] === 0) {
           empty = firstEmpty(out, [3, ideal ? ideal[1] : 3]) || empty;
         }
         placeAt(p, empty);
@@ -172,7 +233,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
     const cap = typeof st === "number" ? Math.max(3, num(st, 3)) : boardCap(st);
     const idealById: Record<string, PlacedUnit | undefined> = {};
     if (typeof st === "object" && st) {
-      set19DefaultStrategy.suggestPositions(placed, st).forEach((p) => { idealById[p.id] = p; });
+      set19HyperpopRerollStrategy.suggestPositions(placed, st).forEach((p) => { idealById[p.id] = p; });
     }
     const drop = placed.filter((p) => !idealById[p.id]);
     if (drop.length) {
@@ -184,14 +245,14 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
       const extra = placed.length - cap;
       notes.push(`BENCH ${  extra  }${extra === 1 ? " unit" : " units"  }. Board only has ${  cap  } slots`);
     }
-    set19DefaultStrategy.CARRY_IDS.concat(set19DefaultStrategy.EARLY_CARRY, ["lulu"]).forEach((id) => {
+    set19HyperpopRerollStrategy.CARRY_IDS.concat(set19HyperpopRerollStrategy.EARLY_CARRY, ["lulu"]).forEach((id) => {
       const p = byId[id];
       if (p && p.pos[0] === 0) {
         notes.push(`MOVE ${  UNIT[id].name  } to the back row`);
         bad[id] = true;
       }
     });
-    set19DefaultStrategy.FRONT.forEach((id) => {
+    set19HyperpopRerollStrategy.FRONT.forEach((id) => {
       const p = byId[id];
       if (p && p.pos[0] !== 0 && !bad[id]) {
         notes.push(`MOVE ${  UNIT[id].name  } to the front row`);
@@ -210,22 +271,20 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
   }
 
   itemRank(uid: string, iid: string): number {
-    if (!UNIT[uid] || !UNIT[uid].ranked) return 999;
-    const i = UNIT[uid].ranked.indexOf(iid);
-    return i < 0 ? 999 : i;
+    return itemEquipRank(uid, iid);
   }
   upgradeOff(st: CoachState, uid: string, incomingId: string | null | undefined): string | null {
     if (!incomingId || !ITEM[incomingId] || incomingId === "tg" || holdsTg(st, uid)) return null;
     const held = worn(st, uid).filter((e) => e.kind === "item");
     if (held.length < 3) return null;
-    const inRank = set19DefaultStrategy.itemRank(uid, incomingId);
+    const inRank = set19HyperpopRerollStrategy.itemRank(uid, incomingId);
     if (inRank >= 999) return null;
     let worst: string | null = null;
     let worstRank = -1;
     for (let i = 0; i < held.length; i++) {
       const iid = held[i].id;
       if (iid === incomingId) return null;
-      const r = set19DefaultStrategy.itemRank(uid, iid);
+      const r = set19HyperpopRerollStrategy.itemRank(uid, iid);
       if (r > worstRank) {
         worstRank = r;
         worst = iid;
@@ -237,12 +296,12 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
   itemDest(it: ItemDef | null | undefined, fromId: string | null, st: CoachState, _eclipse: EclipsePlan, claimed: ClaimMap): string | null {
     claimed = claimed || {};
     if (!it) return null;
-    const want = it.id === "tg" ? set19DefaultStrategy.CARRY_IDS
-      : (it.role === "SPECIAL" ? set19DefaultStrategy.ITEM_PRIO
-        : (it.role === "TANK" ? set19DefaultStrategy.TANK_IDS : set19DefaultStrategy.CARRY_IDS.concat(set19DefaultStrategy.EARLY_CARRY)));
+    const want = it.id === "tg" ? set19HyperpopRerollStrategy.CARRY_IDS
+      : (it.role === "SPECIAL" ? set19HyperpopRerollStrategy.ITEM_PRIO
+        : (it.role === "TANK" ? set19HyperpopRerollStrategy.TANK_IDS : set19HyperpopRerollStrategy.CARRY_IDS.concat(set19HyperpopRerollStrategy.EARLY_CARRY)));
     function ok(id: string): boolean {
-      if (id === fromId || !(st.stars[id] > 0) || !set19DefaultStrategy.onSuggestedBoard(st, id) || claimed[id]) return false;
-      if (want.indexOf(id) < 0 && set19DefaultStrategy.ITEM_PRIO.indexOf(id) < 0) return false;
+      if (id === fromId || !(st.stars[id] > 0) || !set19HyperpopRerollStrategy.onSuggestedBoard(st, id) || claimed[id]) return false;
+      if (want.indexOf(id) < 0 && set19HyperpopRerollStrategy.ITEM_PRIO.indexOf(id) < 0) return false;
       if (holdsTg(st, id)) return false;
       if (it.id === "tg") return freeSlots(st, id) >= 3;
       if (worn(st, id).some((e) => e.kind === "item" && e.id === it.id)) return false;
@@ -252,21 +311,21 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
     if (!(st.stars.kobuko > 0) && (st.stars.ziggs || 0) >= 2 && ok("ziggs")) {
       if (it.role !== "SPECIAL" && it.id !== "tg") return "ziggs";
     }
-    const ranked = set19DefaultStrategy.ITEM_PRIO.filter((id) => ok(id) && UNIT[id].ranked.indexOf(it.id) >= 0)[0];
+    const ranked = set19HyperpopRerollStrategy.ITEM_PRIO.filter((id) => ok(id) && UNIT[id].ranked.indexOf(it.id) >= 0)[0];
     if (ranked) return ranked;
     const roleHit = want.filter(ok)[0];
     if (roleHit) return roleHit;
-    return set19DefaultStrategy.ITEM_PRIO.filter(ok)[0] || null;
+    return set19HyperpopRerollStrategy.ITEM_PRIO.filter(ok)[0] || null;
   }
   relocateDest(st: CoachState, it: ItemDef | null | undefined, fromId: string | null, eclipse: EclipsePlan, claimed: ClaimMap): string | null {
     claimed = claimed || {};
     if (!it) return null;
-    const dest = set19DefaultStrategy.itemDest(it, fromId, st, eclipse, claimed);
+    const dest = set19HyperpopRerollStrategy.itemDest(it, fromId, st, eclipse, claimed);
     if (dest && dest !== fromId && freeSlots(st, dest) > 0 && !holdsTg(st, dest)) return dest;
     if (it.emblem) return null;
-    for (let i = 0; i < set19DefaultStrategy.ITEM_PRIO.length; i++) {
-      const id = set19DefaultStrategy.ITEM_PRIO[i];
-      if (id === fromId || claimed[id] || !(st.stars[id] > 0) || !set19DefaultStrategy.onSuggestedBoard(st, id) || holdsTg(st, id)) continue;
+    for (let i = 0; i < set19HyperpopRerollStrategy.ITEM_PRIO.length; i++) {
+      const id = set19HyperpopRerollStrategy.ITEM_PRIO[i];
+      if (id === fromId || claimed[id] || !(st.stars[id] > 0) || !set19HyperpopRerollStrategy.onSuggestedBoard(st, id) || holdsTg(st, id)) continue;
       if (it.id === "tg" ? freeSlots(st, id) >= 3 : freeSlots(st, id) > 0) return id;
     }
     return null;
@@ -278,14 +337,14 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
     const keepParked = (st.comps[compId] || 0) <= 0;
     function open(uid: string): boolean {
       if (!(st.stars[uid] > 0)) return false;
-      if (!set19DefaultStrategy.onSuggestedBoard(st, uid)) return false;
+      if (!set19HyperpopRerollStrategy.onSuggestedBoard(st, uid)) return false;
       if (holdsTg(st, uid)) return false;
       if (holdsComp(uid)) return false;
       if (slots) return (slots[uid] || 0) > 0;
       return freeSlots(st, uid) > 0;
     }
     const matches: RankMatch[] = [];
-    set19DefaultStrategy.ITEM_PRIO.forEach((uid) => {
+    set19HyperpopRerollStrategy.ITEM_PRIO.forEach((uid) => {
       const ranked = UNIT[uid].ranked;
       for (let j = 0; j < ranked.length; j++) {
         const it = ITEM[ranked[j]];
@@ -298,21 +357,21 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
     });
     matches.sort((a, b) => a.rank - b.rank);
     if (keepParked) {
-      const parked = matches.filter((m) => m.owned && holdsComp(m.uid) && set19DefaultStrategy.onSuggestedBoard(st, m.uid) && !holdsTg(st, m.uid))[0];
+      const parked = matches.filter((m) => m.owned && holdsComp(m.uid) && set19HyperpopRerollStrategy.onSuggestedBoard(st, m.uid) && !holdsTg(st, m.uid))[0];
       if (parked) return parked.uid;
     }
     // Unlock clock: park first component on 2★ Ziggs until Kobuko exists.
     if (!(st.stars.kobuko > 0) && (st.stars.ziggs || 0) >= 2 && open("ziggs")) return "ziggs";
     if (!matches.length) {
       const carryish: Record<string, number> = { sword: 1, bow: 1, rod: 1, gloves: 1, tear: 1 };
-      const prefer = carryish[compId] ? set19DefaultStrategy.CARRY_IDS.concat(set19DefaultStrategy.EARLY_CARRY) : set19DefaultStrategy.TANK_IDS;
-      return prefer.filter((id) => open(id))[0] || set19DefaultStrategy.ITEM_PRIO.filter(open)[0] || null;
+      const prefer = carryish[compId] ? set19HyperpopRerollStrategy.CARRY_IDS.concat(set19HyperpopRerollStrategy.EARLY_CARRY) : set19HyperpopRerollStrategy.TANK_IDS;
+      return prefer.filter((id) => open(id))[0] || set19HyperpopRerollStrategy.ITEM_PRIO.filter(open)[0] || null;
     }
     const ownedOpen = matches.filter((m) => m.owned && open(m.uid))[0];
     if (ownedOpen) return ownedOpen.uid;
     const anyOpen = matches.filter((m) => open(m.uid))[0];
     if (anyOpen) return anyOpen.uid;
-    return set19DefaultStrategy.ITEM_PRIO.filter(open)[0] || null;
+    return set19HyperpopRerollStrategy.ITEM_PRIO.filter(open)[0] || null;
   }
 
   decide(st: CoachState): DecideResult {
@@ -324,8 +383,8 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
     const allIn = players <= 3;
     const late = players === 4;
     const owned = ownedIds(st.stars);
-    const ecl = set19DefaultStrategy.eclipsePlan(owned, st.comps.spatula, st.comps.tear, stage, false);
-    const traits = set19DefaultStrategy.traitCounts(owned);
+    const ecl = set19HyperpopRerollStrategy.eclipsePlan(owned, st.comps.spatula, st.comps.tear, stage, false);
+    const traits = set19HyperpopRerollStrategy.traitCounts(owned);
     const hpCut = allIn ? 101 : late ? 50 : 30;
     const bleed = hp < hpCut;
     const noInterest = !!st.interestDisabled;
@@ -340,7 +399,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
     }
     function interestSave(amount: number): string | null {
       if (noInterest) return null;
-      return set19DefaultStrategy.saveLine(amount, nextInterest(amount) || 50);
+      return set19HyperpopRerollStrategy.saveLine(amount, nextInterest(amount) || 50);
     }
     function pack(action: string, list: Array<string | null | undefined>): DecideResult {
       let body = (list || []).filter(Boolean);
@@ -353,10 +412,15 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
     const reasons: Array<string | null> = [];
 
     if (ecl === false) {
-      reasons.push("STRATEGY: Hyperpop contested or opener dead — prefer Ionic Spark Jinx Fast 9 if you crafted tank items, or Classical Jhin if AD / Classical was open");
-      reasons.push("STRATEGY: Lock a Fast 9 plan by 4-1; do not sit contested Hyperpop");
+      const tip = set19HyperpopRerollStrategy.pivotReason(st, ecl);
+      if (tip) {
+        reasons.push(tip);
+      } else {
+        reasons.push("STRATEGY: Hyperpop opener is dead — prefer Ionic Spark Jinx Fast 9 if you crafted tank items, or Classical Jhin if AD / Classical was open");
+      }
+      reasons.push("STRATEGY: Lock a Fast 9 plan by 4-1; do not sit a dead Hyperpop opener");
       if (level < 7) {
-        const to7 = set19DefaultStrategy.buyXpLine(st, Math.min(7, level + 1), { spendAll: allIn || bleed });
+        const to7 = set19HyperpopRerollStrategy.buyXpLine(st, Math.min(7, level + 1), { spendAll: allIn || bleed });
         reasons.unshift(to7 || "BUY XP");
         return pack("LEVEL", reasons);
       }
@@ -380,8 +444,10 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
     }
     if (stageGe(stage, "4-1") && ecl === true) {
       reasons.push("STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later");
+      reasons.push("STRATEGY: Augment when offered — prefer reroll.exe");
     }
     if (hyperN && hyperN.n >= 3 && hyperN.n < 5 && stageGe(stage, "4-1")) {
+      // PROVISIONAL: PBE boards at 5 Hyperpop ~2.71 avg vs 3–4 at ~5.42 — refresh ~Dec 9
       reasons.push("STRATEGY: Need Hyperpop 5 (Teemo) — boards stuck at 3–4 Hyperpop placed much worse on PBE");
     }
 
@@ -390,10 +456,10 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
       if (stageGe(stage, "2-3") || allIn || bleed) {
         const cost4 = goldToBuyXp(xpToReach(level, st.xp, 4, !!st.cheapLevels));
         if (gold >= cost4 || bleed || allIn) {
-          reasons.unshift(set19DefaultStrategy.buyXpLine(st, 4, { spendAll: allIn || bleed }) || "BUY XP to level 4");
+          reasons.unshift(set19HyperpopRerollStrategy.buyXpLine(st, 4, { spendAll: allIn || bleed }) || "BUY XP to level 4");
           return pack("LEVEL", reasons);
         }
-        reasons.unshift(set19DefaultStrategy.buyXpLine(st, 4) || "BUY XP to level 4");
+        reasons.unshift(set19HyperpopRerollStrategy.buyXpLine(st, 4) || "BUY XP to level 4");
         return pack(noInterest ? "LEVEL" : "HOLD", reasons);
       }
       reasons.unshift(interestSave(gold));
@@ -405,17 +471,17 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
       if (stageGe(stage, "3-2") || allIn || bleed) {
         const cost5 = goldToBuyXp(xpToReach(level, st.xp, 5, !!st.cheapLevels));
         if (gold >= cost5 || bleed || allIn) {
-          reasons.unshift(set19DefaultStrategy.buyXpLine(st, 5, { spendAll: allIn || bleed }) || "BUY XP to level 5");
+          reasons.unshift(set19HyperpopRerollStrategy.buyXpLine(st, 5, { spendAll: allIn || bleed }) || "BUY XP to level 5");
           return pack("LEVEL", reasons);
         }
-        reasons.unshift(set19DefaultStrategy.buyXpLine(st, 5) || "BUY XP to level 5");
+        reasons.unshift(set19HyperpopRerollStrategy.buyXpLine(st, 5) || "BUY XP to level 5");
         return pack(noInterest ? "LEVEL" : "HOLD", reasons);
       }
       reasons.unshift(interestSave(gold));
       return pack("HOLD", reasons);
     }
 
-    const miss = missing3(st.stars, set19DefaultStrategy.STAR3);
+    const miss = missing3(st.stars, set19HyperpopRerollStrategy.STAR3);
     // Stay 5 and roll above 50g until four Yordles are 3★ — do not level 6 while unfinished
     if (miss && level === 5) {
       const who = `${UNIT[miss].name  } 3`;
@@ -423,11 +489,11 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
       const stay = "STAY at level 5. Hold XP until Ziggs, Kobuko, Lulu, and Tristana are 3-star";
       if (gold > rollCut || bleed || allIn) {
         reasons.unshift(stay);
-        reasons.unshift(set19DefaultStrategy.rollUntilLine(who, rollCut, gold));
+        reasons.unshift(set19HyperpopRerollStrategy.rollUntilLine(who, rollCut, gold));
         return pack("ROLL", reasons);
       }
       reasons.unshift(stay);
-      reasons.unshift(noInterest ? null : set19DefaultStrategy.saveLine(gold, rollCut || 50));
+      reasons.unshift(noInterest ? null : set19HyperpopRerollStrategy.saveLine(gold, rollCut || 50));
       return pack("HOLD", reasons);
     }
     if (miss && level > 5) {
@@ -436,24 +502,24 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
       const rollCut = allIn || noInterest ? 0 : late ? 30 : 50;
       reasons.unshift(`Do not push levels until ${  UNIT[miss].name  } is 3-star`);
       if (gold > rollCut || bleed || allIn) {
-        reasons.unshift(set19DefaultStrategy.rollUntilLine(who, rollCut, gold));
+        reasons.unshift(set19HyperpopRerollStrategy.rollUntilLine(who, rollCut, gold));
         return pack("ROLL", reasons);
       }
-      reasons.unshift(noInterest ? null : set19DefaultStrategy.saveLine(gold, rollCut || 50));
+      reasons.unshift(noInterest ? null : set19HyperpopRerollStrategy.saveLine(gold, rollCut || 50));
       return pack("HOLD", reasons);
     }
 
     // All STAR3 done — lv6 @ 4-1, lv7 @ 5-1; add Swain + Garen; push Teemo / Hyperpop 5
     if (!miss) {
-      reasons.push("PLAY Swain and Garen for Frontman 2. Unlock / buy Teemo for Hyperpop 5");
+      reasons.push("PLAY Swain and Garen (Frontman 2 is Kobuko + Swain). Unlock / buy Teemo for Hyperpop 5");
       if (level < 6) {
         if (stageGe(stage, "4-1") || allIn || bleed) {
           const cost6 = goldToBuyXp(xpToReach(level, st.xp, 6, !!st.cheapLevels));
           if (gold >= cost6 || bleed || allIn) {
-            reasons.unshift(set19DefaultStrategy.buyXpLine(st, 6, { spendAll: allIn || bleed }) || "BUY XP to level 6");
+            reasons.unshift(set19HyperpopRerollStrategy.buyXpLine(st, 6, { spendAll: allIn || bleed }) || "BUY XP to level 6");
             return pack("LEVEL", reasons);
           }
-          reasons.unshift(set19DefaultStrategy.buyXpLine(st, 6) || "BUY XP to level 6");
+          reasons.unshift(set19HyperpopRerollStrategy.buyXpLine(st, 6) || "BUY XP to level 6");
           return pack(noInterest ? "LEVEL" : "HOLD", reasons);
         }
         reasons.unshift(interestSave(gold));
@@ -463,10 +529,10 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
         if (stageGe(stage, "5-1") || allIn || bleed) {
           const cost7 = goldToBuyXp(xpToReach(level, st.xp, 7, !!st.cheapLevels));
           if (gold >= cost7 || bleed || allIn) {
-            reasons.unshift(set19DefaultStrategy.buyXpLine(st, 7, { spendAll: allIn || bleed }) || "BUY XP to level 7");
+            reasons.unshift(set19HyperpopRerollStrategy.buyXpLine(st, 7, { spendAll: allIn || bleed }) || "BUY XP to level 7");
             return pack("LEVEL", reasons);
           }
-          reasons.unshift(set19DefaultStrategy.buyXpLine(st, 7) || "BUY XP to level 7");
+          reasons.unshift(set19HyperpopRerollStrategy.buyXpLine(st, 7) || "BUY XP to level 7");
           return pack(noInterest ? "LEVEL" : "HOLD", reasons);
         }
         reasons.unshift("Stabilize at 6 until 5-1, then level for Teemo / Frontman");
@@ -474,7 +540,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
         return pack("HOLD", reasons);
       }
       if (level < 8 && (allIn || bleed || gold >= goldToBuyXp(xpToReach(level, st.xp, level + 1, !!st.cheapLevels)))) {
-        reasons.unshift(set19DefaultStrategy.buyXpLine(st, level + 1, { spendAll: allIn || bleed }));
+        reasons.unshift(set19HyperpopRerollStrategy.buyXpLine(st, level + 1, { spendAll: allIn || bleed }));
         return pack("LEVEL", reasons);
       }
       if (allIn && gold > 0) {
@@ -500,7 +566,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
         pool[e.id] = (pool[e.id] || 0) + 1;
       });
     });
-    const prio = set19DefaultStrategy.ITEM_PRIO;
+    const prio = set19HyperpopRerollStrategy.ITEM_PRIO;
     let slots: SlotMap = {};
     activeUnits().forEach((u) => { slots[u.id] = freeSlots(st, u.id); });
     const builds: BuildRow[] = [];
@@ -537,7 +603,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
     function give(uid: string, item: ItemDef, note: string, force?: boolean): boolean {
       if (!item || !UNIT[uid]) return false;
       if (!(st.stars[uid] > 0) && !force) return false;
-      if (!set19DefaultStrategy.onSuggestedBoard(st, uid) && (st.stars[uid] || 0) > 0) return false;
+      if (!set19HyperpopRerollStrategy.onSuggestedBoard(st, uid) && (st.stars[uid] || 0) > 0) return false;
       if (already(uid, item.id)) return false;
       if (!item.a || !item.b) return false;
       if (!canMake(pool, item.a, item.b)) return false;
@@ -562,7 +628,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
       const need = item.id === "tg" ? 3 : (replaced > 0 ? 0 : 1);
       let offId: string | null = null;
       if ((slots[uid] || 0) < need) {
-        offId = set19DefaultStrategy.upgradeOff(st, uid, item.id);
+        offId = set19HyperpopRerollStrategy.upgradeOff(st, uid, item.id);
         if (!offId) {
           pool = snapPool;
           wornPool = snapWorn;
@@ -579,11 +645,11 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
       return true;
     }
     function holdsOpen(id: string): boolean {
-      return (st.stars[id] || 0) > 0 && set19DefaultStrategy.onSuggestedBoard(st, id) && (slots[id] || 0) > 0 && !holdsTg(st, id);
+      return (st.stars[id] || 0) > 0 && set19HyperpopRerollStrategy.onSuggestedBoard(st, id) && (slots[id] || 0) > 0 && !holdsTg(st, id);
     }
     // Tactician items
     function tactHolder(): string | null {
-      return prio.find((id) => (st.stars[id] || 0) > 0 && set19DefaultStrategy.onSuggestedBoard(st, id) && (slots[id] || 0) > 0) || null;
+      return prio.find((id) => (st.stars[id] || 0) > 0 && set19HyperpopRerollStrategy.onSuggestedBoard(st, id) && (slots[id] || 0) > 0) || null;
     }
     const boardFull = (st.placed || []).length >= boardCap(st);
     const wantSlot = boardFull || (st.placed || []).length >= Math.min(10, Math.max(3, num(st.level, 3)));
@@ -626,8 +692,8 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
         if (progressed) break;
       }
       if (progressed) continue;
-      const preferTank = prio.find((id) => holdsOpen(id) && set19DefaultStrategy.TANK_IDS.indexOf(id) >= 0);
-      const preferCarry = prio.find((id) => holdsOpen(id) && (set19DefaultStrategy.CARRY_IDS.indexOf(id) >= 0 || set19DefaultStrategy.EARLY_CARRY.indexOf(id) >= 0));
+      const preferTank = prio.find((id) => holdsOpen(id) && set19HyperpopRerollStrategy.TANK_IDS.indexOf(id) >= 0);
+      const preferCarry = prio.find((id) => holdsOpen(id) && (set19HyperpopRerollStrategy.CARRY_IDS.indexOf(id) >= 0 || set19HyperpopRerollStrategy.EARLY_CARRY.indexOf(id) >= 0));
       const order = ITEMS.filter((it) => !it.emblem && it.role !== "SPECIAL");
       const destFor = function(it: ItemDef): string | null | undefined {
         return it.role === "TANK" ? (preferTank || preferCarry) : (preferCarry || preferTank);
@@ -643,7 +709,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
     const places: PlaceRow[] = [];
     function addPlace(compId: string, unitId: string | null | undefined, why: string, lootIndex?: number): void {
       if (!compId || !unitId || !UNIT[unitId]) return;
-      if (!(st.stars[unitId] > 0) || !set19DefaultStrategy.onSuggestedBoard(st, unitId)) return;
+      if (!(st.stars[unitId] > 0) || !set19HyperpopRerollStrategy.onSuggestedBoard(st, unitId)) return;
       if ((slots[unitId] || 0) <= 0 || holdsTg(st, unitId)) return;
       if (worn(st, unitId).some((e) => e.kind === "comp" && e.id === compId)) return;
       if (places.some((p) => p.comp === compId)) return;
@@ -654,11 +720,11 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
     }
     COMP8.concat(["spatula", "pan"]).forEach((c) => {
       if (!(pool[c] > 0)) return;
-      addPlace(c, set19DefaultStrategy.bestHolder(c, st, null, slots), "");
+      addPlace(c, set19HyperpopRerollStrategy.bestHolder(c, st, null, slots), "");
     });
     sanitizeLoot(st.loot).forEach((eq, i) => {
       if (!eq || eq.kind !== "comp") return;
-      addPlace(eq.id, set19DefaultStrategy.bestHolder(eq.id, st, null, slots), "", i);
+      addPlace(eq.id, set19HyperpopRerollStrategy.bestHolder(eq.id, st, null, slots), "", i);
     });
     let pickLine: string | null = null;
     const leftoverIds = COMP8.filter((c) => pool[c] > 0);
@@ -697,7 +763,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
   }
 
   rankedWhy(uid: string, iid: string): string {
-    const r = set19DefaultStrategy.itemRank(uid, iid);
+    const r = set19HyperpopRerollStrategy.itemRank(uid, iid);
     if (r >= 999 || !UNIT[uid]) return "";
     if (r === 0) return `BiS for ${  UNIT[uid].name}`;
     return `${UNIT[uid].name  } #${  r + 1}`;
@@ -730,35 +796,35 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
       if (n.length <= 40) return n;
     }
     if (item && unitId) {
-      const r = set19DefaultStrategy.rankedWhy(unitId, item.id);
+      const r = set19HyperpopRerollStrategy.rankedWhy(unitId, item.id);
       if (r) return r;
     }
     return "";
   }
   placeItemWhy(it: ItemDef, dest: string | null, st: CoachState): string {
     if (!it || !dest || !UNIT[dest]) return "";
-    const ranked = set19DefaultStrategy.rankedWhy(dest, it.id);
+    const ranked = set19HyperpopRerollStrategy.rankedWhy(dest, it.id);
     if (ranked) return ranked;
     if (dest === "ziggs" && !(st.stars.kobuko > 0)) return "Kobuko unlock craft";
     if (it.id === "tg") return "empty carry for TG";
     if (it.role === "SPECIAL") return "+1 board slot";
-    if (it.role === "TANK" && set19DefaultStrategy.TANK_IDS.indexOf(dest) >= 0) return "primary tank";
-    if (it.role === "CARRY" && set19DefaultStrategy.CARRY_IDS.indexOf(dest) >= 0) return "free carry slot";
+    if (it.role === "TANK" && set19HyperpopRerollStrategy.TANK_IDS.indexOf(dest) >= 0) return "primary tank";
+    if (it.role === "CARRY" && set19HyperpopRerollStrategy.CARRY_IDS.indexOf(dest) >= 0) return "free carry slot";
     return "free slot";
   }
   moveItemWhy(it: ItemDef, fromId: string, destId: string | null): string {
     if (!it) return "";
     if (!destId) return "wrong holder";
-    const ranked = set19DefaultStrategy.rankedWhy(destId, it.id);
+    const ranked = set19HyperpopRerollStrategy.rankedWhy(destId, it.id);
     if (ranked) return ranked;
-    if (it.role === "TANK" && set19DefaultStrategy.CARRY_IDS.indexOf(fromId) >= 0) return "tank item off carry";
-    if (it.role === "CARRY" && set19DefaultStrategy.TANK_IDS.indexOf(fromId) >= 0) return "carry item off tank";
+    if (it.role === "TANK" && set19HyperpopRerollStrategy.CARRY_IDS.indexOf(fromId) >= 0) return "tank item off carry";
+    if (it.role === "CARRY" && set19HyperpopRerollStrategy.TANK_IDS.indexOf(fromId) >= 0) return "carry item off tank";
     return "better holder";
   }
   swapOffClause(st: CoachState, uid: string, offId: string, eclipse: EclipsePlan): string {
     const it = ITEM[offId];
     const name = it ? it.name : offId;
-    const dest = set19DefaultStrategy.relocateDest(st, it, uid, eclipse, {});
+    const dest = set19HyperpopRerollStrategy.relocateDest(st, it, uid, eclipse, {});
     if (dest) return `SWAP ${  name  } off ${  UNIT[uid].name  } onto ${  UNIT[dest].name}`;
     return `SWAP ${  name  } off ${  UNIT[uid].name  } to the bench`;
   }
@@ -776,22 +842,22 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
         if (e.kind !== "item" || !ITEM[e.id]) return;
         const it = ITEM[e.id];
         if (it.emblem || it.role === "SPECIAL") return;
-        const dest = set19DefaultStrategy.itemDest(it, u.id, st, eclipse, claimed);
+        const dest = set19HyperpopRerollStrategy.itemDest(it, u.id, st, eclipse, claimed);
         if (!dest || dest === u.id) return;
         // Prefer moving carry loot onto Tristana/Teemo; tank loot onto Kobuko
-        const betterRank = set19DefaultStrategy.itemRank(dest, it.id) < set19DefaultStrategy.itemRank(u.id, it.id);
-        const wrongRole = (it.role === "CARRY" && set19DefaultStrategy.TANK_IDS.indexOf(u.id) >= 0)
-          || (it.role === "TANK" && set19DefaultStrategy.CARRY_IDS.indexOf(u.id) >= 0);
+        const betterRank = set19HyperpopRerollStrategy.itemRank(dest, it.id) < set19HyperpopRerollStrategy.itemRank(u.id, it.id);
+        const wrongRole = (it.role === "CARRY" && set19HyperpopRerollStrategy.TANK_IDS.indexOf(u.id) >= 0)
+          || (it.role === "TANK" && set19HyperpopRerollStrategy.CARRY_IDS.indexOf(u.id) >= 0);
         if (!betterRank && !wrongRole && UNIT[u.id].ranked.indexOf(it.id) >= 0) return;
-        const why = set19DefaultStrategy.moveItemWhy(it, u.id, dest);
-        const off = set19DefaultStrategy.upgradeOff(st, dest, it.id);
+        const why = set19HyperpopRerollStrategy.moveItemWhy(it, u.id, dest);
+        const off = set19HyperpopRerollStrategy.upgradeOff(st, dest, it.id);
         if (freeSlots(st, dest) <= 0 || holdsTg(st, dest)) {
           if (!off) return;
           notes.push({
-            text: `${set19DefaultStrategy.swapOffClause(st, dest, off, eclipse)  }. MOVE ${  it.name  } off ${  u.name  } onto ${  UNIT[dest].name}`,
+            text: `${set19HyperpopRerollStrategy.swapOffClause(st, dest, off, eclipse)  }. MOVE ${  it.name  } off ${  u.name  } onto ${  UNIT[dest].name}`,
             why: why,
             move: { kind: "steps", steps: [
-              { kind: "item", from: dest, to: set19DefaultStrategy.relocateDest(st, ITEM[off], dest, eclipse, claimed), item: off },
+              { kind: "item", from: dest, to: set19HyperpopRerollStrategy.relocateDest(st, ITEM[off], dest, eclipse, claimed), item: off },
               { kind: "item", from: u.id, to: dest, item: it.id }
             ] }
           });
@@ -868,7 +934,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
       buckets[classify(text, craft, place)].push(row);
     }
     function craftText(b: BuildRow): string {
-      const swap = b.off ? set19DefaultStrategy.swapOffClause(st, b.unit, b.off, focus.eclipse) : null;
+      const swap = b.off ? set19HyperpopRerollStrategy.swapOffClause(st, b.unit, b.off, focus.eclipse) : null;
       return craftLine(b.item, b.unitName, swap);
     }
     const reservedGear = sanitizeGear(st.gear);
@@ -883,12 +949,12 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
       if (empty >= 0) row[empty] = eq;
     }
     (built.builds || []).forEach((b, i) => {
-      if (!b.have || !set19DefaultStrategy.onSuggestedBoard(st, b.unit)) return;
-      add(craftText(b), i, null, null, set19DefaultStrategy.combineWhy(b.note, b.item, b.unit));
+      if (!b.have || !set19HyperpopRerollStrategy.onSuggestedBoard(st, b.unit)) return;
+      add(craftText(b), i, null, null, set19HyperpopRerollStrategy.combineWhy(b.note, b.item, b.unit));
       if (!b.off && b.item) reserveSlot(b.unit, { kind: "item", id: b.item.id });
     });
     (built.places || []).forEach((p) => {
-      if (!p.unit || !(st.stars[p.unit] > 0) || !set19DefaultStrategy.onSuggestedBoard(st, p.unit) || holdsTg(st, p.unit) || freeSlots(st, p.unit) <= 0) return;
+      if (!p.unit || !(st.stars[p.unit] > 0) || !set19HyperpopRerollStrategy.onSuggestedBoard(st, p.unit) || holdsTg(st, p.unit) || freeSlots(st, p.unit) <= 0) return;
       const full = compFull(p.comp);
       const fromBench = (st.comps[p.comp] || 0) > 0;
       const fromLoot = p.loot != null;
@@ -896,7 +962,7 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
       const place = !canClick ? null
         : (fromLoot ? { loot: p.loot, unit: p.unit } : { comp: p.comp, unit: p.unit });
       if (worn(st, p.unit).some((e) => e.kind === "comp" && e.id === p.comp)) return;
-      add(`PLACE ${  full  } on ${  UNIT[p.unit].name}`, null, place, null, set19DefaultStrategy.placeCompWhy(p.comp, p.unit, p.why, st));
+      add(`PLACE ${  full  } on ${  UNIT[p.unit].name}`, null, place, null, set19HyperpopRerollStrategy.placeCompWhy(p.comp, p.unit, p.why, st));
       reserveSlot(p.unit, { kind: "comp", id: p.comp });
     });
     const virt = Object.assign({}, st, { gear: reservedGear });
@@ -904,11 +970,11 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
       if (!eq || eq.kind !== "item") return;
       const it = ITEM[eq.id];
       if (!it) return;
-      const dest = set19DefaultStrategy.itemDest(it, null, virt, focus.eclipse, {});
-      if (!dest || !(st.stars[dest] > 0) || !set19DefaultStrategy.onSuggestedBoard(st, dest)) return;
+      const dest = set19HyperpopRerollStrategy.itemDest(it, null, virt, focus.eclipse, {});
+      if (!dest || !(st.stars[dest] > 0) || !set19HyperpopRerollStrategy.onSuggestedBoard(st, dest)) return;
       if (holdsTg(virt, dest)) return;
       if (it.id === "tg" ? freeSlots(virt, dest) < 3 : freeSlots(virt, dest) <= 0) return;
-      add(`PLACE ${  it.name  } on ${  UNIT[dest].name}`, null, { loot: i, unit: dest }, null, set19DefaultStrategy.placeItemWhy(it, dest, st));
+      add(`PLACE ${  it.name  } on ${  UNIT[dest].name}`, null, { loot: i, unit: dest }, null, set19HyperpopRerollStrategy.placeItemWhy(it, dest, st));
       reserveSlot(dest, { kind: "item", id: it.id });
     });
     if (built.pickLine) add(built.pickLine, null);
@@ -921,30 +987,30 @@ class Set19DefaultStrategy extends StrategyBase implements Strategy {
   }
 
 }
-const set19DefaultStrategy = new Set19DefaultStrategy();
+const set19HyperpopRerollStrategy = new Set19HyperpopRerollStrategy();
 
 registerStrategy("set19", {
-  id: "default",
-  name: "Default",
-  rankOrder: set19DefaultStrategy.BOARD_PRIO,
-  itemPrio: set19DefaultStrategy.ITEM_PRIO,
-  star3: set19DefaultStrategy.STAR3,
-  front: set19DefaultStrategy.FRONT,
-  tankIds: set19DefaultStrategy.TANK_IDS,
-  carryIds: set19DefaultStrategy.CARRY_IDS,
-  posFront: set19DefaultStrategy.POS_FRONT,
-  posStd: set19DefaultStrategy.POS_STD,
-  targetTraits: set19DefaultStrategy.TARGET_TRAITS,
-  decide: set19DefaultStrategy.decide,
-  suggestBuilds: set19DefaultStrategy.suggestBuilds,
-  placementNotes: set19DefaultStrategy.placementNotes,
-  itemNotes: set19DefaultStrategy.itemNotes,
-  suggestedActions: set19DefaultStrategy.suggestedActions,
-  suggestPositions: set19DefaultStrategy.suggestPositions,
-  eclipsePlan: set19DefaultStrategy.eclipsePlan,
-  hasLunarEmblem: set19DefaultStrategy.hasLunarEmblem,
-  relocateDest: set19DefaultStrategy.relocateDest,
-  itemDest: set19DefaultStrategy.itemDest,
-  saveLine: set19DefaultStrategy.saveLine,
-  buyXpLine: set19DefaultStrategy.buyXpLine
+  id: "hyperpop-reroll",
+  name: "Hyperpop Reroll",
+  rankOrder: set19HyperpopRerollStrategy.BOARD_PRIO,
+  itemPrio: set19HyperpopRerollStrategy.ITEM_PRIO,
+  star3: set19HyperpopRerollStrategy.STAR3,
+  front: set19HyperpopRerollStrategy.FRONT,
+  tankIds: set19HyperpopRerollStrategy.TANK_IDS,
+  carryIds: set19HyperpopRerollStrategy.CARRY_IDS,
+  posFront: set19HyperpopRerollStrategy.POS_FRONT,
+  posStd: set19HyperpopRerollStrategy.POS_STD,
+  targetTraits: set19HyperpopRerollStrategy.TARGET_TRAITS,
+  decide: set19HyperpopRerollStrategy.decide,
+  suggestBuilds: set19HyperpopRerollStrategy.suggestBuilds,
+  placementNotes: set19HyperpopRerollStrategy.placementNotes,
+  itemNotes: set19HyperpopRerollStrategy.itemNotes,
+  suggestedActions: set19HyperpopRerollStrategy.suggestedActions,
+  suggestPositions: set19HyperpopRerollStrategy.suggestPositions,
+  eclipsePlan: set19HyperpopRerollStrategy.eclipsePlan,
+  hasLunarEmblem: set19HyperpopRerollStrategy.hasLunarEmblem,
+  relocateDest: set19HyperpopRerollStrategy.relocateDest,
+  itemDest: set19HyperpopRerollStrategy.itemDest,
+  saveLine: set19HyperpopRerollStrategy.saveLine,
+  buyXpLine: set19HyperpopRerollStrategy.buyXpLine
 });

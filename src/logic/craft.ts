@@ -7,7 +7,8 @@ class ItemCraft {
   }
 
   craftLine(item: ItemDef, unitName: string, swapPrefix: string | null | undefined): string {
-    const make = item && item.role === "SPECIAL"
+    // Generic artifacts are completed specials (no recipe); tacticians keep +1 board slot copy.
+    const make = item && item.role === "SPECIAL" && !item.artifact
       ? `COMBINE ${  compFull(item.a)  } and ${  compFull(item.b)  } to make ${  item.name  } (+1 board slot), place it on ${  unitName}`
       : `COMBINE ${  compFull(item.a)  } and ${  compFull(item.b)  } to make ${  item.name  }, place it on ${  unitName}`;
     return swapPrefix ? `${swapPrefix  }. ${  make}` : make;
@@ -172,6 +173,7 @@ class ItemCraft {
   }
 
   pairItem(a: string | null | undefined, b: string | null | undefined): ItemDef | undefined {
+    if (a == null || b == null) return undefined;
     return ITEMS.find(it => {
       return it.a && it.b && ((it.a === a && it.b === b) || (it.a === b && it.b === a));
     });

@@ -12,17 +12,17 @@ class Set19Suite {
     this.ctx = ctx;
     this.sets = ctx.coach.sets;
     this.state = ctx.coach.state;
-    this.strategy = ctx.set19DefaultStrategy;
+    this.strategy = ctx.set19HyperpopRerollStrategy;
   }
 
   activate(): void {
-    this.sets.applyActiveFromState({ set: "set19", strategy: "default" });
+    this.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
   }
 
   st(over?: Partial<CoachState>): CoachState {
     this.state.defaultState();
     this.activate();
-    const next = Object.assign({}, this.state.defaultState(), { set: "set19", strategy: "default" }, over);
+    const next = Object.assign({}, this.state.defaultState(), { set: "set19", strategy: "hyperpop-reroll" }, over);
     this.activate();
     if (over && over.stars) next.stars = Object.assign(this.state.emptyStars(), over.stars);
     else next.stars = this.state.emptyStars();
@@ -42,8 +42,8 @@ class Set19Suite {
 
 const suite = new Set19Suite(loadCoach());
 
-describe("set19-default", () => {
-  it("registers Set 19 with Default strategy; empty resolve picks latest set", () => {
+describe("set19-hyperpop-reroll", () => {
+  it("registers Set 19 with Hyperpop Reroll default; empty resolve picks latest set", () => {
     const set19 = suite.sets.findSet("set19");
     assert.ok(set19);
     assert.equal(set19.number, 19);
@@ -52,7 +52,7 @@ describe("set19-default", () => {
     assert.ok(set19.units.some((u) => u.id === "tristana"));
 
     const ids = suite.sets.strategiesForSet("set19").map((s) => s.id);
-    assert.ok(ids.includes("default"));
+    assert.deepEqual(JSON.parse(JSON.stringify(ids)), ["hyperpop-reroll", "ionic", "jhin"]);
 
     const latest = suite.sets.latestSet();
     assert.ok(latest);
@@ -61,14 +61,15 @@ describe("set19-default", () => {
 
     const resolved = suite.sets.resolveSetAndStrategy("", "");
     assert.equal(resolved.set, "set19");
-    assert.equal(resolved.strategy, "default");
+    assert.equal(resolved.strategy, "hyperpop-reroll");
+    assert.equal(suite.sets.resolveSetAndStrategy("set19", "default").strategy, "hyperpop-reroll");
 
     suite.activate();
     assert.equal(suite.sets.activeSet().id, "set19");
-    assert.equal(suite.sets.activeStrategy().id, "default");
-    assert.equal(suite.sets.activeStrategy().name, "Default");
-    assert.equal(suite.strategy.id, "default");
-    assert.equal(suite.strategy.name, "Default");
+    assert.equal(suite.sets.activeStrategy().id, "hyperpop-reroll");
+    assert.equal(suite.sets.activeStrategy().name, "Hyperpop Reroll");
+    assert.equal(suite.strategy.id, "hyperpop-reroll");
+    assert.equal(suite.strategy.name, "Hyperpop Reroll");
   });
 
   it("merges Set 19 units into UNIT and activeUnits / allKnownUnits", () => {
@@ -77,9 +78,26 @@ describe("set19-default", () => {
     assert.ok(suite.ctx.UNIT.tristana);
     assert.ok(suite.ctx.UNIT.kobuko);
     assert.equal(suite.ctx.UNIT.tristana.ranked[0], "ie");
+    assert.ok(suite.ctx.UNIT.ziggs.traits.includes("Arcanist"));
+    assert.ok(suite.ctx.UNIT.lulu.traits.includes("Choreographer"));
+    assert.ok(suite.ctx.UNIT.tristana.traits.includes("Hitmaker"));
+    assert.ok(suite.ctx.UNIT.teemo.traits.includes("Hype Man"));
+    assert.ok(suite.ctx.UNIT.swain.traits.includes("Rock"));
+    assert.ok(!suite.ctx.UNIT.garen.traits.includes("Frontman"));
+    assert.ok(suite.ctx.UNIT.garen.traits.includes("Synthwave"));
+    assert.equal(suite.ctx.UNIT.leona19.cost, 4);
+    assert.equal(suite.ctx.UNIT.leona.cost, 1);
     // JSON round-trip copies out of the vm realm (cross-context deepStrictEqual fails on strings).
-    const activeIds = JSON.parse(JSON.stringify(suite.sets.activeUnits().map((u) => u.id))).sort();
-    assert.deepEqual(activeIds, ["garen", "kobuko", "lulu", "swain", "teemo", "tristana", "ziggs"]);
+    const activeIds = JSON.parse(JSON.stringify(suite.sets.activeUnits().map((u) => u.id)));
+    ["ziggs", "tristana", "kobuko", "teemo", "swain", "garen", "lulu", "jinx", "gwen", "jhin", "thresh", "leona19"].forEach((id) => {
+      assert.ok(activeIds.includes(id), `missing ${id}`);
+    });
+    // No unit id appears in more than one set's roster
+    const set18 = suite.sets.findSet("set18")!.units.map((u) => u.id);
+    const set19ids = suite.sets.findSet("set19")!.units.map((u) => u.id);
+    set19ids.forEach((id) => {
+      assert.ok(!set18.includes(id), `id clash: ${id}`);
+    });
     const known = suite.sets.allKnownUnits().map((u) => u.id);
     assert.ok(known.includes("kayle"));
     assert.ok(known.includes("ziggs"));
@@ -99,8 +117,8 @@ describe("set19-default", () => {
         { id: "leona", pos: [0, 3] as PosCoord, stars: 2 }
       ]
     });
-    suite.sets.applyActiveFromState({ set: "set19", strategy: "default" });
-    const st: CoachState = suite.state.isolateRoster(Object.assign({}, prior, { set: "set19", strategy: "default" }));
+    suite.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
+    const st: CoachState = suite.state.isolateRoster(Object.assign({}, prior, { set: "set19", strategy: "hyperpop-reroll" }));
     st.stars = Object.assign(suite.state.emptyStars(), st.stars, { ziggs: 1, kobuko: 1 });
     assert.equal(st.stars.kayle || 0, 0);
     assert.ok(!(st.placed || []).some((p) => p.id === "kayle"));

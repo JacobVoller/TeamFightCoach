@@ -60,7 +60,7 @@ describe("item recipes", () => {
 
   it("inventories every craftable recipe from ITEMS", () => {
     assert.equal(recipes.length, 55, "expected 55 craftable recipes in ITEMS");
-    assert.equal(noRecipe.length, 4, "expected 4 null-recipe emblems");
+    assert.equal(noRecipe.length, 5, "expected 5 null-recipe emblems");
     assert.equal(recipes.length + noRecipe.length, suite.items.length);
   });
 

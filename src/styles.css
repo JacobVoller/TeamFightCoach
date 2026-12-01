@@ -626,7 +626,7 @@ button { color: inherit; }
   min-width: 0;
   align-content: flex-start;
 }
-/* Specials sit between VHRs as one cluster: spat+pan row, then 3 tacticians. */
+/* Specials sit between VHRs as one cluster: spat+pan[+artifact] row, then 3 tacticians. */
 .store-strip-split .special-cluster {
   display: flex;
   flex-direction: column;

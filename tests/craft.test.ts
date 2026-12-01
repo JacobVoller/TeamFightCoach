@@ -44,6 +44,43 @@ describe("item craft helpers", () => {
     assert.match(suite.craft.craftLine(rb, "Kayle", "SWAP X"), /^SWAP X\. COMBINE/);
     const crown = suite.ctx.ITEM.tcrown;
     assert.match(suite.craft.craftLine(crown, "Leona", null), /\(\+1 board slot\)/);
+    const art = suite.ctx.ITEM.artifact;
+    assert.ok(art && art.artifact);
+    assert.doesNotMatch(suite.craft.craftLine(art, "Kayle", null), /\(\+1 board slot\)/);
+    assert.equal(suite.craft.pairItem(null, null), undefined);
+  });
+
+  it("generic artifact ranks as BiS-quality equip and is not a component recipe", () => {
+    assert.equal(suite.gear.isArtifactItem("artifact"), true);
+    assert.equal(suite.gear.isArtifactItem("tcrown"), false);
+    assert.equal(suite.gear.itemEquipRank("kayle", "artifact"), 0);
+    assert.equal(suite.gear.itemEquipRank("kayle", "rb"), 0);
+    assert.equal(suite.gear.itemEquipRank("kayle", "jg"), 1);
+    const s = suite.st({
+      stars: { kayle: 2 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        kayle: [{ kind: "item", id: "artifact" }, { kind: "item", id: "rb" }, null]
+      })
+    });
+    assert.equal(suite.gear.artifactBisCredit(s, "kayle"), 1);
+    assert.equal(suite.craft.craftResult(s, suite.ctx.ITEM.artifact, "kayle", null), null);
+    // Artifact covers the next open top slot (JG); still need Deathcap while a slot is open.
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(suite.gear.remainingBisNeed(s, "kayle", 3))),
+      ["dcap"]
+    );
+    const full = suite.st({
+      stars: { kayle: 2 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        kayle: [
+          { kind: "item", id: "artifact" },
+          { kind: "item", id: "rb" },
+          { kind: "item", id: "jg" }
+        ]
+      })
+    });
+    // Artifact + 2 of top 3 ⇒ third BiS (Deathcap) is credited; plan is done.
+    assert.deepEqual(JSON.parse(JSON.stringify(suite.gear.remainingBisNeed(full, "kayle", 3))), []);
   });
 
   it("take depletes a component pool; canMake handles doubles", () => {

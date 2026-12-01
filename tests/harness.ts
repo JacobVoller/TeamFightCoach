@@ -86,6 +86,10 @@ export interface CoachVm {
       freeSlots: (st: HasGear | null | undefined, id: string) => number;
       isEquip: (x: unknown) => x is Equip;
       heldOf: (p: { items?: unknown }) => Equip[];
+      isArtifactItem: (id: string | null | undefined) => boolean;
+      itemEquipRank: (uid: string, iid: string) => number;
+      artifactBisCredit: (st: HasGear | null | undefined, id: string) => number;
+      remainingBisNeed: (st: HasGear | null | undefined, id: string, limit?: number) => string[];
       [key: string]: unknown;
     };
     craft: {
@@ -270,7 +274,7 @@ export interface CoachVm {
   sanitizeExtras: (raw: unknown) => ExtrasMap;
   saveLine?: unknown;
   buyXpLine?: unknown;
-  set19DefaultStrategy: StrategyDef & {
+  set19HyperpopRerollStrategy: StrategyDef & {
     saveLine?: (gold: number, floor: number) => string | null;
     buyXpLine?: (st: CoachState, target: number, opts?: BuyXpOpts) => string | null;
     itemNotes?: (st: CoachState) => CoachNote[];
@@ -283,6 +287,8 @@ export interface CoachVm {
     ) => SuggestedAction[];
     [key: string]: unknown;
   };
+  set19IonicStrategy: StrategyDef & { [key: string]: unknown };
+  set19JhinStrategy: StrategyDef & { [key: string]: unknown };
   StrategyBase: new () => Strategy;
   coachView: {
     esc: (s: string) => string;
@@ -400,7 +406,9 @@ class CoachPage {
       "sets/18/strats/eclipse.js",
       "sets/18/strats/teemo.js",
       "sets/19/set.js",
-      "sets/19/strats/default.js",
+      "sets/19/strats/hyperpop-reroll.js",
+      "sets/19/strats/ionic.js",
+      "sets/19/strats/jhin.js",
       // UI scripts (view before app) match index.html; tests use logic globals only.
       "ui/view.js"
     ];

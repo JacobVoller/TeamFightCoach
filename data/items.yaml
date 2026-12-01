@@ -272,6 +272,15 @@
   a: pan
   b: pan
   sprite: 58
+# Generic completed artifact (store special; not craftable from comps).
+- id: artifact
+  name: Artifact
+  short: Artifact
+  role: SPECIAL
+  a: null
+  b: null
+  sprite: 59
+  artifact: true
 - id: lunar
   name: Lunar Emblem
   short: Lunar Emblem

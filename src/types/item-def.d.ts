@@ -8,4 +8,6 @@ interface ItemDef {
   sprite: number;
   emblem?: boolean;
   trait?: string;
+  /** Completed generic artifact (premium BiS-quality; not a component recipe). */
+  artifact?: boolean;
 }

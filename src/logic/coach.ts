@@ -204,6 +204,22 @@ function freeSlots(st: HasGear | null | undefined, id: string): number {
   return coach.gear.freeSlots(st, id);
 }
 
+function isArtifactItem(id: string | null | undefined): boolean {
+  return coach.gear.isArtifactItem(id);
+}
+
+function itemEquipRank(uid: string, iid: string): number {
+  return coach.gear.itemEquipRank(uid, iid);
+}
+
+function artifactBisCredit(st: HasGear | null | undefined, id: string): number {
+  return coach.gear.artifactBisCredit(st, id);
+}
+
+function remainingBisNeed(st: HasGear | null | undefined, id: string, limit?: number): string[] {
+  return coach.gear.remainingBisNeed(st, id, limit);
+}
+
 function compFull(id: string | null | undefined): string {
   return coach.craft.compFull(id);
 }

@@ -270,9 +270,7 @@ class TeemoStrategy extends StrategyBase implements Strategy {
   }
 
   itemRank(uid: string, iid: string): number {
-    if (!UNIT[uid] || !UNIT[uid].ranked) return 999;
-    const i = UNIT[uid].ranked.indexOf(iid);
-    return i < 0 ? 999 : i;
+    return itemEquipRank(uid, iid);
   }
 
   upgradeOff(st: CoachState, uid: string, incomingId: string | null | undefined): string | null {

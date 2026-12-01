@@ -35,7 +35,7 @@ describe("CoachView HTML helpers", () => {
   });
 
   it("unitPortrait uses monogram for fallback units", () => {
-    suite.ctx.coach.sets.applyActiveFromState({ set: "set19", strategy: "default" });
+    suite.ctx.coach.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
     const ziggs = suite.ctx.UNIT.ziggs;
     assert.ok(ziggs && ziggs.fallback);
     const html = suite.view.unitPortrait(ziggs, 32);
@@ -51,9 +51,9 @@ describe("CoachView HTML helpers", () => {
     const spots: PlacementNotes = { notes: [], bad: {} };
     suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
       set: "set19",
-      strategy: "default"
+      strategy: "hyperpop-reroll"
     });
-    suite.ctx.coach.sets.applyActiveFromState({ set: "set19", strategy: "default" });
+    suite.ctx.coach.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
     const page = suite.view.page([], focus, spots, []);
     assert.match(page, /data-unit="ziggs"/);
     assert.match(page, /data-unit="tristana"/);
@@ -395,5 +395,57 @@ describe("CoachView HTML helpers", () => {
     );
     assert.match(html, /data-act="extras" data-id="kayle" data-extra="2"/);
     assert.doesNotMatch(html, /data-act="extras" data-id="kayle" data-extra="2" disabled/);
+  });
+
+  it("store special row shows generic artifact to the right of pan", () => {
+    const store = suite.ctx.coach.sets.activeStoreOrders();
+    assert.deepEqual(JSON.parse(JSON.stringify(store.specialComps)), ["spatula", "pan"]);
+    assert.equal(store.specialItems[0], "artifact");
+    assert.ok(suite.ctx.ITEM.artifact && suite.ctx.ITEM.artifact.artifact);
+    assert.equal(suite.ctx.ITEM.artifact.sprite, 59);
+
+    const html = suite.view.page(
+      [],
+      { action: "HOLD", reasons: [], eclipse: true, traits: [] },
+      { notes: [], bad: {} },
+      []
+    );
+    assert.match(html, /special-pan/);
+    assert.match(html, /data-drag="comp" data-id="spatula"/);
+    assert.match(html, /data-drag="comp" data-id="pan"/);
+    assert.match(html, /data-drag="item" data-id="artifact"/);
+    // Artifact chip appears after pan inside the special-pan group.
+    const panAt = html.indexOf('data-drag="comp" data-id="pan"');
+    const artAt = html.indexOf('data-drag="item" data-id="artifact"');
+    assert.ok(panAt >= 0 && artAt > panAt, "artifact should render to the right of pan");
+  });
+
+  it("equipped artifact is not listed in unit recommended / top items", () => {
+    const kayle = suite.ctx.UNIT.kayle;
+    assert.ok(kayle && kayle.ranked && kayle.ranked[0] === "rb");
+    suite.ctx.coachApp!.st.stars = Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 2 });
+    suite.ctx.coachApp!.st.gear = Object.assign(suite.ctx.coach.state.emptyGear(), {
+      kayle: [{ kind: "item", id: "artifact" }, null, null]
+    });
+    const html = suite.view.page(
+      [{ id: "kayle", pos: [3, 6], stars: 2 }],
+      { action: "HOLD", reasons: [], eclipse: true, traits: [] },
+      { notes: [], bad: {} },
+      []
+    );
+    // Artifact never appears as a recommended shortcut under the portrait.
+    assert.doesNotMatch(
+      html,
+      /data-act="equip-rec"[^>]*data-unit="kayle"[^>]*data-item="artifact"/
+    );
+    // BiS #1 (Rageblade) is satisfied by the artifact credit — strip starts at #2.
+    assert.doesNotMatch(
+      html,
+      /data-act="equip-rec"[^>]*data-unit="kayle"[^>]*data-item="rb"/
+    );
+    assert.match(
+      html,
+      /data-act="equip-rec"[^>]*data-unit="kayle"[^>]*data-item="jg"/
+    );
   });
 });

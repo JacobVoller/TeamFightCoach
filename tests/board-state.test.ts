@@ -129,8 +129,8 @@ describe("board + state helpers", () => {
       strategy: "eclipse",
       extras: Object.assign(suite.state.emptyExtras(), { kayle: 4, leona: 2 })
     });
-    suite.sets.applyActiveFromState({ set: "set19", strategy: "default" });
-    const isolated = suite.state.isolateRoster(Object.assign({}, prior, { set: "set19", strategy: "default" }));
+    suite.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
+    const isolated = suite.state.isolateRoster(Object.assign({}, prior, { set: "set19", strategy: "hyperpop-reroll" }));
     assert.equal(Object.prototype.hasOwnProperty.call(isolated.extras, "kayle"), false);
     assert.equal(isolated.extras.ziggs, 0);
     suite.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
