@@ -385,7 +385,8 @@ describe("set19-hyperpop-reroll", () => {
       level: "5",
       stars: { ziggs: 2, kobuko: 2, lulu: 2, tristana: 2 },
       gear: Object.assign(suite.state.emptyGear(), {
-        kobuko: [{ kind: "item", id: "ie" }, null, null],
+        // Kobuko must already hold 3 items before we strip off-plan carry loot.
+        kobuko: [{ kind: "item", id: "warmog" }, { kind: "item", id: "gargoyle" }, { kind: "item", id: "ie" }],
         tristana: [null, null, null]
       }),
       placed: [
@@ -400,6 +401,33 @@ describe("set19-hyperpop-reroll", () => {
       ? n
       : n.text)).join(" | ");
     assert.match(blob, /MOVE .+ off Kobuko onto Tristana/i);
+  });
+
+  it("itemNotes does not MOVE gear off Kobuko until he holds 3 completed items", () => {
+    const s = suite.st({
+      level: "4",
+      stage: "2-5",
+      stars: { ziggs: 2, kobuko: 2, seraphine: 1, swain: 1 },
+      comps: { vest: 1, cloak: 1 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        kobuko: [{ kind: "item", id: "visage" }, { kind: "item", id: "gargoyle" }, null],
+        swain: [null, null, null]
+      }),
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "swain", pos: [0, 4], stars: 1 },
+        { id: "ziggs", pos: [3, 0], stars: 2 },
+        { id: "seraphine", pos: [3, 6], stars: 1 }
+      ]
+    });
+    const notes = suite.sets.itemNotes(s);
+    const texts = notes.map((n) => (typeof n === "string"
+      ? n
+      : n.text));
+    assert.ok(
+      !texts.some((t) => /MOVE .+ off Kobuko/i.test(t)),
+      `must not strip Kobuko before 3 items, got: ${texts.join(" | ")}`
+    );
   });
 
   it("suggestedActions order craft/place/econ and include builds", () => {
@@ -528,13 +556,17 @@ describe("set19-hyperpop-reroll", () => {
       `must not move Kraken's Fury off Ziggs onto Kobuko, got: ${JSON.stringify(notesOnZiggs)}`
     );
 
-    // State A2: Kraken's Fury on Kobuko — suggests MOVE onto Ziggs; applying it yields State B with no reverse MOVE
+    // State A2: Kraken on full Kobuko — strip carry once he already has 3; State B must not reverse
     const onKobuko = suite.st({
       level: "4", stage: "2-5",
       stars: { ziggs: 2, kobuko: 1 },
       gear: Object.assign(suite.state.emptyGear(), {
         ziggs: [null, null, null],
-        kobuko: [{ kind: "item", id: "kraken" }, null, null]
+        kobuko: [
+          { kind: "item", id: "warmog" },
+          { kind: "item", id: "gargoyle" },
+          { kind: "item", id: "kraken" }
+        ]
       }),
       placed: basePlaced
     });
@@ -544,13 +576,13 @@ describe("set19-hyperpop-reroll", () => {
     assert.equal(moveNote.move.from, "kobuko");
     assert.equal(moveNote.move.to, "ziggs");
 
-    // Apply the suggested MOVE to produce State B
+    // Apply the suggested MOVE to produce State B (Kobuko keeps his 2 tank items)
     const stateB = suite.st({
       level: "4", stage: "2-5",
       stars: { ziggs: 2, kobuko: 1 },
       gear: Object.assign(suite.state.emptyGear(), {
         ziggs: [{ kind: "item", id: "kraken" }, null, null],
-        kobuko: [null, null, null]
+        kobuko: [{ kind: "item", id: "warmog" }, { kind: "item", id: "gargoyle" }, null]
       }),
       placed: basePlaced
     });
@@ -618,14 +650,14 @@ describe("set19-hyperpop-reroll", () => {
       acts.filter((x) => view.actionSection(x.text) === "order").map((x) => x.text);
     const idx = (lines: string[], re: RegExp): number => lines.findIndex((l) => re.test(l));
 
-    // Early (2-1, Ziggs 1★ only): ORDER has XP gate → level 4 → Stage 2 gold → Kobuko → Seraphine → …
+    // Early (2-1, Ziggs 1★ only): ORDER has XP gate → level 4 → Kobuko → Seraphine → …
     const s1 = suite.st({ level: "3", gold: "12", stage: "2-1", stars: { ziggs: 1 } });
     const f1 = suite.sets.decide(s1);
     const a1 = suite.sets.suggestedActions(s1, f1, { notes: [], bad: {} }, [], { builds: [], places: [], pickLine: null });
     const order1 = orderOf(a1);
     const strat1 = a1.filter((x) => view.actionSection(x.text) === "strategy").map((x) => x.text).join(" | ");
     const act1 = a1.filter((x) => view.actionSection(x.text) === "actions").map((x) => x.text).join(" | ");
-    const seq1 = [/Do not buy XP before 2-3/, /Level 4 at 2-3/, /Stage 2 gold — do not roll except the 4 Seraphine refreshes/,
+    const seq1 = [/Do not buy XP before 2-3/, /Level 4 at 2-3/,
       /Unlock Kobuko — 1 completed item on 2★ Ziggs/, /Unlock Seraphine — 4 rerolls before the 2-4 carousel/,
       /Level 5 at 3-2/, /Unlock Lulu — 10 Hyperpop casts/, /Unlock Tristana — 5 Hyperpop kills/, /Unlock Teemo — 900 Hype/,
       /^ORDER: Items\n- Ziggs/, /Level 6/, /Level 7 at 4-5/, /Level 8 at 5-2/, /Level 9 at 6-2/];

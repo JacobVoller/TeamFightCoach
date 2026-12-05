@@ -11,12 +11,23 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
   STAR3: string[] = ["ziggs", "kobuko", "lulu"];
   // Final board at 8: Teemo, Seraphine, Kobuko, Ziggs, Garen, Swain, Lulu, Tristana (Mobalytics, PROVISIONAL)
   BOARD_PRIO: string[] = ["ziggs", "seraphine", "kobuko", "lulu", "tristana", "teemo", "swain", "garen"];
-  // Ability Power: Ziggs then Seraphine; Attack Damage: Tristana; tanks: Kobuko; Teemo items park on Lulu until he arrives.
-  ITEM_PRIO: string[] = ["ziggs", "seraphine", "tristana", "kobuko", "teemo", "lulu", "swain", "garen"];
+  // Ziggs → Kobuko → Teemo (once owned) → Seraphine → Tristana → everyone else.
+  // Static list assumes Teemo owned (display / craft fallback); use itemPrioFor(st) for live scoring.
+  ITEM_PRIO: string[] = ["ziggs", "kobuko", "teemo", "seraphine", "tristana", "lulu", "swain", "garen"];
   FRONT: string[] = ["kobuko", "swain", "garen"];
   TANK_IDS: string[] = ["kobuko", "swain", "garen"];
   CARRY_IDS: string[] = ["tristana", "teemo", "seraphine"];
   EARLY_CARRY: string[] = ["ziggs"]; // tempo holder until Tristana / Teemo
+  /** Live item priority: Teemo jumps to #3 only after he is owned. */
+  itemPrioFor(st: CoachState): string[] {
+    const core = ["ziggs", "kobuko"];
+    const carries = ["seraphine", "tristana"];
+    const rest = ["lulu", "swain", "garen"];
+    if ((st.stars.teemo || 0) > 0)
+      return core.concat(["teemo"], carries, rest);
+
+    return core.concat(carries, rest, ["teemo"]);
+  }
   traitIds(name: string): string[] {
     const setDef = findSet("set19");
     const row = setDef && (setDef.traits || []).filter((t) => t.name === name)[0];
@@ -123,6 +134,17 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     return !(st.stars.kobuko > 0) && (st.stars.ziggs || 0) >= 1;
   }
 
+  /** Completed items currently worn by Kobuko. */
+  kobukoCompletedCount(st: CoachState): number {
+    return worn(st, "kobuko").filter((e) => e.kind === "item").length;
+  }
+
+  /** Fill Kobuko to 3 items before ever MOVEing gear off him (Warmog's + double Gargoyle priority). */
+  kobukoKeepsItemsUntilFull(st: CoachState): boolean {
+    return (st.stars.kobuko || 0) > 0
+      && set19HyperpopRerollStrategy.kobukoCompletedCount(st) < 3;
+  }
+
   /** Emblem on a unit that already has ITEM[id].trait does not stack — never recommend that dest. */
   canHoldEmblemTrait(uid: string, it: ItemDef | null | undefined): boolean {
     if (!it || !it.emblem || !it.trait)
@@ -174,12 +196,6 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
 
     if (level < 4)
       lines.push("ORDER: Level 4 at 2-3 (20+ gold)");
-
-    // Stage 2 econ: climb gold; only roll the Seraphine quest refreshes.
-
-    if (!stageGe(stage, "3-1")) {
-      lines.push("ORDER: Stage 2 gold — do not roll except the 4 Seraphine refreshes; buy Ziggs and Kobuko when they appear; let gold climb");
-    }
 
     // Quest unlocks in unlock order.
 
@@ -647,7 +663,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
    * 1000..1499 = role-fit unranked, 1500..1999 = neutral utility, 2000+ = wrong role.
    */
   holderScore(uid: string, it: ItemDef, st: CoachState, fromId?: string | null, extraZiggs?: number): number {
-    const prioIdx = set19HyperpopRerollStrategy.ITEM_PRIO.indexOf(uid);
+    const prioIdx = set19HyperpopRerollStrategy.itemPrioFor(st).indexOf(uid);
     const pIdx = prioIdx >= 0
       ? prioIdx
       : ITEM_PRIO_FALLBACK;
@@ -684,7 +700,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
 
     const rank = set19HyperpopRerollStrategy.itemRank(uid, it.id);
     const stars = Math.max(0, st.stars[uid] || 0);
-    // Ranked BiS: ITEM_PRIO, in-unit BiS rank, then star level (more stars = lower/better score). No fielded-Teemo override.
+    // Ranked BiS: live itemPrioFor(st), in-unit BiS rank, then star level (more stars = lower/better score).
 
     if (rank < ITEM_RANK_NONE) {
       return HOLDER_SCORE_RANKED_BASE + pIdx * HOLDER_SCORE_PRIO_STEP + rank - stars * HOLDER_SCORE_STAR_STEP;
@@ -715,9 +731,10 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
    */
   emblemCandidates(it: ItemDef, st: CoachState, fromId: string | null, claimed: ClaimMap, ignoreSlots: boolean): string[] {
     const strat = set19HyperpopRerollStrategy;
+    const itemPrio = strat.itemPrioFor(st);
     const prio = it.trait === "Hyperpop"
-      ? strat.ITEM_PRIO
-      : strat.TANK_IDS.concat(strat.ITEM_PRIO);
+      ? itemPrio
+      : strat.TANK_IDS.concat(itemPrio);
     const rest = activeUnits().map((u) => u.id);
     const seen: Record<string, boolean> = {};
     return prio.concat(rest).filter((id) => {
@@ -862,10 +879,11 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       return set19HyperpopRerollStrategy.emblemCandidates(it, st, fromId, claimed, false)[0] || null;
     }
 
+    const itemPrio = set19HyperpopRerollStrategy.itemPrioFor(st);
     const want = it.id === "tg"
       ? set19HyperpopRerollStrategy.CARRY_IDS
       : it.role === "SPECIAL"
-        ? set19HyperpopRerollStrategy.ITEM_PRIO
+        ? itemPrio
         : it.role === "TANK"
           ? set19HyperpopRerollStrategy.TANK_IDS
           : set19HyperpopRerollStrategy.CARRY_IDS.concat(set19HyperpopRerollStrategy.EARLY_CARRY);
@@ -873,7 +891,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       if (id === fromId || !(st.stars[id] > 0) || !set19HyperpopRerollStrategy.onSuggestedBoard(st, id) || claimed[id])
         return false;
 
-      if (want.indexOf(id) < 0 && set19HyperpopRerollStrategy.ITEM_PRIO.indexOf(id) < 0)
+      if (want.indexOf(id) < 0 && itemPrio.indexOf(id) < 0)
         return false;
 
       if (holdsTg(st, id))
@@ -901,7 +919,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       : HOLDER_SCORE_WRONG_ROLE;
     let bestId: string | null = null;
     let bestScore = fromScore;
-    set19HyperpopRerollStrategy.ITEM_PRIO.forEach((id) => {
+    itemPrio.forEach((id) => {
       if (!ok(id))
         return;
 
@@ -928,10 +946,11 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       return null;
 
     // Fallback for displaced SWAP items: pick best valid non-wrong-role open holder (never cross roles).
+    const itemPrio = set19HyperpopRerollStrategy.itemPrioFor(st);
     let bestId: string | null = null;
     let bestScore = HOLDER_SCORE_WRONG_ROLE;
-    for (let i = 0; i < set19HyperpopRerollStrategy.ITEM_PRIO.length; i++) {
-      const id = set19HyperpopRerollStrategy.ITEM_PRIO[i];
+    for (let i = 0; i < itemPrio.length; i++) {
+      const id = itemPrio[i];
       if (id === fromId)
         continue;
 
@@ -966,6 +985,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     return bestId;
   }
   bestHolder(compId: string, st: CoachState, _eclipse: EclipsePlan, slots: SlotMap | null | undefined): string | null {
+    const itemPrio = set19HyperpopRerollStrategy.itemPrioFor(st);
     function holdsComp(uid: string): boolean {
       return worn(st, uid).some((e) => e.kind === "comp" && e.id === compId);
     }
@@ -988,7 +1008,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       return freeSlots(st, uid) > 0;
     }
     const matches: RankMatch[] = [];
-    set19HyperpopRerollStrategy.ITEM_PRIO.forEach((uid) => {
+    itemPrio.forEach((uid) => {
       const ranked = UNIT[uid].ranked;
       for (let j = 0; j < ranked.length; j++) {
         const it = ITEM[ranked[j]];
@@ -1015,7 +1035,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       if (parkedMatch)
         return parkedMatch.uid;
 
-      const current = set19HyperpopRerollStrategy.ITEM_PRIO.filter((id) => holdsComp(id) && onBoard(id))[0]
+      const current = itemPrio.filter((id) => holdsComp(id) && onBoard(id))[0]
         || activeUnits().map((u) => u.id).filter((id) => holdsComp(id) && onBoard(id))[0]
         || null;
       // Kobuko unlock bank: components parked on Ziggs stay until he gets a completed item.
@@ -1048,7 +1068,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       const prefer = carryish[compId]
         ? set19HyperpopRerollStrategy.CARRY_IDS.concat(set19HyperpopRerollStrategy.EARLY_CARRY)
         : set19HyperpopRerollStrategy.TANK_IDS;
-      return prefer.filter((id) => open(id))[0] || set19HyperpopRerollStrategy.ITEM_PRIO.filter(open)[0] || null;
+      return prefer.filter((id) => open(id))[0] || itemPrio.filter(open)[0] || null;
     }
 
     const ownedOpen = matches.filter((m) => m.owned && open(m.uid))[0];
@@ -1059,7 +1079,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     if (anyOpen)
       return anyOpen.uid;
 
-    return set19HyperpopRerollStrategy.ITEM_PRIO.filter(open)[0] || null;
+    return itemPrio.filter(open)[0] || null;
   }
 
   decide(st: CoachState): DecideResult {
@@ -1422,7 +1442,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
         pool[e.id] = (pool[e.id] || 0) + 1;
       });
     });
-    const prio = set19HyperpopRerollStrategy.ITEM_PRIO;
+    const prio = set19HyperpopRerollStrategy.itemPrioFor(st);
     let slots: SlotMap = {};
     activeUnits().forEach((u) => { slots[u.id] = freeSlots(st, u.id); });
     const builds: BuildRow[] = [];
@@ -1944,6 +1964,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     let ziggsLeft = set19HyperpopRerollStrategy.ziggsCompletedCount(st);
     // Keep non-tank items on Ziggs until Kobuko is owned (stops Archangel's Ziggs↔Seraphine flips).
     const protectZiggsEarly = set19HyperpopRerollStrategy.ziggsKeepsEarlyAp(st);
+    const protectKobuko = set19HyperpopRerollStrategy.kobukoKeepsItemsUntilFull(st);
     activeUnits().forEach((u) => {
       if (!(st.stars[u.id] > 0))
         return;
@@ -1957,6 +1978,10 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
           return;
 
         if (protectZiggsEarly && u.id === "ziggs" && it.role !== "TANK")
+          return;
+
+        // Never strip Kobuko until he holds 3 completed items.
+        if (protectKobuko && u.id === "kobuko")
           return;
 
         if (it.emblem) {

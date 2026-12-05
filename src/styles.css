@@ -531,16 +531,26 @@ button { color: inherit; }
 /* Set 19 unit-grid portraits only. --name-em (view.ts portraitNameEm) is the
    tracked advance width in em, so each name fills the chip: short names grow,
    long names shrink to one line. 8px matches the horizontal padding.
-   letter-spacing must stay -0.03em — it is baked into --name-em. */
-.unit-grid .chip .ghost > .name {
+   letter-spacing must stay -0.03em — it is baked into --name-em.
+   Hyperpop also shows item-priority # under the name. */
+.unit-grid .chip .ghost > .portrait-labels {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  inset: 0;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+  user-select: none;
+}
+.unit-grid .chip .ghost > .portrait-labels > .name {
+  flex: 0 0 auto;
   margin: 0;
   padding: 0.2em 4px 0.24em;
   box-sizing: border-box;
+  width: 100%;
   text-align: center;
   line-height: 1.05;
   font-weight: 700;
@@ -550,11 +560,23 @@ button { color: inherit; }
   color: var(--text-primary);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.42) 68%, rgba(0, 0, 0, 0) 100%);
-  pointer-events: none;
-  user-select: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: clip;
+}
+.unit-grid .chip .ghost > .portrait-labels > .item-prio {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+  font-weight: 800;
+  font-size: min(72cqw, 44px);
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 .unit-grid .chip .slot {
   width: 32px;

@@ -33,14 +33,14 @@ class Set19Catalog implements SetCatalog {
     /* Comp A — Hyperpop — sprites 20–26 */
     // Patch 19.1b: Mobalytics Hype Train + MetaTFT/SeeMeta popular — Guinsoo's / JG / Striker's Flail
     { id: "ziggs", name: "Ziggs", cost: 1, traits: ["Hyperpop", "Arcanist", "Swiftstriker"], ranked: ["rb", "jg", "flail"], sprite: 20 },
-    // Patch 19.1b: METAsrc pick order Gargoyle / Warmog's / Visage (Crownguard strong but rarer); Flex: Gargoyle / Visage / Crownguard
-    { id: "kobuko", name: "Kobuko", cost: 1, traits: ["Hyperpop", "Frontman"], ranked: ["gargoyle", "warmog", "visage", "crown"], sprite: 21 },
-    // Hyperpop: parks Teemo BiS until Teemo arrives (Mobalytics); matches Teemo ranked
-    { id: "lulu", name: "Lulu", cost: 2, traits: ["Hyperpop", "Choreographer"], ranked: ["jg", "flail", "nashor"], sprite: 22 },
+    // Hyperpop: Warmog's + double Gargoyle (second Gargoyle via Kobuko double-Gargoyle craft rule)
+    { id: "kobuko", name: "Kobuko", cost: 1, traits: ["Hyperpop", "Frontman"], ranked: ["warmog", "gargoyle", "gargoyle"], sprite: 21 },
+    // Hyperpop: parks Teemo BiS until Teemo arrives; matches Teemo ranked
+    { id: "lulu", name: "Lulu", cost: 2, traits: ["Hyperpop", "Choreographer"], ranked: ["nashor", "jg", "flail"], sprite: 22 },
     // Patch 19.1b: METAsrc AD carry — IE / Deathblade / Last Whisper (Shojin optional mana)
     { id: "tristana", name: "Tristana", cost: 2, traits: ["Hyperpop", "Hitmaker"], ranked: ["ie", "db", "lw"], sprite: 23 },
-    // Patch 19.1b: Mobalytics Hype Train + TFT Ninja best build — JG / Flail / Nashor's
-    { id: "teemo", name: "Teemo", cost: 5, traits: ["Hyperpop", "Hype Man"], ranked: ["jg", "flail", "nashor"], sprite: 24 },
+    // Hyperpop item priority #3 once owned: Nashor's / JG / Striker's Flail
+    { id: "teemo", name: "Teemo", cost: 5, traits: ["Hyperpop", "Hype Man"], ranked: ["nashor", "jg", "flail"], sprite: 24 },
     // Patch 19.1b: METAsrc tank — Gargoyle / Warmog's / Visage
     { id: "swain", name: "Swain", cost: 3, traits: ["Rock", "Arcanist", "Frontman"], ranked: ["gargoyle", "warmog", "visage", "sunfire", "vow", "crown"], sprite: 25 },
     // Patch 19.1b: METAsrc — Gargoyle / Sterak's / Warmog's (Visage next)

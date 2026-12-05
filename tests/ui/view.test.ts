@@ -431,6 +431,13 @@ describe("CoachView HTML helpers", () => {
       assert.ok(unit, card.id);
       assert.equal(overlayName(card.ghost), suite.view.esc(unit.name), card.id);
     }
+    assert.match(ziggs!.ghost, /class="item-prio"[^>]*>1</, "Hyperpop shows Ziggs item priority #1");
+    const kobuko = set19Cards.find((c) => c.id === "kobuko");
+    assert.ok(kobuko);
+    assert.match(kobuko!.ghost, /class="item-prio"[^>]*>2</, "Hyperpop shows Kobuko item priority #2");
+    const sera = set19Cards.find((c) => c.id === "seraphine");
+    assert.ok(sera);
+    assert.match(sera!.ghost, /class="item-prio"[^>]*>3</, "without Teemo, Seraphine is item priority #3");
     const hexes = set19Html.match(/class="hex-portrait[^"]*"[^>]*>[\s\S]*?<\/div>/g) || [];
     assert.ok(hexes.length >= 1, "placed unit renders a hex portrait");
     for (const hex of hexes) assert.doesNotMatch(hex, /class="name"/);

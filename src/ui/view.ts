@@ -1154,10 +1154,27 @@ class CoachView {
               ? coachView.heldIcon(eq, VIEW_ICON_SLOT)
               : ""  }</div>`;
         }).join("")  }</div>`;
-        // Set 19 only: display name over the portrait. Other sets keep the icon unlabeled.
-        const portraitName = coachApp.st.set === "set19"
-          ? `<span class="name" aria-hidden="true" style="--name-em:${  coachView.portraitNameEm(u.name)  }">${  coachView.esc(u.name)  }</span>`
-          : "";
+        // Set 19: name over the portrait. Hyperpop: item-priority # under the name.
+        let portraitLabels = "";
+
+        if (coachApp.st.set === "set19") {
+          const nameHtml = `<span class="name" aria-hidden="true" style="--name-em:${  coachView.portraitNameEm(u.name)  }">${  coachView.esc(u.name)  }</span>`;
+          let prioHtml = "";
+
+          if (coachApp.st.strategy === "hyperpop-reroll") {
+            const hp = (globalThis as unknown as {
+              set19HyperpopRerollStrategy?: { itemPrioFor(st: CoachState): string[] };
+            }).set19HyperpopRerollStrategy;
+            const prioAt = hp
+              ? hp.itemPrioFor(coachApp.st).indexOf(u.id)
+              : -1;
+            if (prioAt >= 0)
+              prioHtml = `<span class="item-prio" aria-hidden="true">${  prioAt + 1  }</span>`;
+          }
+
+          portraitLabels = `<span class="portrait-labels">${  nameHtml  }${prioHtml  }</span>`;
+        }
+
         // Top → bottom: equipped slots, ideal items, ideal comps, portrait, bench extras, stars.
         return `<div class="chip" data-drop="unit" data-unit="${  coachView.esc(u.id)  }" style="background:${  unitBg(u)  };--unit-border:${  border  };${  outline  }opacity:${  on || u.fallback
           ? 1
@@ -1170,7 +1187,7 @@ class CoachView {
             : u.name)  }" aria-label="${  coachView.esc(u.name)  }${u.fallback
             ? ", placeholder portrait"
             : ""  }, ${  starLabel  }, click to cycle star level">${ 
-          coachView.unitPortrait(u, VIEW_PORTRAIT_CHIP, true)  }${portraitName}</button>` +
+          coachView.unitPortrait(u, VIEW_PORTRAIT_CHIP, true)  }${portraitLabels}</button>` +
           `<div class="seg-row" aria-label="Extra copies for ${  coachView.esc(u.name)  }">${  extras  }</div>` +
           `<div class="star-row">${  stars  }</div></div>`;
       }
