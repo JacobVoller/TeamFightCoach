@@ -651,13 +651,14 @@ class CoachView {
         const outline = on ? `outline:2px solid ${  colors[trait] || "var(--border-focus)"  };` : "";
         const stars = [1, 2, 3].map((n) => `<button type="button" class="star${  s >= n ? " on" : ""  }" aria-label="${  coachView.esc(u.name)  } ${  n  } star" data-act="star" data-id="${  u.id  }" data-n="${  n  }">${  n  }</button>`).join("");
         const starLabel = on ? `${s  }-star` : "no stars";
-        // Extra bench copies (1–5): below portrait, above stars. .seg + .seg-secondary when on (teal, not gold).
+        // Extra bench copies (1–5): below portrait, above stars.
+        // Lit colors: 3 = silver, 1/2/4/5 = bronze (see .unit-grid .chip > .seg-row > .seg.on[data-extra]).
         // 3★ disables extras (no fodder toward a further star).
         const gold = s === 3;
         const x = gold ? 0 : ((coachApp.st.extras && coachApp.st.extras[u.id]) || 0);
         const extras = [1, 2, 3, 4, 5].map((n) => {
           const lit = x >= n;
-          const onCls = lit ? " on seg-secondary" : "";
+          const onCls = lit ? " on" : "";
           const disabled = gold ? " disabled" : "";
           return `<button type="button" class="seg${  onCls  }" aria-pressed="${  lit  }" aria-label="${  coachView.esc(u.name)  } ${  n  } extra cop${  n === 1 ? "y" : "ies"  }" title="${  gold ? "Extras unavailable at 3★" : "Extra copies (bench fodder)"  }" data-act="extras" data-id="${  u.id  }" data-extra="${  n  }"${  disabled  }>${  n  }</button>`;
         }).join("");

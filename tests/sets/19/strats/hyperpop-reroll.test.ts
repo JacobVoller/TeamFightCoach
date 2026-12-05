@@ -569,17 +569,17 @@ describe("set19-hyperpop-reroll", () => {
       acts.filter((x) => view.actionSection(x.text) === "order").map((x) => x.text);
     const idx = (lines: string[], re: RegExp): number => lines.findIndex((l) => re.test(l));
 
-    // Early (2-1, Ziggs 1★ only): ORDER has XP gate → level 4 → Kobuko → Seraphine → level 5 → Lulu → Tristana → Teemo → items → later levels
+    // Early (2-1, Ziggs 1★ only): ORDER has XP gate → level 4 → Stage 2 gold → Kobuko → Seraphine → …
     const s1 = suite.st({ level: "3", gold: "12", stage: "2-1", stars: { ziggs: 1 } });
     const f1 = suite.sets.decide(s1);
     const a1 = suite.sets.suggestedActions(s1, f1, { notes: [], bad: {} }, [], { builds: [], places: [], pickLine: null });
     const order1 = orderOf(a1);
     const strat1 = a1.filter((x) => view.actionSection(x.text) === "strategy").map((x) => x.text).join(" | ");
     const act1 = a1.filter((x) => view.actionSection(x.text) === "actions").map((x) => x.text).join(" | ");
-    const seq1 = [/Do not buy XP before 2-3/, /Level 4 at 2-3/, /Unlock Kobuko — 1 completed item on 2★ Ziggs/,
-      /Unlock Seraphine — 4 rerolls before the 2-4 carousel/, /Level 5 at 3-2/, /Unlock Lulu — 10 Hyperpop casts/,
-      /Unlock Tristana — 5 Hyperpop kills/, /Unlock Teemo — 900 Hype/, /^ORDER: Items\n- Ziggs/,
-      /Level 6/, /Level 7 at 4-5/, /Level 8 at 5-2/, /Level 9 at 6-2/];
+    const seq1 = [/Do not buy XP before 2-3/, /Level 4 at 2-3/, /Stage 2 gold — do not roll except the 4 Seraphine refreshes/,
+      /Unlock Kobuko — 1 completed item on 2★ Ziggs/, /Unlock Seraphine — 4 rerolls before the 2-4 carousel/,
+      /Level 5 at 3-2/, /Unlock Lulu — 10 Hyperpop casts/, /Unlock Tristana — 5 Hyperpop kills/, /Unlock Teemo — 900 Hype/,
+      /^ORDER: Items\n- Ziggs/, /Level 6/, /Level 7 at 4-5/, /Level 8 at 5-2/, /Level 9 at 6-2/];
     let prev = -1;
     seq1.forEach((re) => {
       const at = idx(order1, re);
@@ -620,13 +620,55 @@ describe("set19-hyperpop-reroll", () => {
     });
     const f3 = suite.sets.decide(s3);
     assert.ok(!(f3.reasons || []).some((r) => /^ORDER:/i.test(r)));
-    // Mid-game, all unlocks owned: only the remaining level gates are listed
+    // Mid-game, all unlocks owned: Stage 4+ gold tip + remaining level gates
     const s4 = suite.st({
       level: "7", gold: "40", stage: "5-1",
       stars: { ziggs: 3, kobuko: 3, lulu: 3, tristana: 2, seraphine: 2, teemo: 1 }
     });
     const order4 = (suite.sets.decide(s4).reasons || []).filter((r) => /^ORDER:/i.test(r));
-    assert.deepEqual(Array.from(order4), ["ORDER: Level 8 at 5-2", "ORDER: Level 9 at 6-2"]);
+    assert.deepEqual(Array.from(order4), [
+      "ORDER: Stage 4+ gold — hit level deadlines (6 by 4-1, 7 by 4-5, 8 by 5-2); do not burn gold finishing 3★ units",
+      "ORDER: Level 8 at 5-2",
+      "ORDER: Level 9 at 6-2"
+    ]);
+  });
+
+  it("ORDER Stage 3 level-5 gold plan and low-health tip; Stage 4 deadline beats unfinished 3★", () => {
+    const orderOf = (st: CoachState): string[] =>
+      (suite.sets.decide(st).reasons || []).filter((r) => /^ORDER:/i.test(r));
+
+    const mid = suite.st({
+      level: "5", gold: "40", stage: "3-5", hp: "80",
+      stars: { ziggs: 2, kobuko: 2, lulu: 2, tristana: 1, seraphine: 1 }
+    });
+    const midOrder = orderOf(mid).join(" | ");
+    assert.match(midOrder, /Stage 3 at level 5 — hit 50 gold first/);
+    assert.match(midOrder, /Low health — fine to drop below 50/);
+    assert.doesNotMatch(midOrder, /Stage 2 gold|Stage 4\+ gold/);
+
+    const focusMid = suite.sets.decide(mid);
+    assert.equal(focusMid.action, "HOLD");
+    assert.match((focusMid.reasons || []).join(" | "), /SAVE to 50/);
+
+    const roll = suite.st({
+      level: "5", gold: "58", stage: "3-5",
+      stars: { ziggs: 2, kobuko: 2, lulu: 2, tristana: 1, seraphine: 1 }
+    });
+    const focusRoll = suite.sets.decide(roll);
+    assert.equal(focusRoll.action, "ROLL");
+    assert.match((focusRoll.reasons || []).join(" | "), /until 50 gold/i);
+
+    // 4-1 with unfinished 3★: level deadline wins over slowroll
+    const late = suite.st({
+      level: "5", gold: "56", stage: "4-1", xp: "0",
+      stars: { ziggs: 2, kobuko: 2, lulu: 2, tristana: 1, seraphine: 1 }
+    });
+    const focusLate = suite.sets.decide(late);
+    assert.equal(focusLate.action, "LEVEL");
+    const lateBlob = (focusLate.reasons || []).join(" | ");
+    assert.match(lateBlob, /Level 6 deadline|BUY XP to level 6/i);
+    assert.match(lateBlob, /Stage 4\+ gold/);
+    assert.doesNotMatch(lateBlob, /STAY at level 5/);
   });
 
   it("ORDER steps are not truncated out of decide() reasons", () => {

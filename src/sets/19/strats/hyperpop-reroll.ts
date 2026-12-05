@@ -103,9 +103,9 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
   }
 
   /**
-   * Ordered ORDER callout steps (spec req/set19-strategy.md): XP / level gates and quest unlocks in the
-   * order to do them. Each step is its own `ORDER:` line; done steps (unit owned, level reached, stage
-   * passed) are omitted so the list always reads as what is next.
+   * Ordered ORDER callout steps (spec req/set19-strategy.md): XP / level gates, gold plan, and quest
+   * unlocks in the order to do them. Each step is its own `ORDER:` line; done steps (unit owned, level
+   * reached, stage passed) are omitted so the list always reads as what is next.
    */
   orderLines(st: CoachState, stage: string, level: number, opts: { noXpGate: boolean }): string[] {
     const lines: string[] = [];
@@ -115,11 +115,16 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     const hasTristana = (st.stars.tristana || 0) > 0;
     const hasTeemo = (st.stars.teemo || 0) > 0;
     const ziggsStars = st.stars.ziggs || 0;
+    const miss3 = missing3(st.stars, set19HyperpopRerollStrategy.STAR3);
     // Early level gates: no XP before 2-3, level 4 at 2-3.
     if (level < 4 && !stageGe(stage, "2-3") && opts.noXpGate) {
       lines.push("ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)");
     }
     if (level < 4) lines.push("ORDER: Level 4 at 2-3 (20+ gold)");
+    // Stage 2 econ: climb gold; only roll the Seraphine quest refreshes.
+    if (!stageGe(stage, "3-1")) {
+      lines.push("ORDER: Stage 2 gold — do not roll except the 4 Seraphine refreshes; buy Ziggs and Kobuko when they appear; let gold climb");
+    }
     // Quest unlocks in unlock order.
     if (!hasKobuko) {
       lines.push(
@@ -132,6 +137,11 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       lines.push("ORDER: Unlock Seraphine — 4 rerolls before the 2-4 carousel");
     }
     if (level < 5) lines.push("ORDER: Level 5 at 3-2");
+    // Stage 3 level-5 econ: interest floor 50, then only spend excess each round.
+    if (level >= 5 && !stageGe(stage, "4-1")) {
+      lines.push("ORDER: Stage 3 at level 5 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)");
+      lines.push("ORDER: Low health — fine to drop below 50 to stabilize, then rebuild to 50");
+    }
     if (!hasLulu) lines.push("ORDER: Unlock Lulu — 10 Hyperpop casts");
     if (!hasTristana) lines.push("ORDER: Unlock Tristana — 5 Hyperpop kills");
     if (!hasTeemo) lines.push("ORDER: Unlock Teemo — 900 Hype");
@@ -147,10 +157,16 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       ].join("\n- "));
     }
     // Later level gates (PROVISIONAL: Mobalytics Dec 2 — refresh ~Dec 9 with live MetaTFT data).
+    // Stage 4+: level deadlines beat unfinished 3★ rolling.
+    if (stageGe(stage, "4-1") && level < 8) {
+      lines.push("ORDER: Stage 4+ gold — hit level deadlines (6 by 4-1, 7 by 4-5, 8 by 5-2); do not burn gold finishing 3★ units");
+    }
     if (level < 6) {
       lines.push(
-        missing3(st.stars, set19HyperpopRerollStrategy.STAR3)
-          ? "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — stay at 5 and roll above 50 gold until then"
+        miss3
+          ? (stageGe(stage, "4-1")
+            ? "ORDER: Level 6 by 4-1 — level deadline beats unfinished 3★ units"
+            : "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50")
           : "ORDER: Level 6 — Ziggs, Kobuko, and Lulu are 3★"
       );
     }
@@ -667,7 +683,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
   decide(st: CoachState): DecideResult {
     const level = Math.min(10, Math.max(3, num(st.level, 3)));
     const gold = Math.max(0, num(st.gold, 0));
-    const hp = Math.max(0, Math.min(100, num(st.hp, 100)));
+    const hp = Math.max(0, num(st.hp, 100));
     const stage = STAGES.indexOf(st.stage) >= 0 ? st.stage : "2-1";
     const players = Math.min(8, Math.max(2, num(st.players || "8", 8)));
     const allIn = players <= 3;
@@ -793,14 +809,26 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     }
 
     const miss = missing3(st.stars, set19HyperpopRerollStrategy.STAR3);
-    // Stay 5 and roll above 50g until Ziggs / Kobuko / Lulu are 3★ (Tristana does not block) — do not level 6 while unfinished
-    if (miss && level === 5) {
+    // Stage 4+ level deadlines beat unfinished 3★ rolling (6 by 4-1, 7 by 4-5, 8 by 5-2, 9 by 6-2).
+    const deadlineLevel =
+      (level < 6 && stageGe(stage, "4-1")) ? 6
+        : (level < 7 && stageGe(stage, "4-5")) ? 7
+          : (level < 8 && stageGe(stage, "5-2")) ? 8
+            : (level < 9 && stageGe(stage, "6-2")) ? 9
+              : 0;
+    // Stage 3 at level 5: hit 50g, then only spend excess (until the 4-1 level-6 deadline).
+    if (miss && level === 5 && !deadlineLevel) {
       const target = set19HyperpopRerollStrategy.star3Target(st, miss);
       const who = target.who;
       const rollCut = allIn || noInterest ? 0 : late ? 30 : 50;
       const stay = "STAY at level 5. Hold XP until Ziggs, Kobuko, and Lulu are 3-star";
       if (target.note) reasons.push(target.note);
-      if (gold > rollCut || bleed || allIn) {
+      if (bleed) {
+        reasons.unshift(stay);
+        reasons.unshift(set19HyperpopRerollStrategy.rollUntilLine(who, 0, gold) || "ROLL. Spend to stabilize");
+        return pack("ROLL", reasons);
+      }
+      if (gold > rollCut || allIn) {
         reasons.unshift(stay);
         reasons.unshift(set19HyperpopRerollStrategy.rollUntilLine(who, rollCut, gold));
         return pack("ROLL", reasons);
@@ -809,15 +837,25 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       reasons.unshift(noInterest ? null : set19HyperpopRerollStrategy.saveLine(gold, rollCut || 50));
       return pack("HOLD", reasons);
     }
+    if (miss && deadlineLevel) {
+      const costD = goldToBuyXp(xpToReach(level, st.xp, deadlineLevel, !!st.cheapLevels));
+      reasons.unshift(`Level ${deadlineLevel} deadline — do not burn gold finishing 3★ units`);
+      if (gold >= costD || bleed || allIn) {
+        reasons.unshift(set19HyperpopRerollStrategy.buyXpLine(st, deadlineLevel, { spendAll: allIn || bleed }) || `BUY XP to level ${deadlineLevel}`);
+        return pack("LEVEL", reasons);
+      }
+      reasons.unshift(set19HyperpopRerollStrategy.buyXpLine(st, deadlineLevel) || `BUY XP to level ${deadlineLevel}`);
+      return pack(noInterest ? "LEVEL" : "HOLD", reasons);
+    }
     if (miss && level > 5) {
-      // Should not have leveled early — still roll for missing 3★
+      // Between deadlines: soft-roll for missing 3★ above 50g (never block the next deadline).
       const target = set19HyperpopRerollStrategy.star3Target(st, miss);
       const who = target.who;
       const rollCut = allIn || noInterest ? 0 : late ? 30 : 50;
       if (target.note) reasons.push(target.note);
-      reasons.unshift(`Do not push levels until ${  UNIT[miss].name  } is 3-star`);
+      reasons.unshift(`Still finishing ${UNIT[miss].name} 3★ — only spend gold above ${rollCut || 50}; level deadlines come first`);
       if (gold > rollCut || bleed || allIn) {
-        reasons.unshift(set19HyperpopRerollStrategy.rollUntilLine(who, rollCut, gold));
+        reasons.unshift(set19HyperpopRerollStrategy.rollUntilLine(who, bleed || allIn ? 0 : rollCut, gold));
         return pack("ROLL", reasons);
       }
       reasons.unshift(noInterest ? null : set19HyperpopRerollStrategy.saveLine(gold, rollCut || 50));

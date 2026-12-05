@@ -583,6 +583,19 @@ button { color: inherit; }
   font-size: 9px;
   font-weight: 600;
 }
+.unit-grid .chip > .seg-row > .seg.on {
+  color: #1a1a1a;
+  border-color: var(--border-strong);
+}
+.unit-grid .chip > .seg-row > .seg.on[data-extra="3"] {
+  background: var(--star-silver);
+}
+.unit-grid .chip > .seg-row > .seg.on[data-extra="1"],
+.unit-grid .chip > .seg-row > .seg.on[data-extra="2"],
+.unit-grid .chip > .seg-row > .seg.on[data-extra="4"],
+.unit-grid .chip > .seg-row > .seg.on[data-extra="5"] {
+  background: var(--star-bronze);
+}
 .item-strip {
   display: flex;
   flex-wrap: wrap;

@@ -552,7 +552,7 @@ describe("CoachView HTML helpers", () => {
     assert.match(onHtml, /data-act="stat-delta" data-key="xp" data-d="1" data-min="0" data-max="3">\+/);
   });
 
-  it("unit extras use seg-secondary when on; 3★ disables extras", () => {
+  it("unit extras lit colors: 3 silver / 1·2·4·5 bronze; 3★ disables extras", () => {
     suite.ctx.coachApp!.st.stars = Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 2, leona: 3 });
     suite.ctx.coachApp!.st.extras = Object.assign(suite.ctx.coach.state.emptyExtras(), { kayle: 3, leona: 2 });
     const html = suite.view.page(
@@ -564,8 +564,9 @@ describe("CoachView HTML helpers", () => {
       { notes: [], bad: {} },
       []
     );
-    // 2★ with extras=3: lit segs use secondary (teal), not bare gold .seg.on.
-    assert.match(html, /class="seg on seg-secondary"[^>]*data-act="extras" data-id="kayle" data-extra="3"/);
+    // 2★ with extras=3: lit segs use plain .seg.on (CSS paints 3 silver, 1/2/4/5 bronze) — not teal seg-secondary.
+    assert.match(html, /class="seg on"[^>]*data-act="extras" data-id="kayle" data-extra="3"/);
+    assert.doesNotMatch(html, /seg-secondary[^"]*"[^>]*data-act="extras"/);
     // 3★: extras controls disabled and not lit (extras forced off visually).
     assert.match(html, /data-act="extras" data-id="leona" data-extra="1" disabled/);
     assert.doesNotMatch(html, /class="seg on[^"]*"[^>]*data-act="extras" data-id="leona"/);
