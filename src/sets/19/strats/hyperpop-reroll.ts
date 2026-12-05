@@ -2,7 +2,25 @@
    Comp A from req/set19-strategy.md. Pivot tips are STRATEGY-only (never auto-switch).
    No Contested field / checkbox — pivots use board / stage state plus a text scout line.
    PROVISIONAL: refresh ~Dec 15 (patch 19.2) with live MetaTFT / Blitz data.
-   Blitz 3.87 avg / 61.6% top 4 / 28.0% pick; op.gg 4.21 / 54.78%; Mobalytics: Easy. */
+
+   ITEM ASSIGNMENT ALGORITHM (assignItems — source of truth for crafts / handoff MOVEs):
+   1. Only owned, unlocked units on the board can hold items. Bench never gets crafts; sell targets never get crafts.
+   2. Holder priority: Ziggs > Kobuko > Teemo > Seraphine > Tristana. Lulu / Garen / Swain are leftovers —
+      they receive items only when every higher-priority holder that is on the board already has 3 items.
+   3. Fill a holder to 3 before the next holder of the same type:
+        Damage line: Teemo if owned, else Ziggs → Seraphine → Tristana
+        Tank line:   Kobuko first (then leftover tanks when primaries are full)
+   4. Damage items (rb, jg, flail, nashor, dcap, shojin, morello, void, ie, lw) follow the damage line.
+      Tank items (warmog, gargoyle, bramble, claw) go to Kobuko first.
+   5. BiS (PROVISIONAL ~Dec 15 / 19.2): Ziggs rb/jg/flail; Kobuko warmog+2×gargoyle (fallback bramble/claw);
+      Teemo nashor/jg/flail; Seraphine shojin/morello/void; Tristana ie/lw/shojin.
+   6. Prefer crafting a holder's missing BiS when comps exist; else best craftable item of that type.
+   7. Carries may not hold duplicates; Kobuko may (e.g. 2× Gargoyle).
+   8. 2★ Ziggs with 0 finished items: top rec is slam any craftable finished item (unlocks Kobuko).
+   9. When Teemo is owned and Ziggs holds JG or Flail, MOVE those to Teemo (remover / reforger).
+  10. If Ziggs is only on the bench, recommend fielding him; Garen/Swain may hold a temporary craft only
+      when no primary is on the board.
+*/
 class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
   id = "hyperpop-reroll";
   name = "Hyperpop Reroll";
@@ -12,7 +30,6 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
   // Final board at 8: Teemo, Seraphine, Kobuko, Ziggs, Garen, Swain, Lulu, Tristana (Mobalytics, PROVISIONAL)
   BOARD_PRIO: string[] = ["ziggs", "seraphine", "kobuko", "lulu", "tristana", "teemo", "swain", "garen"];
   // Plan / portrait #: Ziggs → Kobuko → Teemo → Seraphine → Tristana → leftovers.
-  // Live routing uses itemPrioFor(st), which parks Teemo at the end until unlocked (900 Hype / owned).
   ITEM_PRIO: string[] = ["ziggs", "kobuko", "teemo", "seraphine", "tristana", "lulu", "swain", "garen"];
   /** Fill these to 3 items before leftovers (Lulu / Swain / Garen). */
   PRIMARY_ITEM_HOLDERS: string[] = ["ziggs", "kobuko", "teemo", "seraphine", "tristana"];
@@ -22,9 +39,21 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
   TANK_IDS: string[] = ["kobuko", "swain", "garen"];
   CARRY_IDS: string[] = ["tristana", "teemo", "seraphine"];
   EARLY_CARRY: string[] = ["ziggs"]; // tempo holder until Teemo
-  /** Ziggs damage that moves to Teemo once Teemo is unlocked (remover / reforger). */
-  ZIGGS_TEEMO_HANDOFF: string[] = ["rb", "jg", "flail", "nashor"];
-  /** Live routing order: Teemo is #3 only once unlocked/owned (otherwise last so Seraphine/Tristana take items). */
+  /** Damage item ids (carry / AP / AD) routed on the damage line. */
+  DAMAGE_ITEM_IDS: string[] = ["rb", "jg", "flail", "nashor", "dcap", "shojin", "morello", "void", "ie", "lw"];
+  /** Tank item ids routed to Kobuko first. */
+  TANK_ITEM_IDS: string[] = ["warmog", "gargoyle", "bramble", "claw"];
+  /** PROVISIONAL: refresh ~Dec 15 (patch 19.2). */
+  BIS: Record<string, string[]> = {
+    ziggs: ["rb", "jg", "flail"],
+    kobuko: ["warmog", "gargoyle", "gargoyle", "bramble", "claw"],
+    teemo: ["nashor", "jg", "flail"],
+    seraphine: ["shojin", "morello", "void"],
+    tristana: ["ie", "lw", "shojin"]
+  };
+  /** JG / Flail move from Ziggs → Teemo once Teemo is unlocked (remover / reforger). */
+  ZIGGS_TEEMO_HANDOFF: string[] = ["jg", "flail"];
+  /** Live routing order for legacy holderScore paths: Teemo #3 once owned. */
   itemPrioFor(st: CoachState): string[] {
     const core = ["ziggs", "kobuko"];
     const carries = ["seraphine", "tristana"];
@@ -97,6 +126,331 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     return set19HyperpopRerollStrategy.wornItemCopies(st, uid, iid)
       >= set19HyperpopRerollStrategy.maxItemCopies(uid, iid);
   }
+
+  isDamageItem(iid: string): boolean {
+    return set19HyperpopRerollStrategy.DAMAGE_ITEM_IDS.indexOf(iid) >= 0;
+  }
+  isTankItem(iid: string): boolean {
+    return set19HyperpopRerollStrategy.TANK_ITEM_IDS.indexOf(iid) >= 0;
+  }
+
+  /**
+   * Pure Hyperpop item assignment. See file-header ALGORITHM.
+   * Tests call this directly; suggestBuilds / itemNotes consume the same recommendations.
+   */
+  assignItems(input: HyperpopAssignInput): HyperpopAssignRec[] {
+    const strat = set19HyperpopRerollStrategy;
+    const sell: Record<string, boolean> = {};
+    (input.sell || []).forEach((id) => { sell[id] = true; });
+    const board: Record<string, { stars: number; items: string[] }> = {};
+    (input.board || []).forEach((u) => {
+      if (!u || !u.id || sell[u.id])
+        return;
+
+      board[u.id] = { stars: Math.max(0, u.stars | 0), items: (u.items || []).slice() };
+    });
+    const benchIds: Record<string, HyperpopAssignUnit> = {};
+    (input.bench || []).forEach((u) => {
+      if (u && u.id)
+        benchIds[u.id] = u;
+    });
+    const pool: CompBag = {};
+    (input.components || []).forEach((c) => {
+      if (!c)
+        return;
+
+      pool[c] = (pool[c] || 0) + 1;
+    });
+    const recs: HyperpopAssignRec[] = [];
+    function onBoard(id: string): boolean {
+      return !!(board[id] && board[id].stars > 0);
+    }
+    function openSlots(id: string): number {
+      return board[id]
+        ? Math.max(0, 3 - board[id].items.length)
+        : 0;
+    }
+    function copies(id: string, iid: string): number {
+      return board[id]
+        ? board[id].items.filter((x) => x === iid).length
+        : 0;
+    }
+    function canTake(id: string, iid: string): boolean {
+      if (!onBoard(id) || sell[id] || openSlots(id) <= 0)
+        return false;
+
+      const max = strat.maxItemCopies(id, iid);
+      return copies(id, iid) < max;
+    }
+    function takeComps(a: string, b: string): boolean {
+      if (!canMake(pool, a, b))
+        return false;
+
+      take(pool, a, b);
+      return true;
+    }
+    function giveCraft(uid: string, iid: string, note: string, temporary?: boolean): boolean {
+      const it = ITEM[iid];
+      if (!it || !it.a || !it.b || !canTake(uid, iid))
+        return false;
+
+      if (!takeComps(it.a, it.b))
+        return false;
+
+      board[uid].items.push(iid);
+      const row: HyperpopAssignRec = { kind: "craft", item: iid, unit: uid, note: note };
+      if (temporary)
+        row.temporary = true;
+
+      recs.push(row);
+      return true;
+    }
+    function tryBisThenType(uid: string, type: "damage" | "tank"): boolean {
+      const bis = (strat.BIS[uid] || []).slice();
+      for (let i = 0; i < bis.length; i++) {
+        const iid = bis[i];
+        if (type === "damage" && !strat.isDamageItem(iid))
+          continue;
+
+        if (type === "tank" && !strat.isTankItem(iid))
+          continue;
+
+        if (giveCraft(uid, iid, `${UNIT[uid] ? UNIT[uid].name : uid} BiS`))
+          return true;
+      }
+      // Best craftable item of the holder's type. Never give an earlier open holder's BiS to a later
+      // holder (that causes craft→immediate MOVE). Never give a later holder's exclusive BiS upward.
+      const ids = type === "damage"
+        ? strat.DAMAGE_ITEM_IDS
+        : strat.TANK_ITEM_IDS;
+      const line = type === "damage"
+        ? (onBoard("teemo")
+          ? ["teemo", "seraphine", "tristana"]
+          : ["ziggs", "seraphine", "tristana"])
+        : ["kobuko"];
+      const at = line.indexOf(uid);
+      for (let i = 0; i < ids.length; i++) {
+        const iid = ids[i];
+        const it = ITEM[iid];
+        if (!it || !it.a || !it.b)
+          continue;
+
+        let blocked = false;
+        for (let li = 0; li < line.length && !blocked; li++) {
+          const other = line[li];
+          if (other === uid || !onBoard(other) || openSlots(other) <= 0)
+            continue;
+
+          const otherBis = strat.BIS[other] || [];
+          if (otherBis.indexOf(iid) < 0)
+            continue;
+
+          // Earlier open holder still wants this BiS — do not spread it downward.
+          if (at >= 0 && li < at)
+            blocked = true;
+
+          // Later open holder exclusively wants this BiS — do not park it upward.
+          if (at >= 0 && li > at && (strat.BIS[uid] || []).indexOf(iid) < 0)
+            blocked = true;
+        }
+        if (blocked)
+          continue;
+
+        if (giveCraft(uid, iid, `${UNIT[uid] ? UNIT[uid].name : uid} ${type}`))
+          return true;
+      }
+      return false;
+    }
+    function fillHolder(uid: string, type: "damage" | "tank"): void {
+      if (!onBoard(uid))
+        return;
+
+      let guard = 0;
+      while (openSlots(uid) > 0 && guard++ < 6) {
+        if (!tryBisThenType(uid, type))
+          break;
+      }
+    }
+    function primaryHoldersFull(): boolean {
+      for (let i = 0; i < strat.PRIMARY_ITEM_HOLDERS.length; i++) {
+        const id = strat.PRIMARY_ITEM_HOLDERS[i];
+        if (!onBoard(id))
+          continue;
+
+        if (openSlots(id) > 0)
+          return false;
+      }
+      return true;
+    }
+
+    // Bench Ziggs → recommend fielding; never craft onto the bench.
+    if (!onBoard("ziggs") && benchIds.ziggs && (benchIds.ziggs.stars || 0) > 0) {
+      recs.push({
+        kind: "field",
+        unit: "ziggs",
+        note: "Field Ziggs — then slam items on him"
+      });
+    }
+
+    // Teemo handoff: MOVE JG / Flail off Ziggs onto Teemo.
+    if (onBoard("teemo") && onBoard("ziggs")) {
+      strat.ZIGGS_TEEMO_HANDOFF.forEach((iid) => {
+        if (copies("ziggs", iid) <= 0 || openSlots("teemo") <= 0 || !canTake("teemo", iid))
+          return;
+
+        const at = board.ziggs.items.indexOf(iid);
+        if (at < 0)
+          return;
+
+        board.ziggs.items.splice(at, 1);
+        board.teemo.items.push(iid);
+        recs.push({
+          kind: "move",
+          item: iid,
+          from: "ziggs",
+          to: "teemo",
+          note: "Move to Teemo with Hype Item Remover / Reforger"
+        });
+      });
+    }
+
+    // Kobuko unlock slam: Ziggs with 0 finished items and no Kobuko yet — bank any craftable
+    // finished item on Ziggs (2★ tip is the named slam; 1★ still banks so the quest can complete).
+    if (onBoard("ziggs") && board.ziggs.items.length === 0 && !onBoard("kobuko")) {
+      const unlockNote = board.ziggs.stars >= 2
+        ? "Slam item on Ziggs — Kobuko unlock"
+        : "Bank item on Ziggs — Kobuko unlock";
+      let slammed = false;
+      (strat.BIS.ziggs || []).forEach((iid) => {
+        if (slammed)
+          return;
+
+        if (giveCraft("ziggs", iid, unlockNote))
+          slammed = true;
+      });
+      if (!slammed) {
+        strat.DAMAGE_ITEM_IDS.forEach((iid) => {
+          if (slammed)
+            return;
+
+          if (giveCraft("ziggs", iid, unlockNote))
+            slammed = true;
+        });
+      }
+      if (!slammed) {
+        // Any craftable finished item (e.g. vest+tear Vow) still banks the unlock.
+        for (let i = 0; i < ITEMS.length && !slammed; i++) {
+          const it = ITEMS[i];
+          if (!it || it.emblem || it.role === "SPECIAL" || it.id === "tg" || !it.a || !it.b)
+            continue;
+
+          if (giveCraft("ziggs", it.id, unlockNote))
+            slammed = true;
+        }
+      }
+    }
+
+    // Tank line: Kobuko first.
+    fillHolder("kobuko", "tank");
+
+    // Damage line: Teemo if owned, else Ziggs → Seraphine → Tristana (fill each to 3).
+    const damageLine = onBoard("teemo")
+      ? ["teemo", "seraphine", "tristana"]
+      : ["ziggs", "seraphine", "tristana"];
+    // When Teemo is not owned, Ziggs is first. When Teemo is owned, Ziggs is off the damage craft line
+    // (handoff already moved JG/Flail); still allow Ziggs fills only if Teemo is full and Ziggs has room
+    // before Seraphine? Spec: Teemo if owned, otherwise Ziggs; then Seraphine; then Tristana.
+    // So with Teemo owned, Ziggs does not receive new damage crafts ahead of Seraphine.
+    damageLine.forEach((uid) => { fillHolder(uid, "damage"); });
+
+    // Leftovers only when every on-board primary is full.
+    if (primaryHoldersFull()) {
+      ["lulu", "garen", "swain"].forEach((uid) => {
+        if (!onBoard(uid) || openSlots(uid) <= 0)
+          return;
+
+        // Prefer type by unit: Lulu parks damage; Garen/Swain take tank then any.
+        if (uid === "lulu")
+          fillHolder("lulu", "damage");
+        else
+          fillHolder(uid, "tank");
+
+        if (openSlots(uid) > 0)
+          fillHolder(uid, "damage");
+      });
+    } else if (!onBoard("ziggs") && !onBoard("kobuko") && !onBoard("teemo")
+      && !onBoard("seraphine") && !onBoard("tristana")) {
+      // No primary on board — temporary crafts on Garen/Swain so comps are not wasted.
+      ["garen", "swain"].forEach((uid) => {
+        if (!onBoard(uid) || openSlots(uid) <= 0)
+          return;
+
+        const before = recs.length;
+        tryBisThenType(uid, "tank");
+        if (recs.length === before)
+          tryBisThenType(uid, "damage");
+
+        for (let i = before; i < recs.length; i++) {
+          recs[i].temporary = true;
+          recs[i].note = "temporary holder";
+        }
+      });
+    }
+
+    return recs;
+  }
+
+  /** Build assignItems input from live coach state (board = placed ∩ suggested; bench = owned not placed). */
+  assignItemsFromState(st: CoachState, sellIds?: string[]): HyperpopAssignRec[] {
+    const boardIds = set19HyperpopRerollStrategy.suggestedBoardIds(st);
+    const board: HyperpopAssignUnit[] = [];
+    const bench: HyperpopAssignUnit[] = [];
+    const sell = sellIds || [];
+    // Units the coach is BENCH-selling this round.
+    const spots = set19HyperpopRerollStrategy.placementNotes(st.placed || [], st);
+    (spots.notes || []).forEach((line) => {
+      const m = /^BENCH (.+)$/.exec(line);
+      if (!m || / unit/.test(m[1]))
+        return;
+
+      activeUnits().forEach((u) => {
+        if (u.name === m[1] && sell.indexOf(u.id) < 0)
+          sell.push(u.id);
+      });
+    });
+    Object.keys(st.stars || {}).forEach((id) => {
+      if (!((st.stars[id] || 0) > 0) || !UNIT[id])
+        return;
+
+      const items = worn(st, id).filter((e) => e.kind === "item").map((e) => e.id);
+      const row: HyperpopAssignUnit = { id: id, stars: st.stars[id], items: items };
+      const placed = (st.placed || []).some((p) => p.id === id);
+      if (placed && boardIds[id])
+        board.push(row);
+      else if (!placed || !boardIds[id])
+        bench.push(row);
+    });
+    const components: string[] = [];
+    Object.keys(st.comps || {}).forEach((c) => {
+      for (let n = 0; n < (st.comps[c] || 0); n++)
+        components.push(c);
+    });
+    // Include worn components in the craft pool (same as suggestBuilds).
+    activeUnits().forEach((u) => {
+      worn(st, u.id).forEach((e) => {
+        if (e.kind === "comp")
+          components.push(e.id);
+      });
+    });
+    return set19HyperpopRerollStrategy.assignItems({
+      board: board,
+      bench: bench,
+      components: components,
+      stage: String(st.stage || ""),
+      sell: sell
+    });
+  }
+
   traitIds(name: string): string[] {
     const setDef = findSet("set19");
     const row = setDef && (setDef.traits || []).filter((t) => t.name === name)[0];
@@ -749,23 +1103,25 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
         return 0;
     }
 
-    // Tier 0b: until Kobuko is owned, Ziggs keeps CARRY/AP items (no Ziggs↔Seraphine flip-flops).
-
+    // Tier 0b: until Kobuko is owned, Ziggs keeps his own BiS / unlock bank (not Seraphine/Teemo BiS).
     const ziggsKeepsAp = uid === "ziggs" && set19HyperpopRerollStrategy.ziggsKeepsEarlyAp(st);
-
     if (ziggsKeepsAp && it.role === "CARRY" && !it.emblem && it.id !== "tg") {
-      const rank = set19HyperpopRerollStrategy.itemRank(uid, it.id);
-      return rank < ITEM_RANK_NONE
-        ? rank
-        : 5;
+      const ziggsBis = set19HyperpopRerollStrategy.BIS.ziggs || [];
+      const unlockBank = set19HyperpopRerollStrategy.completedItemCount(st, "ziggs") === 0;
+      if (ziggsBis.indexOf(it.id) >= 0 || unlockBank) {
+        const rank = set19HyperpopRerollStrategy.itemRank(uid, it.id);
+        return rank < ITEM_RANK_NONE
+          ? rank
+          : 5;
+      }
     }
 
-    // Once Teemo is unlocked, demote Ziggs for handoff damage items so MOVEs / crafts prefer Teemo.
-    const teemoHandoff = (st.stars.teemo || 0) > 0
-      && set19HyperpopRerollStrategy.ZIGGS_TEEMO_HANDOFF.indexOf(it.id) >= 0
+    // Once Teemo is unlocked, Ziggs is off the damage line — worse than Teemo/Seraphine/Tristana.
+    const teemoOwnsDamage = (st.stars.teemo || 0) > 0
+      && set19HyperpopRerollStrategy.isDamageItem(it.id)
       && !set19HyperpopRerollStrategy.needsKobukoUnlockItem(st);
-    if (teemoHandoff && uid === "ziggs")
-      return HOLDER_SCORE_UNRANKED + pIdx;
+    if (teemoOwnsDamage && uid === "ziggs")
+      return HOLDER_SCORE_NEUTRAL + pIdx;
 
     // Park Teemo BiS on Lulu before Teemo unlocks (even while primary holders still have open slots).
     const luluTeemoPark = uid === "lulu" && !(st.stars.teemo > 0) && it.role === "CARRY" && it.id !== "tg"
@@ -791,6 +1147,16 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
 
     if (rank < ITEM_RANK_NONE) {
       return HOLDER_SCORE_RANKED_BASE + pIdx * HOLDER_SCORE_PRIO_STEP + rank - stars * HOLDER_SCORE_STAR_STEP;
+    }
+
+    // Unranked damage: follow the damage line (Teemo if owned, else Ziggs → Seraphine → Tristana).
+    if (set19HyperpopRerollStrategy.isDamageItem(it.id)) {
+      const dmgLine = (st.stars.teemo || 0) > 0
+        ? ["teemo", "seraphine", "tristana"]
+        : ["ziggs", "seraphine", "tristana"];
+      const dIdx = dmgLine.indexOf(uid);
+      if (dIdx >= 0)
+        return HOLDER_SCORE_UNRANKED + dIdx;
     }
 
     const roleList = it.role === "TANK"
@@ -1535,10 +1901,6 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       const have = set19HyperpopRerollStrategy.wornItemCopies(st, uid, iid) + plannedCopies(uid, iid);
       return have >= set19HyperpopRerollStrategy.maxItemCopies(uid, iid);
     }
-    function plannedCompleted(uid: string): number {
-      return set19HyperpopRerollStrategy.completedItemCount(st, uid)
-        + builds.filter((b) => b.unit === uid).length;
-    }
     function looseCount(compId: string): number {
       let wornN = 0;
       activeUnits().forEach((u) => { wornN += wornPool[u.id][compId] || 0; });
@@ -1576,16 +1938,21 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       pool[compId] -= 1;
       return null;
     }
-    let ziggsBuilt = 0;
-    function give(uid: string, item: ItemDef, note: string, force?: boolean): boolean {
+    function give(uid: string, item: ItemDef, note: string, force?: boolean, temporary?: boolean): boolean {
       if (!item || !UNIT[uid])
         return false;
 
       if (!(st.stars[uid] > 0) && !force)
         return false;
 
-      if ((st.stars[uid] || 0) > 0 && !set19HyperpopRerollStrategy.unitAcceptsItem(st, uid))
-        return false;
+      if ((st.stars[uid] || 0) > 0) {
+        if (!set19HyperpopRerollStrategy.onSuggestedBoard(st, uid) && !force)
+          return false;
+
+        // Temporary Garen/Swain crafts skip the leftover gate; normal crafts use unitAcceptsItem.
+        if (!temporary && !set19HyperpopRerollStrategy.unitAcceptsItem(st, uid))
+          return false;
+      }
 
       if (already(uid, item.id))
         return false;
@@ -1653,14 +2020,8 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       else
         slots[uid] = (slots[uid] || 0) - (1 - replaced);
 
-      if (uid === "ziggs")
-        ziggsBuilt += 1;
-
       builds.push({ unit: uid, unitName: UNIT[uid].name, have: (st.stars[uid] || 0) > 0, item: item, note: note, off: offId });
       return true;
-    }
-    function holdsOpen(id: string): boolean {
-      return set19HyperpopRerollStrategy.unitAcceptsItem(st, id) && (slots[id] || 0) > 0 && !holdsTg(st, id);
     }
     // Tactician items
     function tactHolder(): string | null {
@@ -1679,127 +2040,14 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       if (th)
         give(th, ITEM[row[0]], tactNote);
     });
-    /** Single-ranking open holder picker using holderScore — guarantees suggestBuilds agrees with itemDest / itemNotes. */
-    function bestCraftHolder(it: ItemDef): string | null {
-      if (!it || it.emblem || it.role === "SPECIAL")
-        return null;
-
-      let bestId: string | null = null;
-      let bestScore = HOLDER_SCORE_WRONG_ROLE; // reject wrong-role holders (score >= 2000)
-      prio.forEach((id) => {
-        if (!set19HyperpopRerollStrategy.unitAcceptsItem(st, id))
-          return;
-
-        if (holdsTg(st, id))
-          return;
-
-        if (already(id, it.id))
-          return;
-
-        if (it.id === "tg") {
-          if ((slots[id] || 0) < 3)
-            return;
-        } else if ((slots[id] || 0) <= 0 && !set19HyperpopRerollStrategy.upgradeOff(st, id, it.id)) {
-          return;
-        }
-
-        const sc = set19HyperpopRerollStrategy.holderScore(id, it, st, null, ziggsBuilt);
-        if (sc >= bestScore)
-          return;
-
-        bestScore = sc;
-        bestId = id;
-      });
-      return bestId;
-    }
-    // Stage 2+: slam finished items (Kobuko unlock craft first when Ziggs still needs one).
-
-    if (set19HyperpopRerollStrategy.needsKobukoUnlockItem(st) && holdsOpen("ziggs")) {
-      let unlocked = false;
-      UNIT.ziggs.ranked.forEach((iid) => {
-        if (unlocked || !ITEM[iid] || ITEM[iid].emblem)
-          return;
-
-        if (give("ziggs", ITEM[iid], "Slam item on Ziggs — Kobuko unlock"))
-          unlocked = true;
-      });
-
-      if (!unlocked) {
-        const anyItem = ITEMS.find((it) => !it.emblem && it.role !== "SPECIAL" && it.id !== "tg" && it.a && it.b && canMake(pool, it.a, it.b));
-        if (anyItem)
-          give("ziggs", anyItem, "Slam item on Ziggs — Kobuko unlock");
-      }
-
-    }
-
-    // Fill one primary holder to 3 completed items before moving down itemPrioFor.
-    function fillHolder(uid: string): void {
-      if (!set19HyperpopRerollStrategy.unitAcceptsItem(st, uid) || holdsTg(st, uid))
+    // Crafts come from assignItems (ALGORITHM above) — no pair-leftover spreading past fill-to-3.
+    const assigned = set19HyperpopRerollStrategy.assignItemsFromState(st);
+    assigned.forEach((rec) => {
+      if (rec.kind !== "craft" || !rec.item || !rec.unit || !ITEM[rec.item])
         return;
 
-      let guard = 0;
-      while ((slots[uid] || 0) > 0 && plannedCompleted(uid) < 3 && guard++ < 6) {
-        let made = false;
-        const ranked = UNIT[uid].ranked || [];
-        for (let r = 0; r < ranked.length; r++) {
-          const iid = ranked[r];
-          const it = ITEM[iid];
-          if (!it || it.emblem)
-            continue;
-
-          if (bestCraftHolder(it) !== uid)
-            continue;
-
-          if (give(uid, it, `${UNIT[uid].name} #${r + 1}`)) {
-            made = true;
-            break;
-          }
-        }
-        if (!made && uid === "kobuko") {
-          // Explicit second Gargoyle (duplicate allowed) then Bramble / Claw fallbacks.
-          if (!already("kobuko", "gargoyle") && canMake(pool, "vest", "cloak")
-            && give("kobuko", ITEM.gargoyle, "Kobuko double Gargoyle")) {
-            made = true;
-          } else {
-            for (const fid of ["bramble", "claw"]) {
-              if (ITEM[fid] && give("kobuko", ITEM[fid], `Kobuko fallback ${ITEM[fid].short}`)) {
-                made = true;
-                break;
-              }
-            }
-          }
-        }
-        if (!made)
-          break;
-      }
-    }
-    prio.forEach((uid) => {
-      if (set19HyperpopRerollStrategy.isPrimaryItemHolder(uid))
-        fillHolder(uid);
+      give(rec.unit, ITEM[rec.item], rec.note || `${UNIT[rec.unit].name} craft`, false, !!rec.temporary);
     });
-    // Leftovers (Lulu / Swain / Garen) only after every owned primary is full.
-    if (set19HyperpopRerollStrategy.primariesFullForLeftovers(st)) {
-      prio.forEach((uid) => {
-        if (set19HyperpopRerollStrategy.LEFTOVER_ITEM_HOLDERS.indexOf(uid) >= 0)
-          fillHolder(uid);
-      });
-    }
-
-    let progressed = true;
-    while (progressed) {
-      progressed = false;
-      // Leftover component pairs: holderScore ranking (never cross roles); leftovers gated by unitAcceptsItem.
-      const order = ITEMS.filter((it) => !it.emblem && it.role !== "SPECIAL");
-      for (let k = 0; k < order.length; k++) {
-        const dest2 = bestCraftHolder(order[k]);
-
-        if (dest2 && give(dest2, order[k], `Pair leftover components — ${  order[k].short  } on ${  UNIT[dest2].name}`, true)) {
-          progressed = true;
-          break;
-        }
-
-      }
-    }
     const places: PlaceRow[] = [];
     function addPlace(compId: string, unitId: string | null | undefined, why: string, lootIndex?: number): void {
       if (!compId || !unitId || !UNIT[unitId])
@@ -2133,17 +2381,27 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
           ziggsLeft -= 1;
       });
     });
-    // STRATEGY: once Teemo is unlocked, strip Ziggs damage onto Teemo (remover / reforger).
-    if ((st.stars.teemo || 0) > 0) {
-      const handoff = set19HyperpopRerollStrategy.ZIGGS_TEEMO_HANDOFF;
-      const onZiggs = worn(st, "ziggs").filter((e) => e.kind === "item" && handoff.indexOf(e.id) >= 0);
-      if (onZiggs.length && freeSlots(st, "teemo") > 0) {
-        notes.push({
-          text: "STRATEGY: Move Ziggs' damage items onto Teemo with Hype Item Removers / Reforgers (450 Hype)",
-          why: "Teemo unlocked — Ziggs hands off carry items"
-        });
-      }
-    }
+    // assignItems Teemo handoff MOVEs (JG / Flail) — prefer these over score-based flips.
+    const assigned = set19HyperpopRerollStrategy.assignItemsFromState(st);
+    assigned.forEach((rec) => {
+      if (rec.kind !== "move" || !rec.item || !rec.from || !rec.to)
+        return;
+
+      const already = notes.some((n) => typeof n === "object" && n.move && n.move.kind === "item"
+        && n.move.item === rec.item && n.move.from === rec.from && n.move.to === rec.to);
+      if (already)
+        return;
+
+      const it = ITEM[rec.item];
+      if (!it)
+        return;
+
+      notes.push({
+        text: `MOVE ${it.name} off ${UNIT[rec.from].name} onto ${UNIT[rec.to].name}`,
+        why: rec.note || "Teemo handoff — use Hype Item Remover / Reforger",
+        move: { kind: "item", from: rec.from, to: rec.to, item: rec.item }
+      });
+    });
 
     return notes;
   }

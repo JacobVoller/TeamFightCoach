@@ -19,3 +19,30 @@ interface SuggestBuildsResult {
   places: PlaceRow[];
   pickLine: string | null;
 }
+
+/** Pure Hyperpop assignItems unit snapshot. */
+interface HyperpopAssignUnit {
+  id: string;
+  stars: number;
+  items: string[];
+}
+
+/** Pure Hyperpop assignItems input. */
+interface HyperpopAssignInput {
+  board: HyperpopAssignUnit[];
+  bench: HyperpopAssignUnit[];
+  components: string[];
+  stage: string;
+  sell?: string[];
+}
+
+/** Pure Hyperpop assignItems recommendation. */
+interface HyperpopAssignRec {
+  kind: "craft" | "move" | "field";
+  item?: string;
+  unit?: string;
+  from?: string;
+  to?: string;
+  note?: string;
+  temporary?: boolean;
+}
