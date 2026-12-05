@@ -45,4 +45,80 @@ describe("game-file regression harness", () => {
       assert.equal(typeof a.text, "string");
     });
   });
+
+  it("Archangel's on Ziggs does not MOVE to Seraphine before Kobuko", () => {
+    const st = applyGameFile(ctx, loadGameCase("hyperpop-ziggs-sera-item-flip"));
+    assert.ok((st.gear.ziggs || []).some((e) => e && e.kind === "item" && e.id === "arch"));
+    assert.equal(st.stars.kobuko || 0, 0);
+    const mistakes = ctx.coach.sets.itemNotes(st);
+    const flip = mistakes.find((n) => {
+      const t = typeof n === "string" ? n : String((n as { text?: string }).text || "");
+      const mv = typeof n === "object" && n && (n as { move?: { item?: string; from?: string; to?: string } }).move;
+      return /Archangel|MOVE.*Ziggs.*Seraphine/i.test(t)
+        || !!(mv && mv.item === "arch" && mv.from === "ziggs" && mv.to === "seraphine");
+    });
+    assert.equal(flip, undefined, JSON.stringify(flip));
+
+    const focus = ctx.coach.sets.decide(st);
+    const built = ctx.coach.sets.suggestBuilds(st, ctx.coach.state.eclOf(st));
+    const actions = ctx.coach.sets.suggestedActions(
+      st, focus, ctx.coach.sets.placementNotes(st.placed, st), mistakes, built
+    );
+    const bad = actions.map((a) => a.text).find((t) => /MOVE.*Archangel.*Seraphine|MOVE.*Ziggs.*Seraphine/i.test(t));
+    assert.equal(bad, undefined, bad || "no Ziggs→Seraphine Archangel MOVE");
+  });
+
+  it("vest parked on Ziggs does not flip to Seraphine", () => {
+    const st = applyGameFile(ctx, loadGameCase("hyperpop-vest-ziggs-seraphine-flip"));
+    assert.ok(
+      (st.gear.ziggs || []).some((e) => e && e.kind === "comp" && e.id === "vest"),
+      "fixture has vest on Ziggs"
+    );
+    const built = ctx.coach.sets.suggestBuilds(st, ctx.coach.state.eclOf(st));
+    assert.equal(
+      (built.places || []).some((p) => p.comp === "vest" && p.unit === "seraphine"),
+      false,
+      "must not PLACE vest on Seraphine"
+    );
+    const strat = (ctx as { set19HyperpopRerollStrategy: { bestHolder: (c: string, s: CoachState, e: null, slots: null) => string | null } })
+      .set19HyperpopRerollStrategy;
+    assert.equal(strat.bestHolder("vest", st, null, null), "ziggs");
+
+    const focus = ctx.coach.sets.decide(st);
+    const actions = ctx.coach.sets.suggestedActions(
+      st,
+      focus,
+      ctx.coach.sets.placementNotes(st.placed, st),
+      ctx.coach.sets.itemNotes(st),
+      built
+    );
+    const flip = actions.map((a) => a.text).find((t) => /PLACE.*Chain Vest.*Seraphine|MOVE.*Chain Vest.*Seraphine/i.test(t));
+    assert.equal(flip, undefined, flip || "no vest→Seraphine action");
+  });
+
+  it("1★ Ziggs + random Swain: first craft banks on Ziggs for Kobuko unlock", () => {
+    const st = applyGameFile(ctx, loadGameCase("hyperpop-1star-ziggs-before-swain"));
+    assert.equal(st.stars.ziggs, 1);
+    assert.equal(st.stars.swain, 1);
+    assert.equal(st.comps.vest, 1);
+    assert.equal(st.comps.tear, 1);
+
+    const built = ctx.coach.sets.suggestBuilds(st, ctx.coach.state.eclOf(st));
+    assert.ok(built.builds.length);
+    assert.equal(built.builds[0].unit, "ziggs");
+    assert.match(String(built.builds[0].note || ""), /Kobuko unlock/i);
+
+    const focus = ctx.coach.sets.decide(st);
+    const actions = ctx.coach.sets.suggestedActions(
+      st,
+      focus,
+      ctx.coach.sets.placementNotes(st.placed, st),
+      ctx.coach.sets.itemNotes(st),
+      built
+    );
+    const craft = actions.map((a) => a.text).find((t) => /^COMBINE\b|^PLACE\b/i.test(t));
+    assert.ok(craft, "expected a COMBINE/PLACE action");
+    assert.match(craft!, /Ziggs/i);
+    assert.equal(/Swain/i.test(craft!), false);
+  });
 });

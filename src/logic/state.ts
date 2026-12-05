@@ -84,7 +84,7 @@ class CoachStateStore {
     const resolved = resolveSetAndStrategy("", "");
     applyActiveFromState(resolved);
     return {
-      level: "3", xp: "0", gold: "10", hp: "100", stage: "2-1", players: "8", reforger: "0",
+      level: "3", xp: "0", gold: "0", hp: "100", stage: "2-1", players: "8", reforger: "0",
       randomize: false, interestDisabled: false, cheapLevels: false, hideSeraphineStep: false,
       set: resolved.set, strategy: resolved.strategy,
       stars: emptyStars(), extras: emptyExtras(),
@@ -145,7 +145,9 @@ class CoachStateStore {
         let filled = false;
         for (let i = 0; i < 3; i++) {
           const e = src[i];
-          if (!isEquip(e)) continue;
+          if (!isEquip(e))
+            continue;
+
           o[u.id][i] = { kind: e.kind, id: e.id };
           filled = true;
         }

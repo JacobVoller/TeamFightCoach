@@ -42,7 +42,9 @@ class Gear {
     const top: string[] = [];
     for (let i = 0; i < ranked.length && top.length < cap; i++) {
       const iid = ranked[i];
-      if (!ITEM[iid] || isArtifactItem(iid) || ITEM[iid].emblem) continue;
+      if (!ITEM[iid] || isArtifactItem(iid) || ITEM[iid].emblem)
+        continue;
+
       top.push(iid);
     }
     const wornItem: Record<string, boolean> = {};
@@ -53,7 +55,9 @@ class Gear {
     const missing: string[] = [];
     for (let i = 0; i < top.length; i++) {
       const iid = top[i];
-      if (wornItem[iid]) continue;
+      if (wornItem[iid])
+        continue;
+
       if (credit > 0) {
         credit -= 1;
         continue;

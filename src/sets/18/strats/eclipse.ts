@@ -111,9 +111,13 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     for (let i = 0; i < notDone.length; i++) {
       const id = notDone[i];
       const s = stars[id] || 0;
-      if (s !== 2) continue;
+      if (s !== 2)
+        continue;
+
       const x = eclipseStrategy.extrasOf(st, id);
-      if (!(x > 0)) continue;
+      if (!(x > 0))
+        continue;
+
       // 5 extras = one shop hit from gold; otherwise higher fodder ranks higher.
       const score = x >= 5 ? 100 + x : 50 + x;
       if (score > bestScore) {
@@ -472,10 +476,19 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       const ranked = UNIT[uid].ranked;
       for (let j = 0; j < ranked.length; j++) {
         const it = ITEM[ranked[j]];
-        if (!it) continue;
-        if (it.emblem) continue; // Lunar Emblem path is spatula-only above; never park for other emblems
-        if (it.a !== compId && it.b !== compId) continue;
-        if (worn(st, uid).some((e) => e.kind === "item" && e.id === it.id)) continue;
+        if (!it)
+          continue;
+
+        if (it.emblem)
+          continue;
+
+ // Lunar Emblem path is spatula-only above; never park for other emblems
+        if (it.a !== compId && it.b !== compId)
+          continue;
+
+        if (worn(st, uid).some((e) => e.kind === "item" && e.id === it.id))
+          continue;
+
         matches.push({ uid: uid, owned: (st.stars[uid] || 0) > 0, rank: j });
         break;
       }
@@ -576,8 +589,12 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     const prio = eclipse === false ? eclipseStrategy.PIVOT_PRIO : eclipseStrategy.ITEM_PRIO;
     for (let i = 0; i < prio.length; i++) {
       const id = prio[i];
-      if (id === fromId || claimed[id] || !(st.stars[id] > 0) || !eclipseStrategy.onSuggestedBoard(st, id) || holdsTg(st, id)) continue;
-      if (!eclipseStrategy.canHoldEmblemTrait(id, it)) continue;
+      if (id === fromId || claimed[id] || !(st.stars[id] > 0) || !eclipseStrategy.onSuggestedBoard(st, id) || holdsTg(st, id))
+        continue;
+
+      if (!eclipseStrategy.canHoldEmblemTrait(id, it))
+        continue;
+
       if (it.id === "tg" ? freeSlots(st, id) >= 3 : freeSlots(st, id) > 0) return id;
     }
     return null;
@@ -688,9 +705,15 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     const ranked = UNIT[unitId].ranked || [];
     for (let i = 0; i < ranked.length; i++) {
       const it = ITEM[ranked[i]];
-      if (!it || it.emblem) continue;
-      if (it.a !== compId && it.b !== compId) continue;
-      if (worn(st, unitId).some((e) => e.kind === "item" && e.id === it.id)) continue;
+      if (!it || it.emblem)
+        continue;
+
+      if (it.a !== compId && it.b !== compId)
+        continue;
+
+      if (worn(st, unitId).some((e) => e.kind === "item" && e.id === it.id))
+        continue;
+
       const label = it.short || it.name;
       if (i === 0) return `for BiS ${  label}`;
       return `for ${  label}`;
@@ -1400,17 +1423,25 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       progressed = false;
       for (let i = 0; i < prio.length; i++) {
         const uid = prio[i];
-        if (!(st.stars[uid] > 0) || (slots[uid] || 0) <= 0) continue;
+        if (!(st.stars[uid] > 0) || (slots[uid] || 0) <= 0)
+          continue;
+
         const need = remainingBisNeed(st, uid, 3);
         for (let j = 0; j < UNIT[uid].ranked.length; j++) {
           const rid = UNIT[uid].ranked[j];
-          if (!ITEM[rid] || ITEM[rid].emblem) continue;
-          if (j < 3 && need.indexOf(rid) < 0) continue;
+          if (!ITEM[rid] || ITEM[rid].emblem)
+            continue;
+
+          if (j < 3 && need.indexOf(rid) < 0)
+            continue;
+
           if (give(uid, ITEM[rid], `Leftover for ${  UNIT[uid].name}`)) { progressed = true; break; }
         }
         if (progressed) break;
       }
-      if (progressed) continue;
+      if (progressed)
+        continue;
+
       const preferTank = prio.find((id) => holdsOpen(id) && eclipseStrategy.TANK_IDS.indexOf(id) >= 0);
       const preferCarry = prio.find((id) => holdsOpen(id) && eclipseStrategy.CARRY_IDS.indexOf(id) >= 0);
       const order = ITEMS.filter((it) => !it.emblem && it.role !== "SPECIAL");
@@ -1495,16 +1526,26 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     const prio = eclipse === false ? eclipseStrategy.PIVOT_PRIO : eclipseStrategy.ITEM_PRIO;
     for (let i = 0; i < prio.length; i++) {
       const uid = prio[i];
-      if (!(st.stars[uid] > 0)) continue;
+      if (!(st.stars[uid] > 0))
+        continue;
+
       const ranked = UNIT[uid].ranked;
       const need = remainingBisNeed(st, uid, 3);
       for (let j = 0; j < ranked.length; j++) {
         const it = ITEM[ranked[j]];
-        if (!it || it.emblem) continue;
-        if (it.a !== compId && it.b !== compId) continue;
-        if (worn(st, uid).some((e) => e.kind === "item" && e.id === it.id)) continue;
+        if (!it || it.emblem)
+          continue;
+
+        if (it.a !== compId && it.b !== compId)
+          continue;
+
+        if (worn(st, uid).some((e) => e.kind === "item" && e.id === it.id))
+          continue;
+
         // Artifact credit already covers this top BiS slot — comps for it are not useful.
-        if (j < 3 && need.indexOf(it.id) < 0) continue;
+        if (j < 3 && need.indexOf(it.id) < 0)
+          continue;
+
         return true;
       }
     }
@@ -1519,7 +1560,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     // Ranked on Aphelios/Alune is display-only — do not treat carry items there as useful.
     if (UNIT[unitId] && UNIT[unitId].ranked.indexOf(itemId) >= 0 && eclipseStrategy.LUNAR_BODIES.indexOf(unitId) < 0) return true;
     for (let i = 0; i < prio.length; i++) {
-      if (!(st.stars[prio[i]] > 0)) continue;
+      if (!(st.stars[prio[i]] > 0))
+        continue;
+
       if (UNIT[prio[i]].ranked.indexOf(itemId) >= 0) return true;
     }
     const roleOk = (it.role === "TANK" && eclipseStrategy.TANK_IDS.indexOf(unitId) >= 0) || (it.role === "CARRY" && eclipseStrategy.CARRY_IDS.indexOf(unitId) >= 0);
@@ -1585,7 +1628,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         const ranked = UNIT[uid].ranked || [];
         for (let i = 0; i < ranked.length && hope.length < 2; i++) {
           const iid = ranked[i];
-          if (got[iid] || !ITEM[iid] || ITEM[iid].emblem) continue;
+          if (got[iid] || !ITEM[iid] || ITEM[iid].emblem)
+            continue;
+
           hope.push(`${ITEM[iid].name  } for ${  UNIT[uid].name}`);
         }
       });
@@ -1864,7 +1909,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       const keys = [`MOVE ${  name  } off `, `SWAP ${  name  } off `];
       for (let i = 0; i < keys.length; i++) {
         const at = line.indexOf(keys[i]);
-        if (at < 0) continue;
+        if (at < 0)
+          continue;
+
         let tail = line.slice(at);
         const end = tail.indexOf(". ");
         if (end >= 0) tail = tail.slice(0, end);

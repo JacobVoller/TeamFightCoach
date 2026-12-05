@@ -98,6 +98,27 @@ describe("item craft helpers", () => {
     assert.equal(suite.craft.needPairLine(null as unknown as string[], null as unknown as string[]), "Need Complete: ");
   });
 
+  it("preferredComponentsLine ranks five comps for strategy BiS (left most valuable)", () => {
+    suite.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
+    const strat = suite.sets.activeStrategy();
+    assert.ok(strat);
+    const st = Object.assign(suite.state.defaultState(), {
+      set: "set19",
+      strategy: "hyperpop-reroll",
+      stars: Object.assign(suite.state.emptyStars(), { ziggs: 2, kobuko: 2, lulu: 1 })
+    });
+    suite.sets.applyActiveFromState(st);
+    const ids = suite.craft.preferredComponentIds(st, strat, 5);
+    assert.equal(ids.length, 5);
+    const known = ["sword", "bow", "rod", "tear", "vest", "cloak", "belt", "gloves"];
+    ids.forEach((id) => assert.ok(known.indexOf(id) >= 0, id));
+    const line = suite.craft.preferredComponentsLine(st, strat);
+    assert.ok(line);
+    assert.match(line!, /^Preferred components:/);
+    assert.match(line!, /\u2192/);
+    assert.match(line!, new RegExp(`^Preferred components: ${ids[0]}(?: \u2192|$)`));
+  });
+
   it("holdRecipeLine falls back to raw item id", () => {
     assert.match(suite.craft.holdRecipeLine("bow", "rod", "missing-item"), /→ missing-item$/);
   });

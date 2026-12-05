@@ -5,7 +5,7 @@
   "scripts": {
     "build:data": "node scripts/compile-data.js",
     "build:compile": "tsc -p . && npm run build:data && node scripts/copy-static.js",
-    "build": "npm run build:compile",
+    "build": "npm run build:compile && npm run lint",
     "build:full": "bash scripts/build.sh",
     "build:tests": "tsc -p tsconfig.tests.json",
     "prepare:test": "npm run build:compile && npm run build:tests",
@@ -16,7 +16,7 @@
     "test": "npm run prepare:test && npm run test:node",
     "test:coverage": "npm run prepare:test && c8 npm run test:node",
     "package:pages": "node scripts/package-pages.js",
-    "ci": "npm run build:compile && npm run validate:scripts && npm run lint && npm run build:tests && npm run test:node"
+    "ci": "npm run build && npm run validate:scripts && npm run build:tests && npm run test:node"
   },
   "c8": {
     "include": [

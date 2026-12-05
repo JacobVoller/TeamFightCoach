@@ -368,7 +368,13 @@ class SetRegistry {
 
   suggestedActions(st: CoachState, focus: DecideResult, spots: PlacementNotes, mistakes: CoachNote[], built: SuggestBuildsResult): SuggestedAction[] {
     const s = this.strategyFor(st);
-    return s ? s.suggestedActions(st, focus, spots, mistakes, built) : [];
+    const actions = s ? s.suggestedActions(st, focus, spots, mistakes, built) : [];
+    // Universal STRATEGY #1: preferred component icons (left = most valuable).
+    const tip = preferredComponentsLine(st, s);
+    if (!tip) return actions;
+    const row: SuggestedAction = { text: tip, craft: null, place: null, move: null, why: null };
+    const withoutDup = actions.filter((a) => String(a.text || "").indexOf("Preferred components:") < 0);
+    return [row].concat(withoutDup);
   }
 
   eclipsePlan(owned: string[], spat: number, tear: number, stage: string, emblemWorn: boolean): EclipsePlan {

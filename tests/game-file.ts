@@ -66,7 +66,9 @@ export function parseGameFile(text: string): ParsedGameFile {
   let i = 0;
   for (; i < lines.length; i++) {
     const t = lines[i].trim();
-    if (!t || t.startsWith("#")) continue;
+    if (!t || t.startsWith("#"))
+      continue;
+
     if (t === "---") {
       i++;
       break;
@@ -89,7 +91,9 @@ export function parseGameFile(text: string): ParsedGameFile {
   for (; i < lines.length; i++) {
     const line = lines[i];
     const t = line.trim();
-    if (!t || t.startsWith("#")) continue;
+    if (!t || t.startsWith("#"))
+      continue;
+
     if (t === "@snapshot" || t.toLowerCase() === "snapshot:") {
       snapshotPending = true;
       continue;

@@ -35,6 +35,68 @@ class ItemCraft {
     return line;
   }
 
+  /**
+   * Top components to chase for the active strategy (left = most valuable).
+   * Scores unfinished BiS recipes on itemPrio / rankOrder units; owned units weigh more.
+   */
+  preferredComponentIds(st: CoachState, strat: StrategyDef | null | undefined, limit?: number): string[] {
+    const n = Math.max(1, Math.min(8, limit == null ? 5 : limit));
+    const prio = (strat && (strat.itemPrio || strat.rankOrder)) || [];
+    const scores: Record<string, number> = {};
+    COMP8.forEach((c) => { scores[c] = 0; });
+    prio.forEach((uid, ui) => {
+      const u = UNIT[uid];
+      if (!u) return;
+      const owned = (st.stars[uid] || 0) > 0;
+      const unitW = (prio.length - ui) * (owned ? 2 : 1);
+      const ranked = u.ranked || [];
+      let considered = 0;
+      for (let ri = 0; ri < ranked.length && considered < 3; ri++) {
+        const it = ITEM[ranked[ri]];
+        if (!it || it.emblem || it.role === "SPECIAL")
+          continue;
+
+        if (worn(st, uid).some((e) => e.kind === "item" && e.id === it.id))
+          continue;
+
+        const rec = recipeOf(it) || { a: it.a, b: it.b };
+        if (!rec || !rec.a || !rec.b)
+          continue;
+
+        considered += 1;
+        const itemW = 4 - considered;
+        const bump = unitW * itemW;
+        if (Object.prototype.hasOwnProperty.call(scores, rec.a)) scores[rec.a] += bump;
+        if (Object.prototype.hasOwnProperty.call(scores, rec.b)) scores[rec.b] += bump;
+      }
+    });
+    const rankedComps = COMP8.slice().sort((a, b) => {
+      const d = scores[b] - scores[a];
+      if (d) return d;
+      return COMP8.indexOf(a) - COMP8.indexOf(b);
+    });
+    const positive = rankedComps.filter((c) => scores[c] > 0);
+    if (positive.length >= n) return positive.slice(0, n);
+    // Fill to n with remaining COMP8 so the tip always shows five icons when possible.
+    const out = positive.slice();
+    rankedComps.forEach((c) => {
+      if (out.length >= n) return;
+      if (out.indexOf(c) >= 0) return;
+      out.push(c);
+    });
+    return out;
+  }
+
+  /**
+   * STRATEGY tip line — UI renders as "Preferred components —" + icons (no STRATEGY verb).
+   * Encodes component ids so the view can resolve sprites without relying on full-name lex.
+   */
+  preferredComponentsLine(st: CoachState, strat: StrategyDef | null | undefined): string | null {
+    const ids = this.preferredComponentIds(st, strat, 5);
+    if (!ids.length) return null;
+    return `Preferred components: ${ids.join(" \u2192 ")}`;
+  }
+
   canMake(pool: CompBag, a: string | null | undefined, b: string | null | undefined): boolean {
     if (a === b) return pool[a as string] >= 2;
     return pool[a as string] >= 1 && pool[b as string] >= 1;
@@ -72,7 +134,9 @@ class ItemCraft {
       if (!row) return;
       for (let i = 0; i < 3; i++) {
         const e = row[i];
-        if (!e || e.kind !== "comp" || !(need[e.id] > 0)) continue;
+        if (!e || e.kind !== "comp" || !(need[e.id] > 0))
+          continue;
+
         need[e.id] -= 1;
         row[i] = null;
       }
@@ -145,10 +209,14 @@ class ItemCraft {
       const rest = text.slice(i);
       let found: { kind: "unit" | "item" | "comp"; id: string; label: string } | null = null;
       for (let d = 0; d < dict.length; d++) {
-        if (rest.indexOf(dict[d].label) !== 0) continue;
+        if (rest.indexOf(dict[d].label) !== 0)
+          continue;
+
         const before = i === 0 ? "" : text[i - 1];
         const after = text[i + dict[d].label.length];
-        if (isWordChar(before) || isWordChar(after)) continue;
+        if (isWordChar(before) || isWordChar(after))
+          continue;
+
         found = dict[d];
         break;
       }
@@ -216,12 +284,20 @@ class ItemCraft {
     const ranked = UNIT[unitId].ranked || [];
     let best: WornCraftPick | null = null;
     for (let i = 0; i < 3; i++) {
-      if (excludeSlot != null && i === excludeSlot) continue;
+      if (excludeSlot != null && i === excludeSlot)
+        continue;
+
       const e = slots[i];
-      if (!e || e.kind !== "comp") continue;
+      if (!e || e.kind !== "comp")
+        continue;
+
       const item = pairItem(incomingId, e.id, setId);
-      if (!item) continue;
-      if (slots.some(x => x && x.kind === "item" && x.id === item.id)) continue;
+      if (!item)
+        continue;
+
+      if (slots.some(x => x && x.kind === "item" && x.id === item.id))
+        continue;
+
       const rank = ranked.indexOf(item.id);
       if (!best) {
         best = { item: item, slotIndex: i, wornId: e.id, rank: rank };

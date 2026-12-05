@@ -172,6 +172,17 @@ describe("CoachView HTML helpers", () => {
     assert.equal(suite.view.needPairIcons("not a need line", 22), null);
     assert.ok(suite.view.needPairIcons("Complete: Giant's Belt", 22));
 
+    const preferred = suite.view.preferredComponentsIcons(
+      "Preferred components: rod → belt → tear → bow → vest",
+      18
+    );
+    assert.ok(preferred);
+    assert.match(preferred!, /Preferred components/);
+    assert.match(preferred!, /\u2014/);
+    assert.match(preferred!, /tok/);
+    assert.doesNotMatch(preferred!, /<strong>[^<]*(?:Rod|Belt|Tear|Bow|Vest)/);
+    assert.equal(suite.view.preferredComponentsIcons("not preferred", 18), null);
+
     const build = suite.view.buildListIcons(
       "Guinsoo's Rageblade, Jeweled Gauntlet, and Rabadon's Deathcap for Kayle",
       18
@@ -208,6 +219,15 @@ describe("CoachView HTML helpers", () => {
       null
     );
     assert.match(need, /NEED/);
+    const preferred = suite.view.actionRichLine(
+      "Preferred components: rod → belt → tear",
+      18,
+      null
+    );
+    assert.doesNotMatch(preferred, /STRATEGY/);
+    assert.match(preferred, /Preferred components/);
+    assert.match(preferred, /\u2014/);
+    assert.match(preferred, /tok/);
     const build = suite.view.actionRichLine(
       "BUILD Guinsoo's Rageblade, Jeweled Gauntlet, and Rabadon's Deathcap for Kayle",
       18,

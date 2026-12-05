@@ -98,6 +98,8 @@ export interface CoachVm {
       canMake: (pool: CompBag, a: string | null | undefined, b: string | null | undefined) => boolean;
       holdRecipeLine: (aId: string, bId: string, itemId: string) => string;
       needPairLine: (heldIds: string[], pickIds: string[]) => string;
+      preferredComponentIds: (st: CoachState, strat: StrategyDef | null | undefined, limit?: number) => string[];
+      preferredComponentsLine: (st: CoachState, strat: StrategyDef | null | undefined) => string | null;
       compFull: (id: string | null | undefined) => string;
       craftLine: (item: ItemDef, unitName: string, swapPrefix: string | null | undefined) => string;
       take: (pool: CompBag, a: string, b: string) => void;
@@ -201,6 +203,8 @@ export interface CoachVm {
   setHasItem: (setDef: SetDef | null | undefined, itemId: string) => boolean;
   holdRecipeLine: (aId: string, bId: string, itemId: string) => string;
   needPairLine: (heldIds: string[], pickIds: string[]) => string;
+  preferredComponentIds: (st: CoachState, strat: StrategyDef | null | undefined, limit?: number) => string[];
+  preferredComponentsLine: (st: CoachState, strat: StrategyDef | null | undefined) => string | null;
   lex: (text: string) => LexToken[];
   take: (pool: CompBag, a: string, b: string) => void;
   craftLine: (item: ItemDef, unitName: string, swapPrefix: string | null | undefined) => string;
@@ -321,6 +325,7 @@ export interface CoachVm {
     entityIconOnly: (tok: { kind: "comp" | "item"; id: string; label: string }, size: number) => string;
     holdRecipeIcons: (rest: string, size: number | null | undefined) => string | null;
     needPairIcons: (rest: string, size: number | null | undefined) => string | null;
+    preferredComponentsIcons: (rest: string, size: number | null | undefined) => string | null;
     buildListIcons: (rest: string, size: number | null | undefined) => string | null;
     actionRichLine: (text: string, size: number | null | undefined, why: string | null | undefined) => string;
     actionLabel: (a: SuggestedAction | null | undefined) => string;

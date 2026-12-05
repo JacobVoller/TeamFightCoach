@@ -123,6 +123,7 @@ class CoachView {
       if (/^ORDER:/i.test(t)) return "order";
       // Set 19+ tips often use an explicit STRATEGY: prefix (must not land under ACTIONS).
       if (/^STRATEGY:/i.test(t)) return "strategy";
+      if (/^Preferred components\b/i.test(t)) return "strategy";
       if (/^Do not (buy XP|push)\b/i.test(t)) return "strategy";
       if (/^(SAVE|STAY|KEEP|HOLD|PIVOT|PLAY|BUILD)\b/.test(t)) return "strategy";
       if (/^Need\b/.test(t)) return "strategy";
@@ -333,6 +334,29 @@ class CoachView {
       return html;
     }
 
+    /**
+     * "Preferred components: id → id → …" (or full names): label + icons only.
+     * Renders as "Preferred components — [icons]" (left = most valuable). No STRATEGY verb.
+     */
+
+    preferredComponentsIcons(text: string, size: number | null | undefined): string | null {
+      const icon = size == null ? 22 : size;
+      const raw = String(text || "").trim().replace(/^\s*STRATEGY:\s*/i, "");
+      const m = /^Preferred components:\s*(.+)$/i.exec(raw);
+      if (!m) return null;
+      const comps: Array<{ kind: "comp" | "item"; id: string; label: string }> = [];
+      String(m[1]).split(/\s*(?:\u2192|->)\s*/).forEach((part) => {
+        const token = String(part || "").trim();
+        if (!token) return;
+        const c = COMPS.find((x) => x.id === token || x.full === token || x.name === token);
+        if (!c) return;
+        comps.push({ kind: "comp", id: c.id, label: c.full || c.name });
+      });
+      if (!comps.length) return null;
+      return `<span class="rl-text">Preferred components</span><span class="rl-text"> \u2014 </span>${ 
+        comps.map((t) => coachView.entityIconOnly(t, icon)).join("")}`;
+    }
+
     /** BUILD "item, item, and item for Unit": completed-item icons only; keep unit names. */
 
     buildListIcons(rest: string, size: number | null | undefined): string | null {
@@ -372,6 +396,11 @@ class CoachView {
         if (!already.test(s)) whyHtml = `<span class="rl-why"> (${  coachView.esc(whyText)  })</span>`;
       }
       if (/^<strong[\s>]/i.test(s)) return coachView.richLine(s, size) + whyHtml;
+      // Preferred components tip: no STRATEGY verb — "Preferred components — [icons]".
+      const preferredLine = coachView.preferredComponentsIcons(s, size);
+      if (preferredLine) {
+        return `<span class="richline">${  preferredLine  }${whyHtml  }</span>`;
+      }
       const i = s.search(/\s/);
       const first = i < 0 ? s : s.slice(0, i);
       const rest = i < 0 ? "" : s.slice(i).replace(/^\s+/, "");
@@ -905,6 +934,7 @@ class CoachView {
       }
 
       const historyOn = !!coachApp.historyOpen;
+      const loadOn = !!coachApp.loadOpen;
       const rail = `<nav class="rail" aria-label="Reference panels">` +
         `<a class="rail-btn" href="https://op.gg/tft/summoners/na/iron-XJDQ" target="_blank" rel="noopener noreferrer" title="STATS" aria-label="STATS">` +
         `<span class="rail-icon" aria-hidden="true" style="background-image:url('../assets/rail-stats.png?v=2')"></span></a>` +
@@ -914,16 +944,29 @@ class CoachView {
           return `<button type="button" class="rail-btn${  on ? " on" : ""  }" title="${  tab.label  }" aria-label="${  tab.label  }" aria-pressed="${  on  }" data-act="rail" data-id="${  tab.id  }">` +
             `<span class="rail-icon" aria-hidden="true" style="background-image:url('${  tab.icon  }')"></span></button>`;
         }).join("")  }` +
-        `<button type="button" class="rail-btn${  historyOn ? " on" : ""  }" title="ACTION HISTORY" aria-label="ACTION HISTORY" aria-pressed="${  historyOn  }" data-act="history">` +
-        `<span class="rail-icon" aria-hidden="true" style="background-image:url('../assets/rail-history.png?v=2')"></span></button>` +
+        `<button type="button" class="rail-btn${  historyOn ? " on" : ""  }" title="GAME FILE" aria-label="GAME FILE" aria-pressed="${  historyOn  }" data-act="history">` +
+        `<span class="rail-icon" aria-hidden="true" style="background-image:url('../assets/rail-download.png?v=1')"></span></button>` +
+        `<button type="button" class="rail-btn${  loadOn ? " on" : ""  }" title="LOAD GAME" aria-label="LOAD GAME" aria-pressed="${  loadOn  }" data-act="load-game">` +
+        `<span class="rail-icon" aria-hidden="true" style="background-image:url('../assets/rail-upload.png?v=1')"></span></button>` +
         `</nav>`;
 
       let modal = "";
-      if (coachApp.historyOpen) {
+      if (coachApp.loadOpen) {
+        const err = coachApp.loadError
+          ? `<div class="game-file-error" role="alert">${  coachView.esc(coachApp.loadError)  }</div>`
+          : "";
+        modal = `<div class="modal-scrim" data-act="close-load" aria-hidden="true"></div>` +
+          `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="Load game">` +
+          `<div class="modal-head"><h2 class="modal-h">LOAD GAME</h2></div>` +
+          `<button type="button" class="modal-x" aria-label="Close" title="Close" data-act="close-load">×</button>` +
+          `<div class="game-file-modal"><textarea class="game-file-area" id="game-file-import" aria-label="Paste game file">${  coachView.esc(coachApp.loadDraft || "")  }</textarea>` +
+          `${err}<button type="button" class="btn btn-accent" data-act="save-load">SAVE</button></div>` +
+          `</div></div>`;
+      } else if (coachApp.historyOpen) {
         const gameFile = coachApp.formatGameFile();
         modal = `<div class="modal-scrim" data-act="close-history" aria-hidden="true"></div>` +
-          `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="Action history">` +
-          `<div class="modal-head"><h2 class="modal-h">ACTION HISTORY</h2></div>` +
+          `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="Game file">` +
+          `<div class="modal-head"><h2 class="modal-h">GAME FILE</h2></div>` +
           `<button type="button" class="modal-x" aria-label="Close" title="Close" data-act="close-history">×</button>` +
           `<div class="game-file-modal"><button type="button" class="btn" data-act="copy-history">COPY</button>` +
           `<textarea class="game-file-area" id="game-file-export" readonly aria-label="Game file export">${  coachView.esc(gameFile)  }</textarea></div>` +

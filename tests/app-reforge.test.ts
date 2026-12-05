@@ -67,15 +67,21 @@ describe("action history export", () => {
     st: CoachState;
     logAction: (line: string) => void;
     formatGameFile: () => string;
-    parseGameFile: (text: string) => { set: string; strategy: string; actions: string[] };
+    parseGameFile: (text: string) => {
+      set: string;
+      strategy: string;
+      actions: string[];
+      snapshot: Record<string, unknown> | null;
+    };
+    loadGameFile: (text: string) => { ok: boolean; error?: string };
     resetAll: () => void;
   };
   const hist = (): HistoryApp => suite.app as unknown as HistoryApp;
 
-  it("formatGameFile includes set/strategy header and actions since reset", () => {
+  it("formatGameFile includes set/strategy header, actions since reset, and @snapshot", () => {
     const app = hist();
     app.actionLog = [];
-    app.st = suite.base({ set: "set19", strategy: "hyperpop-reroll" });
+    app.st = suite.base({ set: "set19", strategy: "hyperpop-reroll", gold: "44", stage: "3-2" });
     app.ready = true;
     app.logAction("add-comp sword 1");
     app.logAction("set-star ziggs 2");
@@ -83,10 +89,32 @@ describe("action history export", () => {
     assert.match(text, /^set: set19\nstrategy: hyperpop-reroll\n---\n/);
     assert.match(text, /add-comp sword 1/);
     assert.match(text, /set-star ziggs 2/);
+    assert.match(text, /\n@snapshot\n\{/);
+    assert.match(text, /"gold":"44"/);
+    assert.match(text, /"stage":"3-2"/);
     const parsed = app.parseGameFile(text);
     assert.equal(parsed.set, "set19");
     assert.equal(parsed.strategy, "hyperpop-reroll");
     assert.equal(JSON.stringify(parsed.actions), JSON.stringify(["add-comp sword 1", "set-star ziggs 2"]));
+    assert.ok(parsed.snapshot);
+    assert.equal(parsed.snapshot!.gold, "44");
+  });
+
+  it("formatGameFile snapshot alone still describes the board when actionLog is empty", () => {
+    const app = hist();
+    app.actionLog = [];
+    app.st = suite.base({
+      set: "set19",
+      strategy: "hyperpop-reroll",
+      stage: "3-2",
+      gold: "44",
+      stars: { ziggs: 2, kobuko: 2 }
+    });
+    app.ready = true;
+    const text = app.formatGameFile();
+    assert.match(text, /^set: set19\nstrategy: hyperpop-reroll\n---\n@snapshot\n/);
+    assert.match(text, /"ziggs":2/);
+    assert.match(text, /"kobuko":2/);
   });
 
   it("resetAll clears actionLog", () => {
@@ -96,6 +124,89 @@ describe("action history export", () => {
     app.actionLog = ["add-comp rod 1"];
     app.resetAll();
     assert.equal(app.actionLog.length, 0);
+  });
+
+  it("loadGameFile replays actions and lands on snapshot state", () => {
+    const app = hist();
+    app.ready = true;
+    app.st = suite.base({ set: "set19", strategy: "hyperpop-reroll", gold: "10", stage: "2-1" });
+    app.actionLog = [];
+    const file = [
+      "set: set19",
+      "strategy: hyperpop-reroll",
+      "---",
+      "add-comp sword 1",
+      "set-star ziggs 2",
+      "set-gold 44",
+      "set-stage 3-2",
+      "@snapshot",
+      JSON.stringify({
+        level: "5",
+        xp: "0",
+        gold: "44",
+        hp: "88",
+        stage: "3-2",
+        players: "7",
+        reforger: "0",
+        randomize: false,
+        interestDisabled: false,
+        cheapLevels: false,
+        hideSeraphineStep: false,
+        stars: { ziggs: 2, kobuko: 2 },
+        extras: {},
+        comps: { sword: 2 },
+        placed: [{ id: "ziggs", pos: [3, 0], stars: 2 }, { id: "kobuko", pos: [0, 1], stars: 2 }],
+        gear: {},
+        loot: [{ kind: "item", id: "tg" }]
+      })
+    ].join("\n");
+    const result = app.loadGameFile(file);
+    assert.equal(result.ok, true, result.error || "load ok");
+    assert.equal(app.st.gold, "44");
+    assert.equal(app.st.hp, "88");
+    assert.equal(app.st.stage, "3-2");
+    assert.equal(app.st.players, "7");
+    assert.equal(app.st.stars.ziggs, 2);
+    assert.equal(app.st.stars.kobuko, 2);
+    assert.equal(app.st.comps.sword, 2);
+    assert.equal(app.st.loot.length, 1);
+    assert.equal(app.st.loot[0].id, "tg");
+    // VM-realm arrays are not deepStrictEqual to host arrays — compare by value.
+    assert.equal(
+      JSON.stringify([].slice.call(app.actionLog)),
+      JSON.stringify(["add-comp sword 1", "set-star ziggs 2", "set-gold 44", "set-stage 3-2"])
+    );
+  });
+
+  it("loadGameFile with actions only (no snapshot) rebuilds from steps", () => {
+    const app = hist();
+    app.ready = true;
+    app.st = suite.base({ set: "set19", strategy: "hyperpop-reroll" });
+    const file = [
+      "set: set19",
+      "strategy: hyperpop-reroll",
+      "---",
+      "set-stat gold 30",
+      "set-stat stage 3-2",
+      "set-star ziggs 2",
+      "add-comp rod 1",
+      "to-bench item:tg"
+    ].join("\n");
+    const result = app.loadGameFile(file);
+    assert.equal(result.ok, true, result.error || "load ok");
+    assert.equal(app.st.gold, "30");
+    assert.equal(app.st.stage, "3-2");
+    assert.equal(app.st.stars.ziggs, 2);
+    assert.equal(app.st.comps.rod, 1);
+    assert.equal(app.st.loot.some((e) => e.kind === "item" && e.id === "tg"), true);
+  });
+
+  it("loadGameFile rejects empty paste", () => {
+    const app = hist();
+    app.ready = true;
+    const result = app.loadGameFile("   ");
+    assert.equal(result.ok, false);
+    assert.match(String(result.error || ""), /paste/i);
   });
 });
 

@@ -187,25 +187,39 @@ describe("set19-hyperpop-reroll", () => {
     assert.match(blob, /Swain|Garen|Teemo|Frontman|Hyperpop/i);
   });
 
-  it("positions: Kobuko front, Tristana back", () => {
+  it("positions: Kobuko off-center front; Ziggs/Seraphine opposite back corners", () => {
     const s = suite.st({
-      level: "5", stage: "3-5",
-      stars: { ziggs: 2, kobuko: 2, lulu: 2, tristana: 2 },
+      level: "8", stage: "5-2",
+      stars: { ziggs: 3, kobuko: 3, lulu: 3, tristana: 2, seraphine: 2, teemo: 1, swain: 2, garen: 1 },
       placed: [
-        { id: "ziggs", pos: [0, 0], stars: 2 },
-        { id: "kobuko", pos: [3, 6], stars: 2 },
-        { id: "lulu", pos: [0, 1], stars: 2 },
-        { id: "tristana", pos: [0, 3], stars: 2 }
+        { id: "ziggs", pos: [0, 0], stars: 3 },
+        { id: "kobuko", pos: [3, 6], stars: 3 },
+        { id: "lulu", pos: [0, 1], stars: 3 },
+        { id: "tristana", pos: [0, 3], stars: 2 },
+        { id: "seraphine", pos: [0, 4], stars: 2 },
+        { id: "teemo", pos: [0, 5], stars: 1 },
+        { id: "swain", pos: [3, 0], stars: 2 },
+        { id: "garen", pos: [3, 1], stars: 1 }
       ]
     });
     const placed = suite.sets.suggestPositions(s.placed, s);
     const kobuko = suite.posOf(placed, "kobuko");
+    const swain = suite.posOf(placed, "swain");
+    const garen = suite.posOf(placed, "garen");
+    const ziggs = suite.posOf(placed, "ziggs");
+    const sera = suite.posOf(placed, "seraphine");
     const trist = suite.posOf(placed, "tristana");
-    assert.ok(kobuko);
-    assert.ok(trist);
-    assert.equal(kobuko[0], 0, "Kobuko should be front row");
-    assert.equal(trist[0], 3, "Tristana should be back row");
-    assert.ok(trist[1] >= 4, "Tristana toward back corner");
+    assert.ok(kobuko && swain && garen && ziggs && sera && trist);
+    assert.equal(kobuko![0], 0, "Kobuko front");
+    assert.ok(kobuko![1] <= 2, "Kobuko off-center (not mid front)");
+    assert.equal(swain![0], 0);
+    assert.equal(garen![0], 0);
+    assert.ok(swain![1] >= 2 && swain![1] <= 4, "Swain toward front center");
+    assert.equal(ziggs![0], 3, "Ziggs back");
+    assert.equal(sera![0], 3, "Seraphine back");
+    assert.equal(ziggs![1], 0, "Ziggs left back corner");
+    assert.equal(sera![1], 6, "Seraphine opposite back corner");
+    assert.equal(trist![0], 3, "Tristana back (spread bait)");
   });
 
   it("builds: Tristana gets IE / LW / Shojin when comps allow", () => {
@@ -391,6 +405,9 @@ describe("set19-hyperpop-reroll", () => {
     assert.ok(actions.length > 0);
     const texts = actions.map((a) => a.text || "").join(" | ");
     assert.match(texts, /COMBINE|PLACE|ROLL|HOLD|BUY|LEVEL|MOVE|STRATEGY/i);
+    const stratTips = actions.filter((a) => suite.ctx.coachView.actionSection(a.text) === "strategy");
+    assert.ok(stratTips.length >= 1);
+    assert.match(String(stratTips[0].text || ""), /^Preferred components:/);
   });
 
   it("suggestBuilds parks components and can emit pickLine", () => {
@@ -553,7 +570,9 @@ describe("set19-hyperpop-reroll", () => {
       const stA = suite.st({ level: "5", stage: "3-2", stars: c.stars, gear: gA, placed: c.placed });
       const notesA = suite.sets.itemNotes(stA);
       const mv = notesA.find((n) => typeof n === "object" && n.move && n.move.kind === "item" && n.move.item === c.item);
-      if (!mv || typeof mv !== "object" || !mv.move || mv.move.kind !== "item" || !mv.move.to) continue;
+      if (!mv || typeof mv !== "object" || !mv.move || mv.move.kind !== "item" || !mv.move.to)
+        continue;
+
       const mvFrom = mv.move.from;
       const mvTo = mv.move.to;
       const gB = suite.state.emptyGear();
@@ -809,10 +828,14 @@ describe("set19-hyperpop-reroll", () => {
       const focus = suite.sets.decide(st);
       const { builds } = suite.sets.suggestBuilds(st, focus.eclipse);
       for (const b of builds) {
-        if (!b.unit || !b.item || !(st.stars[b.unit] > 0)) continue;
+        if (!b.unit || !b.item || !(st.stars[b.unit] > 0))
+          continue;
+
         const slots = st.gear[b.unit] || [null, null, null];
         const freeIdx = slots.findIndex((e: unknown) => !e);
-        if (freeIdx < 0) continue;
+        if (freeIdx < 0)
+          continue;
+
         slots[freeIdx] = { kind: "item", id: b.item.id };
         st.gear[b.unit] = slots;
         const moves = suite.sets.itemNotes(st);
@@ -826,10 +849,14 @@ describe("set19-hyperpop-reroll", () => {
         const it = suite.ctx.ITEM[itemId];
         const stLoot = JSON.parse(JSON.stringify(base));
         const dest = suite.sets.itemDest(it, null, stLoot, null, {});
-        if (!dest) continue;
+        if (!dest)
+          continue;
+
         const slots = stLoot.gear[dest] || [null, null, null];
         const freeIdx = slots.findIndex((e: unknown) => !e);
-        if (freeIdx < 0) continue;
+        if (freeIdx < 0)
+          continue;
+
         slots[freeIdx] = { kind: "item", id: itemId };
         stLoot.gear[dest] = slots;
         const moves = suite.sets.itemNotes(stLoot);
@@ -933,7 +960,9 @@ describe("set19-hyperpop-reroll", () => {
           break;
         }
         for (const note of moveNotes) {
-          if (typeof note !== "object" || !note.move) continue;
+          if (typeof note !== "object" || !note.move)
+            continue;
+
           const mv = note.move;
           if (mv.kind === "item" && mv.to) {
             const revKey = `${mv.item}:${mv.to}->${mv.from}`;
@@ -1018,6 +1047,36 @@ describe("set19-hyperpop-reroll", () => {
       assert.equal(suite.sets.itemDest(suite.ctx.ITEM.jg, null, st, null, {}), "ziggs");
     });
 
+    it("1★ Ziggs banks first craft for Kobuko unlock before random Swain (vest+tear)", () => {
+      const st = suite.st({
+        stage: "2-1", level: "3", gold: "0", hp: "100",
+        stars: { ziggs: 1, swain: 1 },
+        comps: { vest: 1, tear: 1 },
+        placed: [
+          { id: "ziggs", pos: [3, 0], stars: 1 },
+          { id: "swain", pos: [0, 3], stars: 1 }
+        ]
+      });
+      const vow = suite.ctx.ITEM.vow || suite.ctx.ITEMS.find((it: ItemDef) => it.a === "vest" && it.b === "tear")
+        || suite.ctx.ITEMS.find((it: ItemDef) => it.a === "tear" && it.b === "vest");
+      assert.ok(vow, "vest+tear craft exists");
+      assert.equal(holderScore("ziggs", vow, st, null), 0, "Ziggs unlock bank beats Swain");
+      assert.ok(holderScore("ziggs", vow, st, null) < holderScore("swain", vow, st, null));
+      assert.equal(suite.sets.itemDest(vow, null, st, null, {}), "ziggs");
+      const built = suite.sets.suggestBuilds(st, suite.state.eclOf(st));
+      assert.ok(built.builds.length, "suggests a craft");
+      assert.equal(built.builds[0].unit, "ziggs", "first craft on Ziggs, not Swain");
+      assert.match(String(built.builds[0].note || ""), /Kobuko unlock/i);
+      const focus = suite.sets.decide(st);
+      const actions = suite.sets.suggestedActions(
+        st, focus, suite.sets.placementNotes(st.placed, st), suite.sets.itemNotes(st), built
+      );
+      const craft = actions.map((a: { text: string }) => a.text).find((t: string) => /^COMBINE\b|^PLACE\b/i.test(t));
+      assert.ok(craft, "expected a COMBINE/PLACE action");
+      assert.match(craft!, /Ziggs/i);
+      assert.equal(/Swain/i.test(craft!), false, "first craft must not target Swain");
+    });
+
     it("convergence: applying suggested moves reaches a fixed point with no opposing moves", () => {
       for (const jgOn of ["teemo", "ziggs", null] as const) {
         const st = JSON.parse(JSON.stringify(board(true, jgOn)));
@@ -1069,6 +1128,8 @@ describe("set19-hyperpop-reroll", () => {
         { id: "kobuko", pos: [0, 3], stars: 2 }
       ]
     });
+    // BiS holder (Kobuko) still wins over a leftover park on Ziggs.
+    assert.equal(suite.strategy.bestHolder("vest", s, null, null), "kobuko");
     const focus = suite.sets.decide(s);
     const built: SuggestBuildsResult = {
       builds: [],
@@ -1081,6 +1142,31 @@ describe("set19-hyperpop-reroll", () => {
     assert.equal(place!.place!.unit, "kobuko");
     assert.equal(place!.place!.comp, "vest");
     assert.equal(place!.place!.from, "ziggs");
+  });
+
+  it("vest parked on Ziggs for unlock does not immediately flip to Seraphine", () => {
+    const s = suite.st({
+      stage: "2-1", level: "3", gold: "0",
+      stars: { ziggs: 1, seraphine: 1, swain: 1 },
+      comps: { vest: 0 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        ziggs: [{ kind: "comp", id: "vest" }, null, null],
+        seraphine: [null, null, null],
+        swain: [null, null, null]
+      }),
+      placed: [
+        { id: "ziggs", pos: [3, 0], stars: 1 },
+        { id: "seraphine", pos: [3, 6], stars: 1 },
+        { id: "swain", pos: [0, 3], stars: 1 }
+      ]
+    });
+    assert.equal(suite.strategy.bestHolder("vest", s, null, null), "ziggs");
+    const built = suite.sets.suggestBuilds(s, suite.state.eclOf(s));
+    assert.equal(
+      (built.places || []).some((p) => p.comp === "vest" && p.unit !== "ziggs"),
+      false,
+      "no PLACE vest off Ziggs"
+    );
   });
 
   it("Thief's Gloves on loot with no 3-slot carry still emits PUT/PARK advice", () => {

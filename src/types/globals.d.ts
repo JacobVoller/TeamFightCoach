@@ -46,6 +46,8 @@ declare function compFull(id: string | null | undefined): string;
 declare function craftLine(item: ItemDef, unitName: string, swapPrefix: string | null | undefined): string;
 declare function holdRecipeLine(aId: string, bId: string, itemId: string): string;
 declare function needPairLine(heldIds: string[], pickIds: string[]): string;
+declare function preferredComponentIds(st: CoachState, strat: StrategyDef | null | undefined, limit?: number): string[];
+declare function preferredComponentsLine(st: CoachState, strat: StrategyDef | null | undefined): string | null;
 declare function holdsTg(st: HasGear | null | undefined, id: string): boolean;
 declare function freeSlots(st: HasGear | null | undefined, id: string): number;
 declare function isArtifactItem(id: string | null | undefined): boolean;

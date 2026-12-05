@@ -1,0 +1,13 @@
+set: set19
+strategy: hyperpop-reroll
+---
+# New game: 1★ Ziggs + random 1★ Swain with vest+tear on bench.
+# First completed craft must go on Ziggs (Kobuko unlock bank), not Swain.
+set-stat stage 2-1
+set-stat level 3
+set-stat gold 0
+set-stat hp 100
+set-star ziggs 1
+set-star swain 1
+set-comp vest 1
+set-comp tear 1

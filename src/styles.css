@@ -1368,6 +1368,7 @@ a.rail-btn { text-decoration: none; }
   flex-direction: column;
   gap: 8px;
   margin-top: 4px;
+  min-width: min(520px, 90vw);
 }
 .game-file-area {
   width: 100%;
@@ -1382,6 +1383,11 @@ a.rail-btn { text-decoration: none; }
   padding: 10px;
   resize: vertical;
   box-sizing: border-box;
+}
+.game-file-error {
+  color: #ff6b6b;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .ranks { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; width: fit-content; max-width: 100%; }

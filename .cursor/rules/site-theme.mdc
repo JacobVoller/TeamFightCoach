@@ -41,7 +41,7 @@ Dark TFT coaching UI with a **gold/amber accent rail**. Source of truth for colo
 
 ## Rail icons (`assets/rail-*.png`)
 
-All left-menu glyphs **must** match this set (`rail-stats`, `rail-list`, `rail-grid`, `rail-history`, …):
+All left-menu glyphs **must** match this set (`rail-stats`, `rail-list`, `rail-grid`, `rail-download`, `rail-upload`, …):
 
 | Property | Requirement |
 |---|---|
@@ -50,7 +50,7 @@ All left-menu glyphs **must** match this set (`rail-stats`, `rail-list`, `rail-g
 | Background | Fully **transparent** (no black plate baked in) |
 | Style | **Block / pixel** geometry — filled rects and thick shapes, not thin anti-aliased line art |
 | Margin | ~2px empty edge so the glyph does not touch the button border |
-| Metaphor | Simple: bars, grid, list bullets, circular arrow for history |
+| Metaphor | Simple: bars, grid, list bullets, download / upload arrows with tray |
 
 **Do not** ship 64×64 soft SVG-style clocks, gradients, or gray strokes for rail icons. Author at 20×20; bump `?v=` on the `background-image` URL when replacing a file so caches refresh.
 

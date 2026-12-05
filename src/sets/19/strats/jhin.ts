@@ -348,7 +348,9 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
     if (it.emblem) return null;
     for (let i = 0; i < set19JhinStrategy.ITEM_PRIO.length; i++) {
       const id = set19JhinStrategy.ITEM_PRIO[i];
-      if (id === fromId || claimed[id] || !(st.stars[id] > 0) || !set19JhinStrategy.onSuggestedBoard(st, id) || holdsTg(st, id)) continue;
+      if (id === fromId || claimed[id] || !(st.stars[id] > 0) || !set19JhinStrategy.onSuggestedBoard(st, id) || holdsTg(st, id))
+        continue;
+
       if (it.id === "tg" ? freeSlots(st, id) >= 3 : freeSlots(st, id) > 0) return id;
     }
     return null;
@@ -371,9 +373,15 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       const ranked = UNIT[uid].ranked;
       for (let j = 0; j < ranked.length; j++) {
         const it = ITEM[ranked[j]];
-        if (!it || it.emblem) continue;
-        if (it.a !== compId && it.b !== compId) continue;
-        if (worn(st, uid).some((e) => e.kind === "item" && e.id === it.id)) continue;
+        if (!it || it.emblem)
+          continue;
+
+        if (it.a !== compId && it.b !== compId)
+          continue;
+
+        if (worn(st, uid).some((e) => e.kind === "item" && e.id === it.id))
+          continue;
+
         matches.push({ uid: uid, owned: (st.stars[uid] || 0) > 0, rank: j });
         break;
       }
@@ -696,16 +704,24 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       progressed = false;
       for (let i = 0; i < prio.length; i++) {
         const uid = prio[i];
-        if (!(st.stars[uid] > 0) || (slots[uid] || 0) <= 0) continue;
-        if (uid === "mel" && freeSlots(st, "jhin") > 0 && (st.stars.jhin || 0) > 0) continue;
+        if (!(st.stars[uid] > 0) || (slots[uid] || 0) <= 0)
+          continue;
+
+        if (uid === "mel" && freeSlots(st, "jhin") > 0 && (st.stars.jhin || 0) > 0)
+          continue;
+
         for (let j = 0; j < UNIT[uid].ranked.length; j++) {
           const rid = UNIT[uid].ranked[j];
-          if (!ITEM[rid] || ITEM[rid].emblem) continue;
+          if (!ITEM[rid] || ITEM[rid].emblem)
+            continue;
+
           if (give(uid, ITEM[rid], `Leftover for ${UNIT[uid].name}`)) { progressed = true; break; }
         }
         if (progressed) break;
       }
-      if (progressed) continue;
+      if (progressed)
+        continue;
+
       const preferTank = prio.find((id) => holdsOpen(id) && set19JhinStrategy.TANK_IDS.indexOf(id) >= 0);
       const preferCarry = prio.find((id) => holdsOpen(id) && set19JhinStrategy.CARRY_IDS.indexOf(id) >= 0);
       const order = ITEMS.filter((it) => !it.emblem && it.role !== "SPECIAL");
@@ -778,9 +794,15 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
     const ranked = UNIT[unitId].ranked || [];
     for (let i = 0; i < ranked.length; i++) {
       const it = ITEM[ranked[i]];
-      if (!it || it.emblem) continue;
-      if (it.a !== compId && it.b !== compId) continue;
-      if (worn(st, unitId).some((e) => e.kind === "item" && e.id === it.id)) continue;
+      if (!it || it.emblem)
+        continue;
+
+      if (it.a !== compId && it.b !== compId)
+        continue;
+
+      if (worn(st, unitId).some((e) => e.kind === "item" && e.id === it.id))
+        continue;
+
       const label = it.short || it.name;
       if (i === 0) return `for BiS ${label}`;
       return `for ${label}`;

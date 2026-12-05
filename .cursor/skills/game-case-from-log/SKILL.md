@@ -22,9 +22,11 @@ strategy: hyperpop-reroll
 set-star ziggs 2
 add-comp sword 1
 to-bench item:tg
+@snapshot
+{"level":"5","gold":"44",...}
 ```
 
-Header lines `set:` and `strategy:` are required, then `---`, then one action per line. Action vocabulary is documented in `tests/game-file.ts`.
+Header lines `set:` and `strategy:` are required, then `---`, then session action lines. Live exports also append `@snapshot` + JSON of the current board (authoritative). Action vocabulary is documented in `tests/game-file.ts`.
 
 ## Workflow
 

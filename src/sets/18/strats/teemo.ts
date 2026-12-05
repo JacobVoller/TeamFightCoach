@@ -382,9 +382,15 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       const ranked = UNIT[uid].ranked || [];
       for (let j = 0; j < ranked.length; j++) {
         const it = ITEM[ranked[j]];
-        if (!it || it.emblem) continue;
-        if (it.a !== compId && it.b !== compId) continue;
-        if (worn(st, uid).some((e) => e.kind === "item" && e.id === it.id)) continue;
+        if (!it || it.emblem)
+          continue;
+
+        if (it.a !== compId && it.b !== compId)
+          continue;
+
+        if (worn(st, uid).some((e) => e.kind === "item" && e.id === it.id))
+          continue;
+
         matches.push({ uid: uid, owned: (st.stars[uid] || 0) > 0, rank: j });
         break;
       }
@@ -442,9 +448,15 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     const ranked = UNIT[unitId].ranked || [];
     for (let i = 0; i < ranked.length; i++) {
       const it = ITEM[ranked[i]];
-      if (!it || it.emblem) continue;
-      if (it.a !== compId && it.b !== compId) continue;
-      if (worn(st, unitId).some((e) => e.kind === "item" && e.id === it.id)) continue;
+      if (!it || it.emblem)
+        continue;
+
+      if (it.a !== compId && it.b !== compId)
+        continue;
+
+      if (worn(st, unitId).some((e) => e.kind === "item" && e.id === it.id))
+        continue;
+
       const label = it.short || it.name;
       if (i === 0) return `for BiS ${  label}`;
       return `for ${  label}`;
@@ -497,13 +509,21 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     }
     for (let i = 0; i < teemoStrategy.ITEM_PRIO.length; i++) {
       const uid = teemoStrategy.ITEM_PRIO[i];
-      if (!(st.stars[uid] > 0)) continue;
+      if (!(st.stars[uid] > 0))
+        continue;
+
       const ranked = UNIT[uid].ranked || [];
       for (let j = 0; j < ranked.length; j++) {
         const it = ITEM[ranked[j]];
-        if (!it || it.emblem) continue;
-        if (it.a !== compId && it.b !== compId) continue;
-        if (worn(st, uid).some((e) => e.kind === "item" && e.id === it.id)) continue;
+        if (!it || it.emblem)
+          continue;
+
+        if (it.a !== compId && it.b !== compId)
+          continue;
+
+        if (worn(st, uid).some((e) => e.kind === "item" && e.id === it.id))
+          continue;
+
         return true;
       }
     }
@@ -520,7 +540,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       return true;
     }
     for (let i = 0; i < teemoStrategy.ITEM_PRIO.length; i++) {
-      if (!(st.stars[teemoStrategy.ITEM_PRIO[i]] > 0)) continue;
+      if (!(st.stars[teemoStrategy.ITEM_PRIO[i]] > 0))
+        continue;
+
       if ((UNIT[teemoStrategy.ITEM_PRIO[i]].ranked || []).indexOf(itemId) >= 0) return true;
     }
     return (it.role === "TANK" && teemoStrategy.TANK_IDS.indexOf(unitId) >= 0)
@@ -839,16 +861,24 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       progressed = false;
       for (let i = 0; i < prio.length; i++) {
         const uid = prio[i];
-        if (uid === "morgana" && !teemoStrategy.coreTrioFull(st)) continue;
-        if (!(st.stars[uid] > 0) || (slots[uid] || 0) <= 0) continue;
+        if (uid === "morgana" && !teemoStrategy.coreTrioFull(st))
+          continue;
+
+        if (!(st.stars[uid] > 0) || (slots[uid] || 0) <= 0)
+          continue;
+
         for (let j = 0; j < (UNIT[uid].ranked || []).length; j++) {
           const rid = UNIT[uid].ranked[j];
-          if (!ITEM[rid] || ITEM[rid].emblem) continue;
+          if (!ITEM[rid] || ITEM[rid].emblem)
+            continue;
+
           if (give(uid, ITEM[rid], `Leftover for ${  UNIT[uid].name}`)) { progressed = true; break; }
         }
         if (progressed) break;
       }
-      if (progressed) continue;
+      if (progressed)
+        continue;
+
       const preferTank = prio.find((id) => holdsOpen(id) && teemoStrategy.TANK_IDS.indexOf(id) >= 0);
       const preferCarry = prio.find((id) => holdsOpen(id) && teemoStrategy.CARRY_IDS.indexOf(id) >= 0);
       const order = ITEMS.filter((it) => !it.emblem && it.role !== "SPECIAL");

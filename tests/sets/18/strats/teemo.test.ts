@@ -289,7 +289,6 @@ describe("set18-teemo", () => {
 
   it("never PLACE CARRY on tanks or TANK on carries; no PLACE↔REMOVE bounce", () => {
     const tanks = ["alistar", "kobuko18", "hecarim", "sentinel", "rammus"];
-    const carries = ["teemo18", "leblanc", "morgana"];
     const placed: PlacedUnit[] = [
       { id: "teemo18", pos: [3, 6], stars: 3 },
       { id: "leblanc", pos: [3, 5], stars: 2 },
@@ -318,9 +317,13 @@ describe("set18-teemo", () => {
     }
     const lines = fx.texts(actionsFor(s));
     for (const t of lines) {
-      if (!/^PLACE /.test(t)) continue;
+      if (!/^PLACE /.test(t))
+        continue;
+
       for (const tank of tanks) {
-        if (t.indexOf("Gargoyle") >= 0 || t.indexOf("Warmog") >= 0 || t.indexOf("Visage") >= 0) continue;
+        if (t.indexOf("Gargoyle") >= 0 || t.indexOf("Warmog") >= 0 || t.indexOf("Visage") >= 0)
+          continue;
+
         assert.doesNotMatch(t, new RegExp(`PLACE .+ on ${c.UNIT[tank].name}`), t);
       }
       // CARRY place on tank

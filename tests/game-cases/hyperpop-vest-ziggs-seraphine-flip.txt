@@ -1,0 +1,25 @@
+﻿set: set19
+strategy: hyperpop-reroll
+---
+# Vest already parked on Ziggs must not flip to Seraphine (leftover / non-BiS park).
+set-star ziggs 2
+set-star seraphine 2
+set-star kobuko 3
+set-star tristana 2
+set-star lulu 1
+set-star swain 1
+set-stat level 5
+set-stat stage 4-1
+set-stat gold 50
+set-stat hp 75
+equip-unit ziggs item:rb
+equip-unit ziggs item:jg
+add-comp vest 1
+equip-unit ziggs comp:vest
+equip-unit seraphine item:void
+equip-unit kobuko item:crown
+equip-unit kobuko item:sunfire
+equip-unit kobuko item:gargoyle
+equip-unit tristana item:gb
+equip-unit tristana item:kraken
+equip-unit tristana item:hoj

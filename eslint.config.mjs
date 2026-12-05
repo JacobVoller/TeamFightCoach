@@ -1,26 +1,15 @@
 import eslint from "@eslint/js";
 import tseslint from "typescript-eslint";
+import localPlugin from "./eslint-rules/index.cjs";
 
-const sharedRules = {
-  "no-multiple-empty-lines": ["error", { max: 1, maxEOF: 0, maxBOF: 0 }],
-  "prefer-template": "error",
-  // Classic global scripts (module: None) — keep noise down; only enforce the two project rules above strongly.
-  "no-unused-vars": "off",
-  "@typescript-eslint/no-unused-vars": "off",
-  "@typescript-eslint/no-explicit-any": "off",
-  "@typescript-eslint/no-this-alias": "off",
-  "no-undef": "off",
-  "no-redeclare": "off",
-  "@typescript-eslint/no-redeclare": "off",
-  "no-empty": "off",
-  "no-constant-condition": "off",
-  "prefer-const": "off",
-  "no-var": "off",
-  "@typescript-eslint/no-unused-expressions": "off",
-  "@typescript-eslint/ban-ts-comment": "off",
-  "@typescript-eslint/no-require-imports": "off"
-};
-
+/**
+ * Standard TypeScript linting:
+ *   eslint:recommended + typescript-eslint:recommended
+ *
+ * src/ is classic global scripts (tsc module: None). Per-file unused-vars cannot
+ * see cross-file global uses, so that one rule is off for src only. tests/ are
+ * real modules and keep full unused-vars.
+ */
 const browserGlobals = {
   window: "readonly",
   document: "readonly",
@@ -44,15 +33,53 @@ const browserGlobals = {
   FocusEvent: "readonly",
   CustomEvent: "readonly",
   DOMParser: "readonly",
-  Image: "readonly"
+  Image: "readonly",
+  navigator: "readonly",
+  NodeJS: "readonly"
 };
+
+const projectRules = {
+  "no-multiple-empty-lines": ["error", { max: 1, maxEOF: 0, maxBOF: 0 }],
+  "prefer-template": "error",
+  // if (cond) continue;  →  if (cond)\n  continue;\n\n
+  "local/if-continue-own-line": "error",
+  // Classic concatenated scripts redeclare helpers / ambient .d.ts symbols.
+  "no-redeclare": "off",
+  "@typescript-eslint/no-redeclare": "off",
+  "no-undef": "off"
+};
+
+const unusedVars = [
+  "error",
+  {
+    argsIgnorePattern: "^_",
+    varsIgnorePattern: "^_",
+    caughtErrorsIgnorePattern: "^_"
+  }
+];
 
 export default tseslint.config(
   {
-    ignores: ["out/**", "out-tests/**", "node_modules/**", "coverage/**", "scripts/**"]
+    ignores: [
+      "out/**",
+      "out-tests/**",
+      "node_modules/**",
+      "coverage/**",
+      "scripts/**",
+      "eslint-rules/**",
+      "_site/**",
+      ".tmp/**",
+      "src/types/**/*.d.ts"
+    ]
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
+  {
+    files: ["src/**/*.ts", "tests/**/*.ts"],
+    plugins: {
+      local: localPlugin
+    }
+  },
   {
     files: ["src/**/*.ts"],
     languageOptions: {
@@ -63,7 +90,14 @@ export default tseslint.config(
       },
       globals: browserGlobals
     },
-    rules: sharedRules
+    rules: {
+      ...projectRules,
+      // Cross-file classic globals look "unused" when linting one file at a time.
+      "@typescript-eslint/no-unused-vars": "off",
+      "no-unused-vars": "off",
+      "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-this-alias": "off"
+    }
   },
   {
     files: ["tests/**/*.ts"],
@@ -75,7 +109,6 @@ export default tseslint.config(
       },
       globals: {
         ...browserGlobals,
-        NodeJS: "readonly",
         module: "readonly",
         require: "readonly",
         process: "readonly",
@@ -91,6 +124,11 @@ export default tseslint.config(
         afterEach: "readonly"
       }
     },
-    rules: sharedRules
+    rules: {
+      ...projectRules,
+      "@typescript-eslint/no-unused-vars": unusedVars,
+      "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-require-imports": "off"
+    }
   }
 );

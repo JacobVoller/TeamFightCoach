@@ -51,10 +51,12 @@ Build Progress:
 ```
 
 **Fast path** when the user only wants a full check: after step 1, run
-`npm run ci` (build + validate:scripts + lint + tests), then step 6–7.
+`npm run ci` (build[=compile+lint] + validate:scripts + tests), then step 6–7.
 
-**Build-only** when the user only wants compile: steps 1–2, skip tests/lint,
-then 6–7.
+**Build-only** when the user only wants compile+lint: steps 1–2
+(`npm run build` already runs lint), skip tests, then 6–7.
+
+**Compile-only** (no lint): `npm run build:compile`, then 6–7.
 
 **Test-only** when the user only wants tests: `npm test` (builds as needed),
 then clear garbage and report.

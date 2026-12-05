@@ -567,7 +567,9 @@ describe("set18-eclipse", () => {
     assert.ok(!fx.texts(asap).some((t) => /^BUILD\b/.test(t)), "BUILD must not appear under ACTIONS");
     // True ASAP item work may still be present; BUILD itself is not a craft/place row.
     for (const a of actions) {
-      if (typeof a === "string" || !/^BUILD\b/.test(a.text || "")) continue;
+      if (typeof a === "string" || !/^BUILD\b/.test(a.text || ""))
+        continue;
+
       assert.equal(a.craft, null);
       assert.equal(a.place, null);
     }
@@ -1024,11 +1026,17 @@ describe("set18-eclipse", () => {
       const gear = cloneGear(s.gear);
       const loot = c.coach.state.sanitizeLoot(s.loot).slice();
       for (const move of moves) {
-        if (!move || move.kind !== "item") continue;
+        if (!move || move.kind !== "item")
+          continue;
+
         const row = gear[move.from];
-        if (!row) continue;
+        if (!row)
+          continue;
+
         const si = row.findIndex((e) => e && e.kind === "item" && e.id === move.item);
-        if (si < 0) continue;
+        if (si < 0)
+          continue;
+
         const eq = row[si];
         row[si] = null;
         if (move.to == null) {
@@ -1036,7 +1044,9 @@ describe("set18-eclipse", () => {
           continue;
         }
         const di = gear[move.to].findIndex((e) => !e);
-        if (di < 0) continue;
+        if (di < 0)
+          continue;
+
         gear[move.to][di] = eq;
       }
       return fx.st(Object.assign({}, s, { gear, loot, stars: s.stars, placed: s.placed }));
