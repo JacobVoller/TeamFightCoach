@@ -1049,52 +1049,59 @@ class CoachView {
             ? "Extras unavailable at 3★"
             : "Extra copies (bench fodder)"  }" data-act="extras" data-id="${  u.id  }" data-extra="${  n  }"${  disabled  }>${  n  }</button>`;
         }).join("");
-        const wornItem: Record<string, boolean> = {};
+        const wornItemLeft: Record<string, number> = {};
         const wornCompIds: string[] = [];
         gearSlots(coachApp.st, u.id).forEach((e) => {
           if (!e)
             return;
 
           if (e.kind === "item")
-            wornItem[e.id] = true;
+            wornItemLeft[e.id] = (wornItemLeft[e.id] || 0) + 1;
 
           if (e.kind === "comp")
             wornCompIds.push(e.id);
         });
         // Artifacts never appear in the recommended strip; each equipped artifact
         // consumes one BiS slot (premium gear), so the next ranked items show instead.
+        // Duplicate BiS ids (e.g. Kobuko Warmog + 2× Gargoyle) consume one worn copy each.
         let bisCredit = artifactBisCredit(coachApp.st, u.id);
-        const recIds: string[] = [];
+        const recSlots: Array<{ iid: string; have: boolean }> = [];
         (u.ranked || []).forEach((iid) => {
-          if (recIds.length >= 3)
+          if (recSlots.length >= 3)
             return;
 
           if (isArtifactItem(iid) || !ITEM[iid])
             return;
 
-          if (!wornItem[iid] && bisCredit > 0) {
+          if ((wornItemLeft[iid] || 0) > 0) {
+            wornItemLeft[iid] -= 1;
+            recSlots.push({ iid: iid, have: true });
+            return;
+          }
+
+          if (bisCredit > 0) {
             bisCredit -= 1;
             return;
           }
 
-          recIds.push(iid);
+          recSlots.push({ iid: iid, have: false });
         });
-        const recs = recIds.map((iid) => {
-          const it = ITEM[iid];
+        const recIds = recSlots.map((s) => s.iid);
+        const recs = recSlots.map((slot) => {
+          const it = ITEM[slot.iid];
           if (!it)
             return "";
 
-          const have = !!wornItem[iid];
-          const tip = have
+          const tip = slot.have
             ? `Best: ${  it.short  } (equipped)`
             : `Best: ${  it.short  } — click to equip`;
-          const aria = have
+          const aria = slot.have
             ? `Recommended ${  it.short  } for ${  u.name  }, equipped`
             : `Equip recommended ${  it.short  } on ${  u.name}`;
-          return `<button type="button" class="rec-item${  have
+          return `<button type="button" class="rec-item${  slot.have
             ? " worn"
-            : ""  }" data-act="equip-rec" data-unit="${  coachView.esc(u.id)  }" data-item="${  coachView.esc(iid)  }" title="${  coachView.esc(tip)  }" aria-label="${  coachView.esc(aria)  }">${ 
-            coachView.heldIcon({ kind: "item", id: iid }, VIEW_ICON_REC)  }</button>`;
+            : ""  }" data-act="equip-rec" data-unit="${  coachView.esc(u.id)  }" data-item="${  coachView.esc(slot.iid)  }" title="${  coachView.esc(tip)  }" aria-label="${  coachView.esc(aria)  }">${ 
+            coachView.heldIcon({ kind: "item", id: slot.iid }, VIEW_ICON_REC)  }</button>`;
         }).join("");
         const recRow = recs
           ? `<div class="rec-row" aria-label="Recommended items for ${  coachView.esc(u.name)  }">${  recs  }</div>`
@@ -1104,11 +1111,11 @@ class CoachView {
           ? resolveSetAndStrategy(coachApp.st.set, coachApp.st.strategy).set
           : undefined;
         const compIds: string[] = [];
-        recIds.forEach((iid) => {
-          if (wornItem[iid])
+        recSlots.forEach((slot) => {
+          if (slot.have)
             return;
 
-          const rec = recipeOf(iid, compSetId);
+          const rec = recipeOf(slot.iid, compSetId);
           if (!rec)
             return;
 

@@ -64,17 +64,19 @@ class Gear {
 
       top.push(iid);
     }
-    const wornItem: Record<string, boolean> = {};
+    const wornLeft: Record<string, number> = {};
     worn(st, id).forEach((e) => {
       if (e.kind === "item")
-        wornItem[e.id] = true;
+        wornLeft[e.id] = (wornLeft[e.id] || 0) + 1;
     });
     let credit = artifactBisCredit(st, id);
     const missing: string[] = [];
     for (let i = 0; i < top.length; i++) {
       const iid = top[i];
-      if (wornItem[iid])
+      if ((wornLeft[iid] || 0) > 0) {
+        wornLeft[iid] -= 1;
         continue;
+      }
 
       if (credit > 0) {
         credit -= 1;

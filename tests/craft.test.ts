@@ -92,6 +92,28 @@ describe("item craft helpers", () => {
     assert.deepEqual(JSON.parse(JSON.stringify(suite.gear.remainingBisNeed(full, "kayle", 3))), []);
   });
 
+  it("remainingBisNeed counts duplicate ranked items separately", () => {
+    suite.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(suite.ctx.UNIT.kobuko.ranked.slice(0, 3))),
+      ["warmog", "gargoyle", "gargoyle"]
+    );
+    const oneGarg = Object.assign(suite.state.defaultState(), {
+      set: "set19",
+      strategy: "hyperpop-reroll",
+      stars: Object.assign(suite.state.emptyStars(), { kobuko: 2 }),
+      gear: Object.assign(suite.state.emptyGear(), {
+        kobuko: [{ kind: "item", id: "gargoyle" }, { kind: "item", id: "visage" }, null]
+      })
+    });
+    suite.sets.applyActiveFromState(oneGarg);
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(suite.gear.remainingBisNeed(oneGarg, "kobuko", 3))),
+      ["warmog", "gargoyle"]
+    );
+    suite.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+  });
+
   it("take depletes a component pool; canMake handles doubles", () => {
     const pool = { bow: 2, rod: 1 };
     assert.equal(suite.craft.canMake(pool, "bow", "bow"), true);

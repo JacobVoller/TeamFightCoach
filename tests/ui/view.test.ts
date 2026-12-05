@@ -798,6 +798,35 @@ describe("CoachView HTML helpers", () => {
       restore18();
     });
 
+    it("duplicate BiS (Kobuko 2× Gargoyle): one equipped copy crosses off only one recommended slot", () => {
+      suite.ctx.coach.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
+      assert.deepEqual(
+        JSON.parse(JSON.stringify(suite.ctx.UNIT.kobuko.ranked.slice(0, 3))),
+        ["warmog", "gargoyle", "gargoyle"]
+      );
+      const chip = chipOf(
+        render("set19", "hyperpop-reroll", "kobuko", [
+          { kind: "item", id: "gargoyle" },
+          { kind: "item", id: "visage" },
+          null
+        ]),
+        "kobuko"
+      );
+      const recButtons = Array.from(
+        chip.matchAll(/class="rec-item([^"]*)"[^>]*data-item="([^"]+)"/g)
+      ).map((m) => ({ worn: /\bworn\b/.test(m[1]), item: m[2] }));
+      assert.deepEqual(recButtons, [
+        { worn: false, item: "warmog" },
+        { worn: true, item: "gargoyle" },
+        { worn: false, item: "gargoyle" }
+      ]);
+      // Warmog (belt+belt) + second Gargoyle (vest+cloak) still needed; Visage is off-plan.
+      assert.deepEqual(compTitles(chip), [
+        compName("belt"), compName("belt"), compName("vest"), compName("cloak")
+      ]);
+      restore18();
+    });
+
     it("removes one matching recommended component when that component is equipped", () => {
       const chip = chipOf(
         render("set18", "eclipse", "kayle", [{ kind: "comp", id: "rod" }, null, null]),
