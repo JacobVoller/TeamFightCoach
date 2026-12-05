@@ -1,6 +1,20 @@
 /* TFT Set 19 — Prismatic Tour.
    Champions, traits, store strip, and meta live under this set.
-   Strategies register against "set19" (see strats/hyperpop-reroll.ts, ionic.ts, jhin.ts). */
+   Strategies register against "set19" (see strats/hyperpop-reroll.ts, ionic.ts, jhin.ts, ionic-jazz.ts).
+
+   SET19_UNLOCK (text only; req/set19-strategy.md, tft.ninja build 19.1.0.6056524, Dec 2 2026).
+   These units are NOT in the shop until their quest completes; once done they appear in the next
+   shop for that game only. Only Ziggs is freely in the shop.
+   - Kobuko: completed item on a 2-star Ziggs.
+   - Lulu: 10 Hyperpop casts with Hyperpop active.
+   - Tristana: 5 kills with Hyperpop active.
+   - Teemo: 900 Hype.
+   - Seraphine: reroll 4 times before the Stage 2 carousel.
+   - Jinx: level 7 with 3 items on one Ionic Spark or Hitmaker champion.
+   - Tibbers: 2-star Annie + one item.
+   - Smeech: level 9 with 9 or more non-unique traits active.
+   - Galio: Bodyguard, Juggernaut, or Frontman traits active at level 7 (exact count not in riot string; verify in game).
+   Every stat / placement number quoted in Set 19 strategies is PROVISIONAL (day 1 of patch 19.1). */
 class Set19Catalog implements SetCatalog {
   readonly id = "set19";
   readonly number = 19;
@@ -9,19 +23,24 @@ class Set19Catalog implements SetCatalog {
   readonly hyperpop = ["ziggs", "kobuko", "lulu", "tristana", "teemo"];
   readonly frontman = ["kobuko", "swain", "elise", "shyvana", "thresh", "galio"]; // Garen is NOT Frontman
   readonly ionicSpark = ["elise", "yunara", "annie", "tibbers", "aurora", "shyvana", "jinx", "gwen", "lux"];
-  readonly classical = ["katarina", "nasus", "renata", "samira", "jhin", "thresh"];
+  readonly classical = ["katarina", "nasus", "renata", "samira", "jhin", "thresh", "vladimir"];
 
   /**
-   * Comp A/B/C rosters. Sprites 20–50 = rows 3–6 of assets/units.png
-   * (official TFT square portraits from the League wiki; CDragon/Data Dragon still lack TFT19 sheets).
+   * Comp A/B/C rosters. Sprites 20–53 = rows 3–6 of assets/units.png
+   * (Set 19 shop-style *Square TFT.png tiles from the League wiki Module:TFTUnitData).
    */
   readonly units: UnitDef[] = [
     /* Comp A — Hyperpop — sprites 20–26 */
-    { id: "ziggs", name: "Ziggs", cost: 1, traits: ["Hyperpop", "Arcanist", "Swiftstriker"], ranked: ["ie", "lw", "shojin", "rb", "gs", "db"], sprite: 20 },
-    { id: "kobuko", name: "Kobuko", cost: 1, traits: ["Hyperpop", "Frontman"], ranked: ["gargoyle", "warmog", "visage", "bramble", "claw", "sunfire"], sprite: 21 },
+    // PROVISIONAL: live guides build Ziggs as an AP carry (Mobalytics Dec 2): Guinsoo's / Jeweled Gauntlet / Striker's Flail
+    { id: "ziggs", name: "Ziggs", cost: 1, traits: ["Hyperpop", "Arcanist", "Swiftstriker"], ranked: ["rb", "jg", "flail"], sprite: 20 },
+    // PROVISIONAL: Mobalytics Warmog's + double Gargoyle (the second Gargoyle comes from the "Kobuko double Gargoyle" craft rule);
+    // Blitz singles: Gargoyle / Crownguard / Spirit Visage
+    { id: "kobuko", name: "Kobuko", cost: 1, traits: ["Hyperpop", "Frontman"], ranked: ["warmog", "gargoyle", "crown", "visage"], sprite: 21 },
     { id: "lulu", name: "Lulu", cost: 2, traits: ["Hyperpop", "Choreographer"], ranked: ["shojin", "blue", "arch", "morello", "void", "helm"], sprite: 22 },
-    { id: "tristana", name: "Tristana", cost: 2, traits: ["Hyperpop", "Hitmaker"], ranked: ["ie", "lw", "shojin", "gs", "db", "red"], sprite: 23 },
-    { id: "teemo", name: "Teemo", cost: 5, traits: ["Hyperpop", "Hype Man"], ranked: ["morello", "shojin", "void", "arch", "blue", "jg"], sprite: 24 },
+    // PROVISIONAL: Blitz flex AD carry (Infinity Edge / Last Whisper / Shojin)
+    { id: "tristana", name: "Tristana", cost: 2, traits: ["Hyperpop", "Hitmaker"], ranked: ["ie", "lw", "shojin"], sprite: 23 },
+    // PROVISIONAL: Mobalytics Nashor's / Jeweled Gauntlet / Striker's Flail; Blitz alt Morello / Shojin / Void
+    { id: "teemo", name: "Teemo", cost: 5, traits: ["Hyperpop", "Hype Man"], ranked: ["nashor", "jg", "flail"], sprite: 24 },
     { id: "swain", name: "Swain", cost: 3, traits: ["Rock", "Arcanist", "Frontman"], ranked: ["gargoyle", "warmog", "visage", "sunfire", "vow", "crown"], sprite: 25 },
     { id: "garen", name: "Garen", cost: 4, traits: ["Synthwave", "Choreographer"], ranked: ["gargoyle", "warmog", "visage", "bramble", "claw", "steadfast"], sprite: 26 },
 
@@ -40,19 +59,29 @@ class Set19Catalog implements SetCatalog {
     { id: "ksante", name: "K'Sante", cost: 3, traits: ["Heartsteel", "Bodyguard"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 36 },
     { id: "galio", name: "Galio", cost: 3, traits: ["Jazz", "Frontman"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 37 },
     { id: "aurora", name: "Aurora", cost: 4, traits: ["Ionic Spark", "Renegade"], ranked: ["jg", "eon", "hoj", "ie", "gs", "flail"], sprite: 38 },
-    { id: "shyvana", name: "Shyvana", cost: 4, traits: ["Ionic Spark", "Frontman"], ranked: ["gargoyle", "visage", "warmog", "crown", "steadfast", "claw"], sprite: 39 },
-    { id: "jinx", name: "Jinx", cost: 4, traits: ["Ionic Spark", "Hitmaker"], ranked: ["rb", "ie", "lw", "red", "gs", "db"], sprite: 40 },
+    // PROVISIONAL: Blitz (Stoneplate / Spirit Visage / Warmog's)
+    { id: "shyvana", name: "Shyvana", cost: 4, traits: ["Ionic Spark", "Frontman"], ranked: ["gargoyle", "visage", "warmog"], sprite: 39 },
+    // PROVISIONAL: Blitz / TFT Flow (Guinsoo's / Infinity Edge / Last Whisper)
+    { id: "jinx", name: "Jinx", cost: 4, traits: ["Ionic Spark", "Hitmaker"], ranked: ["rb", "ie", "lw"], sprite: 40 },
     { id: "jhin", name: "Jhin", cost: 4, traits: ["Classical", "Encore"], ranked: ["lw", "ie", "db", "flail", "gs", "rb"], sprite: 41 },
     { id: "thresh", name: "Thresh", cost: 4, traits: ["Classical", "Frontman"], ranked: ["crown", "gargoyle", "visage", "warmog", "steadfast", "claw"], sprite: 42 },
-    // PROVISIONAL: holder/order not confirmed on Blitz/TFT Flow text — leftover AP sink after Jhin
-    { id: "mel", name: "Mel", cost: 4, traits: ["R&B", "Arcanist"], ranked: ["blue", "jg", "void", "morello", "dcap", "arch"], sprite: 43 },
+    // PROVISIONAL: holder not stated by Blitz — inference (Blue Buff / Morellonomicon / Void Staff)
+    { id: "mel", name: "Mel", cost: 4, traits: ["R&B", "Arcanist"], ranked: ["blue", "morello", "void"], sprite: 43 },
     { id: "leona19", name: "Leona", cost: 4, traits: ["K/DA", "Bodyguard", "Manager"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 44 },
     { id: "gwen", name: "Gwen", cost: 5, traits: ["Ionic Spark", "Melodic Heart"], ranked: ["eon", "hoj", "jg", "ie", "gs", "flail"], sprite: 45 },
     { id: "vladimir", name: "Vladimir", cost: 5, traits: ["Classical", "Arcanist"], ranked: ["blue", "jg", "dcap", "arch", "morello", "void"], sprite: 46 },
     { id: "missfortune", name: "Miss Fortune", cost: 5, traits: ["8-Bit", "Hitmaker"], ranked: [], sprite: 47 },
     { id: "rell", name: "Rell", cost: 5, traits: ["R&B", "Beat Master"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 48 },
     { id: "smeech", name: "Smeech", cost: 7, traits: ["Jazz", "Slayer"], ranked: [], sprite: 49 },
-    { id: "samira", name: "Samira", cost: 2, traits: ["Classical", "Renegade", "Trickshot"], ranked: ["ie", "lw", "rb", "gs", "db", "red"], sprite: 50 }
+    { id: "samira", name: "Samira", cost: 2, traits: ["Classical", "Renegade", "Trickshot"], ranked: ["ie", "lw", "rb", "gs", "db", "red"], sprite: 50 },
+
+    /* Live-data spec (Dec 2): sprites 51–53 = units.png row 6, cols 2–4 (*Square TFT.png shop tiles) */
+    // PROVISIONAL: quest unlock (4 rerolls before the Stage 2 carousel); Indie is her only confirmed trait; Mobalytics Dec 2 items
+    { id: "seraphine", name: "Seraphine", cost: 2, traits: ["Indie"], ranked: ["shojin", "morello", "void"], sprite: 51 },
+    // DATA GAP: no ranked items in the spec
+    { id: "braum", name: "Braum", cost: 3, traits: ["Illbeats", "Juggernaut"], ranked: [], sprite: 52 },
+    // DATA GAP: no ranked items in the spec
+    { id: "yuumi", name: "Yuumi", cost: 4, traits: ["Illbeats", "Encore"], ranked: [], sprite: 53 }
   ];
 
   readonly traits: SetTraitDef[] = [
@@ -79,7 +108,7 @@ class Set19Catalog implements SetCatalog {
     // Melodic Heart 1
     { name: "Melodic Heart", ids: ["gwen"], color: "#ff7ab6" },
     // Juggernaut 2/4/6
-    { name: "Juggernaut", ids: ["annie"], color: "#e07a3a" },
+    { name: "Juggernaut", ids: ["annie", "braum"], color: "#e07a3a" },
     // Renegade 2/3/4/5
     { name: "Renegade", ids: ["aurora", "samira"], color: "#9b59b6" },
     // Bodyguard 2/4/6
@@ -93,7 +122,7 @@ class Set19Catalog implements SetCatalog {
     // Classical 2/4/6
     { name: "Classical", ids: this.classical, color: "#d4a373" },
     // Encore 2/4
-    { name: "Encore", ids: ["jhin", "lucian"], color: "#90e0ef" },
+    { name: "Encore", ids: ["jhin", "lucian", "yuumi"], color: "#90e0ef" },
     // Jazz 2/3/4
     { name: "Jazz", ids: ["lucian", "galio", "smeech"], color: "#80ed99" },
     // Heartsteel 1/3/5/7
@@ -106,11 +135,19 @@ class Set19Catalog implements SetCatalog {
     { name: "Slayer", ids: ["katarina", "smeech"], color: "#c1121f" },
     // Trickshot 2/3/4
     { name: "Trickshot", ids: ["samira"], color: "#f4a261" },
-    // Prodigy (Lux early body)
-    { name: "Prodigy", ids: ["lux"], color: "#48cae4" }
+    // Prodigy 2/3/4/5 (Lux)
+    { name: "Prodigy", ids: ["lux"], color: "#48cae4" },
+    // Indie 1 (Seraphine)
+    { name: "Indie", ids: ["seraphine"], color: "#f6a6ff" },
+    // Illbeats 2/3/4 (Braum, Yuumi)
+    { name: "Illbeats", ids: ["braum", "yuumi"], color: "#ff8fa3" },
+    // Emblem-only trait color entries (champions not in current Set 19 strategy rosters)
+    { name: "Beach Pop", ids: [], color: "#48cae4" },
+    { name: "Pentakill", ids: [], color: "#c1121f" },
+    { name: "True Damage", ids: [], color: "#72efdd" }
   ];
 
-  /* Hyperpop BiS-forward strip; no emblems required for these boards. */
+  /* Hyperpop BiS-forward strip + all 22 Set 19 Prismatic Tour emblems (patch 19.1, Dec 2 2026). */
   readonly store: SetStoreOrders = {
     comps: ["rod", "tear", "sword", "bow", "vest", "belt", "cloak", "gloves"],
     specialComps: ["spatula", "pan"],
@@ -121,8 +158,42 @@ class Set19Catalog implements SetCatalog {
       "dcap", "kraken", "eon", "hoj", "gb", "bt", "nashor", "qss", "sterak", "flail",
       "helm", "even", "spark", "tg", "titan"
     ],
-    emblems: []
+    emblems: [
+      "s19-hyperpop", "s19-frontman", "s19-arcanist", "s19-choreographer", "s19-hitmaker",
+      "s19-swiftstriker", "s19-ionicspark", "s19-jazz", "s19-bodyguard", "s19-kda",
+      "s19-classical", "s19-juggernaut", "s19-slayer", "s19-heartsteel", "s19-illbeats",
+      "s19-renegade", "s19-rock", "s19-manager", "s19-prodigy", "s19-beachpop",
+      "s19-pentakill", "s19-truedamage"
+    ]
   };
+
+  /**
+   * Set 19 recipes: shared non-emblem base recipes + 16 Set 19 Spatula/Pan emblem recipes.
+   * Sources: EmblemComp.gg (build 19.1, checked Dec 2 2026), League of Legends Wiki
+   * (TFT:Ionic_Spark_Emblem), Blitz.gg Set 19 Prismatic Traits & Hyperpop guides.
+   * PROVISIONAL: day-1 patch 19.1 data; 6 elusive emblems (Choreographer, Hyperpop, Jazz,
+   * Juggernaut, Manager, True Damage) are uncraftable and intentionally absent.
+   */
+  readonly recipes: ItemRecipe[] = baseRecipes().concat([
+    // Spatula + component (8 origins/traits)
+    { a: "spatula", b: "tear", result: "s19-beachpop" },
+    { a: "spatula", b: "bow", result: "s19-classical" },
+    { a: "spatula", b: "vest", result: "s19-heartsteel" },
+    { a: "spatula", b: "belt", result: "s19-illbeats" },
+    { a: "spatula", b: "cloak", result: "s19-ionicspark" },
+    { a: "spatula", b: "rod", result: "s19-kda" },
+    { a: "spatula", b: "sword", result: "s19-pentakill" },
+    { a: "spatula", b: "gloves", result: "s19-rock" },
+    // Frying Pan + component (8 classes)
+    { a: "pan", b: "rod", result: "s19-arcanist" },
+    { a: "pan", b: "vest", result: "s19-bodyguard" },
+    { a: "pan", b: "belt", result: "s19-frontman" },
+    { a: "pan", b: "sword", result: "s19-hitmaker" },
+    { a: "pan", b: "tear", result: "s19-prodigy" },
+    { a: "pan", b: "gloves", result: "s19-renegade" },
+    { a: "pan", b: "cloak", result: "s19-slayer" },
+    { a: "pan", b: "bow", result: "s19-swiftstriker" }
+  ]);
 
   register(): void {
     registerSet({
@@ -131,7 +202,8 @@ class Set19Catalog implements SetCatalog {
       name: this.name,
       units: this.units,
       traits: this.traits,
-      store: this.store
+      store: this.store,
+      recipes: this.recipes
     });
   }
 }

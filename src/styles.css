@@ -492,6 +492,7 @@ button { color: inherit; }
   box-sizing: border-box;
 }
 .unit-grid .chip .ghost {
+  position: relative;
   display: block;
   width: 100%;
   padding: 0;
@@ -527,6 +528,34 @@ button { color: inherit; }
   /* Match non-fluid size * 0.42 relative to the stretched portrait. */
   font-size: 42cqw;
 }
+/* Set 19 unit-grid portraits only. --name-em (view.ts portraitNameEm) is the
+   tracked advance width in em, so each name fills the chip: short names grow,
+   long names shrink to one line. 8px matches the horizontal padding.
+   letter-spacing must stay -0.03em — it is baked into --name-em. */
+.unit-grid .chip .ghost > .name {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0.2em 4px 0.24em;
+  box-sizing: border-box;
+  text-align: center;
+  line-height: 1.05;
+  font-weight: 700;
+  font-size: min(62cqw, calc((100cqw - 8px) / var(--name-em, 6.4)));
+  letter-spacing: -0.03em;
+  font-kerning: none;
+  color: var(--text-primary);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.42) 68%, rgba(0, 0, 0, 0) 100%);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
 .unit-grid .chip .slot {
   width: 32px;
   height: 32px;
@@ -537,7 +566,7 @@ button { color: inherit; }
   height: 26px;
   font-size: 12px;
 }
-/* Extras (1–5): compact .seg row above portrait — not level-star chrome. */
+/* Extras (1–5): compact .seg row below portrait, above stars — not level-star chrome. */
 .unit-grid .chip > .seg-row {
   width: 100%;
   gap: 1px;
@@ -553,6 +582,19 @@ button { color: inherit; }
   border-radius: 3px;
   font-size: 9px;
   font-weight: 600;
+}
+.unit-grid .chip > .seg-row > .seg.on {
+  color: #1a1a1a;
+  border-color: var(--border-strong);
+}
+.unit-grid .chip > .seg-row > .seg.on[data-extra="3"] {
+  background: var(--star-silver);
+}
+.unit-grid .chip > .seg-row > .seg.on[data-extra="1"],
+.unit-grid .chip > .seg-row > .seg.on[data-extra="2"],
+.unit-grid .chip > .seg-row > .seg.on[data-extra="4"],
+.unit-grid .chip > .seg-row > .seg.on[data-extra="5"] {
+  background: var(--star-bronze);
 }
 .item-strip {
   display: flex;
@@ -837,6 +879,25 @@ button { color: inherit; }
   border: 1px solid var(--border-default);
   border-left: 3px solid var(--color-secondary);
 }
+/* Components still needed for un-equipped recommended items (non-interactive, below .rec-row). */
+.chip .rec-comps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  width: 100%;
+  box-sizing: border-box;
+  line-height: 0;
+}
+.chip .rec-comp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  line-height: 0;
+}
 .chip .rec-item {
   position: relative;
   display: inline-flex;
@@ -970,6 +1031,8 @@ button.fold-head {
 .action-list { margin: 0; padding-left: 1.4em; color: var(--text-primary); font-size: 13px; line-height: 1.35; }
 .action-list li + li { margin-top: 6px; }
 .action-list li::marker { font-weight: 700; }
+.action-list .action-list { margin-top: 4px; list-style-type: disc; }
+.action-list .action-list li + li { margin-top: 3px; }
 .action-list .craft-btn {
   align-items: flex-start;
   font-weight: 400;
@@ -1083,6 +1146,30 @@ button.fold-head {
 .hex-wrap { width: 100%; user-select: none; }
 .hex-wrap svg { width: 100%; height: auto; touch-action: none; display: block; }
 .hex-portrait { width: 100%; height: 100%; overflow: hidden; cursor: grab; pointer-events: none; }
+/* Set 19 Hyperpop Reroll only (view.ts hexLetterEnabled): first letter of the unit name.
+   --letter-cqw is per-glyph (view.ts hexLetterCqw): the largest font size, in cqw of the
+   portrait box, whose glyph box fits inside the hex clip (hex narrows toward the points). */
+.hex-portrait--letter { position: relative; container-type: inline-size; }
+.hex-portrait--letter > .hex-letter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  font-size: calc(var(--letter-cqw, 40) * 1cqw);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0;
+  font-kerning: none;
+  color: var(--text-primary);
+  /* Cap letters sit ~0.06em below the line-box centre; nudge to optical centre. */
+  transform: translateY(-0.06em);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 3px rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+  user-select: none;
+}
 .hex-items {
   display: flex;
   justify-content: center;
@@ -1274,6 +1361,27 @@ a.rail-btn { text-decoration: none; }
 }
 .modal-x:focus-visible {
   box-shadow: 0 0 0 2px rgba(255, 182, 13, 0.45);
+}
+
+.game-file-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+.game-file-area {
+  width: 100%;
+  min-height: 280px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-primary);
+  background: var(--fill-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  padding: 10px;
+  resize: vertical;
+  box-sizing: border-box;
 }
 
 .ranks { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; width: fit-content; max-width: 100%; }

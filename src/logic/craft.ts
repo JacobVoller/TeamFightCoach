@@ -7,10 +7,13 @@ class ItemCraft {
   }
 
   craftLine(item: ItemDef, unitName: string, swapPrefix: string | null | undefined): string {
+    const rec = recipeOf(item);
+    const a = rec ? rec.a : (item ? item.a : null);
+    const b = rec ? rec.b : (item ? item.b : null);
     // Generic artifacts are completed specials (no recipe); tacticians keep +1 board slot copy.
     const make = item && item.role === "SPECIAL" && !item.artifact
-      ? `COMBINE ${  compFull(item.a)  } and ${  compFull(item.b)  } to make ${  item.name  } (+1 board slot), place it on ${  unitName}`
-      : `COMBINE ${  compFull(item.a)  } and ${  compFull(item.b)  } to make ${  item.name  }, place it on ${  unitName}`;
+      ? `COMBINE ${  compFull(a)  } and ${  compFull(b)  } to make ${  item.name  } (+1 board slot), place it on ${  unitName}`
+      : `COMBINE ${  compFull(a)  } and ${  compFull(b)  } to make ${  item.name  }, place it on ${  unitName}`;
     return swapPrefix ? `${swapPrefix  }. ${  make}` : make;
   }
 
@@ -44,13 +47,16 @@ class ItemCraft {
 
   craftResult(st: CoachState, item: ItemDef | null | undefined, unitId: string | null | undefined, offId: string | null | undefined): CraftResult | null {
     if (!item || !unitId || !UNIT[unitId]) return null;
+    const setId = st && st.set ? resolveSetAndStrategy(st.set, st.strategy).set : undefined;
+    const rec = recipeOf(item, setId);
+    if (!rec) return null;
     const gear = sanitizeGear(st.gear);
     const slots = gear[unitId];
     if (!slots || slots.some(e => e && e.kind === "item" && e.id === item.id)) return null;
     if (slots.some(e => e && e.kind === "item" && e.id === "tg")) return null;
     const need: CompBag = {};
-    need[item.a] = (need[item.a] || 0) + 1;
-    need[item.b] = (need[item.b] || 0) + 1;
+    need[rec.a] = (need[rec.a] || 0) + 1;
+    need[rec.b] = (need[rec.b] || 0) + 1;
     const comps = Object.assign({}, st.comps || {});
     // Prefer bench, then the named target's worn comps, then other units' worn comps.
     // (suggestBuilds can plan COMBINE using components parked on anyone; click must match.)
@@ -123,7 +129,8 @@ class ItemCraft {
   lex(text: string): LexToken[] {
     const dict: Array<{ kind: "unit" | "item" | "comp"; id: string; label: string }> = [];
     activeUnits().forEach(u => { dict.push({ kind: "unit", id: u.id, label: u.name }); });
-    ITEMS.forEach(it => {
+    const itemPool = activeSet() ? activeItems() : ITEMS;
+    itemPool.forEach(it => {
       dict.push({ kind: "item", id: it.id, label: it.name });
       if (it.short !== it.name) dict.push({ kind: "item", id: it.id, label: it.short });
     });
@@ -172,11 +179,30 @@ class ItemCraft {
     return { comps: comps, gear: gear };
   }
 
-  pairItem(a: string | null | undefined, b: string | null | undefined): ItemDef | undefined {
+  /** Resolve the crafting recipe for an item (or item id) in the active or given set. */
+  recipeOf(itemOrId: ItemDef | string | null | undefined, setId?: string): ItemRecipe | null {
+    const id = typeof itemOrId === "string" ? itemOrId : (itemOrId && itemOrId.id);
+    if (!id) return null;
+    const list = setId ? recipesForSet(setId) : (activeSet() ? activeRecipes() : baseRecipes());
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].result === id) return { a: list[i].a, b: list[i].b, result: list[i].result };
+    }
+    return null;
+  }
+
+  /** Look up the completed item produced by combining components `a` + `b` in the active or given set. */
+  pairItem(a: string | null | undefined, b: string | null | undefined, setId?: string): ItemDef | undefined {
     if (a == null || b == null) return undefined;
-    return ITEMS.find(it => {
-      return it.a && it.b && ((it.a === a && it.b === b) || (it.a === b && it.b === a));
-    });
+    const list = setId ? recipesForSet(setId) : (activeSet() ? activeRecipes() : baseRecipes());
+    for (let i = 0; i < list.length; i++) {
+      const r = list[i];
+      if ((r.a === a && r.b === b) || (r.a === b && r.b === a)) {
+        const base = ITEM[r.result];
+        if (!base) return undefined;
+        return Object.assign({}, base, { a: r.a, b: r.b });
+      }
+    }
+    return undefined;
   }
 
   /* Prefer a worn component that pairs into a ranked item for the unit;
@@ -186,13 +212,14 @@ class ItemCraft {
     const gear = st.gear || {};
     const slots = gear[unitId];
     if (!slots) return null;
+    const setId = st && st.set ? resolveSetAndStrategy(st.set, st.strategy).set : undefined;
     const ranked = UNIT[unitId].ranked || [];
     let best: WornCraftPick | null = null;
     for (let i = 0; i < 3; i++) {
       if (excludeSlot != null && i === excludeSlot) continue;
       const e = slots[i];
       if (!e || e.kind !== "comp") continue;
-      const item = pairItem(incomingId, e.id);
+      const item = pairItem(incomingId, e.id, setId);
       if (!item) continue;
       if (slots.some(x => x && x.kind === "item" && x.id === item.id)) continue;
       const rank = ranked.indexOf(item.id);

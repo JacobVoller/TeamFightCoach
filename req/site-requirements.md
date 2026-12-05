@@ -49,6 +49,7 @@ Offline **Eclipse Coach** for TFT Set 18 (Enchanted Wilds). TypeScript under `sr
 |---------|------|
 | **Controls** | SET / STRATEGY selects; Level (3–10), stage/round, players (2–8), gold / XP / HP / reforger steppers, randomize + interest toggles, UNDO / RESET |
 | **ACTIONS** | ASAP advice: board / item / craft / place / move. Craft, place, and move lines are **clickable** buttons that apply the change |
+| **ORDER** | Numbered unlock / level checklist between ACTIONS and STRATEGY (Set 19 Hyperpop Reroll). Tips use an `ORDER:` prefix; `coachView.actionSection` returns `order`. Done steps drop off; callout hidden when empty |
 | **STRATEGY** | Longer-term notes: SAVE / HOLD / BUY XP / Pivot / BUILD BiS goals, etc. (`lineSection` in `app.ts`) |
 | **Position board** | 4×7 hex grid (FRONT labeled). Place / replace / remove / drag-swap. **UPDATE** re-packs via `suggestPositions` (centered front/back when sparse; Kayle-clump when present) |
 | **Units** | Team chips by Solar / Inferno / Lunar / Fallback (Xayah). Toggle own, set 1/2/3★ (bronze / silver / gold), three item slots per unit |
@@ -88,7 +89,7 @@ Offline **Eclipse Coach** for TFT Set 18 (Enchanted Wilds). TypeScript under `sr
 | **Ionic Spark** | `ionic` | Fast 9 Jinx + Gwen (Comp B) |
 | **Classical Jhin** | `jhin` | Fast 9 Jhin carry (Comp C) |
 
-- **Hyperpop board:** Ziggs, Kobuko, Lulu, Tristana, Teemo, Swain, Garen. Traits: Hyperpop 5, Frontman 2 (**Kobuko + Swain** — Garen is Synthwave/Choreographer, not Frontman). 3★: Ziggs/Kobuko/Lulu/Tristana. Level 4@2-3, 5@3-2, slowroll above 50 until 3★s, then 6@4-1 / 7@5-1.
+- **Hyperpop board:** Ziggs, Kobuko, Seraphine, Lulu, Tristana, Teemo, Swain, Garen. Traits: Hyperpop 5, Frontman 2 (**Kobuko + Swain** — Garen is Synthwave/Choreographer, not Frontman), Choreographer 2 (Lulu + Garen), Arcanist 2 (Ziggs + Swain). 3★: Ziggs/Kobuko/Lulu. Level 4@2-3, 5@3-2, slowroll above 50 until 3★s, then 6@~3-7 (latest 4-1) / 7@4-5 / 8@5-2 / 9@6-2.
 - **Ionic board:** Elise, Annie, Tibbers, Shyvana, Aurora, Jinx, Gwen; at 9 Miss Fortune + Leona (`leona19`). Level 4@2-1 … 8@4-2, push 9. Tank items on Shyvana first (Jinx quest), then Jinx RB/IE/LW, then Gwen. Annie dies in front of Tibbers.
 - **Classical Jhin board:** Jhin, Thresh, Mel, Nasus, K'Sante, Lucian, Galio, Vladimir; Smeech optional at 9 (flex Rell / Miss Fortune). Nasus is **not** an unlock. Level 4@2-1 … 8@4-2, push 9. Vladimir unlock: solo front two rows for one combat at 8. Set 19 Leona id is `leona19` (Set 18 keeps `leona`).
 - **Pivots:** STRATEGY-only `PIVOT to …` lines when the current opener/comp is dead; coach never auto-switches. Contested checkbox is **not** used for Set 19 pivots in this pass.

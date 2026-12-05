@@ -281,14 +281,15 @@
   b: null
   sprite: 59
   artifact: true
+# Set 18 (Enchanted Wilds) emblems — recipes are owned by Set18Catalog (src/sets/18/set.ts).
 - id: lunar
   name: Lunar Emblem
   short: Lunar Emblem
   role: EMBLEM
   emblem: true
   trait: Lunar
-  a: spatula
-  b: tear
+  a: null
+  b: null
   sprite: 36
 - id: rapid
   name: Rapidfire Emblem
@@ -296,8 +297,8 @@
   role: EMBLEM
   emblem: true
   trait: Rapidfire
-  a: pan
-  b: bow
+  a: null
+  b: null
   sprite: 45
 - id: inferno
   name: Inferno Emblem
@@ -305,8 +306,8 @@
   role: EMBLEM
   emblem: true
   trait: Inferno
-  a: spatula
-  b: bow
+  a: null
+  b: null
   sprite: 37
 - id: elder
   name: Elderwood Emblem
@@ -314,8 +315,8 @@
   role: EMBLEM
   emblem: true
   trait: Elderwood
-  a: spatula
-  b: vest
+  a: null
+  b: null
   sprite: 38
 - id: fae
   name: Fae Emblem
@@ -323,8 +324,8 @@
   role: EMBLEM
   emblem: true
   trait: Fae
-  a: spatula
-  b: sword
+  a: null
+  b: null
   sprite: 39
 - id: blackthorn
   name: Blackthorn Emblem
@@ -332,8 +333,8 @@
   role: EMBLEM
   emblem: true
   trait: Blackthorn
-  a: spatula
-  b: belt
+  a: null
+  b: null
   sprite: 40
 - id: blossom
   name: Blossom Emblem
@@ -341,8 +342,8 @@
   role: EMBLEM
   emblem: true
   trait: Blossom
-  a: spatula
-  b: rod
+  a: null
+  b: null
   sprite: 41
 - id: primal
   name: Primal Emblem
@@ -350,8 +351,8 @@
   role: EMBLEM
   emblem: true
   trait: Primal
-  a: spatula
-  b: gloves
+  a: null
+  b: null
   sprite: 42
 - id: sprykin
   name: Sprykin Emblem
@@ -359,8 +360,8 @@
   role: EMBLEM
   emblem: true
   trait: Sprykin
-  a: spatula
-  b: cloak
+  a: null
+  b: null
   sprite: 43
 - id: hunter
   name: Hunter Emblem
@@ -368,8 +369,8 @@
   role: EMBLEM
   emblem: true
   trait: Hunter
-  a: pan
-  b: sword
+  a: null
+  b: null
   sprite: 44
 - id: spell
   name: Spellweaver Emblem
@@ -377,8 +378,8 @@
   role: EMBLEM
   emblem: true
   trait: Spellweaver
-  a: pan
-  b: rod
+  a: null
+  b: null
   sprite: 46
 - id: invoker
   name: Invoker Emblem
@@ -386,8 +387,8 @@
   role: EMBLEM
   emblem: true
   trait: Invoker
-  a: pan
-  b: tear
+  a: null
+  b: null
   sprite: 47
 - id: vanguard
   name: Vanguard Emblem
@@ -395,8 +396,8 @@
   role: EMBLEM
   emblem: true
   trait: Vanguard
-  a: pan
-  b: vest
+  a: null
+  b: null
   sprite: 48
 - id: ravager
   name: Ravager Emblem
@@ -404,8 +405,8 @@
   role: EMBLEM
   emblem: true
   trait: Ravager
-  a: pan
-  b: cloak
+  a: null
+  b: null
   sprite: 49
 - id: brawler
   name: Brawler Emblem
@@ -413,8 +414,8 @@
   role: EMBLEM
   emblem: true
   trait: Brawler
-  a: pan
-  b: belt
+  a: null
+  b: null
   sprite: 50
 - id: exec
   name: Executioner Emblem
@@ -422,8 +423,8 @@
   role: EMBLEM
   emblem: true
   trait: Executioner
-  a: pan
-  b: gloves
+  a: null
+  b: null
   sprite: 51
 - id: defender
   name: Defender Emblem
@@ -461,3 +462,203 @@
   a: null
   b: null
   sprite: 55
+# Set 19 (Prismatic Tour) emblems — s19-* ids avoid colliding with Set 18 emblems.
+# Recipes are owned by Set19Catalog (src/sets/19/set.ts).
+- id: s19-arcanist
+  name: Arcanist Emblem
+  short: Arcanist Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Arcanist
+  a: null
+  b: null
+  sprite: 60
+- id: s19-beachpop
+  name: Beach Pop Emblem
+  short: Beach Pop Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Beach Pop
+  a: null
+  b: null
+  sprite: 61
+- id: s19-bodyguard
+  name: Bodyguard Emblem
+  short: Bodyguard Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Bodyguard
+  a: null
+  b: null
+  sprite: 62
+- id: s19-choreographer
+  name: Choreographer Emblem
+  short: Choreographer Emb.
+  role: EMBLEM
+  emblem: true
+  trait: Choreographer
+  a: null
+  b: null
+  sprite: 63
+- id: s19-classical
+  name: Classical Emblem
+  short: Classical Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Classical
+  a: null
+  b: null
+  sprite: 64
+- id: s19-frontman
+  name: Frontman Emblem
+  short: Frontman Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Frontman
+  a: null
+  b: null
+  sprite: 65
+- id: s19-heartsteel
+  name: Heartsteel Emblem
+  short: Heartsteel Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Heartsteel
+  a: null
+  b: null
+  sprite: 66
+- id: s19-hitmaker
+  name: Hitmaker Emblem
+  short: Hitmaker Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Hitmaker
+  a: null
+  b: null
+  sprite: 67
+- id: s19-hyperpop
+  name: Hyperpop Emblem
+  short: Hyperpop Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Hyperpop
+  a: null
+  b: null
+  sprite: 68
+- id: s19-illbeats
+  name: Illbeats Emblem
+  short: Illbeats Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Illbeats
+  a: null
+  b: null
+  sprite: 69
+- id: s19-ionicspark
+  name: Ionic Spark Emblem
+  short: Ionic Spark Emb.
+  role: EMBLEM
+  emblem: true
+  trait: Ionic Spark
+  a: null
+  b: null
+  sprite: 70
+- id: s19-jazz
+  name: Jazz Emblem
+  short: Jazz Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Jazz
+  a: null
+  b: null
+  sprite: 71
+- id: s19-juggernaut
+  name: Juggernaut Emblem
+  short: Juggernaut Emb.
+  role: EMBLEM
+  emblem: true
+  trait: Juggernaut
+  a: null
+  b: null
+  sprite: 72
+- id: s19-kda
+  name: K/DA Emblem
+  short: K/DA Emblem
+  role: EMBLEM
+  emblem: true
+  trait: K/DA
+  a: null
+  b: null
+  sprite: 73
+- id: s19-manager
+  name: Manager Emblem
+  short: Manager Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Manager
+  a: null
+  b: null
+  sprite: 74
+- id: s19-pentakill
+  name: Pentakill Emblem
+  short: Pentakill Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Pentakill
+  a: null
+  b: null
+  sprite: 75
+- id: s19-prodigy
+  name: Prodigy Emblem
+  short: Prodigy Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Prodigy
+  a: null
+  b: null
+  sprite: 76
+- id: s19-renegade
+  name: Renegade Emblem
+  short: Renegade Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Renegade
+  a: null
+  b: null
+  sprite: 77
+- id: s19-rock
+  name: Rock Emblem
+  short: Rock Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Rock
+  a: null
+  b: null
+  sprite: 78
+- id: s19-slayer
+  name: Slayer Emblem
+  short: Slayer Emblem
+  role: EMBLEM
+  emblem: true
+  trait: Slayer
+  a: null
+  b: null
+  sprite: 79
+- id: s19-swiftstriker
+  name: Swiftstriker Emblem
+  short: Swiftstriker Emb.
+  role: EMBLEM
+  emblem: true
+  trait: Swiftstriker
+  a: null
+  b: null
+  sprite: 80
+- id: s19-truedamage
+  name: True Damage Emblem
+  short: True Damage Emb.
+  role: EMBLEM
+  emblem: true
+  trait: True Damage
+  a: null
+  b: null
+  sprite: 81

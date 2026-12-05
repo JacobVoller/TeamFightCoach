@@ -93,7 +93,8 @@ export interface CoachVm {
       [key: string]: unknown;
     };
     craft: {
-      pairItem: (a: string | null | undefined, b: string | null | undefined) => ItemDef | undefined;
+      pairItem: (a: string | null | undefined, b: string | null | undefined, setId?: string) => ItemDef | undefined;
+      recipeOf: (itemOrId: ItemDef | string | null | undefined, setId?: string) => ItemRecipe | null;
       canMake: (pool: CompBag, a: string | null | undefined, b: string | null | undefined) => boolean;
       holdRecipeLine: (aId: string, bId: string, itemId: string) => string;
       needPairLine: (heldIds: string[], pickIds: string[]) => string;
@@ -134,11 +135,12 @@ export interface CoachVm {
       resolveSetAndStrategy: (setId: string, strategyId: string) => { set: string; strategy: string };
       migrateLegacyStrategyId: (raw: string) => { set: string; strategy: string } | null;
       applyActiveFromState: (st: Pick<CoachState, "set" | "strategy">) => void;
-      registerSet: (def: Omit<SetDef, "strategies" | "units" | "traits" | "store"> & {
+      registerSet: (def: Omit<SetDef, "strategies" | "units" | "traits" | "store" | "recipes"> & {
         strategies?: StrategyDef[];
         units?: UnitDef[];
         traits?: SetTraitDef[];
         store?: SetStoreOrders;
+        recipes?: ItemRecipe[];
       }) => void;
       registerStrategy: (setId: string, def: StrategyDef) => void;
       setActiveSet: (id: string) => SetDef | null;
@@ -152,6 +154,10 @@ export interface CoachVm {
       activeTraitColors: () => Record<string, string>;
       traitUnitIds: (name: string) => string[];
       activeStoreOrders: () => SetStoreOrders;
+      activeRecipes: () => ItemRecipe[];
+      recipesForSet: (setId: string) => ItemRecipe[];
+      activeItems: () => ItemDef[];
+      setHasItem: (setDef: SetDef | null | undefined, itemId: string) => boolean;
       emptyDecide: () => DecideResult;
       emptyPlacement: () => PlacementNotes;
       emptyBuilds: () => SuggestBuildsResult;
@@ -186,6 +192,13 @@ export interface CoachVm {
     };
   };
   UNIT: Record<string, UnitDef>;
+  pairItem: (a: string | null | undefined, b: string | null | undefined, setId?: string) => ItemDef | undefined;
+  recipeOf: (itemOrId: ItemDef | string | null | undefined, setId?: string) => ItemRecipe | null;
+  baseRecipes: () => ItemRecipe[];
+  activeRecipes: () => ItemRecipe[];
+  recipesForSet: (setId: string) => ItemRecipe[];
+  activeItems: () => ItemDef[];
+  setHasItem: (setDef: SetDef | null | undefined, itemId: string) => boolean;
   holdRecipeLine: (aId: string, bId: string, itemId: string) => string;
   needPairLine: (heldIds: string[], pickIds: string[]) => string;
   lex: (text: string) => LexToken[];
@@ -295,7 +308,7 @@ export interface CoachVm {
     sprite: (kind: string, index: number, size: number, alt: string, fluid?: boolean) => string;
     unitIcon: (index: number, size: number, alt: string, fluid?: boolean) => string;
     unitPortrait: (u: UnitDef | null | undefined, size: number, fluid?: boolean) => string;
-    actionSection: (text: string) => "strategy" | "actions";
+    actionSection: (text: string) => "strategy" | "actions" | "order";
     movesInDisplayOrder: (actions: SuggestedAction[]) => MoveAction[];
     compIcon: (index: number, size: number, alt: string, fluid?: boolean) => string;
     itemIcon: (index: number, size: number, alt: string, fluid?: boolean) => string;
@@ -314,6 +327,8 @@ export interface CoachVm {
     setSelect: () => string;
     strategySelect: () => string;
     hexGeom: () => HexGeom;
+    hexLetterEnabled: () => boolean;
+    hexLetterCqw: (letter: string, boxPx: number, hexR: number) => string;
     renderHexBoard: (placed: PlacedUnit[], bad: Record<string, boolean>) => string;
     renderRanks: () => string;
     renderCraftGrid: () => string;
@@ -331,6 +346,10 @@ export interface CoachVm {
     recipe?: string | null;
     folded?: FoldState;
     refTab?: string | null;
+    applyMoveAction?: (move: MoveAction | null | undefined) => void;
+    render?: () => void;
+    persist?: () => void;
+    setSt?: (next: CoachState | ((prev: CoachState) => CoachState)) => void;
     [key: string]: unknown;
   };
   SHEETS: SpriteSheets;
@@ -352,15 +371,32 @@ class CompiledScript {
   }
 }
 
+/** Minimal #app node so CoachApp.boot/render can run under node:test. */
+function stubAppRoot(): Record<string, unknown> {
+  const root: Record<string, unknown> = {
+    innerHTML: "",
+    addEventListener: function (): void {},
+    contains: function (): boolean { return false; },
+    querySelector: function (): null { return null; },
+    querySelectorAll: function (): unknown[] { return []; }
+  };
+  return root;
+}
+
 class BrowserStub {
-  static create(): vm.Context {
+  static create(opts?: { withAppRoot?: boolean }): vm.Context {
+    const appRoot = opts && opts.withAppRoot ? stubAppRoot() : null;
     const sandbox: Record<string, unknown> = {
       console,
       setTimeout,
       clearTimeout,
-      window: {},
+      addEventListener: function (): void {},
+      removeEventListener: function (): void {},
       document: {
-        getElementById: function (): null { return null; },
+        getElementById: function (id: string): Record<string, unknown> | null {
+          if (appRoot && id === "app") return appRoot;
+          return null;
+        },
         addEventListener: function (): void {},
         querySelector: function (): null { return null; },
         querySelectorAll: function (): unknown[] { return []; },
@@ -371,7 +407,8 @@ class BrowserStub {
             appendChild: function (): void {},
             addEventListener: function (): void {}
           };
-        }
+        },
+        activeElement: null
       },
       localStorage: {
         getItem: function (): null { return null; },
@@ -414,13 +451,21 @@ class CoachPage {
     ];
   }
 
-  load(): CoachVm {
-    const ctx = vm.createContext(BrowserStub.create());
-    this.rels.forEach((rel) => {
+  load(opts?: { withApp?: boolean }): CoachVm {
+    const withApp = !!(opts && opts.withApp);
+    const ctx = vm.createContext(BrowserStub.create({ withAppRoot: withApp }));
+    const rels = withApp ? this.rels.concat(["app.js"]) : this.rels;
+    rels.forEach((rel) => {
       const script = new CompiledScript(this.outDir, rel);
       vm.runInContext(script.code, ctx, { filename: script.filename });
     });
-    return ctx as unknown as CoachVm;
+    const vmCtx = ctx as unknown as CoachVm;
+    if (withApp && vmCtx.coachApp) {
+      // Avoid full page HTML/DOM binding after state mutations in unit tests.
+      vmCtx.coachApp.render = function (): void {};
+      vmCtx.coachApp.persist = function (): void {};
+    }
+    return vmCtx;
   }
 }
 
@@ -428,4 +473,9 @@ function loadCoach(): CoachVm {
   return new CoachPage(OUT).load();
 }
 
-export { loadCoach, CoachPage, CompiledScript, BrowserStub, ROOT, OUT };
+/** Same globals as the browser page, including CoachApp (`app.js`). */
+function loadCoachApp(): CoachVm {
+  return new CoachPage(OUT).load({ withApp: true });
+}
+
+export { loadCoach, loadCoachApp, CoachPage, CompiledScript, BrowserStub, ROOT, OUT };

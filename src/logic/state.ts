@@ -85,7 +85,7 @@ class CoachStateStore {
     applyActiveFromState(resolved);
     return {
       level: "3", xp: "0", gold: "10", hp: "100", stage: "2-1", players: "8", reforger: "0",
-      randomize: false, interestDisabled: false, cheapLevels: false,
+      randomize: false, interestDisabled: false, cheapLevels: false, hideSeraphineStep: false,
       set: resolved.set, strategy: resolved.strategy,
       stars: emptyStars(), extras: emptyExtras(),
       comps: emptyComps(), gear: emptyGear(), loot: [], placed: []

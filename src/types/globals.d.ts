@@ -63,7 +63,9 @@ declare function take(pool: CompBag, a: string, b: string): void;
 declare function craftResult(st: CoachState, item: ItemDef | null | undefined, unitId: string | null | undefined, offId: string | null | undefined): CraftResult | null;
 declare function lex(text: string): LexToken[];
 declare function placeCompResult(st: CoachState, compId: string | null | undefined, unitId: string | null | undefined): PlaceCompResult | null;
-declare function pairItem(a: string | null | undefined, b: string | null | undefined): ItemDef | undefined;
+declare function pairItem(a: string | null | undefined, b: string | null | undefined, setId?: string): ItemDef | undefined;
+declare function recipeOf(itemOrId: ItemDef | string | null | undefined, setId?: string): ItemRecipe | null;
+declare function baseRecipes(): ItemRecipe[];
 declare function pickWornCraftPair(st: CoachState, unitId: string | null | undefined, incomingId: string | null | undefined, excludeSlot: number | null | undefined): WornCraftPick | null;
 declare function craftWornIncomingResult(st: CoachState, unitId: string | null | undefined, incomingId: string | null | undefined, excludeSlot: number | null | undefined): WornCraftResult | null;
 declare function allKnownUnits(): UnitDef[];
@@ -72,11 +74,16 @@ declare function activeTraits(): SetTraitDef[];
 declare function activeTraitColors(): Record<string, string>;
 declare function traitUnitIds(name: string): string[];
 declare function activeStoreOrders(): SetStoreOrders;
-declare function registerSet(def: Omit<SetDef, "strategies" | "units" | "traits" | "store"> & {
+declare function activeRecipes(): ItemRecipe[];
+declare function recipesForSet(setId: string): ItemRecipe[];
+declare function activeItems(): ItemDef[];
+declare function setHasItem(setDef: SetDef | null | undefined, itemId: string): boolean;
+declare function registerSet(def: Omit<SetDef, "strategies" | "units" | "traits" | "store" | "recipes"> & {
   strategies?: StrategyDef[];
   units?: UnitDef[];
   traits?: SetTraitDef[];
   store?: SetStoreOrders;
+  recipes?: ItemRecipe[];
 }): void;
 declare function registerStrategy(setId: string, def: StrategyDef): void;
 declare function setActiveSet(id: string): SetDef | null;

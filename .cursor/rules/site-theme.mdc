@@ -1,0 +1,67 @@
+---
+description: TeamFightCoach visual theme — colors, chrome, and rail icon style; follow when changing UI or assets
+globs: src/**/*.{ts,css,html}, assets/**
+alwaysApply: false
+---
+
+# Site theme — TeamFightCoach
+
+Dark TFT coaching UI with a **gold/amber accent rail**. Source of truth for colors is `:root` in `src/styles.css`. Markup is built in `src/ui/view.ts`. Companion rules: `button-types.mdc`, `label-types.mdc`.
+
+## Palette (CSS variables)
+
+| Token | Hex / value | Role |
+|---|---|---|
+| `--fill-bg` | `#161616` | Page background |
+| `--bg-elevated` / `--bg-subtle` | `#1e1e1e` / `#1a1a1a` | Cards, panels, callouts |
+| `--fill-secondary` | `#2a2a2a` | Buttons, chips, rail-btn faces |
+| `--text-primary` | `#ececec` | Body / control text |
+| `--text-secondary` | `#a8a29e` | Labels, muted |
+| `--text-tertiary` | `#7a746e` | Hints, disabled |
+| `--border-default` / `--border-strong` | `#3a3a3a` / `#5a5a5a` | Borders |
+| Accent gold | `#FFB60D` (hover `#f0ab0c` / `#e0a00b`) | Left **rail** strip, `.btn-accent`, `.icon-btn.accent` |
+| Focus / text accent | `#e8b84a` (`--border-focus`, `--text-accent`) | Focus rings, highlights |
+| Carry / tank | `#e8942a` / `#1aa89a` | Recipe / role colors |
+| Own / miss | `#7CB86A` / `#E86B5C` | Board ownership, win/lose |
+
+**Do not** introduce purple-on-white, cream/serif “AI default” looks, glow stacks, or rounded-full pill clusters. Prefer reusing tokens above over new hex colors.
+
+## Typography
+
+- Font: `"Segoe UI", system-ui, -apple-system, sans-serif` (`--font`)
+- Labels: uppercase, ~11px / 700, `--text-secondary` (`.label`)
+- Dense coaching UI: 11–13px body; callout leads heavier (see `label-types.mdc`)
+
+## Chrome layout
+
+- Fixed left **rail** (`--rail-width: 56px`): background **`#FFB60D`**, vertical stack of dark square buttons
+- Rail buttons (`.rail-btn`): `40×40`, `border-radius: 8px`, face `#2a2a2a`, border `#444444`
+- Page padding: `--page-pad: 12px`; content offset `.pad-rail`
+- Surfaces: dark panels, 6–8px radius, 1px `--border-default` — no heavy multi-layer shadows
+
+## Rail icons (`assets/rail-*.png`)
+
+All left-menu glyphs **must** match this set (`rail-stats`, `rail-list`, `rail-grid`, `rail-history`, …):
+
+| Property | Requirement |
+|---|---|
+| Size | **Exactly 20×20** px (CSS `.rail-icon` draws at 20×20) |
+| Color | Solid **`#FFFFFF`** fills only |
+| Background | Fully **transparent** (no black plate baked in) |
+| Style | **Block / pixel** geometry — filled rects and thick shapes, not thin anti-aliased line art |
+| Margin | ~2px empty edge so the glyph does not touch the button border |
+| Metaphor | Simple: bars, grid, list bullets, circular arrow for history |
+
+**Do not** ship 64×64 soft SVG-style clocks, gradients, or gray strokes for rail icons. Author at 20×20; bump `?v=` on the `background-image` URL when replacing a file so caches refresh.
+
+## Interaction accent
+
+- Primary emphasize: gold fill + dark text (`#1a1a1a`) on accent controls
+- Selected segments / focus: gold or role teal (`--color-secondary`), not purple glow
+- Disabled: opacity ~0.45, tertiary text
+
+## When adding UI
+
+1. Reuse existing button/label classes (`button-types.mdc`, `label-types.mdc`).
+2. Prefer CSS variables from `:root` over hard-coded one-offs (except the established rail gold `#FFB60D` chrome).
+3. New rail menu entries: add a matching **20×20 white** `assets/rail-*.png` and a `.rail-btn` — never a toolbar text button for rail features.

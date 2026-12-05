@@ -70,6 +70,79 @@ class SetRegistry {
     };
   }
 
+  /** Normalize a recipe list; later entries for the same unordered comp pair override earlier ones. */
+  normalizeRecipes(raw: ItemRecipe[] | undefined): ItemRecipe[] {
+    if (!Array.isArray(raw)) return [];
+    const out: ItemRecipe[] = [];
+    const indexByPair: Record<string, number> = {};
+    raw.forEach((r) => {
+      if (!r || !r.a || !r.b || !r.result) return;
+      const key = r.a <= r.b ? `${r.a}+${r.b}` : `${r.b}+${r.a}`;
+      const copy: ItemRecipe = { a: r.a, b: r.b, result: r.result };
+      if (indexByPair[key] != null) {
+        out[indexByPair[key]] = copy;
+      } else {
+        indexByPair[key] = out.length;
+        out.push(copy);
+      }
+    });
+    return out;
+  }
+
+  /** Crafting recipes owned by a given set id; empty when unknown. */
+  recipesForSet(setId: string): ItemRecipe[] {
+    const setDef = findSet(setId);
+    if (!setDef || !Array.isArray(setDef.recipes)) return [];
+    return setDef.recipes.map((r) => ({ a: r.a, b: r.b, result: r.result }));
+  }
+
+  /** Active set's crafting recipes; empty when no set is active. */
+  activeRecipes(): ItemRecipe[] {
+    const setDef = activeSet();
+    if (!setDef) return [];
+    return this.recipesForSet(setDef.id);
+  }
+
+  /** True when itemId belongs to the given set's store or recipe catalog. */
+  setHasItem(setDef: SetDef | null | undefined, itemId: string): boolean {
+    if (!setDef || !itemId || !ITEM[itemId]) return false;
+    const s = setDef.store;
+    if (s) {
+      if ((s.items || []).indexOf(itemId) >= 0) return true;
+      if ((s.specialItems || []).indexOf(itemId) >= 0) return true;
+      if ((s.emblems || []).indexOf(itemId) >= 0) return true;
+    }
+    if (Array.isArray(setDef.recipes) && setDef.recipes.some((r) => r.result === itemId)) return true;
+    return false;
+  }
+
+  /** Active set's completed items & emblems (with `a`/`b` populated from active set recipes). */
+  activeItems(): ItemDef[] {
+    const setDef = activeSet();
+    if (!setDef) return [];
+    const recipeByResult: Record<string, ItemRecipe> = {};
+    (setDef.recipes || []).forEach((r) => {
+      if (!recipeByResult[r.result]) recipeByResult[r.result] = r;
+    });
+    const seen: Record<string, boolean> = {};
+    const out: ItemDef[] = [];
+    const add = (id: string): void => {
+      if (!id || seen[id] || !ITEM[id]) return;
+      seen[id] = true;
+      const base = ITEM[id];
+      const rec = recipeByResult[id];
+      out.push(Object.assign({}, base, { a: rec ? rec.a : null, b: rec ? rec.b : null }));
+    };
+    const s = setDef.store;
+    if (s) {
+      (s.items || []).forEach(add);
+      (s.specialItems || []).forEach(add);
+      (s.emblems || []).forEach(add);
+    }
+    (setDef.recipes || []).forEach((r) => add(r.result));
+    return out;
+  }
+
   findSet(id: string): SetDef | null {
     for (let i = 0; i < this.SETS.length; i++) {
       if (this.SETS[i].id === id) return this.SETS[i];
@@ -143,11 +216,12 @@ class SetRegistry {
     this.activeStrategyId = r.strategy;
   }
 
-  registerSet(def: Omit<SetDef, "strategies" | "units" | "traits" | "store"> & {
+  registerSet(def: Omit<SetDef, "strategies" | "units" | "traits" | "store" | "recipes"> & {
     strategies?: StrategyDef[];
     units?: UnitDef[];
     traits?: SetTraitDef[];
     store?: SetStoreOrders;
+    recipes?: ItemRecipe[];
   }): void {
     if (!def || !def.id || !(def.number > 0)) return;
     const units = Array.isArray(def.units) ? def.units.slice() : undefined;
@@ -163,6 +237,7 @@ class SetRegistry {
       specialItems: (def.store.specialItems || []).slice(),
       emblems: (def.store.emblems || []).slice()
     } : undefined;
+    const recipes = Array.isArray(def.recipes) ? this.normalizeRecipes(def.recipes) : undefined;
     if (units) {
       units.forEach((u) => {
         if (!u || !u.id) return;
@@ -176,6 +251,7 @@ class SetRegistry {
       if (units) existing.units = units;
       if (traits) existing.traits = traits;
       if (store) existing.store = store;
+      if (recipes) existing.recipes = recipes;
       return;
     }
     const row: SetDef = {
@@ -185,6 +261,7 @@ class SetRegistry {
       units: units || [],
       traits: traits || [],
       store: store || this.emptyStoreOrders(),
+      recipes: recipes || [],
       strategies: Array.isArray(def.strategies) ? def.strategies.slice() : []
     };
     this.SETS.push(row);

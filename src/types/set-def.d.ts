@@ -1,4 +1,4 @@
-/** One TFT set (season). Owns units, traits, store order, and N strategies. */
+/** One TFT set (season). Owns units, traits, store order, item recipes, and N strategies. */
 interface SetDef {
   id: string;
   /** Set number used for “latest set” default (higher wins). */
@@ -10,6 +10,8 @@ interface SetDef {
   traits: SetTraitDef[];
   /** Set-owned store strip ordering. */
   store: SetStoreOrders;
+  /** Set-owned two-component crafting recipes (base items + set emblems). */
+  recipes: ItemRecipe[];
   strategies: StrategyDef[];
 }
 
@@ -21,5 +23,6 @@ interface SetCatalog {
   readonly units: UnitDef[];
   readonly traits: SetTraitDef[];
   readonly store: SetStoreOrders;
+  readonly recipes: ItemRecipe[];
   register(): void;
 }
