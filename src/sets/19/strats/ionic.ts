@@ -728,13 +728,8 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
           });
         });
       });
-      const bits = leftoverIds.map((c) => `${pool[c]}× ${COMPS.find((x) => x.id === c).name}`).join(", ");
-      const names = picks.map(compFull);
-      const pickText = names.length === 0 ? ""
-        : names.length === 1 ? ` Pick ${names[0]}`
-        : names.length === 2 ? ` Pick ${names[0]}, then ${names[1]}`
-        : ` Pick ${names[0]}, then ${names[1]}, then ${names[2]}`;
-      pickLine = `Need a second component to finish a pair from ${bits}.${pickText}`;
+      // Icon recipe line (Complete: held; Pick: a → b → c) — UI strips names.
+      pickLine = needPairLine(leftoverIds, picks);
     }
     return { builds: builds, places: places, pickLine: pickLine };
   }
