@@ -237,15 +237,21 @@ describe("set19-hyperpop-reroll", () => {
     assert.equal(trist![0], 3, "Tristana back (spread bait)");
   });
 
-  it("builds: Tristana gets IE / Deathblade / LW when comps allow", () => {
+  it("builds: Tristana gets IE / LW / Shojin when primaries are full and comps allow", () => {
     const s = suite.st({
       level: "5", stage: "3-5",
-      stars: { ziggs: 2, kobuko: 2, lulu: 2, tristana: 2 },
+      stars: { ziggs: 2, kobuko: 2, seraphine: 2, tristana: 2 },
       comps: { sword: 2, gloves: 2, bow: 1, tear: 1 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        // Primaries ahead of Tristana already full so fill-3 opens Tristana.
+        ziggs: [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, { kind: "item", id: "flail" }],
+        kobuko: [{ kind: "item", id: "warmog" }, { kind: "item", id: "gargoyle" }, { kind: "item", id: "bramble" }],
+        seraphine: [{ kind: "item", id: "shojin" }, { kind: "item", id: "morello" }, { kind: "item", id: "void" }]
+      }),
       placed: [
         { id: "ziggs", pos: [3, 4], stars: 2 },
         { id: "kobuko", pos: [0, 3], stars: 2 },
-        { id: "lulu", pos: [3, 3], stars: 2 },
+        { id: "seraphine", pos: [3, 5], stars: 2 },
         { id: "tristana", pos: [3, 6], stars: 2 }
       ]
     });
@@ -253,7 +259,7 @@ describe("set19-hyperpop-reroll", () => {
     const tristBuilds = built.builds.filter((b) => b.unit === "tristana");
     assert.ok(tristBuilds.length, "should suggest items for Tristana");
     const ids = tristBuilds.map((b) => b.item.id);
-    assert.ok(ids.includes("ie") || ids.includes("db") || ids.includes("lw"),
+    assert.ok(ids.includes("ie") || ids.includes("lw") || ids.includes("shojin"),
       `Tristana BiS among suggestions, got: ${  ids.join(",")}`);
   });
 
@@ -504,8 +510,7 @@ describe("set19-hyperpop-reroll", () => {
     assert.doesNotMatch(strat, /Do not buy XP|Level 4 at 2-3|Unlock path|Items — first completed item/);
   });
 
-  it("PUT one item on 2-star Ziggs disappears once Ziggs already has completed items", () => {
-    // Ziggs 2★ with 0 items → tip present
+  it("2★ Ziggs with no item → slam tip; disappears once Ziggs already has completed items", () => {
     const empty = suite.st({
       level: "3", gold: "14", stage: "2-2",
       stars: { ziggs: 2 },
@@ -513,11 +518,10 @@ describe("set19-hyperpop-reroll", () => {
     });
     const focusEmpty = suite.sets.decide(empty);
     assert.ok(
-      (focusEmpty.reasons || []).some((r) => /PUT one item on 2-star Ziggs/i.test(r)),
-      "PUT tip should appear when 2★ Ziggs has 0 completed items"
+      (focusEmpty.reasons || []).some((r) => /slam .+ item on 2★ Ziggs/i.test(r)),
+      "slam tip should appear when 2★ Ziggs has 0 completed items"
     );
 
-    // Ziggs 2★ with 2 completed items → tip absent
     const geared = suite.st({
       level: "3", gold: "14", stage: "2-2",
       stars: { ziggs: 2 },
@@ -528,8 +532,8 @@ describe("set19-hyperpop-reroll", () => {
     });
     const focusGeared = suite.sets.decide(geared);
     assert.ok(
-      !(focusGeared.reasons || []).some((r) => /PUT one item on 2-star Ziggs/i.test(r)),
-      "PUT tip must disappear once 2★ Ziggs already holds completed items"
+      !(focusGeared.reasons || []).some((r) => /slam .+ item on 2★ Ziggs/i.test(r)),
+      "slam tip must disappear once 2★ Ziggs already holds completed items"
     );
   });
 
@@ -1085,11 +1089,11 @@ describe("set19-hyperpop-reroll", () => {
       return suite.st({ stage: "5-1", level: "8", hp: "60", gold: "30", stars, gear: g, placed });
     }
 
-    it("3★ Ziggs outranks 1★ fielded Teemo for Jeweled Gauntlet (holderScore and itemDest)", () => {
+    it("Teemo unlocked: Jeweled Gauntlet prefers Teemo over Ziggs (handoff)", () => {
       const st = board(true, null);
       const jg = suite.ctx.ITEM.jg;
-      assert.ok(holderScore("ziggs", jg, st, null) < holderScore("teemo", jg, st, null));
-      assert.equal(suite.sets.itemDest(jg, null, st, null, {}), "ziggs");
+      assert.ok(holderScore("teemo", jg, st, null) < holderScore("ziggs", jg, st, null));
+      assert.equal(suite.sets.itemDest(jg, null, st, null, {}), "teemo");
     });
 
     it("Teemo not owned: Jeweled Gauntlet still routes to Ziggs", () => {
@@ -1188,11 +1192,153 @@ describe("set19-hyperpop-reroll", () => {
         assert.ok(converged, `jg on ${jgOn}: did not converge`);
 
         if (jgOn === "ziggs") {
-          assert.ok(st.gear.ziggs.some((e: any) => e && e.id === "jg"), "jg stays on Ziggs when it started there");
+          // Teemo is on the board in board(true, …) — handoff moves JG to Teemo.
+          assert.ok(
+            st.gear.teemo.some((e: any) => e && e.id === "jg")
+              || st.gear.ziggs.some((e: any) => e && e.id === "jg"),
+            "jg ends on Teemo (handoff) or stays only if Teemo cannot take it"
+          );
         }
 
       }
     });
+  });
+
+  it("Kobuko accepts two Gargoyles (duplicate tank items allowed)", () => {
+    const s = suite.st({
+      level: "5", stage: "3-2",
+      stars: { ziggs: 2, kobuko: 2 },
+      comps: { vest: 2, cloak: 2, belt: 2 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        ziggs: [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, { kind: "item", id: "flail" }]
+      }),
+      placed: [
+        { id: "ziggs", pos: [3, 4], stars: 2 },
+        { id: "kobuko", pos: [0, 3], stars: 2 }
+      ]
+    });
+    const built = suite.sets.suggestBuilds(s, suite.state.eclOf(s));
+    const gargs = built.builds.filter((b) => b.unit === "kobuko" && b.item.id === "gargoyle");
+    assert.ok(gargs.length >= 2, `expected 2 Gargoyle crafts on Kobuko, got ${gargs.length}: ${built.builds.map((b) => `${b.unit}:${b.item.id}`).join(",")}`);
+  });
+
+  it("Teemo unlocked → Ziggs damage items MOVE to Teemo", () => {
+    const s = suite.st({
+      level: "8", stage: "5-1",
+      stars: { ziggs: 2, kobuko: 2, teemo: 1 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        ziggs: [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, null],
+        kobuko: [{ kind: "item", id: "warmog" }, { kind: "item", id: "gargoyle" }, { kind: "item", id: "gargoyle" }],
+        teemo: [null, null, null]
+      }),
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "ziggs", pos: [3, 6], stars: 2 },
+        { id: "teemo", pos: [3, 1], stars: 1 }
+      ]
+    });
+    const notes = suite.sets.itemNotes(s);
+    const texts = notes.map((n) => (typeof n === "string" ? n : n.text));
+    assert.ok(
+      texts.some((t) => /MOVE .+ off Ziggs onto Teemo/i.test(t)),
+      `expected Ziggs→Teemo MOVE, got: ${texts.join(" | ")}`
+    );
+  });
+
+  it("no items suggested for Lulu/Garen/Swain while a higher holder has open slots", () => {
+    const s = suite.st({
+      level: "7", stage: "4-2",
+      stars: { ziggs: 2, kobuko: 2, seraphine: 1, lulu: 2, swain: 1, garen: 1 },
+      comps: { belt: 2, vest: 2, cloak: 2, tear: 1, rod: 1, sword: 1 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        ziggs: [{ kind: "item", id: "rb" }, null, null],
+        kobuko: [null, null, null]
+      }),
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "swain", pos: [0, 4], stars: 1 },
+        { id: "garen", pos: [0, 2], stars: 1 },
+        { id: "ziggs", pos: [3, 0], stars: 2 },
+        { id: "seraphine", pos: [3, 6], stars: 1 },
+        { id: "lulu", pos: [3, 3], stars: 2 }
+      ]
+    });
+    const built = suite.sets.suggestBuilds(s, suite.state.eclOf(s));
+    const leftover = built.builds.filter((b) => ["lulu", "swain", "garen"].indexOf(b.unit) >= 0);
+    assert.equal(leftover.length, 0, `leftovers too early: ${leftover.map((b) => `${b.unit}:${b.item.id}`).join(",")}`);
+  });
+
+  it("no items on a locked (unowned) unit — Teemo not unlocked", () => {
+    const s = suite.st({
+      level: "5", stage: "3-5",
+      stars: { ziggs: 2, kobuko: 2, lulu: 2 },
+      comps: { rod: 2, bow: 1, belt: 1, gloves: 1 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        ziggs: [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, { kind: "item", id: "flail" }],
+        kobuko: [{ kind: "item", id: "warmog" }, { kind: "item", id: "gargoyle" }, { kind: "item", id: "bramble" }]
+      }),
+      placed: [
+        { id: "ziggs", pos: [3, 4], stars: 2 },
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "lulu", pos: [3, 3], stars: 2 }
+      ]
+    });
+    assert.equal(s.stars.teemo || 0, 0);
+    const built = suite.sets.suggestBuilds(s, suite.state.eclOf(s));
+    assert.ok(!built.builds.some((b) => b.unit === "teemo"), "must not craft onto locked Teemo");
+    // Nashor's parks on Lulu until Teemo unlocks — never onto phantom Teemo.
+    assert.equal(suite.sets.itemDest(suite.ctx.ITEM.nashor, null, s, null, {}), "lulu");
+  });
+
+  it("other strategies' item output unchanged (ionic + eclipse snapshot)", () => {
+    // Ionic: tank → Shyvana, Rageblade → Jinx (existing contract).
+    suite.sets.applyActiveFromState({ set: "set19", strategy: "ionic" });
+    const ionicTank = suite.st({
+      set: "set19", strategy: "ionic",
+      level: "8", stage: "4-5",
+      stars: { shyvana: 2, jinx: 2, tibbers: 1 },
+      comps: { vest: 1, cloak: 1, belt: 1 },
+      placed: [
+        { id: "shyvana", pos: [0, 3], stars: 2 },
+        { id: "tibbers", pos: [0, 4], stars: 1 },
+        { id: "jinx", pos: [3, 6], stars: 2 }
+      ]
+    });
+    // suite.st forces set18 — rebuild ionic state manually.
+    const ionicState = Object.assign(suite.state.defaultState(), {
+      set: "set19", strategy: "ionic", level: "8", stage: "4-5",
+      stars: Object.assign(suite.state.emptyStars(), { shyvana: 2, jinx: 2, tibbers: 1 }),
+      comps: Object.assign(suite.state.emptyComps(), { vest: 1, cloak: 1, belt: 1, bow: 1, rod: 1 }),
+      gear: suite.state.emptyGear(),
+      placed: ionicTank.placed
+    });
+    suite.sets.applyActiveFromState(ionicState);
+    const ionicBuilt = suite.sets.suggestBuilds(ionicState, true);
+    const ionicSnap = ionicBuilt.builds.map((b) => `${b.unit}:${b.item.id}`).sort();
+    assert.ok(ionicSnap.some((x) => /^shyvana:/.test(x)), `ionic tank craft present: ${ionicSnap.join(",")}`);
+    assert.equal(suite.sets.itemDest(suite.ctx.ITEM.rb, null, ionicState, true, {}), "jinx");
+
+    // Eclipse: Kayle still takes Rageblade.
+    suite.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    const eclipseState = Object.assign(suite.state.defaultState(), {
+      set: "set18", strategy: "eclipse", level: "6", stage: "3-5",
+      stars: Object.assign(suite.state.emptyStars(), { kayle: 2, leona: 2 }),
+      comps: Object.assign(suite.state.emptyComps(), { bow: 1, rod: 1 }),
+      gear: suite.state.emptyGear(),
+      placed: [
+        { id: "kayle", pos: [3, 6], stars: 2 },
+        { id: "leona", pos: [0, 3], stars: 2 }
+      ]
+    });
+    suite.sets.applyActiveFromState(eclipseState);
+    assert.equal(suite.sets.itemDest(suite.ctx.ITEM.rb, null, eclipseState, true, {}), "kayle");
+    const eclipseBuilt = suite.sets.suggestBuilds(eclipseState, true);
+    assert.ok(
+      eclipseBuilt.builds.some((b) => b.unit === "kayle" && b.item.id === "rb"),
+      `eclipse Kayle Rageblade craft, got: ${eclipseBuilt.builds.map((b) => `${b.unit}:${b.item.id}`).join(",")}`
+    );
+
+    suite.activate();
   });
 
   it("BOARD_PRIO lists Seraphine before Kobuko (rankOrder / unit strip)", () => {

@@ -31,19 +31,19 @@ class Set19Catalog implements SetCatalog {
    */
   readonly units: UnitDef[] = [
     /* Comp A — Hyperpop — sprites 20–26 */
-    // Patch 19.1b: Mobalytics Hype Train + MetaTFT/SeeMeta popular — Guinsoo's / JG / Striker's Flail
+    // PROVISIONAL: refresh ~Dec 15 (patch 19.2) — Guinsoo's / JG / Striker's Flail
     { id: "ziggs", name: "Ziggs", cost: 1, traits: ["Hyperpop", "Arcanist", "Swiftstriker"], ranked: ["rb", "jg", "flail"], sprite: 20 },
-    // Hyperpop: Warmog's + double Gargoyle (second Gargoyle via Kobuko double-Gargoyle craft rule)
-    { id: "kobuko", name: "Kobuko", cost: 1, traits: ["Hyperpop", "Frontman"], ranked: ["warmog", "gargoyle", "gargoyle"], sprite: 21 },
-    // Hyperpop: parks Teemo BiS until Teemo arrives; matches Teemo ranked
+    // PROVISIONAL: refresh ~Dec 15 (patch 19.2) — Warmog's + 2× Gargoyle; Bramble / Dragon's Claw if 2nd Gargoyle unavailable
+    { id: "kobuko", name: "Kobuko", cost: 1, traits: ["Hyperpop", "Frontman"], ranked: ["warmog", "gargoyle", "gargoyle", "bramble", "claw"], sprite: 21 },
+    // Hyperpop: parks Teemo BiS until Teemo arrives (no recommended crafts until primaries are full)
     { id: "lulu", name: "Lulu", cost: 2, traits: ["Hyperpop", "Choreographer"], ranked: ["nashor", "jg", "flail"], sprite: 22 },
-    // Patch 19.1b: METAsrc AD carry — IE / Deathblade / Last Whisper (Shojin optional mana)
-    { id: "tristana", name: "Tristana", cost: 2, traits: ["Hyperpop", "Hitmaker"], ranked: ["ie", "db", "lw"], sprite: 23 },
-    // Hyperpop item priority #3 once owned: Nashor's / JG / Striker's Flail
+    // PROVISIONAL: refresh ~Dec 15 (patch 19.2) — IE / Last Whisper / Shojin
+    { id: "tristana", name: "Tristana", cost: 2, traits: ["Hyperpop", "Hitmaker"], ranked: ["ie", "lw", "shojin"], sprite: 23 },
+    // PROVISIONAL: refresh ~Dec 15 (patch 19.2) — Nashor's / JG / Striker's Flail (priority #3 once unlocked)
     { id: "teemo", name: "Teemo", cost: 5, traits: ["Hyperpop", "Hype Man"], ranked: ["nashor", "jg", "flail"], sprite: 24 },
-    // Patch 19.1b: METAsrc tank — Gargoyle / Warmog's / Visage
+    // Leftover tank holder only (after Ziggs→Kobuko→Teemo→Seraphine→Tristana are full)
     { id: "swain", name: "Swain", cost: 3, traits: ["Rock", "Arcanist", "Frontman"], ranked: ["gargoyle", "warmog", "visage", "sunfire", "vow", "crown"], sprite: 25 },
-    // Patch 19.1b: METAsrc — Gargoyle / Sterak's / Warmog's (Visage next)
+    // Leftover tank holder only (after primary Hyperpop holders are full)
     { id: "garen", name: "Garen", cost: 4, traits: ["Synthwave", "Choreographer"], ranked: ["gargoyle", "sterak", "warmog", "visage", "bramble", "steadfast"], sprite: 26 },
 
     /* Comp B — Ionic Spark (+ early bodies) — sprites 27–50 */
@@ -78,8 +78,8 @@ class Set19Catalog implements SetCatalog {
     { id: "samira", name: "Samira", cost: 2, traits: ["Classical", "Renegade", "Trickshot"], ranked: ["ie", "lw", "rb", "gs", "db", "red"], sprite: 50 },
 
     /* Live-data spec (Dec 2): sprites 51–53 = units.png row 6, cols 2–4 (*Square TFT.png shop tiles) */
-    // Patch 19.1b: Mobalytics Hype Train Shojin / Void / Morello (METAsrc pick: Void > Shojin > Morello)
-    { id: "seraphine", name: "Seraphine", cost: 2, traits: ["Indie"], ranked: ["shojin", "void", "morello"], sprite: 51 },
+    // PROVISIONAL: refresh ~Dec 15 (patch 19.2) — Shojin / Morellonomicon / Void Staff
+    { id: "seraphine", name: "Seraphine", cost: 2, traits: ["Indie"], ranked: ["shojin", "morello", "void"], sprite: 51 },
     // DATA GAP: no ranked items in the spec
     { id: "braum", name: "Braum", cost: 3, traits: ["Illbeats", "Juggernaut"], ranked: [], sprite: 52 },
     // DATA GAP: no ranked items in the spec
