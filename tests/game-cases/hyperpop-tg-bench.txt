@@ -1,0 +1,9 @@
+set: set19
+strategy: hyperpop-reroll
+---
+set-stat level 5
+set-stat gold 30
+set-stat stage 3-2
+set-star ziggs 2
+add-comp sword 1
+to-bench item:tg

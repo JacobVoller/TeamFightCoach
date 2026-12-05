@@ -55,11 +55,19 @@ describe("set registry / catalogs", () => {
     assert.ok(Array.isArray(set19.units));
     assert.ok(set19.units.length >= 30, `Set 19 roster should include Comp A/B/C units, got ${set19.units.length}`);
     assert.ok(set19.traits.some((t) => t.name === "Hyperpop"));
-    assert.deepEqual(JSON.parse(JSON.stringify(set19.store.emblems)), []);
-    // Real portraits on units.png rows 3–6 (sprites 20–50) — not letter monograms.
+    assert.equal(set19.store.emblems.length, 22, "Set 19 store should list all 22 Prismatic Tour emblems");
+    assert.ok(set19.store.emblems.includes("s19-bodyguard"));
+    assert.ok(set19.store.emblems.includes("s19-kda"));
+    assert.ok(set19.store.emblems.includes("s19-hyperpop"));
+    assert.ok(set19.store.emblems.includes("s19-frontman"));
+    // No Set 19 emblem id may collide with Set 18 emblem ids.
+    for (const eid of set19.store.emblems) {
+      assert.ok(!set18.store.emblems.includes(eid), `emblem id clash with set18: ${eid}`);
+    }
+    // Real portraits on units.png rows 3–6 (sprites 20–53) — not letter monograms.
     for (const u of set19.units) {
       assert.equal(u.fallback, undefined, `${u.id} should not use monogram fallback`);
-      assert.ok(u.sprite >= 20 && u.sprite <= 50, `${u.id} sprite ${u.sprite}`);
+      assert.ok(u.sprite >= 20 && u.sprite <= 53, `${u.id} sprite ${u.sprite}`);
     }
     assert.ok(set19.units.some((u) => u.id === "leona19"));
     assert.ok(set19.units.some((u) => u.id === "teemo"));
@@ -192,7 +200,9 @@ describe("set registry / catalogs", () => {
     assert.ok(suite.sets.activeTraits().some((t) => t.name === "Hyperpop"));
     assert.ok(suite.sets.activeTraits().some((t) => t.name === "Ionic Spark"));
     assert.ok(suite.sets.activeTraits().some((t) => t.name === "Classical"));
-    assert.equal(suite.sets.activeStoreOrders().emblems.length, 0);
+    assert.equal(suite.sets.activeStoreOrders().emblems.length, 22);
+    assert.ok(suite.sets.activeStoreOrders().emblems.includes("s19-bodyguard"));
+    assert.ok(suite.sets.activeStoreOrders().emblems.includes("s19-kda"));
     assert.ok(suite.sets.activeTraitColors().Hyperpop);
 
     suite.activate("set18", "eclipse");
@@ -281,5 +291,143 @@ describe("set registry / catalogs", () => {
     assert.equal(suite.sets.decide(st).action, "PROBE2");
 
     suite.activate("set19", "hyperpop-reroll");
+  });
+
+  it("every recipe result exists in its set's catalog; no cross-set emblem leaks", () => {
+    const set18 = suite.sets.findSet("set18")!;
+    const set19 = suite.sets.findSet("set19")!;
+    const set18Only = new Set(set18.store.emblems);
+    const set19Only = new Set(set19.store.emblems);
+
+    for (const setDef of [set18, set19]) {
+      const storeIds = new Set([
+        ...setDef.store.items,
+        ...setDef.store.specialItems,
+        ...setDef.store.emblems
+      ]);
+      assert.ok(setDef.recipes.length > 0, `${setDef.id} should define recipes`);
+      for (const rec of setDef.recipes) {
+        assert.ok(suite.ctx.ITEM[rec.result], `${setDef.id}: recipe result "${rec.result}" missing from ITEM`);
+        assert.ok(
+          storeIds.has(rec.result),
+          `${setDef.id}: recipe result "${rec.result}" is not in ${setDef.id}.store`
+        );
+        assert.equal(suite.sets.setHasItem(setDef, rec.result), true);
+      }
+    }
+
+    for (const rec of set19.recipes) {
+      assert.equal(
+        set18Only.has(rec.result),
+        false,
+        `Set 19 recipe ${rec.a}+${rec.b} must not yield Set 18-only item "${rec.result}"`
+      );
+    }
+    for (const rec of set18.recipes) {
+      assert.equal(
+        set19Only.has(rec.result),
+        false,
+        `Set 18 recipe ${rec.a}+${rec.b} must not yield Set 19-only item "${rec.result}"`
+      );
+    }
+
+    // Sets without a recipe for a pair yield undefined from pairItem (and can override base recipes).
+    suite.sets.registerSet({
+      id: "set51",
+      number: 51,
+      name: "Probe Recipes",
+      recipes: [{ a: "sword", b: "sword", result: "rb" }]
+    });
+    suite.sets.setActiveSet("set51");
+    assert.equal(suite.ctx.coach.craft.pairItem("spatula", "tear"), undefined);
+    assert.equal(suite.ctx.coach.craft.pairItem("sword", "sword")!.id, "rb");
+
+    suite.activate("set19", "hyperpop-reroll");
+  });
+
+  it("Set 19 unit costs and traits match verified Patch 19.1 catalog and trait lists stay bidirectional", () => {
+    const set19 = suite.sets.findSet("set19")!;
+    // Verified against Patch 19.1 game files (tft.ninja build 19.1.0.6056524), MetaTFT, Blitz.gg, Mobalytics, LoL Wiki.
+    const expected: Record<string, { cost: number; traits: string[] }> = {
+      ziggs: { cost: 1, traits: ["Hyperpop", "Arcanist", "Swiftstriker"] },
+      kobuko: { cost: 1, traits: ["Hyperpop", "Frontman"] },
+      lulu: { cost: 2, traits: ["Hyperpop", "Choreographer"] },
+      tristana: { cost: 2, traits: ["Hyperpop", "Hitmaker"] },
+      teemo: { cost: 5, traits: ["Hyperpop", "Hype Man"] },
+      swain: { cost: 3, traits: ["Rock", "Arcanist", "Frontman"] },
+      garen: { cost: 4, traits: ["Synthwave", "Choreographer"] },
+      elise: { cost: 1, traits: ["Ionic Spark", "Frontman"] },
+      yunara: { cost: 1, traits: ["Ionic Spark", "Swiftstriker"] },
+      katarina: { cost: 1, traits: ["Classical", "Slayer"] },
+      annie: { cost: 2, traits: ["Ionic Spark", "Arcanist", "Juggernaut"] },
+      nasus: { cost: 2, traits: ["Classical", "Bodyguard"] },
+      lucian: { cost: 2, traits: ["Jazz", "Hitmaker", "Encore"] },
+      renata: { cost: 2, traits: ["Classical", "Choreographer"] },
+      lux: { cost: 2, traits: ["Ionic Spark", "Prodigy"] },
+      tibbers: { cost: 3, traits: ["Ionic Spark", "Bodyguard"] },
+      ksante: { cost: 3, traits: ["Heartsteel", "Bodyguard"] },
+      galio: { cost: 3, traits: ["Jazz", "Frontman"] },
+      aurora: { cost: 4, traits: ["Ionic Spark", "Renegade"] },
+      shyvana: { cost: 4, traits: ["Ionic Spark", "Frontman"] },
+      jinx: { cost: 4, traits: ["Ionic Spark", "Hitmaker"] },
+      jhin: { cost: 4, traits: ["Classical", "Encore"] },
+      thresh: { cost: 4, traits: ["Classical", "Frontman"] },
+      mel: { cost: 4, traits: ["R&B", "Arcanist"] },
+      leona19: { cost: 4, traits: ["K/DA", "Bodyguard", "Manager"] },
+      gwen: { cost: 5, traits: ["Ionic Spark", "Melodic Heart"] },
+      vladimir: { cost: 5, traits: ["Classical", "Arcanist"] },
+      missfortune: { cost: 5, traits: ["8-Bit", "Hitmaker"] },
+      rell: { cost: 5, traits: ["R&B", "Beat Master"] },
+      smeech: { cost: 7, traits: ["Jazz", "Slayer"] },
+      samira: { cost: 2, traits: ["Classical", "Renegade", "Trickshot"] },
+      seraphine: { cost: 2, traits: ["Indie"] },
+      braum: { cost: 3, traits: ["Illbeats", "Juggernaut"] },
+      yuumi: { cost: 4, traits: ["Illbeats", "Encore"] }
+    };
+
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(set19.units.map((u) => u.id).sort())),
+      Object.keys(expected).sort(),
+      "expected table should cover every unit in Set 19 catalog"
+    );
+
+    const byId: Record<string, UnitDef> = {};
+    for (const u of set19.units) {
+      byId[u.id] = u;
+      const spec = expected[u.id];
+      assert.equal(u.cost, spec.cost, `${u.id} cost`);
+      assert.deepEqual(
+        JSON.parse(JSON.stringify(u.traits)),
+        spec.traits,
+        `${u.id} traits`
+      );
+    }
+
+    // Bidirectional consistency: every unit trait lists that unit in traits[].ids, and vice versa.
+    const traitMap: Record<string, string[]> = {};
+    for (const t of set19.traits) {
+      traitMap[t.name] = JSON.parse(JSON.stringify(t.ids));
+      for (const uid of t.ids) {
+        assert.ok(byId[uid], `trait ${t.name} references unknown unit ${uid}`);
+        assert.ok(
+          byId[uid].traits.includes(t.name),
+          `trait ${t.name} lists ${uid}, but ${uid}.traits does not include ${t.name}`
+        );
+      }
+    }
+    for (const u of set19.units) {
+      for (const tName of u.traits) {
+        assert.ok(traitMap[tName], `unit ${u.id} references missing trait ${tName}`);
+        assert.ok(
+          traitMap[tName].includes(u.id),
+          `unit ${u.id} has trait ${tName}, but traits[${tName}].ids omits ${u.id}`
+        );
+      }
+    }
+    assert.ok(traitMap.Classical.includes("vladimir"));
+    assert.ok(!traitMap.Frontman.includes("garen"));
+    assert.ok(!traitMap.Hyperpop.includes("garen"));
+    assert.ok(traitMap.Synthwave.includes("garen"));
+    assert.ok(traitMap.Choreographer.includes("garen"));
   });
 });

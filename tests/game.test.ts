@@ -32,7 +32,8 @@ describe("game core", () => {
     assert.equal(game.craft.canMake({ bow: 1, rod: 1 }, "bow", "rod"), true);
   });
 
-  it("Lunar Emblem recipe is spatula+tear", () => {
+  it("Lunar Emblem recipe is spatula+tear (Set 18)", () => {
+    game.ctx.coach.sets.setActiveSet("set18");
     const lunar = game.craft.pairItem("spatula", "tear");
     assert.ok(lunar);
     assert.equal(lunar.id, "lunar");

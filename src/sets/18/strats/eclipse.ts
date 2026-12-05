@@ -1304,7 +1304,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       if (item.emblem && item.id !== "lunar") return false;
       // Never put carry items on Diana / Aphelios / Alune even if ranked lists show them for display.
       if (item.role === "CARRY" && eclipseStrategy.LUNAR_BODIES.indexOf(uid) >= 0) return false;
-      if (benchOnly ? !looseCan(item.a, item.b) : !canMake(pool, item.a, item.b)) return false;
+      const rec = recipeOf(item, "set18");
+      if (!rec) return false;
+      if (benchOnly ? !looseCan(rec.a, rec.b) : !canMake(pool, rec.a, rec.b)) return false;
       // Thief's Gloves must be alone; anything else cannot share a unit with TG.
       if (item.id === "tg") {
         if ((slots[uid] || 0) < 3) return false;
@@ -1315,8 +1317,8 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       const snapWorn: Record<string, CompBag> = {};
       activeUnits().forEach((u) => { snapWorn[u.id] = Object.assign({}, wornPool[u.id]); });
       const snapSlots = Object.assign({}, slots);
-      const srcA = takeOne(item.a, benchOnly ? null : uid, benchOnly);
-      const srcB = takeOne(item.b, benchOnly ? null : uid, benchOnly);
+      const srcA = takeOne(rec.a, benchOnly ? null : uid, benchOnly);
+      const srcB = takeOne(rec.b, benchOnly ? null : uid, benchOnly);
       if (srcA === false || srcB === false) {
         pool = snapPool;
         wornPool = snapWorn;
@@ -1788,7 +1790,8 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         }
         if (a.craft != null) {
           const b = (built.builds || [])[a.craft];
-          if (b && b.item && (b.item.a === compId || b.item.b === compId)) return true;
+          const rec = b && b.item ? recipeOf(b.item, "set18") : null;
+          if (rec && (rec.a === compId || rec.b === compId)) return true;
         }
         return false;
       });

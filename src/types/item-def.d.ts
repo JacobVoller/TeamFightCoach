@@ -11,3 +11,10 @@ interface ItemDef {
   /** Completed generic artifact (premium BiS-quality; not a component recipe). */
   artifact?: boolean;
 }
+
+/** Two-component crafting recipe owned by a set: `a` + `b` → `result` (item id). */
+interface ItemRecipe {
+  a: string;
+  b: string;
+  result: string;
+}

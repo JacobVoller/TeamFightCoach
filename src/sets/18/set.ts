@@ -74,6 +74,28 @@ class Set18Catalog implements SetCatalog {
     ]
   };
 
+  /** Set 18 recipes: shared non-emblem base recipes + 16 Set 18 Spatula/Pan emblem recipes. */
+  readonly recipes: ItemRecipe[] = baseRecipes().concat([
+    // Spatula + component (8 origins)
+    { a: "spatula", b: "tear", result: "lunar" },
+    { a: "spatula", b: "bow", result: "inferno" },
+    { a: "spatula", b: "vest", result: "elder" },
+    { a: "spatula", b: "sword", result: "fae" },
+    { a: "spatula", b: "belt", result: "blackthorn" },
+    { a: "spatula", b: "rod", result: "blossom" },
+    { a: "spatula", b: "gloves", result: "primal" },
+    { a: "spatula", b: "cloak", result: "sprykin" },
+    // Frying Pan + component (8 classes)
+    { a: "pan", b: "bow", result: "rapid" },
+    { a: "pan", b: "sword", result: "hunter" },
+    { a: "pan", b: "rod", result: "spell" },
+    { a: "pan", b: "tear", result: "invoker" },
+    { a: "pan", b: "vest", result: "vanguard" },
+    { a: "pan", b: "cloak", result: "ravager" },
+    { a: "pan", b: "belt", result: "brawler" },
+    { a: "pan", b: "gloves", result: "exec" }
+  ]);
+
   register(): void {
     registerSet({
       id: this.id,
@@ -81,7 +103,8 @@ class Set18Catalog implements SetCatalog {
       name: this.name,
       units: this.units,
       traits: this.traits,
-      store: this.store
+      store: this.store,
+      recipes: this.recipes
     });
   }
 }

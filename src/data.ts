@@ -11,6 +11,9 @@ class GameData {
 
   ITEM: Record<string, ItemDef> = {};
 
+  /** Shared non-emblem base recipes derived from ITEMS (sets extend/override in set.ts). */
+  BASE_RECIPES: ItemRecipe[] = [];
+
   COMP8 = ["sword", "bow", "rod", "tear", "vest", "cloak", "belt", "gloves"];
 
   /** Merged unit lookup filled by registerSet from each set's roster. */
@@ -36,7 +39,7 @@ class GameData {
   SHEETS: SpriteSheets = {
     unit: { src: "../assets/units.png", cols: 10, rows: 6 },
     comp: { src: "../assets/comps.png", cols: 10, rows: 1 },
-    item: { src: "../assets/items.png", cols: 8, rows: 8 }
+    item: { src: "../assets/items.png", cols: 8, rows: 11 }
   };
   constructor() {
     if (typeof GAME_DATA_COMPS === "undefined" || !Array.isArray(GAME_DATA_COMPS) || GAME_DATA_COMPS.length === 0) {
@@ -47,7 +50,17 @@ class GameData {
     }
     this.COMPS = GAME_DATA_COMPS;
     this.ITEMS = GAME_DATA_ITEMS;
-    this.ITEMS.forEach(it => { this.ITEM[it.id] = it; });
+    this.ITEMS.forEach(it => {
+      this.ITEM[it.id] = it;
+      if (!it.emblem && it.a && it.b) {
+        this.BASE_RECIPES.push({ a: it.a, b: it.b, result: it.id });
+      }
+    });
+  }
+
+  /** Shallow copy of the shared non-emblem base recipe table for set catalogs to extend/override. */
+  baseRecipes(): ItemRecipe[] {
+    return this.BASE_RECIPES.map(r => ({ a: r.a, b: r.b, result: r.result }));
   }
 }
 const gameData = new GameData();
@@ -64,3 +77,7 @@ const PLAYERS = gameData.PLAYERS;
 const BOARD_ROWS = gameData.BOARD_ROWS;
 const BOARD_COLS = gameData.BOARD_COLS;
 const SHEETS = gameData.SHEETS;
+
+function baseRecipes(): ItemRecipe[] {
+  return gameData.baseRecipes();
+}

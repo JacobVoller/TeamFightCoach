@@ -264,6 +264,8 @@ describe("CoachView HTML helpers", () => {
 
   it("actionSection routes STRATEGY: / BUILD / SAVE tips into STRATEGY callout DOM", () => {
     assert.equal(suite.view.actionSection("STRATEGY: Lock Hyperpop by 4-1"), "strategy");
+    assert.equal(suite.view.actionSection("STRATEGY: Do not buy XP before 2-3 — level 4 at 2-3 (keep 10+ gold at 2-1)"), "strategy");
+    assert.equal(suite.view.actionSection("Do not buy XP before 2-3 — level 4 at 2-3 (keep 10+ gold at 2-1)"), "strategy");
     assert.equal(suite.view.actionSection("BUILD Rageblade for Kayle"), "strategy");
     assert.equal(suite.view.actionSection("SAVE to 50 gold."), "strategy");
     assert.equal(suite.view.actionSection("ROLL for Ziggs"), "actions");
@@ -289,6 +291,46 @@ describe("CoachView HTML helpers", () => {
     assert.ok(actionsBlock, "ACTIONS fold markup present");
     assert.match(actionsBlock![0], /ROLL for Ziggs|Ziggs/);
     assert.doesNotMatch(actionsBlock![0], /Lock Hyperpop/);
+  });
+
+  it("ORDER: tips classify as order and render as a numbered callout above STRATEGY", () => {
+    assert.equal(suite.view.actionSection("ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs"), "order");
+    assert.equal(suite.view.actionSection("ORDER: Level 4 at 2-3"), "order");
+    // Plain (unprefixed) tips are unchanged.
+    assert.equal(suite.view.actionSection("Do not buy XP before 2-3 — level 4 at 2-3 (keep 10+ gold at 2-1)"), "strategy");
+
+    const acts: SuggestedAction[] = [
+      { text: "ROLL for Ziggs", craft: null, place: null, move: null, why: null },
+      { text: "STRATEGY: Lock Hyperpop by 4-1 — craft remaining components", craft: null, place: null, move: null, why: null },
+      { text: "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)", craft: null, place: null, move: null, why: null },
+      { text: "ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs", craft: null, place: null, move: null, why: null }
+    ];
+    const html = suite.view.page(
+      [],
+      { action: "HOLD", reasons: [], eclipse: true, traits: [] },
+      { notes: [], bad: {} },
+      acts
+    );
+    const iActions = html.indexOf('data-id="actions"');
+    const iOrder = html.indexOf('data-id="order"');
+    const iStrategy = html.indexOf('data-id="strategy"');
+    assert.ok(iActions >= 0 && iOrder > iActions && iStrategy > iOrder, "ACTIONS, then ORDER, then STRATEGY in the DOM");
+    assert.match(html, /data-id="order"[^>]*>(?:<span[^>]*><\/span>)?ORDER</);
+    const orderBlock = html.match(/data-id="order"[\s\S]*?<\/ol>/);
+    assert.ok(orderBlock, "ORDER fold with a numbered list");
+    assert.match(orderBlock![0], /<ol class="action-list">/);
+    assert.equal((orderBlock![0].match(/<li>/g) || []).length, 2);
+    assert.match(orderBlock![0], /Do not buy XP before 2-3[\s\S]*Kobuko/);
+    assert.doesNotMatch(orderBlock![0], /ORDER:/);
+    const stratBlock = html.match(/data-id="strategy"[\s\S]*?<\/div><\/div>/);
+    assert.ok(stratBlock);
+    assert.doesNotMatch(stratBlock![0], /Do not buy XP|Kobuko/);
+    assert.match(stratBlock![0], /Lock Hyperpop/);
+
+    // Hidden when no ORDER tips (Set 18 / pivots); STRATEGY still always renders.
+    const none = suite.view.page([], { action: "HOLD", reasons: [], eclipse: true, traits: [] }, { notes: [], bad: {} }, [acts[0]]);
+    assert.doesNotMatch(none, /data-id="order"/);
+    assert.match(none, /data-id="strategy"/);
   });
 
   it("Units strip follows active strategy rankOrder (not full set roster)", () => {
@@ -329,6 +371,111 @@ describe("CoachView HTML helpers", () => {
       stars: Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 2, leona: 0 })
     });
     suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+  });
+
+  it("Set 19 unit cards overlay the display name; Set 18 cards do not", () => {
+    const focus: DecideResult = { action: "HOLD", reasons: [], eclipse: true, traits: [] };
+    const spots: PlacementNotes = { notes: [], bad: {} };
+    const overlayName = (ghost: string): string | null => {
+      const m = ghost.match(/<span class="name" aria-hidden="true" style="--name-em:\d+(?:\.\d+)?">([^<]*)<\/span>/);
+      return m ? m[1] : null;
+    };
+    const unitCardGhosts = (html: string): { id: string; ghost: string }[] => {
+      return html.split('<div class="chip" data-drop="unit"').slice(1).map((part) => {
+        const id = (part.match(/data-unit="([^"]+)"/) || [])[1] || "";
+        const ghost = (part.match(/<button type="button" class="ghost"[^>]*>([\s\S]*?)<\/button>/) || [])[1] || "";
+        return { id, ghost };
+      });
+    };
+
+    suite.ctx.coachApp!.pick = null;
+    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+      set: "set19",
+      strategy: "hyperpop-reroll"
+    });
+    suite.ctx.coach.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
+    const set19Html = suite.view.page(
+      [{ id: "ziggs", pos: [3, 4], stars: 1 }],
+      focus,
+      spots,
+      []
+    );
+    const set19Cards = unitCardGhosts(set19Html);
+    assert.ok(set19Cards.length >= 5, `expected Set 19 unit cards, got ${set19Cards.length}`);
+    const ziggs = set19Cards.find((c) => c.id === "ziggs");
+    assert.ok(ziggs, "Ziggs card in the units grid");
+    for (const card of set19Cards) {
+      const unit = suite.ctx.UNIT[card.id];
+      assert.ok(unit, card.id);
+      assert.equal(overlayName(card.ghost), suite.view.esc(unit.name), card.id);
+    }
+    const hexes = set19Html.match(/class="hex-portrait[^"]*"[^>]*>[\s\S]*?<\/div>/g) || [];
+    assert.ok(hexes.length >= 1, "placed unit renders a hex portrait");
+    for (const hex of hexes) assert.doesNotMatch(hex, /class="name"/);
+
+    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+      set: "set18",
+      strategy: "eclipse",
+      stars: Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 2, leona: 0 })
+    });
+    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    const set18Html = suite.view.page([], focus, spots, []);
+    const set18Cards = unitCardGhosts(set18Html);
+    assert.ok(set18Cards.some((c) => c.id === "kayle"), "Kayle card in the Set 18 units grid");
+    for (const card of set18Cards) {
+      assert.equal(overlayName(card.ghost), null, card.id);
+    }
+    assert.doesNotMatch(set18Html, /class="name"/);
+  });
+
+  it("hex board shows the first-letter overlay only for Set 19 Hyperpop Reroll", () => {
+    const focus: DecideResult = { action: "HOLD", reasons: [], eclipse: true, traits: [] };
+    const spots: PlacementNotes = { notes: [], bad: {} };
+    const hexPortraits = (html: string): string[] =>
+      html.match(/<div[^>]*class="hex-portrait[^"]*"[^>]*>[\s\S]*?<\/div>/g) || [];
+    const render = (set: string, strategy: string, placed: PlacedUnit[]): string[] => {
+      suite.ctx.coachApp!.pick = null;
+      suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), { set, strategy });
+      suite.ctx.coach.sets.applyActiveFromState({ set, strategy });
+      return hexPortraits(suite.view.page(placed, focus, spots, []));
+    };
+    const letterOf = (hex: string): string | null => {
+      const m = hex.match(/<span class="hex-letter" aria-hidden="true" style="--letter-cqw:(\d+(?:\.\d+)?)">([^<]*)<\/span>/);
+      return m ? m[2] : null;
+    };
+
+    // Row-major board order (hexes render by row, then column).
+    const placed19: PlacedUnit[] = [
+      { id: "leona", pos: [2, 1], stars: 1 },
+      { id: "ziggs", pos: [3, 4], stars: 1 }
+    ];
+    const hyperpop = render("set19", "hyperpop-reroll", placed19);
+    assert.equal(hyperpop.length, 2);
+    placed19.forEach((p, i) => {
+      const name = suite.ctx.UNIT[p.id].name;
+      assert.match(hyperpop[i], /hex-portrait--letter/);
+      assert.equal(letterOf(hyperpop[i]), suite.view.esc(Array.from(name)[0]), p.id);
+    });
+    assert.equal(letterOf(hyperpop[0]), "L");
+    assert.equal(letterOf(hyperpop[1]), "Z");
+    // Sizing is per glyph: wide letters shrink so they stay inside the hex.
+    const cqw = (letter: string): number => parseFloat(suite.view.hexLetterCqw(letter, 44, 18.5));
+    assert.ok(cqw("W") < cqw("Z"), "wider glyphs get a smaller font so they stay inside the hex");
+    assert.ok(cqw("Z") <= 100, "font never exceeds the portrait box");
+
+    for (const strategy of ["ionic", "jhin"]) {
+      const hexes = render("set19", strategy, placed19);
+      assert.equal(hexes.length, 2, strategy);
+      for (const hex of hexes) {
+        assert.equal(letterOf(hex), null, strategy);
+        assert.doesNotMatch(hex, /hex-portrait--letter|hex-letter/, strategy);
+      }
+    }
+
+    const set18 = render("set18", "eclipse", [{ id: "kayle", pos: [3, 4], stars: 1 }]);
+    assert.equal(set18.length, 1);
+    assert.equal(letterOf(set18[0]), null);
+    assert.doesNotMatch(set18[0], /hex-portrait--letter|hex-letter/);
   });
 
   it("XP stepper wires + / +2 / +4 / RESET with stat-delta and caps", () => {
@@ -452,6 +599,20 @@ describe("CoachView HTML helpers", () => {
     assert.doesNotMatch(html, /data-act="extras" data-id="kayle" data-extra="2" disabled/);
   });
 
+  it("1★ unit keeps extras 3 enabled (setExtras → ★2)", () => {
+    // 1★: extras reaching 3 promotes to ★2 and clears that unit's bench; control must stay clickable.
+    suite.ctx.coachApp!.st.stars = Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 1 });
+    suite.ctx.coachApp!.st.extras = suite.ctx.coach.state.emptyExtras();
+    const html = suite.view.page(
+      [{ id: "kayle", pos: [3, 6], stars: 1 }],
+      { action: "HOLD", reasons: [], eclipse: true, traits: [] },
+      { notes: [], bad: {} },
+      []
+    );
+    assert.match(html, /data-act="extras" data-id="kayle" data-extra="3"/);
+    assert.doesNotMatch(html, /data-act="extras" data-id="kayle" data-extra="3" disabled/);
+  });
+
   it("store special row shows generic artifact to the right of pan", () => {
     const store = suite.ctx.coach.sets.activeStoreOrders();
     assert.deepEqual(JSON.parse(JSON.stringify(store.specialComps)), ["spatula", "pan"]);
@@ -503,4 +664,131 @@ describe("CoachView HTML helpers", () => {
       /data-act="equip-rec"[^>]*data-unit="kayle"[^>]*data-item="jg"/
     );
   });
-});
+
+  it("Set 19 store emblem strip renders Bodyguard, K/DA, Hyperpop, Frontman emblems", () => {
+    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+      set: "set19",
+      strategy: "hyperpop-reroll"
+    });
+    suite.ctx.coach.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
+    const html = suite.view.page(
+      [],
+      { action: "HOLD", reasons: [], eclipse: null, traits: [] },
+      { notes: [], bad: {} },
+      []
+    );
+    assert.match(html, /class="strip-group emblem-group"/);
+    assert.match(html, /data-drag="item" data-id="s19-bodyguard"/);
+    assert.match(html, /data-drag="item" data-id="s19-kda"/);
+    assert.match(html, /data-drag="item" data-id="s19-hyperpop"/);
+    assert.match(html, /data-drag="item" data-id="s19-frontman"/);
+    // Restore Set 18 state for any subsequent tests
+    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+      set: "set18",
+      strategy: "eclipse",
+      stars: Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 2, leona: 0 })
+    });
+    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+  });
+
+  describe("unit card needed-components row", () => {
+    const focus: DecideResult = { action: "HOLD", reasons: [], eclipse: true, traits: [] };
+    const spots: PlacementNotes = { notes: [], bad: {} };
+
+    const render = (set: string, strategy: string, unitId: string, gear: (Equip | null)[]): string => {
+      const st = Object.assign(suite.ctx.coach.state.defaultState(), { set, strategy });
+      suite.ctx.coach.sets.applyActiveFromState({ set, strategy });
+      st.stars = Object.assign(suite.ctx.coach.state.emptyStars(), { [unitId]: 1 });
+      st.gear = Object.assign(suite.ctx.coach.state.emptyGear(), { [unitId]: gear });
+      suite.ctx.coachApp!.pick = null;
+      suite.ctx.coachApp!.st = st;
+      return suite.view.page([], focus, spots, []);
+    };
+    const chipOf = (html: string, unitId: string): string => {
+      const marker = `data-drop="unit" data-unit="${unitId}"`;
+      const at = html.indexOf(marker);
+      assert.ok(at >= 0, `unit card for ${unitId}`);
+      const start = html.lastIndexOf("<div", at);
+      const rest = html.slice(start);
+      const first = rest.indexOf(marker);
+      const nextChip = rest.indexOf("data-drop=\"unit\"", first + marker.length);
+      return nextChip >= 0 ? rest.slice(0, nextChip) : rest;
+    };
+    const compTitles = (chip: string): string[] =>
+      Array.from(chip.matchAll(/class="rec-comp" title="([^"]*)"/g)).map((m) => m[1]);
+    const compName = (id: string): string => {
+      const c = suite.ctx.COMPS.find((x) => x.id === id)!;
+      return suite.view.esc(c.full || c.name);
+    };
+    const restore18 = (): void => {
+      suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+        set: "set18",
+        strategy: "eclipse",
+        stars: Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 2, leona: 0 })
+      });
+      suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    };
+
+    it("shows each recipe component for un-equipped recommended items below the recommended row", () => {
+      const chip = chipOf(render("set18", "eclipse", "kayle", [null, null, null]), "kayle");
+      // Kayle top 3: rb (bow+rod), jg (gloves+rod), dcap (rod+rod) — one icon per slot, recipe order.
+      assert.deepEqual(compTitles(chip), [
+        compName("bow"), compName("rod"), compName("gloves"), compName("rod"), compName("rod"), compName("rod")
+      ]);
+      const compsAt = chip.indexOf('class="rec-comps"');
+      const recAt = chip.indexOf('class="rec-row"');
+      const slotAt = chip.indexOf('class="slot-row"');
+      assert.ok(slotAt >= 0 && recAt > slotAt, "equipped slots render above the recommended row");
+      assert.ok(compsAt >= 0 && compsAt > recAt, "components row renders below the recommended row");
+      restore18();
+    });
+
+    it("omits the components of an equipped recommended item", () => {
+      const chip = chipOf(
+        render("set18", "eclipse", "kayle", [{ kind: "item", id: "rb" }, null, null]),
+        "kayle"
+      );
+      // rb equipped: jg + dcap still need gloves, rod, rod, rod.
+      assert.deepEqual(compTitles(chip), [compName("gloves"), compName("rod"), compName("rod"), compName("rod")]);
+      restore18();
+    });
+
+    it("shows no components row when all recommended items are equipped", () => {
+      const chip = chipOf(
+        render("set18", "eclipse", "kayle", [
+          { kind: "item", id: "rb" },
+          { kind: "item", id: "jg" },
+          { kind: "item", id: "dcap" }
+        ]),
+        "kayle"
+      );
+      assert.doesNotMatch(chip, /rec-comps/);
+      assert.match(chip, /class="rec-row"/);
+      restore18();
+    });
+
+    it("respects the active set's recipe table (Set 19 vs Set 18 Lunar Emblem)", () => {
+      const varus = suite.ctx.UNIT.varus;
+      const ziggs = suite.ctx.UNIT.ziggs;
+      const varusRanked = varus.ranked;
+      const ziggsRanked = ziggs.ranked;
+      try {
+        // Set 18: Lunar Emblem = Spatula + Tear.
+        varus.ranked = ["lunar"];
+        const chip18 = chipOf(render("set18", "eclipse", "varus", [null, null, null]), "varus");
+        assert.deepEqual(compTitles(chip18), [compName("spatula"), compName("tear")]);
+        // Set 19: Lunar has no recipe, so no Set 18 components leak into the card.
+        ziggs.ranked = ["lunar"];
+        const chip19 = chipOf(render("set19", "hyperpop-reroll", "ziggs", [null, null, null]), "ziggs");
+        assert.doesNotMatch(chip19, /rec-comps/);
+        // Set 19 unit still resolves its own recipes (Striker's Flail = belt + gloves).
+        ziggs.ranked = ["flail"];
+        const flail = chipOf(render("set19", "hyperpop-reroll", "ziggs", [null, null, null]), "ziggs");
+        assert.deepEqual(compTitles(flail), [compName("belt"), compName("gloves")]);
+      } finally {
+        varus.ranked = varusRanked;
+        ziggs.ranked = ziggsRanked;
+        restore18();
+      }
+    });
+  });});

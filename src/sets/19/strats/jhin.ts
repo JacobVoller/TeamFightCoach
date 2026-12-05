@@ -1,6 +1,6 @@
 /* Set 19 — Classical Jhin strategy (Comp C, Fast 9).
    Comp C from req/set19-strategy.md. Pivot tips are STRATEGY-only (never auto-switch).
-   Contested checkbox is intentionally omitted — pivots use dead-comp / opener signals. */
+   No scouting checkbox — pivots use dead-comp / opener signals. */
 class Set19JhinStrategy extends StrategyBase implements Strategy {
   id = "jhin";
   name = "Classical Jhin";
@@ -847,10 +847,18 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
         if (it.emblem || it.role === "SPECIAL") return;
         const dest = set19JhinStrategy.itemDest(it, u.id, st, eclipse, claimed);
         if (!dest || dest === u.id) return;
-        const betterRank = set19JhinStrategy.itemRank(dest, it.id) < set19JhinStrategy.itemRank(u.id, it.id);
+        const destWrongRole = (it.role === "CARRY" && set19JhinStrategy.TANK_IDS.indexOf(dest) >= 0)
+          || (it.role === "TANK" && set19JhinStrategy.CARRY_IDS.indexOf(dest) >= 0);
+        if (destWrongRole) return;
+        const destRank = set19JhinStrategy.itemRank(dest, it.id);
+        const curRank = set19JhinStrategy.itemRank(u.id, it.id);
+        const betterRank = destRank < curRank;
         const wrongRole = (it.role === "CARRY" && set19JhinStrategy.TANK_IDS.indexOf(u.id) >= 0)
           || (it.role === "TANK" && set19JhinStrategy.CARRY_IDS.indexOf(u.id) >= 0);
-        if (!betterRank && !wrongRole && UNIT[u.id].ranked.indexOf(it.id) >= 0) return;
+        const prioOrder = set19JhinStrategy.ITEM_PRIO;
+        const betterPrio = destRank === curRank && prioOrder.indexOf(dest) >= 0
+          && (prioOrder.indexOf(u.id) < 0 || prioOrder.indexOf(dest) < prioOrder.indexOf(u.id));
+        if (!betterRank && !wrongRole && !betterPrio) return;
         const why = set19JhinStrategy.moveItemWhy(it, u.id, dest);
         const off = set19JhinStrategy.upgradeOff(st, dest, it.id);
         if (freeSlots(st, dest) <= 0 || holdsTg(st, dest)) {

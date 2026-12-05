@@ -1,6 +1,6 @@
 # Team Fight Coach
 
-Offline TFT coach that stays current across sets. Pick a **SET** and **STRATEGY**, track your board and items, and get stage-aware ACTIONS plus longer-term STRATEGY notes — no server, no internet.
+Offline TFT coach that stays current across sets. Pick a **SET** and **STRATEGY**, track your board and items, and get stage-aware ACTIONS, an ordered ORDER checklist (Set 19 Hyperpop unlocks and level gates), and longer-term STRATEGY notes — no server, no internet.
 
 New sets register under `src/sets/<N>/` with their own strategies. The UI exposes **SET** and **STRATEGY** selectors so you can switch without rebuilding the app shell.
 

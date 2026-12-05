@@ -1,6 +1,6 @@
 /* Set 19 — Ionic Spark strategy (Comp B, Fast 9).
    Comp B from req/set19-strategy.md. Pivot tips are STRATEGY-only (never auto-switch).
-   Contested checkbox is intentionally omitted — pivots use dead-comp / opener signals. */
+   No scouting checkbox — pivots use dead-comp / opener signals. */
 class Set19IonicStrategy extends StrategyBase implements Strategy {
   id = "ionic";
   name = "Ionic Spark";
@@ -119,7 +119,7 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
     return n >= 2 || (st.stars.jhin || 0) > 0 || (st.stars.thresh || 0) > 0;
   }
 
-  /** STRATEGY pivot when Ionic is dead — no contested input. */
+  /** STRATEGY pivot when Ionic is dead — board / stage state only. */
   pivotReason(st: CoachState, ecl: EclipsePlan): string | null {
     if (ecl !== false) return null;
     const stage = STAGES.indexOf(st.stage) >= 0 ? st.stage : "2-1";
@@ -816,10 +816,18 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
         if (it.emblem || it.role === "SPECIAL") return;
         const dest = set19IonicStrategy.itemDest(it, u.id, st, eclipse, claimed);
         if (!dest || dest === u.id) return;
-        const betterRank = set19IonicStrategy.itemRank(dest, it.id) < set19IonicStrategy.itemRank(u.id, it.id);
+        const destWrongRole = (it.role === "CARRY" && set19IonicStrategy.TANK_IDS.indexOf(dest) >= 0)
+          || (it.role === "TANK" && set19IonicStrategy.CARRY_IDS.indexOf(dest) >= 0);
+        if (destWrongRole) return;
+        const destRank = set19IonicStrategy.itemRank(dest, it.id);
+        const curRank = set19IonicStrategy.itemRank(u.id, it.id);
+        const betterRank = destRank < curRank;
         const wrongRole = (it.role === "CARRY" && set19IonicStrategy.TANK_IDS.indexOf(u.id) >= 0)
           || (it.role === "TANK" && set19IonicStrategy.CARRY_IDS.indexOf(u.id) >= 0);
-        if (!betterRank && !wrongRole && UNIT[u.id].ranked.indexOf(it.id) >= 0) return;
+        const prioOrder = set19IonicStrategy.ITEM_PRIO;
+        const betterPrio = destRank === curRank && prioOrder.indexOf(dest) >= 0
+          && (prioOrder.indexOf(u.id) < 0 || prioOrder.indexOf(dest) < prioOrder.indexOf(u.id));
+        if (!betterRank && !wrongRole && !betterPrio) return;
         const why = set19IonicStrategy.moveItemWhy(it, u.id, dest);
         const off = set19IonicStrategy.upgradeOff(st, dest, it.id);
         if (freeSlots(st, dest) <= 0 || holdsTg(st, dest)) {

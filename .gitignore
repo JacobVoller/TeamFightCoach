@@ -25,6 +25,7 @@ coverage/
 
 # Caches
 .cache/
+.tmp/
 *.tsbuildinfo
 
 # OS junk

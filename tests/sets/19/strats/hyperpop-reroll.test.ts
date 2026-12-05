@@ -294,14 +294,14 @@ describe("set19-hyperpop-reroll", () => {
     assert.match((focus.reasons || []).join(" "), /Lulu|3-star|Do not push/i);
   });
 
-  it("all STAR3 at level 6 before 5-1 HOLDs; at 5-1 LEVELs to 7", () => {
+  it("all STAR3 at level 6 before 4-5 HOLDs; at 4-5 LEVELs to 7", () => {
     const hold = suite.sets.decide(suite.st({
-      level: "6", gold: "40", stage: "4-5",
+      level: "6", gold: "40", stage: "4-3",
       stars: { ziggs: 3, kobuko: 3, lulu: 3, tristana: 3 }
     }));
     assert.equal(hold.action, "HOLD");
     const level = suite.sets.decide(suite.st({
-      level: "6", gold: "50", stage: "5-1", xp: "0",
+      level: "6", gold: "50", stage: "4-5", xp: "0",
       stars: { ziggs: 3, kobuko: 3, lulu: 3, tristana: 3 }
     }));
     assert.equal(level.action, "LEVEL");
@@ -417,5 +417,844 @@ describe("set19-hyperpop-reroll", () => {
     }));
     const blob = (focus.reasons || []).join(" | ");
     assert.match(blob, /2 players left|Spend all gold|ROLL/i);
+  });
+
+  it("no-XP-before-2-3 tip is classified into ORDER, not ACTIONS or STRATEGY", () => {
+    const s = suite.st({
+      level: "3", gold: "12", stage: "2-1",
+      stars: { ziggs: 1 }
+    });
+    const focus = suite.sets.decide(s);
+    const spots = suite.sets.placementNotes(s.placed, s);
+    const mistakes = suite.sets.itemNotes(s);
+    const built = suite.sets.suggestBuilds(s, focus.eclipse);
+    const actions = suite.sets.suggestedActions(s, focus, spots, mistakes, built);
+    const xpTip = actions.find((a) => /not buy XP before 2-3/i.test(a.text || ""));
+    assert.ok(xpTip, "expected no-XP-before-2-3 tip at level 3 / stage 2-1");
+    assert.equal(suite.ctx.coachView.actionSection(xpTip!.text), "order");
+    assert.match(xpTip!.text, /^ORDER: Do not buy XP before 2-3/);
+    const strat = actions.filter((a) => suite.ctx.coachView.actionSection(a.text) === "strategy").map((a) => a.text).join(" | ");
+    assert.doesNotMatch(strat, /Do not buy XP|Level 4 at 2-3|Unlock path|Items — first completed item/);
+  });
+
+  it("PUT one item on 2-star Ziggs disappears once Ziggs already has completed items", () => {
+    // Ziggs 2★ with 0 items → tip present
+    const empty = suite.st({
+      level: "3", gold: "14", stage: "2-2",
+      stars: { ziggs: 2 },
+      placed: [{ id: "ziggs", pos: [3, 4], stars: 2 }]
+    });
+    const focusEmpty = suite.sets.decide(empty);
+    assert.ok(
+      (focusEmpty.reasons || []).some((r) => /PUT one item on 2-star Ziggs/i.test(r)),
+      "PUT tip should appear when 2★ Ziggs has 0 completed items"
+    );
+
+    // Ziggs 2★ with 2 completed items → tip absent
+    const geared = suite.st({
+      level: "3", gold: "14", stage: "2-2",
+      stars: { ziggs: 2 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        ziggs: [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, null]
+      }),
+      placed: [{ id: "ziggs", pos: [3, 4], stars: 2 }]
+    });
+    const focusGeared = suite.sets.decide(geared);
+    assert.ok(
+      !(focusGeared.reasons || []).some((r) => /PUT one item on 2-star Ziggs/i.test(r)),
+      "PUT tip must disappear once 2★ Ziggs already holds completed items"
+    );
+  });
+
+  it("item MOVE stability: Kraken's Fury on Ziggs vs Kobuko never flip-flops", () => {
+    const basePlaced: PlacedUnit[] = [
+      { id: "ziggs", pos: [3, 4], stars: 2 },
+      { id: "kobuko", pos: [0, 3], stars: 1 }
+    ];
+    // State A1: Kraken's Fury on Ziggs — must NOT suggest moving it onto Kobuko (tank)
+    const onZiggs = suite.st({
+      level: "4", stage: "2-5",
+      stars: { ziggs: 2, kobuko: 1 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        ziggs: [{ kind: "item", id: "kraken" }, null, null],
+        kobuko: [null, null, null]
+      }),
+      placed: basePlaced
+    });
+    const notesOnZiggs = suite.sets.itemNotes(onZiggs);
+    assert.ok(
+      !notesOnZiggs.some((n) => /MOVE Kraken's Fury off Ziggs/i.test(typeof n === "string" ? n : n.text)),
+      `must not move Kraken's Fury off Ziggs onto Kobuko, got: ${JSON.stringify(notesOnZiggs)}`
+    );
+
+    // State A2: Kraken's Fury on Kobuko — suggests MOVE onto Ziggs; applying it yields State B with no reverse MOVE
+    const onKobuko = suite.st({
+      level: "4", stage: "2-5",
+      stars: { ziggs: 2, kobuko: 1 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        ziggs: [null, null, null],
+        kobuko: [{ kind: "item", id: "kraken" }, null, null]
+      }),
+      placed: basePlaced
+    });
+    const notesA = suite.sets.itemNotes(onKobuko);
+    const moveNote = notesA.find((n) => typeof n === "object" && n.move && n.move.kind === "item" && n.move.item === "kraken");
+    assert.ok(moveNote && typeof moveNote === "object" && moveNote.move && moveNote.move.kind === "item");
+    assert.equal(moveNote.move.from, "kobuko");
+    assert.equal(moveNote.move.to, "ziggs");
+
+    // Apply the suggested MOVE to produce State B
+    const stateB = suite.st({
+      level: "4", stage: "2-5",
+      stars: { ziggs: 2, kobuko: 1 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        ziggs: [{ kind: "item", id: "kraken" }, null, null],
+        kobuko: [null, null, null]
+      }),
+      placed: basePlaced
+    });
+    const notesB = suite.sets.itemNotes(stateB);
+    assert.ok(
+      !notesB.some((n) => typeof n === "object" && n.move && n.move.kind === "item"
+        && n.move.item === "kraken" && n.move.from === "ziggs" && n.move.to === "kobuko"),
+      "State B must not emit the reverse MOVE"
+    );
+  });
+
+  it("item MOVE stability: applying any suggested single-item MOVE never emits the reverse MOVE", () => {
+    const cases: Array<{ stars: StarMap; placed: PlacedUnit[]; holder: string; item: string }> = [
+      {
+        stars: { ziggs: 2, kobuko: 2, tristana: 1 },
+        placed: [{ id: "ziggs", pos: [3, 4], stars: 2 }, { id: "kobuko", pos: [0, 3], stars: 2 }, { id: "tristana", pos: [3, 6], stars: 1 }],
+        holder: "ziggs", item: "kraken"
+      },
+      {
+        stars: { ziggs: 2, kobuko: 2, seraphine: 2 },
+        placed: [{ id: "ziggs", pos: [3, 4], stars: 2 }, { id: "kobuko", pos: [0, 3], stars: 2 }, { id: "seraphine", pos: [3, 5], stars: 2 }],
+        holder: "ziggs", item: "kraken"
+      },
+      {
+        stars: { ziggs: 2, kobuko: 2, lulu: 2 },
+        placed: [{ id: "ziggs", pos: [3, 4], stars: 2 }, { id: "kobuko", pos: [0, 3], stars: 2 }, { id: "lulu", pos: [3, 3], stars: 2 }],
+        holder: "ziggs", item: "nashor"
+      },
+      {
+        stars: { ziggs: 2, kobuko: 2 },
+        placed: [{ id: "ziggs", pos: [3, 4], stars: 2 }, { id: "kobuko", pos: [0, 3], stars: 2 }],
+        holder: "ziggs", item: "warmog"
+      }
+    ];
+    for (const c of cases) {
+      const gA = suite.state.emptyGear();
+      gA[c.holder] = [{ kind: "item", id: c.item }, null, null];
+      const stA = suite.st({ level: "5", stage: "3-2", stars: c.stars, gear: gA, placed: c.placed });
+      const notesA = suite.sets.itemNotes(stA);
+      const mv = notesA.find((n) => typeof n === "object" && n.move && n.move.kind === "item" && n.move.item === c.item);
+      if (!mv || typeof mv !== "object" || !mv.move || mv.move.kind !== "item" || !mv.move.to) continue;
+      const mvFrom = mv.move.from;
+      const mvTo = mv.move.to;
+      const gB = suite.state.emptyGear();
+      gB[mvTo] = [{ kind: "item", id: c.item }, null, null];
+      const stB = suite.st({ level: "5", stage: "3-2", stars: c.stars, gear: gB, placed: c.placed });
+      const notesB = suite.sets.itemNotes(stB);
+      const rev = notesB.find((n) => typeof n === "object" && n.move && n.move.kind === "item"
+        && n.move.item === c.item && n.move.from === mvTo && n.move.to === mvFrom);
+      assert.equal(rev, undefined, `flip-flop for ${c.item}: ${mvFrom} <-> ${mvTo}`);
+    }
+  });
+
+  it("ORDER lists the remaining unlock / level steps in order; ACTIONS shows only the current unlock step", () => {
+    const view = suite.ctx.coachView;
+    const orderOf = (acts: Array<{ text: string }>): string[] =>
+      acts.filter((x) => view.actionSection(x.text) === "order").map((x) => x.text);
+    const idx = (lines: string[], re: RegExp): number => lines.findIndex((l) => re.test(l));
+
+    // Early (2-1, Ziggs 1★ only): ORDER has XP gate → level 4 → Kobuko → Seraphine → level 5 → Lulu → Tristana → Teemo → items → later levels
+    const s1 = suite.st({ level: "3", gold: "12", stage: "2-1", stars: { ziggs: 1 } });
+    const f1 = suite.sets.decide(s1);
+    const a1 = suite.sets.suggestedActions(s1, f1, { notes: [], bad: {} }, [], { builds: [], places: [], pickLine: null });
+    const order1 = orderOf(a1);
+    const strat1 = a1.filter((x) => view.actionSection(x.text) === "strategy").map((x) => x.text).join(" | ");
+    const act1 = a1.filter((x) => view.actionSection(x.text) === "actions").map((x) => x.text).join(" | ");
+    const seq1 = [/Do not buy XP before 2-3/, /Level 4 at 2-3/, /Unlock Kobuko — 1 completed item on 2★ Ziggs/,
+      /Unlock Seraphine — 4 rerolls before the 2-4 carousel/, /Level 5 at 3-2/, /Unlock Lulu — 10 Hyperpop casts/,
+      /Unlock Tristana — 5 Hyperpop kills/, /Unlock Teemo — 900 Hype/, /^ORDER: Items\n- Ziggs/,
+      /Level 6/, /Level 7 at 4-5/, /Level 8 at 5-2/, /Level 9 at 6-2/];
+    let prev = -1;
+    seq1.forEach((re) => {
+      const at = idx(order1, re);
+      assert.ok(at > prev, `ORDER step ${re} missing or out of order: ${order1.join(" | ")}`);
+      prev = at;
+    });
+    const itemsStep = order1.find((l) => /^ORDER: Items\n- /.test(l)) || "";
+    assert.match(itemsStep, /Ziggs — first completed item; Ability Power items first/);
+    assert.match(itemsStep, /Seraphine — Ability Power items after Ziggs/);
+    assert.match(itemsStep, /Tristana — Attack Damage items/);
+    assert.match(itemsStep, /Kobuko — tank items only/);
+    assert.match(itemsStep, /Lulu — hold Teemo's items until he arrives/);
+    assert.doesNotMatch(itemsStep, /\bAP\b|\bAD\b/);
+    assert.doesNotMatch(strat1, /Unlock path|Do not buy XP|\bItems\b.*Ziggs|Ability Power items/);
+    assert.doesNotMatch(act1, /Lulu|Tristana|Teemo/);
+
+    // After Kobuko + Seraphine owned (2-5, level 4): ORDER omits those steps and level 4; ACTIONS only shows Lulu (current step)
+    const s2 = suite.st({ level: "4", gold: "20", stage: "2-5", stars: { ziggs: 2, kobuko: 1, seraphine: 1 } });
+    const f2 = suite.sets.decide(s2);
+    const a2 = suite.sets.suggestedActions(s2, f2, { notes: [], bad: {} }, [], { builds: [], places: [], pickLine: null });
+    const order2 = orderOf(a2).join(" | ");
+    const act2 = a2.filter((x) => view.actionSection(x.text) === "actions").map((x) => x.text).join(" | ");
+    assert.match(order2, /Unlock Lulu.*Unlock Tristana.*Unlock Teemo/);
+    assert.doesNotMatch(order2, /Unlock Kobuko|Unlock Seraphine|Level 4 at 2-3|Do not buy XP/);
+    assert.match(act2, /Lulu/i);
+    assert.doesNotMatch(act2, /Tristana|Teemo/);
+
+    // Seraphine step is time-gated: gone once 2-4 passes even if not owned
+    const s2b = suite.st({ level: "4", gold: "20", stage: "2-5", stars: { ziggs: 2 } });
+    const order2b = orderOf(suite.sets.suggestedActions(s2b, suite.sets.decide(s2b), { notes: [], bad: {} }, [], { builds: [], places: [], pickLine: null })).join(" | ");
+    assert.match(order2b, /Unlock Kobuko/);
+    assert.doesNotMatch(order2b, /Unlock Seraphine/);
+
+    // All unlock units owned and level 9 reached → no ORDER lines left
+    const s3 = suite.st({
+      level: "9", gold: "40", stage: "6-2",
+      stars: { ziggs: 3, kobuko: 3, lulu: 3, tristana: 2, seraphine: 2, teemo: 1 }
+    });
+    const f3 = suite.sets.decide(s3);
+    assert.ok(!(f3.reasons || []).some((r) => /^ORDER:/i.test(r)));
+    // Mid-game, all unlocks owned: only the remaining level gates are listed
+    const s4 = suite.st({
+      level: "7", gold: "40", stage: "5-1",
+      stars: { ziggs: 3, kobuko: 3, lulu: 3, tristana: 2, seraphine: 2, teemo: 1 }
+    });
+    const order4 = (suite.sets.decide(s4).reasons || []).filter((r) => /^ORDER:/i.test(r));
+    assert.deepEqual(Array.from(order4), ["ORDER: Level 8 at 5-2", "ORDER: Level 9 at 6-2"]);
+  });
+
+  it("ORDER steps are not truncated out of decide() reasons", () => {
+    const s = suite.st({ level: "3", gold: "12", stage: "2-1", stars: { ziggs: 1 } });
+    const reasons = suite.sets.decide(s).reasons || [];
+    const n = reasons.filter((r) => /^ORDER:/i.test(r)).length;
+    assert.ok(n >= 10, `expected full ORDER checklist, got ${n}`);
+  });
+  it("Set 19 emblems count in traits and Hyperpop Emblem routes to a non-Hyperpop holder", () => {
+    const s = suite.st({
+      level: "6", stage: "4-1",
+      stars: { ziggs: 2, kobuko: 2, lulu: 2, tristana: 2, seraphine: 2 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        seraphine: [{ kind: "item", id: "s19-hyperpop" }, null, null],
+        kobuko: [{ kind: "item", id: "s19-bodyguard" }, null, null]
+      }),
+      placed: [
+        { id: "ziggs", pos: [3, 4], stars: 2 },
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "lulu", pos: [3, 3], stars: 2 },
+        { id: "tristana", pos: [3, 6], stars: 2 },
+        { id: "seraphine", pos: [3, 5], stars: 2 }
+      ]
+    });
+    const focus = suite.sets.decide(s);
+    const hyper = focus.traits.find((t) => t.name === "Hyperpop");
+    assert.ok(hyper && hyper.n === 5 && hyper.on, "Hyperpop Emblem on Seraphine completes Hyperpop 5");
+    const bg = focus.traits.find((t) => t.name === "Bodyguard");
+    assert.ok(bg && bg.n === 1, "Bodyguard Emblem on Kobuko registers Bodyguard trait stack");
+
+    // Loot Hyperpop Emblem → routes to non-Hyperpop unit (Seraphine), not Ziggs/Kobuko
+    const sLoot = suite.st({
+      level: "5", stage: "3-2",
+      stars: { ziggs: 2, kobuko: 2, seraphine: 2 },
+      placed: [
+        { id: "ziggs", pos: [3, 4], stars: 2 },
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "seraphine", pos: [3, 5], stars: 2 }
+      ]
+    });
+    assert.equal(suite.sets.itemDest(suite.ctx.ITEM["s19-hyperpop"], null, sLoot, true, {}), "seraphine");
+    // Off-comp emblems (Bodyguard / K/DA) route to a board unit lacking the trait, front line first
+    assert.equal(suite.sets.itemDest(suite.ctx.ITEM["s19-bodyguard"], null, sLoot, true, {}), "kobuko");
+    assert.equal(suite.sets.itemDest(suite.ctx.ITEM["s19-kda"], null, sLoot, true, {}), "kobuko");
+  });
+
+  it("screenshot state (4-2, lv5, 11 HP): only moves carry off tank, never contradicts Sunfire/GS/Red Buff", () => {
+    const g = suite.state.emptyGear();
+    g.ziggs = [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, { kind: "comp", id: "tear" }];
+    g.kobuko = [{ kind: "item", id: "kraken" }, { kind: "item", id: "sunfire" }, { kind: "item", id: "warmog" }];
+    g.seraphine = [null, null, null];
+    g.tristana = [{ kind: "item", id: "gs" }, { kind: "item", id: "red" }, { kind: "item", id: "ie" }];
+    g.lulu = [null, null, null];
+    const s = suite.st({
+      stage: "4-2", level: "5", hp: "11", gold: "20", players: "8",
+      stars: { ziggs: 3, kobuko: 2, seraphine: 1, tristana: 1, lulu: 1 },
+      gear: g,
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "ziggs", pos: [3, 6], stars: 3 },
+        { id: "seraphine", pos: [3, 4], stars: 1 },
+        { id: "tristana", pos: [3, 5], stars: 1 },
+        { id: "lulu", pos: [3, 3], stars: 1 }
+      ]
+    });
+    const notes = suite.sets.itemNotes(s);
+    const texts = notes.map((n) => (typeof n === "string" ? n : n.text));
+    // Must NOT emit the bogus flip-flop MOVEs from the screenshot
+    assert.ok(!texts.some((t) => /Sunfire Cape off Kobuko/i.test(t)), `unexpected Sunfire move: ${texts.join(" | ")}`);
+    assert.ok(!texts.some((t) => /Giant Slayer off Tristana/i.test(t)), `unexpected GS move: ${texts.join(" | ")}`);
+    assert.ok(!texts.some((t) => /Red Buff off Tristana/i.test(t)), `unexpected Red Buff move: ${texts.join(" | ")}`);
+    // Only Kraken's Fury moves off tank Kobuko onto open carry Seraphine
+    assert.equal(notes.length, 1, `expected only Kraken move, got: ${texts.join(" | ")}`);
+    assert.match(texts[0], /MOVE Kraken's Fury off Kobuko onto Seraphine/);
+    // Applying that single MOVE reaches a fixed point (0 further MOVEs)
+    const g2 = JSON.parse(JSON.stringify(g));
+    g2.kobuko = [null, { kind: "item", id: "sunfire" }, { kind: "item", id: "warmog" }];
+    g2.seraphine = [{ kind: "item", id: "kraken" }, null, null];
+    const s2 = suite.st({
+      stage: "4-2", level: "5", hp: "11", gold: "20", players: "8",
+      stars: { ziggs: 3, kobuko: 2, seraphine: 1, tristana: 1, lulu: 1 },
+      gear: g2,
+      placed: s.placed
+    });
+    const notesAfter = suite.sets.itemNotes(s2);
+    assert.equal(notesAfter.length, 0, `applying screenshot MOVE must reach a fixed point, got: ${notesAfter.map((n) => (typeof n === "string" ? n : n.text)).join(" | ")}`);
+  });
+
+  it("placement & craft consistency: every suggestBuilds craft and loot PLACE never immediately triggers a MOVE off that holder", () => {
+    const scenarios = [
+      // Early 2★ Ziggs Kobuko-unlock craft with extra components
+      suite.st({
+        stage: "2-2", level: "4", gold: "10",
+        stars: { ziggs: 2, seraphine: 1 },
+        comps: { rod: 2, sword: 1, bow: 1, vest: 1, belt: 1 },
+        placed: [
+          { id: "ziggs", pos: [3, 4], stars: 2 },
+          { id: "seraphine", pos: [3, 5], stars: 1 }
+        ]
+      }),
+      // Mid-game full Hyperpop board with mixed carry/tank components (including Kraken, Sunfire, GS, Red Buff)
+      suite.st({
+        stage: "3-5", level: "5", gold: "30",
+        stars: { ziggs: 2, kobuko: 2, seraphine: 1, tristana: 1, lulu: 1 },
+        comps: { bow: 3, cloak: 1, vest: 1, belt: 1, sword: 2, gloves: 1 },
+        placed: [
+          { id: "kobuko", pos: [0, 3], stars: 2 },
+          { id: "ziggs", pos: [3, 6], stars: 2 },
+          { id: "seraphine", pos: [3, 4], stars: 1 },
+          { id: "tristana", pos: [3, 5], stars: 1 },
+          { id: "lulu", pos: [3, 3], stars: 1 }
+        ]
+      }),
+      // Late board with Swain + Garen + Kobuko + Teemo
+      suite.st({
+        stage: "5-1", level: "8", gold: "40",
+        stars: { ziggs: 3, kobuko: 3, seraphine: 2, tristana: 3, lulu: 3, teemo: 2, swain: 2, garen: 1 },
+        comps: { vest: 2, cloak: 2, belt: 2, rod: 2, bow: 2, sword: 1 },
+        placed: [
+          { id: "kobuko", pos: [0, 3], stars: 3 },
+          { id: "swain", pos: [0, 2], stars: 2 },
+          { id: "garen", pos: [0, 4], stars: 1 },
+          { id: "ziggs", pos: [3, 6], stars: 3 },
+          { id: "seraphine", pos: [3, 4], stars: 2 },
+          { id: "tristana", pos: [3, 5], stars: 3 },
+          { id: "lulu", pos: [3, 3], stars: 3 },
+          { id: "teemo", pos: [3, 1], stars: 2 }
+        ]
+      })
+    ];
+
+    for (const base of scenarios) {
+      // 1) Apply every suggestBuilds craft in sequence; none may trigger an immediate MOVE off that holder
+      const st = JSON.parse(JSON.stringify(base));
+      const focus = suite.sets.decide(st);
+      const { builds } = suite.sets.suggestBuilds(st, focus.eclipse);
+      for (const b of builds) {
+        if (!b.unit || !b.item || !(st.stars[b.unit] > 0)) continue;
+        const slots = st.gear[b.unit] || [null, null, null];
+        const freeIdx = slots.findIndex((e: unknown) => !e);
+        if (freeIdx < 0) continue;
+        slots[freeIdx] = { kind: "item", id: b.item.id };
+        st.gear[b.unit] = slots;
+        const moves = suite.sets.itemNotes(st);
+        const movedBack = moves.find((n) => typeof n === "object" && n.move && n.move.kind === "item"
+          && n.move.from === b.unit && n.move.item === b.item.id);
+        assert.equal(movedBack, undefined, `suggestBuilds placed ${b.item.id} on ${b.unit}, then itemNotes immediately moved it: ${movedBack && typeof movedBack === "object" ? movedBack.text : ""}`);
+      }
+
+      // 2) For every completed non-special/non-emblem item as loot, PLACE dest must never immediately MOVE off dest
+      for (const itemId of ["rb", "jg", "shojin", "ie", "gs", "red", "kraken", "warmog", "gargoyle", "sunfire", "nashor", "blue"]) {
+        const it = suite.ctx.ITEM[itemId];
+        const stLoot = JSON.parse(JSON.stringify(base));
+        const dest = suite.sets.itemDest(it, null, stLoot, null, {});
+        if (!dest) continue;
+        const slots = stLoot.gear[dest] || [null, null, null];
+        const freeIdx = slots.findIndex((e: unknown) => !e);
+        if (freeIdx < 0) continue;
+        slots[freeIdx] = { kind: "item", id: itemId };
+        stLoot.gear[dest] = slots;
+        const moves = suite.sets.itemNotes(stLoot);
+        const movedOff = moves.find((n) => typeof n === "object" && n.move && n.move.kind === "item"
+          && n.move.from === dest && n.move.item === itemId);
+        assert.equal(movedOff, undefined, `itemDest placed ${itemId} on ${dest}, then itemNotes immediately moved it: ${movedOff && typeof movedOff === "object" ? movedOff.text : ""}`);
+      }
+    }
+  });
+
+  it("convergence: applying all suggested MOVEs repeatedly terminates with no opposing moves and valid slots", () => {
+    function applyMove(st: any, mv: any): void {
+      if (!mv) return;
+      if (mv.kind === "steps") {
+        for (const step of mv.steps) applyMove(st, step);
+        return;
+      }
+      if (mv.kind === "item") {
+        const fromArr = st.gear[mv.from] || [null, null, null];
+        const idx = fromArr.findIndex((e: any) => e && e.kind === "item" && e.id === mv.item);
+        assert.ok(idx >= 0, `source ${mv.from} missing item ${mv.item}`);
+        fromArr[idx] = null;
+        if (mv.to) {
+          const toArr = st.gear[mv.to] || [null, null, null];
+          const free = toArr.findIndex((e: any) => !e);
+          assert.ok(free >= 0, `destination ${mv.to} has no free slot for ${mv.item}`);
+          toArr[free] = { kind: "item", id: mv.item };
+        }
+      }
+    }
+
+    const messyBoards = [
+      // 1) Screenshot board with extra wrong-role clutter
+      (() => {
+        const g = suite.state.emptyGear();
+        g.ziggs = [{ kind: "item", id: "sunfire" }, { kind: "item", id: "ie" }, null];
+        g.kobuko = [{ kind: "item", id: "kraken" }, { kind: "item", id: "gs" }, { kind: "item", id: "warmog" }];
+        g.seraphine = [{ kind: "item", id: "gargoyle" }, null, null];
+        g.tristana = [{ kind: "item", id: "red" }, { kind: "item", id: "shojin" }, null];
+        g.lulu = [{ kind: "item", id: "rb" }, { kind: "item", id: "nashor" }, null];
+        return suite.st({
+          stage: "4-2", level: "5", hp: "11", gold: "20",
+          stars: { ziggs: 3, kobuko: 2, seraphine: 1, tristana: 1, lulu: 1 },
+          gear: g,
+          placed: [
+            { id: "kobuko", pos: [0, 3], stars: 2 },
+            { id: "ziggs", pos: [3, 6], stars: 3 },
+            { id: "seraphine", pos: [3, 4], stars: 1 },
+            { id: "tristana", pos: [3, 5], stars: 1 },
+            { id: "lulu", pos: [3, 3], stars: 1 }
+          ]
+        });
+      })(),
+      // 2) Full carries + wrong-role swap board (tests explicit swap and no-free-slot guard)
+      (() => {
+        const g = suite.state.emptyGear();
+        g.ziggs = [{ kind: "item", id: "warmog" }, { kind: "item", id: "gargoyle" }, null];
+        g.kobuko = [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, { kind: "item", id: "flail" }];
+        g.tristana = [{ kind: "item", id: "gs" }, { kind: "item", id: "red" }, { kind: "item", id: "kraken" }];
+        g.seraphine = [null, null, null];
+        g.lulu = [null, null, null];
+        return suite.st({
+          stage: "4-1", level: "5", hp: "40", gold: "30",
+          stars: { ziggs: 2, kobuko: 2, seraphine: 2, tristana: 2, lulu: 2 },
+          gear: g,
+          placed: [
+            { id: "kobuko", pos: [0, 3], stars: 2 },
+            { id: "ziggs", pos: [3, 6], stars: 2 },
+            { id: "seraphine", pos: [3, 4], stars: 2 },
+            { id: "tristana", pos: [3, 5], stars: 2 },
+            { id: "lulu", pos: [3, 3], stars: 2 }
+          ]
+        });
+      })(),
+      // 3) Early 2★ Ziggs before Kobuko with 2 items (must keep at least 1 item on Ziggs)
+      (() => {
+        const g = suite.state.emptyGear();
+        g.ziggs = [{ kind: "item", id: "shojin" }, { kind: "item", id: "morello" }, null];
+        g.seraphine = [null, null, null];
+        return suite.st({
+          stage: "2-3", level: "4", hp: "88", gold: "12",
+          stars: { ziggs: 2, seraphine: 1 },
+          gear: g,
+          placed: [
+            { id: "ziggs", pos: [3, 4], stars: 2 },
+            { id: "seraphine", pos: [3, 5], stars: 1 }
+          ]
+        });
+      })()
+    ];
+
+    for (let bIdx = 0; bIdx < messyBoards.length; bIdx++) {
+      const st = JSON.parse(JSON.stringify(messyBoards[bIdx]));
+      const seenDirected = new Set<string>();
+      let converged = false;
+      for (let round = 0; round < 15; round++) {
+        const notes = suite.sets.itemNotes(st);
+        const moveNotes = notes.filter((n) => typeof n === "object" && n.move);
+        if (moveNotes.length === 0) {
+          converged = true;
+          break;
+        }
+        for (const note of moveNotes) {
+          if (typeof note !== "object" || !note.move) continue;
+          const mv = note.move;
+          if (mv.kind === "item" && mv.to) {
+            const revKey = `${mv.item}:${mv.to}->${mv.from}`;
+            assert.ok(!seenDirected.has(revKey), `board #${bIdx}: opposing move detected for ${mv.item} (${mv.from} <-> ${mv.to})`);
+            seenDirected.add(`${mv.item}:${mv.from}->${mv.to}`);
+          }
+          applyMove(st, mv);
+        }
+      }
+      assert.ok(converged, `board #${bIdx} did not converge to a fixed point within 15 rounds`);
+    }
+  });
+
+  describe("holderScore: stars and ITEM_PRIO (no fielded-Teemo override)", () => {
+    const strat = suite.ctx.set19HyperpopRerollStrategy;
+    const holderScore = (uid: string, it: unknown, st: unknown, from: string | null): number =>
+      (strat.holderScore as (...a: unknown[]) => number).call(strat, uid, it, st, from);
+  function board(teemo: boolean, jgOn: "teemo" | "ziggs" | null) {
+      const g = suite.state.emptyGear();
+      g.ziggs = [{ kind: "item", id: "rb" }, jgOn === "ziggs" ? { kind: "item", id: "jg" } : null, null];
+      g.kobuko = [{ kind: "item", id: "warmog" }, null, null];
+      if (teemo) g.teemo = [jgOn === "teemo" ? { kind: "item", id: "jg" } : null, null, null];
+      const placed: { id: string; pos: [number, number]; stars: number }[] = [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "ziggs", pos: [3, 6], stars: 3 },
+        { id: "seraphine", pos: [3, 4], stars: 1 },
+        { id: "tristana", pos: [3, 5], stars: 1 },
+        { id: "lulu", pos: [3, 3], stars: 1 }
+      ];
+      const stars: Record<string, number> = { ziggs: 3, kobuko: 2, seraphine: 1, tristana: 1, lulu: 1 };
+      if (teemo) {
+        placed.push({ id: "teemo", pos: [3, 1], stars: 1 });
+        stars.teemo = 1;
+      }
+      return suite.st({ stage: "5-1", level: "8", hp: "60", gold: "30", stars, gear: g, placed });
+    }
+
+    it("3★ Ziggs outranks 1★ fielded Teemo for Jeweled Gauntlet (holderScore and itemDest)", () => {
+      const st = board(true, null);
+      const jg = suite.ctx.ITEM.jg;
+      assert.ok(holderScore("ziggs", jg, st, null) < holderScore("teemo", jg, st, null));
+      assert.equal(suite.sets.itemDest(jg, null, st, null, {}), "ziggs");
+    });
+
+    it("Teemo not owned: Jeweled Gauntlet still routes to Ziggs", () => {
+      const st = board(false, null);
+      assert.equal(suite.sets.itemDest(suite.ctx.ITEM.jg, null, st, null, {}), "ziggs");
+      const jg = suite.ctx.ITEM.jg;
+      assert.equal(holderScore("ziggs", jg, st, null), 100 + 1 - 3 * 35);
+    });
+
+    it("equal-ish stars: Teemo still wins Nashor's Tooth over Ziggs (Teemo-only BiS)", () => {
+      const g = suite.state.emptyGear();
+      const st = suite.st({
+        stage: "5-1", level: "8",
+        stars: { ziggs: 2, teemo: 2, kobuko: 2 },
+        placed: [
+          { id: "kobuko", pos: [0, 3], stars: 2 },
+          { id: "ziggs", pos: [3, 6], stars: 2 },
+          { id: "teemo", pos: [3, 1], stars: 2 }
+        ],
+        gear: g
+      });
+      const nashor = suite.ctx.ITEM.nashor;
+      assert.ok(holderScore("teemo", nashor, st, null) < holderScore("ziggs", nashor, st, null));
+      assert.equal(suite.sets.itemDest(nashor, null, st, null, {}), "teemo");
+    });
+
+    it("Kobuko unlock rule survives: 2★ Ziggs with no item still outranks Teemo for the first completed item", () => {
+      const g = suite.state.emptyGear();
+      const st = suite.st({
+        stage: "3-5", level: "6", hp: "60", gold: "30",
+        stars: { ziggs: 2, seraphine: 1, teemo: 1 },
+        gear: g,
+        placed: [
+          { id: "ziggs", pos: [3, 6], stars: 2 },
+          { id: "seraphine", pos: [3, 4], stars: 1 },
+          { id: "teemo", pos: [3, 1], stars: 1 }
+        ]
+      });
+      assert.equal(holderScore("ziggs", suite.ctx.ITEM.jg, st, null), 0);
+      assert.equal(suite.sets.itemDest(suite.ctx.ITEM.jg, null, st, null, {}), "ziggs");
+    });
+
+    it("convergence: applying suggested moves reaches a fixed point with no opposing moves", () => {
+      for (const jgOn of ["teemo", "ziggs", null] as const) {
+        const st = JSON.parse(JSON.stringify(board(true, jgOn)));
+        const seen = new Set<string>();
+        let converged = false;
+        for (let round = 0; round < 15 && !converged; round++) {
+          const moves = suite.sets.itemNotes(st)
+            .filter((n: any) => typeof n === "object" && n.move && n.move.kind === "item" && n.move.to);
+          if (!moves.length) { converged = true; break; }
+          for (const n of moves as any[]) {
+            const mv = n.move;
+            assert.ok(!seen.has(`${mv.item}:${mv.to}->${mv.from}`), `opposing move for ${mv.item}: ${mv.from} <-> ${mv.to}`);
+            seen.add(`${mv.item}:${mv.from}->${mv.to}`);
+            const from = st.gear[mv.from];
+            from[from.findIndex((e: any) => e && e.kind === "item" && e.id === mv.item)] = null;
+            const to = st.gear[mv.to];
+            const free = to.findIndex((e: any) => !e);
+            assert.ok(free >= 0, `no free slot on ${mv.to}`);
+            to[free] = { kind: "item", id: mv.item };
+          }
+        }
+        assert.ok(converged, `jg on ${jgOn}: did not converge`);
+        if (jgOn === "ziggs") {
+          assert.ok(st.gear.ziggs.some((e: any) => e && e.id === "jg"), "jg stays on Ziggs when it started there");
+        }
+      }
+    });
+  });
+
+  it("BOARD_PRIO lists Seraphine before Kobuko (rankOrder / unit strip)", () => {
+    const want = ["ziggs", "seraphine", "kobuko", "tristana", "lulu", "teemo", "swain", "garen"];
+    const strat = suite.ctx.set19HyperpopRerollStrategy;
+    assert.deepEqual(JSON.parse(JSON.stringify(strat.BOARD_PRIO)), want);
+    const reg = suite.sets.strategiesForSet("set19").find((s) => s.id === "hyperpop-reroll");
+    assert.deepEqual(JSON.parse(JSON.stringify(reg!.rankOrder)), want);
+  });
+
+  it("PLACE component on Kobuko is clickable when the only copy is worn on another unit (place.from)", () => {
+    const s = suite.st({
+      level: "5", stage: "3-5",
+      stars: { ziggs: 2, kobuko: 2 },
+      comps: { vest: 0 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        ziggs: [{ kind: "comp", id: "vest" }, null, null],
+        kobuko: [null, null, null]
+      }),
+      placed: [
+        { id: "ziggs", pos: [3, 4], stars: 2 },
+        { id: "kobuko", pos: [0, 3], stars: 2 }
+      ]
+    });
+    const focus = suite.sets.decide(s);
+    const built: SuggestBuildsResult = {
+      builds: [],
+      places: [{ comp: "vest", unit: "kobuko", why: "Kobuko Gargoyle" }],
+      pickLine: null
+    };
+    const acts = suite.sets.suggestedActions(s, focus, { notes: [], bad: {} }, [], built);
+    const place = acts.find((a) => /PLACE Chain Vest on Kobuko/i.test(a.text || ""));
+    assert.ok(place && place.place, place?.text);
+    assert.equal(place!.place!.unit, "kobuko");
+    assert.equal(place!.place!.comp, "vest");
+    assert.equal(place!.place!.from, "ziggs");
+  });
+
+  it("Thief's Gloves on loot with no 3-slot carry still emits PUT/PARK advice", () => {
+    const s = suite.st({
+      level: "6", stage: "4-2",
+      stars: { ziggs: 2, kobuko: 2, tristana: 2 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        ziggs: [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, { kind: "item", id: "flail" }],
+        kobuko: [{ kind: "item", id: "warmog" }, { kind: "item", id: "gargoyle" }, null],
+        tristana: [{ kind: "item", id: "ie" }, { kind: "item", id: "lw" }, { kind: "item", id: "gs" }]
+      }),
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "ziggs", pos: [3, 4], stars: 2 },
+        { id: "tristana", pos: [3, 6], stars: 2 }
+      ],
+      loot: [{ kind: "item", id: "tg" }]
+    });
+    const focus = suite.sets.decide(s);
+    const acts = suite.sets.suggestedActions(s, focus, { notes: [], bad: {} }, [], { builds: [], places: [], pickLine: null });
+    const tgLine = acts.find((a) => /Thief|Gloves|TG/i.test(a.text || ""));
+    assert.ok(tgLine, acts.map((a) => a.text).join(" | "));
+    assert.match(tgLine!.text || "", /^(PUT|PARK).+(3 empty slots|empty carry)/i);
+    assert.equal(tgLine!.place, null);
+  });
+
+  it("Garen is Synthwave + Choreographer (never counts toward Hyperpop or Frontman in strategy)", () => {
+    // Kobuko + Garen alone: Hyperpop 1/5, Frontman 1/2 (inactive), Choreographer 1/2 (inactive)
+    const onlyGaren = suite.st({
+      level: "6", stage: "4-1", gold: "30",
+      stars: { kobuko: 2, garen: 1 },
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "garen", pos: [0, 4], stars: 1 }
+      ]
+    });
+    const f1 = suite.sets.decide(onlyGaren);
+    const hyper1 = f1.traits.find((t) => t.name === "Hyperpop");
+    const front1 = f1.traits.find((t) => t.name === "Frontman");
+    const choreo1 = f1.traits.find((t) => t.name === "Choreographer");
+    assert.equal(hyper1?.n, 1, "Garen must not count toward Hyperpop");
+    assert.equal(front1?.n, 1, "Garen must not count toward Frontman");
+    assert.equal(front1?.on, false);
+    assert.equal(choreo1?.n, 1);
+
+    // Adding Ziggs + Lulu + Swain activates Frontman 2 (Kobuko+Swain), Choreographer 2 (Lulu+Garen), Arcanist 2 (Ziggs+Swain)
+    const withSwain = suite.st({
+      level: "6", stage: "4-1", gold: "40",
+      stars: { ziggs: 3, kobuko: 3, lulu: 3, garen: 1, swain: 1 },
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 3 },
+        { id: "garen", pos: [0, 4], stars: 1 },
+        { id: "swain", pos: [0, 2], stars: 1 },
+        { id: "ziggs", pos: [3, 4], stars: 3 },
+        { id: "lulu", pos: [3, 3], stars: 3 }
+      ]
+    });
+    const f2 = suite.sets.decide(withSwain);
+    const hyper2 = f2.traits.find((t) => t.name === "Hyperpop");
+    const front2 = f2.traits.find((t) => t.name === "Frontman");
+    const choreo2 = f2.traits.find((t) => t.name === "Choreographer");
+    const arc2 = f2.traits.find((t) => t.name === "Arcanist");
+    assert.equal(hyper2?.n, 3, "Hyperpop is Ziggs+Kobuko+Lulu only (Garen excluded)");
+    assert.equal(front2?.n, 2);
+    assert.equal(front2?.on, true, "Kobuko + Swain activates Frontman 2");
+    assert.equal(choreo2?.n, 2);
+    assert.equal(choreo2?.on, true, "Lulu + Garen activates Choreographer 2");
+    assert.equal(arc2?.n, 2);
+    assert.equal(arc2?.on, true, "Ziggs + Swain activates Arcanist 2");
+
+    // Tip clarifies Frontman 2 is Kobuko + Swain (not Garen) and Garen gives Choreographer 2
+    const blob = (f2.reasons || []).join(" | ");
+    assert.match(blob, /Frontman 2 is Kobuko \+ Swain \(not Garen\)/i);
+    assert.match(blob, /Choreographer 2 is Lulu \+ Garen/i);
+
+    // Frontman Emblem can go on Garen (a non-Frontman frontline tank), preferring Garen over backline carries
+    const fmLoot = suite.st({
+      level: "6", stage: "4-1",
+      stars: { ziggs: 3, kobuko: 3, lulu: 3, garen: 1 },
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 3 },
+        { id: "garen", pos: [0, 4], stars: 1 },
+        { id: "ziggs", pos: [3, 4], stars: 3 },
+        { id: "lulu", pos: [3, 3], stars: 3 }
+      ]
+    });
+    assert.equal(suite.sets.itemDest(suite.ctx.ITEM["s19-frontman"], null, fmLoot, true, {}), "garen");
+  });
+
+  describe("emblem on the bench always yields a placement ACTION", () => {
+    const BOARD: PlacedUnit[] = [
+      { id: "kobuko", pos: [0, 3], stars: 3 },
+      { id: "swain", pos: [0, 2], stars: 2 },
+      { id: "garen", pos: [0, 4], stars: 1 },
+      { id: "ziggs", pos: [3, 6], stars: 3 },
+      { id: "seraphine", pos: [3, 4], stars: 2 },
+      { id: "tristana", pos: [3, 5], stars: 3 },
+      { id: "lulu", pos: [3, 3], stars: 3 },
+      { id: "teemo", pos: [3, 1], stars: 2 }
+    ];
+    const STARS = { ziggs: 3, kobuko: 3, lulu: 3, tristana: 3, seraphine: 2, swain: 2, garen: 1, teemo: 2 };
+
+    function realistic(emblemId: string, gearOver?: Record<string, (Equip | null)[]>): CoachState {
+      const gear = Object.assign(suite.state.emptyGear(), {
+        ziggs: [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, null],
+        kobuko: [{ kind: "item", id: "warmog" }, { kind: "item", id: "gargoyle" }, null],
+        tristana: [{ kind: "item", id: "ie" }, { kind: "item", id: "lw" }, null]
+      }, gearOver || {});
+      return suite.st({
+        level: "8", stage: "5-2", gold: "30",
+        stars: STARS,
+        gear,
+        placed: JSON.parse(JSON.stringify(BOARD)),
+        loot: [{ kind: "item", id: emblemId }]
+      });
+    }
+    function actionsFor(s: CoachState): SuggestedAction[] {
+      const focus = suite.sets.decide(s);
+      const spots = suite.sets.placementNotes(s.placed, s);
+      const mistakes = suite.sets.itemNotes(s);
+      const built = suite.sets.suggestBuilds(s, focus.eclipse);
+      return suite.sets.suggestedActions(s, focus, spots, mistakes, built);
+    }
+    function emblemActions(actions: SuggestedAction[], name: string): SuggestedAction[] {
+      return actions.filter((a) => (a.text || "").indexOf(name) >= 0);
+    }
+    function emblemIds(): string[] {
+      const def = suite.sets.findSet("set19");
+      assert.ok(def);
+      return def.store.emblems.slice();
+    }
+
+    it("completed Bodyguard Emblem on the bench -> ACTION names a specific unit (not silent)", () => {
+      const s = realistic("s19-bodyguard");
+      const acts = emblemActions(actionsFor(s), "Bodyguard Emblem");
+      assert.equal(acts.length, 1, "exactly one emblem action");
+      assert.equal(acts[0].text, "PLACE Bodyguard Emblem on Kobuko");
+      assert.deepEqual(JSON.parse(JSON.stringify(acts[0].place)), { loot: 0, unit: "kobuko" });
+      assert.equal(suite.ctx.coachView.actionSection(acts[0].text), "actions");
+      assert.ok(acts[0].why, "action carries a reason");
+    });
+
+    it("each of the 22 Set 19 emblems produces a placement action on a board unit that lacks the trait", () => {
+      const ids = emblemIds();
+      assert.equal(ids.length, 22);
+      for (const id of ids) {
+        const it = suite.ctx.ITEM[id];
+        assert.ok(it && it.emblem && it.trait, `${id} is a Set 19 emblem with a trait`);
+        const s = realistic(id);
+        const acts = emblemActions(actionsFor(s), it.name);
+        assert.equal(acts.length, 1, `${it.name}: exactly one action`);
+        const a = acts[0];
+        assert.match(a.text, /^(PLACE|PUT|PARK) /, `${it.name}: ${a.text}`);
+        assert.equal(suite.ctx.coachView.actionSection(a.text), "actions", `${it.name} lands in ACTIONS`);
+        assert.ok(a.place, `${it.name}: clickable PLACE with free slots`);
+        const unitId = a.place!.unit;
+        assert.ok(BOARD.some((p) => p.id === unitId), `${it.name}: ${unitId} is on the recommended board`);
+        assert.ok(suite.ctx.UNIT[unitId].traits.indexOf(it.trait!) < 0, `${it.name}: ${unitId} must not already have ${it.trait}`);
+        assert.match(a.text, new RegExp(`on ${suite.ctx.UNIT[unitId].name}$`));
+      }
+    });
+
+    it("emblem actions never go silent when slots are full or no board unit exists", () => {
+      const full: Record<string, (Equip | null)[]> = {};
+      for (const p of BOARD) full[p.id] = [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, { kind: "item", id: "ie" }];
+      for (const id of emblemIds()) {
+        const it = suite.ctx.ITEM[id];
+        const a = emblemActions(actionsFor(realistic(id, full)), it.name);
+        assert.equal(a.length, 1, `${it.name}: full slots still produce one action`);
+        assert.match(a[0].text, /^PUT .+ Emblem on .+ no free slot/, a[0].text);
+        assert.equal(a[0].place, null);
+        assert.equal(suite.ctx.coachView.actionSection(a[0].text), "actions");
+      }
+      const empty = suite.st({
+        level: "3", stage: "2-1", stars: { ziggs: 0 }, placed: [],
+        loot: [{ kind: "item", id: "s19-bodyguard" }]
+      });
+      const parked = emblemActions(actionsFor(empty), "Bodyguard Emblem");
+      assert.equal(parked.length, 1);
+      assert.match(parked[0].text, /^PARK Bodyguard Emblem on the bench/);
+      assert.equal(suite.ctx.coachView.actionSection(parked[0].text), "actions");
+    });
+
+    it("placement action does not flip-flop: applying it leaves no opposing MOVE", () => {
+      for (const id of emblemIds()) {
+        const it = suite.ctx.ITEM[id];
+        const s = realistic(id);
+        const a = emblemActions(actionsFor(s), it.name)[0];
+        assert.ok(a && a.place, `${it.name}: placement action`);
+        const unitId = a.place!.unit;
+        const gear = JSON.parse(JSON.stringify(s.gear));
+        const slots: (Equip | null)[] = gear[unitId];
+        const free = slots.findIndex((e) => !e);
+        assert.ok(free >= 0, `${unitId} has a free slot`);
+        slots[free] = { kind: "item", id };
+        const after: CoachState = Object.assign({}, s, { gear, loot: [] });
+        const notes = suite.sets.itemNotes(after);
+        const opposing = notes.filter((n) => typeof n === "object" && n.move && JSON.stringify(n.move).indexOf(`"item":"${id}"`) >= 0);
+        assert.equal(opposing.length, 0, `${it.name} on ${unitId} was moved again: ${opposing.map((n) => (n as { text: string }).text).join(" | ")}`);
+        const later = emblemActions(actionsFor(after), it.name);
+        assert.equal(later.length, 0, `${it.name} must produce no further action once placed`);
+      }
+    });
+
+    it("emblem worn on a unit that already has the trait is moved to a unit that lacks it (and stays put)", () => {
+      // Arcanist Emblem on Ziggs (already Arcanist) -> Kobuko
+      const s = realistic("s19-arcanist", { ziggs: [{ kind: "item", id: "s19-arcanist" }, { kind: "item", id: "rb" }, null] });
+      s.loot = [];
+      const notes = suite.sets.itemNotes(s);
+      const mv = notes.find((n) => typeof n === "object" && /^MOVE Arcanist Emblem off Ziggs onto /.test(n.text));
+      assert.ok(mv && typeof mv === "object");
+      assert.equal((mv as { text: string }).text, "MOVE Arcanist Emblem off Ziggs onto Kobuko");
+      // Once on Kobuko nothing opposes it
+      const gear = JSON.parse(JSON.stringify(s.gear));
+      gear.ziggs[0] = null;
+      gear.kobuko[2] = { kind: "item", id: "s19-arcanist" };
+      const after = Object.assign({}, s, { gear });
+      const again = suite.sets.itemNotes(after).filter((n) => typeof n === "object" && n.text.indexOf("Arcanist Emblem") >= 0);
+      assert.equal(again.length, 0);
+    });
   });
 });

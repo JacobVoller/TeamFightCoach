@@ -260,8 +260,12 @@ function placeCompResult(st: CoachState, compId: string | null | undefined, unit
   return coach.craft.placeCompResult(st, compId, unitId);
 }
 
-function pairItem(a: string | null | undefined, b: string | null | undefined): ItemDef | undefined {
-  return coach.craft.pairItem(a, b);
+function pairItem(a: string | null | undefined, b: string | null | undefined, setId?: string): ItemDef | undefined {
+  return coach.craft.pairItem(a, b, setId);
+}
+
+function recipeOf(itemOrId: ItemDef | string | null | undefined, setId?: string): ItemRecipe | null {
+  return coach.craft.recipeOf(itemOrId, setId);
 }
 
 function pickWornCraftPair(st: CoachState, unitId: string | null | undefined, incomingId: string | null | undefined, excludeSlot: number | null | undefined): WornCraftPick | null {
@@ -296,6 +300,22 @@ function activeStoreOrders(): SetStoreOrders {
   return coach.sets.activeStoreOrders();
 }
 
+function activeRecipes(): ItemRecipe[] {
+  return coach.sets.activeRecipes();
+}
+
+function recipesForSet(setId: string): ItemRecipe[] {
+  return coach.sets.recipesForSet(setId);
+}
+
+function activeItems(): ItemDef[] {
+  return coach.sets.activeItems();
+}
+
+function setHasItem(setDef: SetDef | null | undefined, itemId: string): boolean {
+  return coach.sets.setHasItem(setDef, itemId);
+}
+
 function findSet(id: string): SetDef | null {
   return coach.sets.findSet(id);
 }
@@ -324,11 +344,12 @@ function applyActiveFromState(st: Pick<CoachState, "set" | "strategy">): void {
   return coach.sets.applyActiveFromState(st);
 }
 
-function registerSet(def: Omit<SetDef, "strategies" | "units" | "traits" | "store"> & {
+function registerSet(def: Omit<SetDef, "strategies" | "units" | "traits" | "store" | "recipes"> & {
   strategies?: StrategyDef[];
   units?: UnitDef[];
   traits?: SetTraitDef[];
   store?: SetStoreOrders;
+  recipes?: ItemRecipe[];
 }): void {
   return coach.sets.registerSet(def);
 }
