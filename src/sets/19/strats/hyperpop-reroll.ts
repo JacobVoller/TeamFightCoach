@@ -11,14 +11,14 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
   STAR3: string[] = ["ziggs", "kobuko", "lulu"];
   // Final board at 8: Teemo, Seraphine, Kobuko, Ziggs, Garen, Swain, Lulu, Tristana (Mobalytics, PROVISIONAL)
   BOARD_PRIO: string[] = ["ziggs", "seraphine", "kobuko", "lulu", "tristana", "teemo", "swain", "garen"];
-  // Ziggs → Kobuko → Teemo (once owned) → Seraphine → Tristana → everyone else.
-  // Static list assumes Teemo owned (display / craft fallback); use itemPrioFor(st) for live scoring.
+  // Plan / portrait #: Ziggs → Kobuko → Teemo → Seraphine → Tristana → everyone else.
+  // Live routing uses itemPrioFor(st), which parks Teemo at the end until owned.
   ITEM_PRIO: string[] = ["ziggs", "kobuko", "teemo", "seraphine", "tristana", "lulu", "swain", "garen"];
   FRONT: string[] = ["kobuko", "swain", "garen"];
   TANK_IDS: string[] = ["kobuko", "swain", "garen"];
   CARRY_IDS: string[] = ["tristana", "teemo", "seraphine"];
   EARLY_CARRY: string[] = ["ziggs"]; // tempo holder until Tristana / Teemo
-  /** Live item priority: Teemo jumps to #3 only after he is owned. */
+  /** Live routing order: Teemo is #3 only once owned (otherwise last so Seraphine/Tristana take items). */
   itemPrioFor(st: CoachState): string[] {
     const core = ["ziggs", "kobuko"];
     const carries = ["seraphine", "tristana"];

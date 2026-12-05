@@ -1169,11 +1169,12 @@ class CoachView {
           let prioHtml = "";
 
           if (coachApp.st.strategy === "hyperpop-reroll") {
+            // Portrait #s use the plan order (Teemo always #3). Live routing still uses itemPrioFor(st).
             const hp = (globalThis as unknown as {
-              set19HyperpopRerollStrategy?: { itemPrioFor(st: CoachState): string[] };
+              set19HyperpopRerollStrategy?: { ITEM_PRIO: string[] };
             }).set19HyperpopRerollStrategy;
             const prioAt = hp
-              ? hp.itemPrioFor(coachApp.st).indexOf(u.id)
+              ? hp.ITEM_PRIO.indexOf(u.id)
               : -1;
             if (prioAt >= 0)
               prioHtml = `<span class="item-prio" aria-hidden="true">${  prioAt + 1  }</span>`;
