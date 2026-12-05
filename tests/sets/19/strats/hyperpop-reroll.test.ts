@@ -407,7 +407,10 @@ describe("set19-hyperpop-reroll", () => {
     });
     const built = suite.sets.suggestBuilds(s, true);
     assert.ok(built.places.length || built.pickLine);
-    if (built.pickLine) assert.match(built.pickLine, /Need a second component|Pick/i);
+    if (built.pickLine) {
+      assert.match(built.pickLine, /^Need Complete:/);
+      assert.doesNotMatch(built.pickLine, /Need a second component|Pick Needlessly|, then /i);
+    }
   });
 
   it("low lobby players forces spend-all messaging", () => {
