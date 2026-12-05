@@ -26,23 +26,38 @@ class TeemoFixtures {
       set: "set18", strategy: "teemo"
     }, over);
     this.sets.applyActiveFromState({ set: "set18", strategy: "teemo" });
-    if (over && over.stars) next.stars = Object.assign(this.state.emptyStars(), over.stars);
-    else next.stars = this.state.emptyStars();
-    if (over && over.extras) next.extras = Object.assign(this.state.emptyExtras(), over.extras);
-    else next.extras = this.state.emptyExtras();
-    if (over && over.comps) next.comps = Object.assign(this.state.emptyComps(), over.comps);
-    if (over && over.gear) next.gear = Object.assign(this.state.emptyGear(), over.gear);
-    else next.gear = this.state.emptyGear();
+    if (over && over.stars)
+      next.stars = Object.assign(this.state.emptyStars(), over.stars);
+    else
+      next.stars = this.state.emptyStars();
+
+    if (over && over.extras)
+      next.extras = Object.assign(this.state.emptyExtras(), over.extras);
+    else
+      next.extras = this.state.emptyExtras();
+
+    if (over && over.comps)
+      next.comps = Object.assign(this.state.emptyComps(), over.comps);
+
+    if (over && over.gear)
+      next.gear = Object.assign(this.state.emptyGear(), over.gear);
+    else
+      next.gear = this.state.emptyGear();
+
     return next;
   }
 
   texts(actions: CoachNote[]): string[] {
-    return actions.map((a) => (typeof a === "string" ? a : (a.text || "")));
+    return actions.map((a) => (typeof a === "string"
+      ? a
+      : a.text || ""));
   }
 
   posOf(placed: PlacedUnit[], id: string): PosCoord | null {
     const p = placed.find((x) => x.id === id);
-    return p && p.pos ? [p.pos[0], p.pos[1]] : null;
+    return p && p.pos
+      ? [p.pos[0], p.pos[1]]
+      : null;
   }
 }
 
@@ -373,11 +388,13 @@ describe("set18-teemo", () => {
     const front = ["rammus", "kobuko18", "alistar", "hecarim", "sentinel"];
     for (const id of front) {
       const p = placed.find((x) => x.id === id);
-      if (p) assert.equal(p.pos[0], 0, `${id} on row 0`);
+      if (p)
+        assert.equal(p.pos[0], 0, `${id} on row 0`);
     }
     for (const id of ["teemo18", "leblanc", "morgana", "veigar", "kogmaw"]) {
       const p = placed.find((x) => x.id === id);
-      if (p) assert.notEqual(p.pos[0], 0, `${id} not on front`);
+      if (p)
+        assert.notEqual(p.pos[0], 0, `${id} not on front`);
     }
   });
 
@@ -487,7 +504,9 @@ describe("set18-teemo", () => {
       ]
     });
     const mistakes = c.coach.sets.itemNotes(s);
-    assert.match(mistakes.map((n) => (typeof n === "string" ? n : n.text || "")).join(" | "), /BUILD .+ for Teemo/);
+    assert.match(mistakes.map((n) => (typeof n === "string"
+      ? n
+      : n.text || "")).join(" | "), /BUILD .+ for Teemo/);
     const focus = c.coach.sets.decide(s);
     const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
     const actions = c.coach.sets.suggestedActions(s, focus, c.coach.sets.placementNotes(s.placed, s), mistakes, built);

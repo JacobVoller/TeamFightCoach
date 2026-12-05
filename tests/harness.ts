@@ -390,7 +390,9 @@ function stubAppRoot(): Record<string, unknown> {
 
 class BrowserStub {
   static create(opts?: { withAppRoot?: boolean }): vm.Context {
-    const appRoot = opts && opts.withAppRoot ? stubAppRoot() : null;
+    const appRoot = opts && opts.withAppRoot
+      ? stubAppRoot()
+      : null;
     const sandbox: Record<string, unknown> = {
       console,
       setTimeout,
@@ -399,7 +401,9 @@ class BrowserStub {
       removeEventListener: function (): void {},
       document: {
         getElementById: function (id: string): Record<string, unknown> | null {
-          if (appRoot && id === "app") return appRoot;
+          if (appRoot && id === "app")
+            return appRoot;
+
           return null;
         },
         addEventListener: function (): void {},
@@ -437,6 +441,7 @@ class CoachPage {
       "data/comps.js",
       "data/items.js",
       "data.js",
+      "logic/constants.js",
       "logic/state.js",
       "logic/board.js",
       "logic/gear.js",
@@ -459,17 +464,21 @@ class CoachPage {
   load(opts?: { withApp?: boolean }): CoachVm {
     const withApp = !!(opts && opts.withApp);
     const ctx = vm.createContext(BrowserStub.create({ withAppRoot: withApp }));
-    const rels = withApp ? this.rels.concat(["app.js"]) : this.rels;
+    const rels = withApp
+      ? this.rels.concat(["app.js"])
+      : this.rels;
     rels.forEach((rel) => {
       const script = new CompiledScript(this.outDir, rel);
       vm.runInContext(script.code, ctx, { filename: script.filename });
     });
     const vmCtx = ctx as unknown as CoachVm;
+
     if (withApp && vmCtx.coachApp) {
       // Avoid full page HTML/DOM binding after state mutations in unit tests.
       vmCtx.coachApp.render = function (): void {};
       vmCtx.coachApp.persist = function (): void {};
     }
+
     return vmCtx;
   }
 }

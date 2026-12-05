@@ -24,19 +24,32 @@ class Set19Suite {
     this.activate();
     const next = Object.assign({}, this.state.defaultState(), { set: "set19", strategy: "hyperpop-reroll" }, over);
     this.activate();
-    if (over && over.stars) next.stars = Object.assign(this.state.emptyStars(), over.stars);
-    else next.stars = this.state.emptyStars();
-    if (over && over.extras) next.extras = Object.assign(this.state.emptyExtras(), over.extras);
-    else next.extras = this.state.emptyExtras();
-    if (over && over.comps) next.comps = Object.assign(this.state.emptyComps(), over.comps);
-    if (over && over.gear) next.gear = Object.assign(this.state.emptyGear(), over.gear);
-    else next.gear = this.state.emptyGear();
+    if (over && over.stars)
+      next.stars = Object.assign(this.state.emptyStars(), over.stars);
+    else
+      next.stars = this.state.emptyStars();
+
+    if (over && over.extras)
+      next.extras = Object.assign(this.state.emptyExtras(), over.extras);
+    else
+      next.extras = this.state.emptyExtras();
+
+    if (over && over.comps)
+      next.comps = Object.assign(this.state.emptyComps(), over.comps);
+
+    if (over && over.gear)
+      next.gear = Object.assign(this.state.emptyGear(), over.gear);
+    else
+      next.gear = this.state.emptyGear();
+
     return next;
   }
 
   posOf(placed: PlacedUnit[], id: string): PosCoord | null {
     const p = placed.find((x) => x.id === id);
-    return p && p.pos ? [p.pos[0], p.pos[1]] : null;
+    return p && p.pos
+      ? [p.pos[0], p.pos[1]]
+      : null;
   }
 }
 
@@ -126,7 +139,9 @@ describe("set19-hyperpop-reroll", () => {
     assert.ok(!pool.some((p) => p.id === "kayle"));
     assert.ok(pool.some((p) => p.id === "ziggs"));
     const notes = suite.strategy.itemNotes!(st);
-    assert.ok(!notes.some((n) => /Kayle/i.test(typeof n === "string" ? n : n.text)));
+    assert.ok(!notes.some((n) => /Kayle/i.test(typeof n === "string"
+      ? n
+      : n.text)));
   });
 
   it("suggestBuilds crafts when halves are already worn on the target", () => {
@@ -296,7 +311,7 @@ describe("set19-hyperpop-reroll", () => {
       level: "5", gold: "20", hp: "20", stage: "3-5",
       stars: { ziggs: 2, kobuko: 2, lulu: 1, tristana: 1 }
     }));
-    assert.match((bleed.reasons || []).join(" "), /Under 20 HP|stabilize/i);
+    assert.match((bleed.reasons || []).join(" "), /Under 30 HP|stabilize/i);
   });
 
   it("missing 3★ after leveling past 5 still ROLLs", () => {
@@ -381,7 +396,9 @@ describe("set19-hyperpop-reroll", () => {
       ]
     });
     const notes = suite.sets.itemNotes(s);
-    const blob = notes.map((n) => (typeof n === "string" ? n : n.text)).join(" | ");
+    const blob = notes.map((n) => (typeof n === "string"
+      ? n
+      : n.text)).join(" | ");
     assert.match(blob, /MOVE .+ off Kobuko onto Tristana/i);
   });
 
@@ -424,10 +441,12 @@ describe("set19-hyperpop-reroll", () => {
     });
     const built = suite.sets.suggestBuilds(s, true);
     assert.ok(built.places.length || built.pickLine);
+
     if (built.pickLine) {
       assert.match(built.pickLine, /^Need Complete:/);
       assert.doesNotMatch(built.pickLine, /Need a second component|Pick Needlessly|, then /i);
     }
+
   });
 
   it("low lobby players forces spend-all messaging", () => {
@@ -503,7 +522,9 @@ describe("set19-hyperpop-reroll", () => {
     });
     const notesOnZiggs = suite.sets.itemNotes(onZiggs);
     assert.ok(
-      !notesOnZiggs.some((n) => /MOVE Kraken's Fury off Ziggs/i.test(typeof n === "string" ? n : n.text)),
+      !notesOnZiggs.some((n) => /MOVE Kraken's Fury off Ziggs/i.test(typeof n === "string"
+        ? n
+        : n.text)),
       `must not move Kraken's Fury off Ziggs onto Kobuko, got: ${JSON.stringify(notesOnZiggs)}`
     );
 
@@ -570,7 +591,13 @@ describe("set19-hyperpop-reroll", () => {
       const stA = suite.st({ level: "5", stage: "3-2", stars: c.stars, gear: gA, placed: c.placed });
       const notesA = suite.sets.itemNotes(stA);
       const mv = notesA.find((n) => typeof n === "object" && n.move && n.move.kind === "item" && n.move.item === c.item);
-      if (!mv || typeof mv !== "object" || !mv.move || mv.move.kind !== "item" || !mv.move.to)
+      if (!mv || typeof mv !== "object")
+        continue;
+
+      if (!mv.move || mv.move.kind !== "item")
+        continue;
+
+      if (!mv.move.to)
         continue;
 
       const mvFrom = mv.move.from;
@@ -757,7 +784,9 @@ describe("set19-hyperpop-reroll", () => {
       ]
     });
     const notes = suite.sets.itemNotes(s);
-    const texts = notes.map((n) => (typeof n === "string" ? n : n.text));
+    const texts = notes.map((n) => (typeof n === "string"
+      ? n
+      : n.text));
     // Must NOT emit the bogus flip-flop MOVEs from the screenshot
     assert.ok(!texts.some((t) => /Sunfire Cape off Kobuko/i.test(t)), `unexpected Sunfire move: ${texts.join(" | ")}`);
     assert.ok(!texts.some((t) => /Giant Slayer off Tristana/i.test(t)), `unexpected GS move: ${texts.join(" | ")}`);
@@ -776,7 +805,9 @@ describe("set19-hyperpop-reroll", () => {
       placed: s.placed
     });
     const notesAfter = suite.sets.itemNotes(s2);
-    assert.equal(notesAfter.length, 0, `applying screenshot MOVE must reach a fixed point, got: ${notesAfter.map((n) => (typeof n === "string" ? n : n.text)).join(" | ")}`);
+    assert.equal(notesAfter.length, 0, `applying screenshot MOVE must reach a fixed point, got: ${notesAfter.map((n) => (typeof n === "string"
+      ? n
+      : n.text)).join(" | ")}`);
   });
 
   it("placement & craft consistency: every suggestBuilds craft and loot PLACE never immediately triggers a MOVE off that holder", () => {
@@ -841,7 +872,9 @@ describe("set19-hyperpop-reroll", () => {
         const moves = suite.sets.itemNotes(st);
         const movedBack = moves.find((n) => typeof n === "object" && n.move && n.move.kind === "item"
           && n.move.from === b.unit && n.move.item === b.item.id);
-        assert.equal(movedBack, undefined, `suggestBuilds placed ${b.item.id} on ${b.unit}, then itemNotes immediately moved it: ${movedBack && typeof movedBack === "object" ? movedBack.text : ""}`);
+        assert.equal(movedBack, undefined, `suggestBuilds placed ${b.item.id} on ${b.unit}, then itemNotes immediately moved it: ${movedBack && typeof movedBack === "object"
+          ? movedBack.text
+          : ""}`);
       }
 
       // 2) For every completed non-special/non-emblem item as loot, PLACE dest must never immediately MOVE off dest
@@ -862,30 +895,38 @@ describe("set19-hyperpop-reroll", () => {
         const moves = suite.sets.itemNotes(stLoot);
         const movedOff = moves.find((n) => typeof n === "object" && n.move && n.move.kind === "item"
           && n.move.from === dest && n.move.item === itemId);
-        assert.equal(movedOff, undefined, `itemDest placed ${itemId} on ${dest}, then itemNotes immediately moved it: ${movedOff && typeof movedOff === "object" ? movedOff.text : ""}`);
+        assert.equal(movedOff, undefined, `itemDest placed ${itemId} on ${dest}, then itemNotes immediately moved it: ${movedOff && typeof movedOff === "object"
+          ? movedOff.text
+          : ""}`);
       }
     }
   });
 
   it("convergence: applying all suggested MOVEs repeatedly terminates with no opposing moves and valid slots", () => {
     function applyMove(st: any, mv: any): void {
-      if (!mv) return;
+      if (!mv)
+        return;
+
       if (mv.kind === "steps") {
         for (const step of mv.steps) applyMove(st, step);
         return;
       }
+
       if (mv.kind === "item") {
         const fromArr = st.gear[mv.from] || [null, null, null];
         const idx = fromArr.findIndex((e: any) => e && e.kind === "item" && e.id === mv.item);
         assert.ok(idx >= 0, `source ${mv.from} missing item ${mv.item}`);
         fromArr[idx] = null;
+
         if (mv.to) {
           const toArr = st.gear[mv.to] || [null, null, null];
           const free = toArr.findIndex((e: any) => !e);
           assert.ok(free >= 0, `destination ${mv.to} has no free slot for ${mv.item}`);
           toArr[free] = { kind: "item", id: mv.item };
         }
+
       }
+
     }
 
     const messyBoards = [
@@ -955,20 +996,24 @@ describe("set19-hyperpop-reroll", () => {
       for (let round = 0; round < 15; round++) {
         const notes = suite.sets.itemNotes(st);
         const moveNotes = notes.filter((n) => typeof n === "object" && n.move);
+
         if (moveNotes.length === 0) {
           converged = true;
           break;
         }
+
         for (const note of moveNotes) {
           if (typeof note !== "object" || !note.move)
             continue;
 
           const mv = note.move;
+
           if (mv.kind === "item" && mv.to) {
             const revKey = `${mv.item}:${mv.to}->${mv.from}`;
             assert.ok(!seenDirected.has(revKey), `board #${bIdx}: opposing move detected for ${mv.item} (${mv.from} <-> ${mv.to})`);
             seenDirected.add(`${mv.item}:${mv.from}->${mv.to}`);
           }
+
           applyMove(st, mv);
         }
       }
@@ -982,9 +1027,15 @@ describe("set19-hyperpop-reroll", () => {
       (strat.holderScore as (...a: unknown[]) => number).call(strat, uid, it, st, from);
   function board(teemo: boolean, jgOn: "teemo" | "ziggs" | null) {
       const g = suite.state.emptyGear();
-      g.ziggs = [{ kind: "item", id: "rb" }, jgOn === "ziggs" ? { kind: "item", id: "jg" } : null, null];
+      g.ziggs = [{ kind: "item", id: "rb" }, jgOn === "ziggs"
+        ? { kind: "item", id: "jg" }
+        : null, null];
       g.kobuko = [{ kind: "item", id: "warmog" }, null, null];
-      if (teemo) g.teemo = [jgOn === "teemo" ? { kind: "item", id: "jg" } : null, null, null];
+      if (teemo)
+        g.teemo = [jgOn === "teemo"
+        ? { kind: "item", id: "jg" }
+        : null, null, null];
+
       const placed: { id: string; pos: [number, number]; stars: number }[] = [
         { id: "kobuko", pos: [0, 3], stars: 2 },
         { id: "ziggs", pos: [3, 6], stars: 3 },
@@ -993,10 +1044,12 @@ describe("set19-hyperpop-reroll", () => {
         { id: "lulu", pos: [3, 3], stars: 1 }
       ];
       const stars: Record<string, number> = { ziggs: 3, kobuko: 2, seraphine: 1, tristana: 1, lulu: 1 };
+
       if (teemo) {
         placed.push({ id: "teemo", pos: [3, 1], stars: 1 });
         stars.teemo = 1;
       }
+
       return suite.st({ stage: "5-1", level: "8", hp: "60", gold: "30", stars, gear: g, placed });
     }
 
@@ -1085,7 +1138,9 @@ describe("set19-hyperpop-reroll", () => {
         for (let round = 0; round < 15 && !converged; round++) {
           const moves = suite.sets.itemNotes(st)
             .filter((n: any) => typeof n === "object" && n.move && n.move.kind === "item" && n.move.to);
+
           if (!moves.length) { converged = true; break; }
+
           for (const n of moves as any[]) {
             const mv = n.move;
             assert.ok(!seen.has(`${mv.item}:${mv.to}->${mv.from}`), `opposing move for ${mv.item}: ${mv.from} <-> ${mv.to}`);
@@ -1099,9 +1154,11 @@ describe("set19-hyperpop-reroll", () => {
           }
         }
         assert.ok(converged, `jg on ${jgOn}: did not converge`);
+
         if (jgOn === "ziggs") {
           assert.ok(st.gear.ziggs.some((e: any) => e && e.id === "jg"), "jg stays on Ziggs when it started there");
         }
+
       }
     });
   });
@@ -1129,7 +1186,10 @@ describe("set19-hyperpop-reroll", () => {
       ]
     });
     // BiS holder (Kobuko) still wins over a leftover park on Ziggs.
-    assert.equal(suite.strategy.bestHolder("vest", s, null, null), "kobuko");
+    const bestHolder = (suite.strategy as StrategyDef & {
+      bestHolder: (c: string, st: CoachState, e: null, slots: null) => string | null;
+    }).bestHolder.bind(suite.strategy);
+    assert.equal(bestHolder("vest", s, null, null), "kobuko");
     const focus = suite.sets.decide(s);
     const built: SuggestBuildsResult = {
       builds: [],
@@ -1160,7 +1220,10 @@ describe("set19-hyperpop-reroll", () => {
         { id: "swain", pos: [0, 3], stars: 1 }
       ]
     });
-    assert.equal(suite.strategy.bestHolder("vest", s, null, null), "ziggs");
+    const bestHolderUnlock = (suite.strategy as StrategyDef & {
+      bestHolder: (c: string, st: CoachState, e: null, slots: null) => string | null;
+    }).bestHolder.bind(suite.strategy);
+    assert.equal(bestHolderUnlock("vest", s, null, null), "ziggs");
     const built = suite.sets.suggestBuilds(s, suite.state.eclOf(s));
     assert.equal(
       (built.places || []).some((p) => p.comp === "vest" && p.unit !== "ziggs"),

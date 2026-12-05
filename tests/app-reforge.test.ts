@@ -18,14 +18,27 @@ class ReforgeSuite {
     // defaultState() applies the latest set — re-select Eclipse after building the shell.
     const next = Object.assign({}, this.state.defaultState(), { set: "set18", strategy: "eclipse" }, over);
     this.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
-    if (over && over.stars) next.stars = Object.assign(this.state.emptyStars(), over.stars);
-    else next.stars = this.state.emptyStars();
-    if (over && over.extras) next.extras = Object.assign(this.state.emptyExtras(), over.extras);
-    else next.extras = this.state.emptyExtras();
-    if (over && over.comps) next.comps = Object.assign(this.state.emptyComps(), over.comps);
-    if (over && over.gear) next.gear = Object.assign(this.state.emptyGear(), over.gear);
-    else next.gear = this.state.emptyGear();
-    next.loot = this.state.sanitizeLoot(over && over.loot ? over.loot : []);
+    if (over && over.stars)
+      next.stars = Object.assign(this.state.emptyStars(), over.stars);
+    else
+      next.stars = this.state.emptyStars();
+
+    if (over && over.extras)
+      next.extras = Object.assign(this.state.emptyExtras(), over.extras);
+    else
+      next.extras = this.state.emptyExtras();
+
+    if (over && over.comps)
+      next.comps = Object.assign(this.state.emptyComps(), over.comps);
+
+    if (over && over.gear)
+      next.gear = Object.assign(this.state.emptyGear(), over.gear);
+    else
+      next.gear = this.state.emptyGear();
+
+    next.loot = this.state.sanitizeLoot(over && over.loot
+      ? over.loot
+      : []);
     return next;
   }
 }

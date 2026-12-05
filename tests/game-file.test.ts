@@ -18,7 +18,9 @@ describe("game-file regression harness", () => {
     assert.ok(parsed.actions.length >= 5);
     const verbs = parsed.actions
       .filter((a) => a.kind === "tokens")
-      .map((a) => (a.kind === "tokens" ? a.tokens[0] : ""));
+      .map((a) => (a.kind === "tokens"
+        ? a.tokens[0]
+        : ""));
     assert.ok(verbs.includes("set-star"));
     assert.ok(verbs.includes("to-bench"));
   });
@@ -52,7 +54,9 @@ describe("game-file regression harness", () => {
     assert.equal(st.stars.kobuko || 0, 0);
     const mistakes = ctx.coach.sets.itemNotes(st);
     const flip = mistakes.find((n) => {
-      const t = typeof n === "string" ? n : String((n as { text?: string }).text || "");
+      const t = typeof n === "string"
+        ? n
+        : String((n as { text?: string }).text || "");
       const mv = typeof n === "object" && n && (n as { move?: { item?: string; from?: string; to?: string } }).move;
       return /Archangel|MOVE.*Ziggs.*Seraphine/i.test(t)
         || !!(mv && mv.item === "arch" && mv.from === "ziggs" && mv.to === "seraphine");
@@ -80,8 +84,9 @@ describe("game-file regression harness", () => {
       false,
       "must not PLACE vest on Seraphine"
     );
-    const strat = (ctx as { set19HyperpopRerollStrategy: { bestHolder: (c: string, s: CoachState, e: null, slots: null) => string | null } })
-      .set19HyperpopRerollStrategy;
+    const strat = (ctx as unknown as {
+      set19HyperpopRerollStrategy: { bestHolder: (c: string, s: CoachState, e: null, slots: null) => string | null };
+    }).set19HyperpopRerollStrategy;
     assert.equal(strat.bestHolder("vest", st, null, null), "ziggs");
 
     const focus = ctx.coach.sets.decide(st);
@@ -120,5 +125,58 @@ describe("game-file regression harness", () => {
     assert.ok(craft, "expected a COMBINE/PLACE action");
     assert.match(craft!, /Ziggs/i);
     assert.equal(/Swain/i.test(craft!), false);
+  });
+
+  it("Rageblade on Tristana moves to Ziggs once and does not bounce back", () => {
+    const st = applyGameFile(ctx, loadGameCase("hyperpop-ziggs-trist-rb-flip"));
+    assert.ok((st.gear.tristana || []).some((e) => e && e.kind === "item" && e.id === "rb"));
+    assert.ok((st.gear.ziggs || []).some((e) => e && e.kind === "item" && e.id === "flail"));
+
+    const notes = ctx.coach.sets.itemNotes(st);
+    const rbMove = notes.find((n) => {
+      const mv = typeof n === "object" && n && (n as { move?: { item?: string; from?: string; to?: string } }).move;
+      return !!(mv && mv.item === "rb" && mv.from === "tristana" && mv.to === "ziggs");
+    });
+    assert.ok(rbMove, "expected one-way MOVE Rageblade Tristana→Ziggs");
+
+    const after = JSON.parse(JSON.stringify(st)) as CoachState;
+    after.gear.ziggs = [
+      { kind: "item", id: "flail" },
+      { kind: "item", id: "rb" },
+      null
+    ];
+    after.gear.tristana = [{ kind: "item", id: "artifact" }, null, null];
+    const again = ctx.coach.sets.itemNotes(after);
+    const ziggsTristMoves = again.filter((n) => {
+      const mv = typeof n === "object" && n
+        ? (n as { move?: { item?: string; from?: string; to?: string } }).move
+        : null;
+      if (!mv || !mv.from || !mv.to)
+        return false;
+
+      const pair = [mv.from, mv.to].sort().join("-");
+      return pair === "tristana-ziggs";
+    });
+    assert.equal(ziggsTristMoves.length, 0, JSON.stringify(ziggsTristMoves));
+  });
+
+  it("two Ziggs BiS on Tristana both move onto Ziggs in one pass (no Lulu parking)", () => {
+    const st = applyGameFile(ctx, loadGameCase("hyperpop-ziggs-trist-rb-flip"));
+    st.gear.ziggs = [{ kind: "item", id: "flail" }, null, null];
+    st.gear.tristana = [
+      { kind: "item", id: "rb" },
+      { kind: "item", id: "jg" },
+      { kind: "item", id: "artifact" }
+    ];
+    const texts = ctx.coach.sets.itemNotes(st).map((n) => (typeof n === "string"
+      ? n
+      : n.text));
+    assert.ok(texts.some((t) => /MOVE.*Rageblade.*Tristana.*Ziggs/i.test(t)));
+    assert.ok(texts.some((t) => /MOVE.*Jeweled.*Tristana.*Ziggs/i.test(t)), texts.join(" | "));
+    assert.equal(
+      texts.find((t) => /MOVE.*Jeweled.*Tristana.*Lulu/i.test(t)),
+      undefined,
+      "JG must not park on Lulu while Ziggs still has a free slot"
+    );
   });
 });

@@ -53,6 +53,8 @@ npx tsc -p .
 echo "Compiling data/*.yaml → out/data/ …"
 "$NODE_BIN" scripts/compile-data.js
 "$NODE_BIN" scripts/copy-static.js
+echo "Minifying out/**/*.js …"
+"$NODE_BIN" scripts/minify-out.js
 echo "Compiling tests/ → out-tests/ …"
 npx tsc -p tsconfig.tests.json
 echo "Successfully built TeamFightCoach."

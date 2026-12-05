@@ -2,16 +2,25 @@
 class Gear {
 
   isEquip(x: unknown): x is Equip {
-    if (!x || typeof x !== "object") return false;
+    if (!x || typeof x !== "object")
+      return false;
+
     const rec = x as { kind?: unknown; id?: unknown };
-    if (rec.kind === "item" && typeof rec.id === "string" && ITEM[rec.id]) return true;
-    if (rec.kind === "comp" && typeof rec.id === "string" && COMPS.some(c => c.id === rec.id)) return true;
+    if (rec.kind === "item" && typeof rec.id === "string" && ITEM[rec.id])
+      return true;
+
+    const isKnownComp = COMPS.some(c => c.id === rec.id);
+    if (rec.kind === "comp" && typeof rec.id === "string" && isKnownComp)
+      return true;
+
     return false;
   }
 
   /** Generic artifact store item — completed special, not a component recipe. */
   isArtifactItem(id: string | null | undefined): boolean {
-    if (!id) return false;
+    if (!id)
+      return false;
+
     const it = ITEM[id];
     return !!(it && it.artifact);
   }
@@ -21,10 +30,16 @@ class Gear {
    * Equipped generic artifacts count as the best slot (rank 0).
    */
   itemEquipRank(uid: string, iid: string): number {
-    if (isArtifactItem(iid)) return 0;
-    if (!UNIT[uid] || !UNIT[uid].ranked) return 999;
+    if (isArtifactItem(iid))
+      return 0;
+
+    if (!UNIT[uid] || !UNIT[uid].ranked)
+      return ITEM_RANK_NONE;
+
     const i = UNIT[uid].ranked.indexOf(iid);
-    return i < 0 ? 999 : i;
+    return i < 0
+      ? ITEM_RANK_NONE
+      : i;
   }
 
   /** How many BiS-quality slots worn artifacts fill on this unit. */
@@ -37,7 +52,9 @@ class Gear {
    * Equipped artifacts consume one top slot each (same credit as the recommended strip).
    */
   remainingBisNeed(st: HasGear | null | undefined, id: string, limit?: number): string[] {
-    const cap = limit == null ? 3 : Math.max(0, limit | 0);
+    const cap = limit == null
+      ? 3
+      : Math.max(0, limit | 0);
     const ranked = (UNIT[id] && UNIT[id].ranked) || [];
     const top: string[] = [];
     for (let i = 0; i < ranked.length && top.length < cap; i++) {
@@ -49,7 +66,8 @@ class Gear {
     }
     const wornItem: Record<string, boolean> = {};
     worn(st, id).forEach((e) => {
-      if (e.kind === "item") wornItem[e.id] = true;
+      if (e.kind === "item")
+        wornItem[e.id] = true;
     });
     let credit = artifactBisCredit(st, id);
     const missing: string[] = [];
@@ -62,23 +80,30 @@ class Gear {
         credit -= 1;
         continue;
       }
+
       missing.push(iid);
     }
     return missing;
   }
 
   heldOf(p: { items?: unknown }): Equip[] {
-    const items = Array.isArray(p.items) ? p.items : [];
+    const items = Array.isArray(p.items)
+      ? p.items
+      : [];
     return items.filter(isEquip).slice(0, 3);
   }
 
   gearSlots(st: HasGear | null | undefined, id: string): (Equip | null)[] {
     const g = st && st.gear && st.gear[id];
     const out: (Equip | null)[] = [null, null, null];
-    if (!Array.isArray(g)) return out;
+    if (!Array.isArray(g))
+      return out;
+
     for (let i = 0; i < 3; i++) {
       const e = g[i];
-      out[i] = e && isEquip(e) ? { kind: e.kind, id: e.id } : null;
+      out[i] = e && isEquip(e)
+        ? { kind: e.kind, id: e.id }
+        : null;
     }
     return out;
   }
@@ -92,7 +117,9 @@ class Gear {
   }
 
   freeSlots(st: HasGear | null | undefined, id: string): number {
-    if (holdsTg(st, id)) return 0;
+    if (holdsTg(st, id))
+      return 0;
+
     return Math.max(0, 3 - worn(st, id).length);
   }
 }

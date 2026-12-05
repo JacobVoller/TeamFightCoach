@@ -33,24 +33,35 @@ class CoachStateStore {
     activeUnits().forEach(u => { allow[u.id] = true; });
     const stars = emptyStars();
     Object.keys(st.stars || {}).forEach(id => {
-      if (!allow[id]) return;
+      if (!allow[id])
+        return;
+
       const n = Math.floor(Number((st.stars || {})[id]));
-      stars[id] = Number.isFinite(n) && n > 0 ? Math.min(3, n) : 0;
+      stars[id] = Number.isFinite(n) && n > 0
+        ? Math.min(3, n)
+        : 0;
     });
     const extras = emptyExtras();
     Object.keys(st.extras || {}).forEach(id => {
-      if (!allow[id]) return;
+      if (!allow[id])
+        return;
+
       const n = Math.floor(Number((st.extras || {})[id]));
-      extras[id] = Number.isFinite(n) && n > 0 ? Math.min(5, n) : 0;
+      extras[id] = Number.isFinite(n) && n > 0
+        ? Math.min(5, n)
+        : 0;
     });
     const gear = emptyGear();
     const rawGear = st.gear || {};
     activeUnits().forEach(u => {
       const src = rawGear[u.id];
-      if (!Array.isArray(src)) return;
+      if (!Array.isArray(src))
+        return;
+
       for (let i = 0; i < 3; i++) {
         const e = src[i];
-        if (isEquip(e)) gear[u.id][i] = { kind: e.kind, id: e.id };
+        if (isEquip(e))
+          gear[u.id][i] = { kind: e.kind, id: e.id };
       }
     });
     const placed = sanitizePlaced((st.placed || []).filter(p => p && allow[p.id]));
@@ -59,11 +70,15 @@ class CoachStateStore {
 
   sanitizeStars(raw: unknown): StarMap {
     const o = emptyStars();
-    if (!raw || typeof raw !== "object") return o;
+    if (!raw || typeof raw !== "object")
+      return o;
+
     const table = raw as Record<string, unknown>;
     activeUnits().forEach(u => {
       const n = Math.floor(Number(table[u.id]));
-      o[u.id] = Number.isFinite(n) && n > 0 ? Math.min(3, n) : 0;
+      o[u.id] = Number.isFinite(n) && n > 0
+        ? Math.min(3, n)
+        : 0;
     });
     return o;
   }
@@ -71,11 +86,15 @@ class CoachStateStore {
   /** Sanitize extras map: active-set ids only, floor to int, clamp 0–5. */
   sanitizeExtras(raw: unknown): ExtrasMap {
     const o = emptyExtras();
-    if (!raw || typeof raw !== "object") return o;
+    if (!raw || typeof raw !== "object")
+      return o;
+
     const table = raw as Record<string, unknown>;
     activeUnits().forEach(u => {
       const n = Math.floor(Number(table[u.id]));
-      o[u.id] = Number.isFinite(n) && n > 0 ? Math.min(5, n) : 0;
+      o[u.id] = Number.isFinite(n) && n > 0
+        ? Math.min(5, n)
+        : 0;
     });
     return o;
   }
@@ -93,8 +112,10 @@ class CoachStateStore {
   }
 
   sanitizeLoot(raw: unknown): Equip[] {
-    if (!Array.isArray(raw)) return [];
-    return raw.filter(isEquip).map(e => ({ kind: e.kind, id: e.id })).slice(0, 40);
+    if (!Array.isArray(raw))
+      return [];
+
+    return raw.filter(isEquip).map(e => ({ kind: e.kind, id: e.id })).slice(0, LOOT_CAP);
   }
 
   /**
@@ -104,13 +125,19 @@ class CoachStateStore {
    */
   xpCap(level: number, cheapLevels?: boolean): number {
     const need = XP_TO_NEXT[level];
-    if (need == null) return 0;
-    return cheapLevels ? Math.max(2, need - 2) : need;
+    if (need == null)
+      return 0;
+
+    return cheapLevels
+      ? Math.max(2, need - 2)
+      : need;
   }
 
   clampXp(level: string | number | null | undefined, xp: string | number | null | undefined, cheapLevels?: boolean): number {
     const cap = xpCap(Math.min(10, Math.max(1, num(level, 3))), !!cheapLevels);
-    if (cap <= 0) return 0;
+    if (cap <= 0)
+      return 0;
+
     return Math.max(0, Math.min(cap - 1, num(xp, 0)));
   }
 
@@ -121,7 +148,9 @@ class CoachStateStore {
     let total = 0;
     while (cur < goal) {
       const need = xpCap(cur, cheapLevels);
-      if (need <= 0) break;
+      if (need <= 0)
+        break;
+
       total += Math.max(0, need - remXp);
       remXp = 0;
       cur += 1;
@@ -130,18 +159,23 @@ class CoachStateStore {
   }
 
   goldToBuyXp(xpAmount: number): number {
-    if (!(xpAmount > 0)) return 0;
+    if (!(xpAmount > 0))
+      return 0;
+
     return Math.ceil(xpAmount / 4) * 4;
   }
 
   sanitizeGear(raw: unknown, placedRaw?: unknown): GearTable {
     const o = emptyGear();
     let used = false;
+
     if (raw && typeof raw === "object") {
       const table = raw as Record<string, unknown>;
       activeUnits().forEach(u => {
         const src = table[u.id];
-        if (!Array.isArray(src)) return;
+        if (!Array.isArray(src))
+          return;
+
         let filled = false;
         for (let i = 0; i < 3; i++) {
           const e = src[i];
@@ -151,40 +185,66 @@ class CoachStateStore {
           o[u.id][i] = { kind: e.kind, id: e.id };
           filled = true;
         }
-        if (filled) used = true;
+        if (filled)
+          used = true;
       });
     }
+
     if (!used && Array.isArray(placedRaw)) {
       placedRaw.forEach(row => {
-        if (!row || typeof row !== "object") return;
+        if (!row || typeof row !== "object")
+          return;
+
         const id = String((row as { id?: unknown }).id || "");
-        if (!o[id]) return;
-        heldOf(row as { items?: unknown }).forEach((e, i) => { if (i < 3) o[id][i] = { kind: e.kind, id: e.id }; });
+        if (!o[id])
+          return;
+
+        heldOf(row as { items?: unknown }).forEach((e, i) => {
+          if (i < 3)
+            o[id][i] = { kind: e.kind, id: e.id };
+        });
       });
     }
+
     return o;
   }
 
   sanitizePlaced(raw: unknown): PlacedUnit[] {
-    if (!Array.isArray(raw)) return [];
+    if (!Array.isArray(raw))
+      return [];
+
     const allow: Record<string, boolean> = {};
     activeUnits().forEach(u => { allow[u.id] = true; });
     const out: PlacedUnit[] = [];
     const seen: Record<string, boolean> = {};
     const taken: Record<string, boolean> = {};
     raw.forEach(row => {
-      if (!row || typeof row !== "object") return;
+      if (!row || typeof row !== "object")
+        return;
+
       const rec = row as { id?: unknown; pos?: unknown; stars?: unknown };
       const id = String(rec.id || "");
-      if (!allow[id] || seen[id]) return;
+      if (!allow[id] || seen[id])
+        return;
+
       const pos = rec.pos;
-      if (!Array.isArray(pos) || pos.length !== 2) return;
+      if (!Array.isArray(pos) || pos.length !== 2)
+        return;
+
       const r = Number(pos[0]);
       const c = Number(pos[1]);
-      if (!Number.isInteger(r) || !Number.isInteger(c) || r < 0 || r >= BOARD_ROWS || c < 0 || c >= BOARD_COLS) return;
+      const badR = !Number.isInteger(r) || r < 0 || r >= BOARD_ROWS;
+      const badC = !Number.isInteger(c) || c < 0 || c >= BOARD_COLS;
+      if (badR || badC)
+        return;
+
       const key = `${r  },${  c}`;
-      if (taken[key]) return;
-      const stars = rec.stars === 2 || rec.stars === 3 ? rec.stars : 1;
+      if (taken[key])
+        return;
+
+      const stars = rec.stars === 2 || rec.stars === 3
+        ? rec.stars
+        : 1;
       seen[id] = true;
       taken[key] = true;
       out.push({ id: id, pos: [r, c], stars: stars });
@@ -211,11 +271,13 @@ class CoachStateStore {
 
   traitTint(hex: string): string {
     const m = /^#?([0-9a-fA-F]{6})$/.exec(String(hex || ""));
-    if (!m) return "rgba(140,144,150,0.28)";
+    if (!m)
+      return "rgba(140,144,150,0.28)";
+
     const n = parseInt(m[1], 16);
-    const r = (n >> 16) & 255;
-    const g = (n >> 8) & 255;
-    const b = n & 255;
+    const r = (n >> RGB_RED_SHIFT) & BYTE_MASK;
+    const g = (n >> 8) & BYTE_MASK;
+    const b = n & BYTE_MASK;
     return `rgba(${  r  },${  g  },${  b  },0.28)`;
   }
 
@@ -223,14 +285,18 @@ class CoachStateStore {
     const colors = activeTraitColors();
     for (let i = 0; i < (u.traits || []).length; i++) {
       const hex = colors[u.traits[i]];
-      if (hex) return this.traitTint(hex);
+      if (hex)
+        return this.traitTint(hex);
+
     }
     return "rgba(140,144,150,0.28)";
   }
 
   num(s: string | number | null | undefined, fallback: number): number {
     const n = parseInt(s as string, 10);
-    return Number.isFinite(n) ? n : fallback;
+    return Number.isFinite(n)
+      ? n
+      : fallback;
   }
 
   stageGe(a: string, b: string): boolean {
@@ -244,12 +310,19 @@ class CoachStateStore {
   }
 
   nextInterest(gold: number): number | null {
-    if (gold >= 50) return null;
+    if (gold >= GOLD_INTEREST)
+      return null;
+
     return Math.floor(gold / 10) * 10 + 10;
   }
 
   missing3(stars: StarMap, ids: string[]): string | null {
-    for (let i = 0; i < ids.length; i++) if ((stars[ids[i]] || 0) < 3) return ids[i];
+    for (let i = 0; i < ids.length; i++) {
+
+      if ((stars[ids[i]] || 0) < 3)
+        return ids[i];
+
+    }
     return null;
   }
 }

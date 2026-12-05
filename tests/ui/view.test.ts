@@ -398,7 +398,9 @@ describe("CoachView HTML helpers", () => {
     const spots: PlacementNotes = { notes: [], bad: {} };
     const overlayName = (ghost: string): string | null => {
       const m = ghost.match(/<span class="name" aria-hidden="true" style="--name-em:\d+(?:\.\d+)?">([^<]*)<\/span>/);
-      return m ? m[1] : null;
+      return m
+        ? m[1]
+        : null;
     };
     const unitCardGhosts = (html: string): { id: string; ghost: string }[] => {
       return html.split('<div class="chip" data-drop="unit"').slice(1).map((part) => {
@@ -461,7 +463,9 @@ describe("CoachView HTML helpers", () => {
     };
     const letterOf = (hex: string): string | null => {
       const m = hex.match(/<span class="hex-letter" aria-hidden="true" style="--letter-cqw:(\d+(?:\.\d+)?)">([^<]*)<\/span>/);
-      return m ? m[2] : null;
+      return m
+        ? m[2]
+        : null;
     };
 
     // Row-major board order (hexes render by row, then column).
@@ -733,7 +737,9 @@ describe("CoachView HTML helpers", () => {
       const rest = html.slice(start);
       const first = rest.indexOf(marker);
       const nextChip = rest.indexOf("data-drop=\"unit\"", first + marker.length);
-      return nextChip >= 0 ? rest.slice(0, nextChip) : rest;
+      return nextChip >= 0
+        ? rest.slice(0, nextChip)
+        : rest;
     };
     const compTitles = (chip: string): string[] =>
       Array.from(chip.matchAll(/class="rec-comp" title="([^"]*)"/g)).map((m) => m[1]);

@@ -21,7 +21,9 @@ class GameData {
 
   STAGES: string[] = (() => {
     const o = ["1-2", "1-3", "1-4"];
-    for (let s = 2; s <= 7; s++) for (let r = 1; r <= 7; r++) o.push(`${s}-${r}`);
+    for (let s = 2; s <= 7; s++) {
+      for (let r = 1; r <= 7; r++) o.push(`${s}-${r}`);
+    }
     return o;
   })();
 
@@ -42,19 +44,24 @@ class GameData {
     item: { src: "../assets/items.png", cols: 8, rows: 11 }
   };
   constructor() {
+
     if (typeof GAME_DATA_COMPS === "undefined" || !Array.isArray(GAME_DATA_COMPS) || GAME_DATA_COMPS.length === 0) {
       throw new Error("GAME_DATA_COMPS missing — run npm run build (scripts/compile-data.js)");
     }
+
     if (typeof GAME_DATA_ITEMS === "undefined" || !Array.isArray(GAME_DATA_ITEMS) || GAME_DATA_ITEMS.length === 0) {
       throw new Error("GAME_DATA_ITEMS missing — run npm run build (scripts/compile-data.js)");
     }
+
     this.COMPS = GAME_DATA_COMPS;
     this.ITEMS = GAME_DATA_ITEMS;
     this.ITEMS.forEach(it => {
       this.ITEM[it.id] = it;
+
       if (!it.emblem && it.a && it.b) {
         this.BASE_RECIPES.push({ a: it.a, b: it.b, result: it.id });
       }
+
     });
   }
 

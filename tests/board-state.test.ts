@@ -22,19 +22,32 @@ class BoardStateSuite {
     this.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
     const next = Object.assign({}, this.state.defaultState(), { set: "set18", strategy: "eclipse" }, over);
     this.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
-    if (over && over.stars) next.stars = Object.assign(this.state.emptyStars(), over.stars);
-    else next.stars = this.state.emptyStars();
-    if (over && over.extras) next.extras = Object.assign(this.state.emptyExtras(), over.extras);
-    else next.extras = this.state.emptyExtras();
-    if (over && over.comps) next.comps = Object.assign(this.state.emptyComps(), over.comps);
-    if (over && over.gear) next.gear = Object.assign(this.state.emptyGear(), over.gear);
-    else next.gear = this.state.emptyGear();
+    if (over && over.stars)
+      next.stars = Object.assign(this.state.emptyStars(), over.stars);
+    else
+      next.stars = this.state.emptyStars();
+
+    if (over && over.extras)
+      next.extras = Object.assign(this.state.emptyExtras(), over.extras);
+    else
+      next.extras = this.state.emptyExtras();
+
+    if (over && over.comps)
+      next.comps = Object.assign(this.state.emptyComps(), over.comps);
+
+    if (over && over.gear)
+      next.gear = Object.assign(this.state.emptyGear(), over.gear);
+    else
+      next.gear = this.state.emptyGear();
+
     return next;
   }
 
   pos(placed: PlacedUnit[], id: string): PosCoord | null {
     const p = placed.find((x) => x.id === id);
-    return p && p.pos ? [p.pos[0], p.pos[1]] : null;
+    return p && p.pos
+      ? [p.pos[0], p.pos[1]]
+      : null;
   }
 }
 

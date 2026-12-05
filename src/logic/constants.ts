@@ -1,0 +1,55 @@
+/* Shared numeric domain constants (no magic numbers in strategies / gear / board). */
+
+/** Item not on unit BiS list / unknown equip rank. */
+var ITEM_RANK_NONE = 999;
+
+/** Unit missing from BOARD_PRIO sort — sort last. */
+var BOARD_PRIO_NONE = 99;
+
+/** Holder-score tiers (lower is better). See Hyperpop holderScore. */
+var HOLDER_SCORE_RANKED_BASE = 100;
+var HOLDER_SCORE_PRIO_STEP = 20;
+var HOLDER_SCORE_STAR_STEP = 35;
+var HOLDER_SCORE_TEEMO_PARK = 500;
+var HOLDER_SCORE_UNRANKED = 1000;
+var HOLDER_SCORE_NEUTRAL = 1500;
+var HOLDER_SCORE_WRONG_ROLE = 2000;
+
+/** Economy interest / roll floors. */
+var GOLD_INTEREST = 50;
+var GOLD_ROLL_FLOOR = 40;
+var GOLD_SAVE_MID = 30;
+var GOLD_SAVE_LOW = 20;
+
+/** HP pressure cutoffs. */
+var HP_FULL = 100;
+var HP_CRITICAL = 30;
+var HP_SOFT = 40;
+var HP_LATE_CUT = 50;
+var HP_MID = 70;
+var HP_ALLIN_CUT = 101;
+
+/** Common board / tip helpers. */
+var BOARD_CAP_HINT = 13;
+var TIP_SCORE_BASE = 1000;
+/** Fallback ITEM_PRIO index when unit is missing from the list. */
+var ITEM_PRIO_FALLBACK = 19;
+/** Extras-buy scoring (higher fodder / shop-hit weight). */
+var EXTRAS_SCORE_SHOP = 100;
+var EXTRAS_SCORE_BASE = 50;
+/** Craft-partner search: no candidate yet. */
+var CRAFT_SCORE_NONE = 9999;
+/** Bench loot / inventory hard cap. */
+var LOOT_CAP = 40;
+/** 8-bit channel mask (RGB parse). */
+var BYTE_MASK = 255;
+/** Bit shift for red channel in 0xRRGGBB. */
+var RGB_RED_SHIFT = 16;
+/** Debounce before auto-bumping stage after HP edit (ms). */
+var HP_STAGE_BUMP_MS = 2000;
+/** Reforge candidate scores (higher = prefer first). */
+var REFORGE_SCORE_JUNK_COMP = 45;
+var REFORGE_SCORE_WRONG_ROLE = 90;
+var REFORGE_SCORE_STUCK = 55;
+var REFORGE_SCORE_OFF_PLAN = 70;
+var REFORGE_SCORE_DUPE = 85;

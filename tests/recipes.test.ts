@@ -20,7 +20,8 @@ class RecipeSuite {
 
   poolFor(a: string, b: string): CompBag {
     const pool = this.ctx.coach.state.emptyComps() as CompBag;
-    if (a === b) pool[a] = 2;
+    if (a === b)
+      pool[a] = 2;
     else {
       pool[a] = 1;
       pool[b] = 1;
@@ -29,7 +30,9 @@ class RecipeSuite {
   }
 
   pairKey(a: string, b: string): string {
-    return a <= b ? `${a}+${b}` : `${b}+${a}`;
+    return a <= b
+      ? `${a}+${b}`
+      : `${b}+${a}`;
   }
 }
 
@@ -47,10 +50,12 @@ describe("item recipes (set-scoped)", () => {
         hasB,
         `${it.id}: recipe sides must both be set or both null (a=${it.a}, b=${it.b})`
       );
+
       if (it.emblem) {
         assert.equal(it.a, null, `${it.id}: emblem recipe must be set-owned, not global`);
         assert.equal(it.b, null, `${it.id}: emblem recipe must be set-owned, not global`);
       }
+
     }
     const base = suite.ctx.baseRecipes();
     assert.equal(base.length, 39, "expected 39 shared base recipes (36 standard + 3 Tactician)");
@@ -184,10 +189,14 @@ describe("item recipes (set-scoped)", () => {
     { setId: "set19", list: set19Recipes }
   ]) {
     for (const rec of list) {
-      const label = rec.a === rec.b ? `${rec.a}+${rec.a}` : `${rec.a}+${rec.b}`;
+      const label = rec.a === rec.b
+        ? `${rec.a}+${rec.a}`
+        : `${rec.a}+${rec.b}`;
       const item = suite.data.ITEM[rec.result];
 
-      it(`${setId} ${rec.result}: ${label} → ${item ? item.short : rec.result}`, () => {
+      it(`${setId} ${rec.result}: ${label} → ${item
+        ? item.short
+        : rec.result}`, () => {
         suite.sets.setActiveSet(setId);
         const forward = suite.craft.pairItem(rec.a, rec.b);
         assert.ok(forward, `${setId} pairItem(${rec.a}, ${rec.b})`);
