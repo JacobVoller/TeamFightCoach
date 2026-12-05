@@ -565,16 +565,15 @@ button { color: inherit; }
   text-overflow: clip;
 }
 .unit-grid .chip .ghost > .portrait-labels > .item-prio {
-  flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  flex: 0 0 auto;
+  display: block;
   width: 100%;
-  margin: 0;
+  margin: 2px 0 0;
   padding: 0;
+  text-align: center;
   line-height: 1;
   font-weight: 800;
-  font-size: min(72cqw, 44px);
+  font-size: min(48cqw, 28px);
   color: #fff;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
