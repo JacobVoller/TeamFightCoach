@@ -724,11 +724,11 @@ class CoachView {
           ? `<span class="name" aria-hidden="true" style="--name-em:${  coachView.portraitNameEm(u.name)  }">${  coachView.esc(u.name)  }</span>`
           : "";
         // Top → bottom: equipped slots, ideal items, ideal comps, portrait, bench extras, stars.
-        return `<div class="chip" data-drop="unit" data-unit="${  coachView.esc(u.id)  }" style="background:${  unitBg(u)  };--unit-border:${  border  };${  outline  }opacity:${  on || u.fallback ? 1 : 0.7  }">` +
-          slotRow  +
-          recRow  +
-          compRow  +
-          `<button type="button" class="ghost" data-act="cycle-star" data-id="${  coachView.esc(u.id)  }" title="${  coachView.esc(u.fallback ? `${u.name  }*` : u.name)  }" aria-label="${  coachView.esc(u.name)  }${u.fallback ? ", placeholder portrait" : ""  }, ${  starLabel  }, click to cycle star level">${ 
+        return `<div class="chip" data-drop="unit" data-unit="${  coachView.esc(u.id)  }" style="background:${  unitBg(u)  };--unit-border:${  border  };${  outline  }opacity:${  on || u.fallback ? 1 : 0.7  }">${ 
+          slotRow  
+          }${recRow  
+          }${compRow  
+          }<button type="button" class="ghost" data-act="cycle-star" data-id="${  coachView.esc(u.id)  }" title="${  coachView.esc(u.fallback ? `${u.name  }*` : u.name)  }" aria-label="${  coachView.esc(u.name)  }${u.fallback ? ", placeholder portrait" : ""  }, ${  starLabel  }, click to cycle star level">${ 
           coachView.unitPortrait(u, 72, true)  }${portraitName}</button>` +
           `<div class="seg-row" aria-label="Extra copies for ${  coachView.esc(u.name)  }">${  extras  }</div>` +
           `<div class="star-row">${  stars  }</div></div>`;
