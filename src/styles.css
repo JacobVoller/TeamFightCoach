@@ -879,7 +879,8 @@ button { color: inherit; }
   border: 1px solid var(--border-default);
   border-left: 3px solid var(--color-secondary);
 }
-/* Components still needed for un-equipped recommended items (non-interactive, below .rec-row). */
+/* Components still needed for un-equipped recommended items (click to equip, below .rec-row).
+   min-height keeps the row even when every BiS item is already equipped. */
 .chip .rec-comps {
   display: flex;
   align-items: center;
@@ -887,6 +888,7 @@ button { color: inherit; }
   flex-wrap: wrap;
   gap: 2px;
   width: 100%;
+  min-height: 18px;
   box-sizing: border-box;
   line-height: 0;
 }
@@ -896,7 +898,32 @@ button { color: inherit; }
   justify-content: center;
   width: 18px;
   height: 18px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 2px;
+  outline: none;
+  box-shadow: none;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
   line-height: 0;
+  color: inherit;
+  overflow: hidden;
+}
+/* comps.png tiles include a baked-in white frame — scale past it and clip. */
+.chip .rec-comp > .sprite {
+  border: 0;
+  box-shadow: none;
+  background-color: transparent;
+  transform: scale(1.28);
+  transform-origin: center;
+}
+.chip .rec-comp > .comp-mark {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
 }
 .chip .rec-item {
   position: relative;

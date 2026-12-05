@@ -31,18 +31,20 @@ class Set19Catalog implements SetCatalog {
    */
   readonly units: UnitDef[] = [
     /* Comp A — Hyperpop — sprites 20–26 */
-    // PROVISIONAL: live guides build Ziggs as an AP carry (Mobalytics Dec 2): Guinsoo's / Jeweled Gauntlet / Striker's Flail
+    // Patch 19.1b: Mobalytics Hype Train + MetaTFT/SeeMeta popular — Guinsoo's / JG / Striker's Flail
     { id: "ziggs", name: "Ziggs", cost: 1, traits: ["Hyperpop", "Arcanist", "Swiftstriker"], ranked: ["rb", "jg", "flail"], sprite: 20 },
-    // PROVISIONAL: Mobalytics Warmog's + double Gargoyle (the second Gargoyle comes from the "Kobuko double Gargoyle" craft rule);
-    // Blitz singles: Gargoyle / Crownguard / Spirit Visage
-    { id: "kobuko", name: "Kobuko", cost: 1, traits: ["Hyperpop", "Frontman"], ranked: ["warmog", "gargoyle", "crown", "visage"], sprite: 21 },
-    { id: "lulu", name: "Lulu", cost: 2, traits: ["Hyperpop", "Choreographer"], ranked: ["shojin", "blue", "arch", "morello", "void", "helm"], sprite: 22 },
-    // PROVISIONAL: Blitz flex AD carry (Infinity Edge / Last Whisper / Shojin)
-    { id: "tristana", name: "Tristana", cost: 2, traits: ["Hyperpop", "Hitmaker"], ranked: ["ie", "lw", "shojin"], sprite: 23 },
-    // PROVISIONAL: Mobalytics Nashor's / Jeweled Gauntlet / Striker's Flail; Blitz alt Morello / Shojin / Void
-    { id: "teemo", name: "Teemo", cost: 5, traits: ["Hyperpop", "Hype Man"], ranked: ["nashor", "jg", "flail"], sprite: 24 },
+    // Patch 19.1b: METAsrc pick order Gargoyle / Warmog's / Visage (Crownguard strong but rarer); Flex: Gargoyle / Visage / Crownguard
+    { id: "kobuko", name: "Kobuko", cost: 1, traits: ["Hyperpop", "Frontman"], ranked: ["gargoyle", "warmog", "visage", "crown"], sprite: 21 },
+    // Hyperpop: parks Teemo BiS until Teemo arrives (Mobalytics); matches Teemo ranked
+    { id: "lulu", name: "Lulu", cost: 2, traits: ["Hyperpop", "Choreographer"], ranked: ["jg", "flail", "nashor"], sprite: 22 },
+    // Patch 19.1b: METAsrc AD carry — IE / Deathblade / Last Whisper (Shojin optional mana)
+    { id: "tristana", name: "Tristana", cost: 2, traits: ["Hyperpop", "Hitmaker"], ranked: ["ie", "db", "lw"], sprite: 23 },
+    // Patch 19.1b: Mobalytics Hype Train + TFT Ninja best build — JG / Flail / Nashor's
+    { id: "teemo", name: "Teemo", cost: 5, traits: ["Hyperpop", "Hype Man"], ranked: ["jg", "flail", "nashor"], sprite: 24 },
+    // Patch 19.1b: METAsrc tank — Gargoyle / Warmog's / Visage
     { id: "swain", name: "Swain", cost: 3, traits: ["Rock", "Arcanist", "Frontman"], ranked: ["gargoyle", "warmog", "visage", "sunfire", "vow", "crown"], sprite: 25 },
-    { id: "garen", name: "Garen", cost: 4, traits: ["Synthwave", "Choreographer"], ranked: ["gargoyle", "warmog", "visage", "bramble", "claw", "steadfast"], sprite: 26 },
+    // Patch 19.1b: METAsrc — Gargoyle / Sterak's / Warmog's (Visage next)
+    { id: "garen", name: "Garen", cost: 4, traits: ["Synthwave", "Choreographer"], ranked: ["gargoyle", "sterak", "warmog", "visage", "bramble", "steadfast"], sprite: 26 },
 
     /* Comp B — Ionic Spark (+ early bodies) — sprites 27–50 */
     // PROVISIONAL: no cited BiS, tank leftovers only
@@ -76,8 +78,8 @@ class Set19Catalog implements SetCatalog {
     { id: "samira", name: "Samira", cost: 2, traits: ["Classical", "Renegade", "Trickshot"], ranked: ["ie", "lw", "rb", "gs", "db", "red"], sprite: 50 },
 
     /* Live-data spec (Dec 2): sprites 51–53 = units.png row 6, cols 2–4 (*Square TFT.png shop tiles) */
-    // PROVISIONAL: quest unlock (4 rerolls before the Stage 2 carousel); Indie is her only confirmed trait; Mobalytics Dec 2 items
-    { id: "seraphine", name: "Seraphine", cost: 2, traits: ["Indie"], ranked: ["shojin", "morello", "void"], sprite: 51 },
+    // Patch 19.1b: Mobalytics Hype Train Shojin / Void / Morello (METAsrc pick: Void > Shojin > Morello)
+    { id: "seraphine", name: "Seraphine", cost: 2, traits: ["Indie"], ranked: ["shojin", "void", "morello"], sprite: 51 },
     // DATA GAP: no ranked items in the spec
     { id: "braum", name: "Braum", cost: 3, traits: ["Illbeats", "Juggernaut"], ranked: [], sprite: 52 },
     // DATA GAP: no ranked items in the spec

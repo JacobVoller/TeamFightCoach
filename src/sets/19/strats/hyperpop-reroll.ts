@@ -10,7 +10,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
   // Tristana is a flex AD carry — not part of the 3★ gate (Mobalytics Dec 2).
   STAR3: string[] = ["ziggs", "kobuko", "lulu"];
   // Final board at 8: Teemo, Seraphine, Kobuko, Ziggs, Garen, Swain, Lulu, Tristana (Mobalytics, PROVISIONAL)
-  BOARD_PRIO: string[] = ["ziggs", "seraphine", "kobuko", "tristana", "lulu", "teemo", "swain", "garen"];
+  BOARD_PRIO: string[] = ["ziggs", "seraphine", "kobuko", "lulu", "tristana", "teemo", "swain", "garen"];
   // Ability Power: Ziggs then Seraphine; Attack Damage: Tristana; tanks: Kobuko; Teemo items park on Lulu until he arrives.
   ITEM_PRIO: string[] = ["ziggs", "seraphine", "tristana", "kobuko", "teemo", "lulu", "swain", "garen"];
   FRONT: string[] = ["kobuko", "swain", "garen"];
@@ -1161,7 +1161,8 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     // Current unlock step only (ACTIONS)
 
     if (!hasKobuko) {
-      reasons.push("BUY every Ziggs");
+      if (ziggsStars < 1)
+        reasons.push("BUY every Ziggs");
 
       if (ziggsStars >= 2 && !ziggsHasItem) {
         reasons.push("PUT one item on 2-star Ziggs — that unlocks Kobuko");
@@ -1172,7 +1173,8 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       }
 
     } else if (!hasLulu && (ecl === null || !stageGe(stage, "3-2"))) {
-      reasons.push("Field Kobuko with Ziggs — keep Hyperpop active to unlock Lulu (10 casts; not in the shop before then)");
+      if (ziggsStars < 1)
+        reasons.push("Field Kobuko with Ziggs — keep Hyperpop active to unlock Lulu (10 casts; not in the shop before then)");
     } else if (!hasTristana && (ecl === null || !stageGe(stage, "3-2"))) {
       reasons.push("Keep Hyperpop active — get 5 kills to unlock Tristana (not in the shop before then)");
     }

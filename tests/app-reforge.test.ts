@@ -256,6 +256,48 @@ describe("equipRecommended", () => {
   });
 });
 
+describe("equipRecommendedComp", () => {
+  it("fills the first empty gear slot, crafts when pairing, and no-ops when blocked", () => {
+    const equip = (suite.app as unknown as { equipRecommendedComp: (u: string, c: string) => void }).equipRecommendedComp.bind(suite.app);
+    suite.app.st = suite.base({
+      set: "set19",
+      strategy: "hyperpop-reroll",
+      stars: { ziggs: 2 }
+    });
+    suite.ctx.coach.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
+    suite.app.st.gear = suite.state.emptyGear();
+    suite.app.st.gear.ziggs = [null, null, null];
+    suite.app.ready = true;
+
+    equip("ziggs", "bow");
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(suite.app.st.gear.ziggs)),
+      [{ kind: "comp", id: "bow" }, null, null]
+    );
+
+    equip("ziggs", "rod");
+    const afterPair = suite.app.st.gear.ziggs;
+    const crafted = afterPair.some((e) => e && e.kind === "item" && e.id === "rb");
+    assert.ok(crafted, "bow + rod click crafts Recurve Blade when allowed");
+
+    suite.app.st.gear.ziggs = [
+      { kind: "item", id: "rb" },
+      { kind: "item", id: "jg" },
+      { kind: "item", id: "dcap" }
+    ];
+    equip("ziggs", "belt");
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(suite.app.st.gear.ziggs)),
+      [
+        { kind: "item", id: "rb" },
+        { kind: "item", id: "jg" },
+        { kind: "item", id: "dcap" }
+      ],
+      "full slots with no craft pair: recommended component click is a no-op"
+    );
+  });
+});
+
 describe("extras star-up", () => {
   it("1★ + extras 3 promotes to 2★ and clears that unit's bench only", () => {
     suite.app.st = suite.base({

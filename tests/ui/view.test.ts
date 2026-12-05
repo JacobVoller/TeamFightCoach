@@ -742,7 +742,13 @@ describe("CoachView HTML helpers", () => {
         : rest;
     };
     const compTitles = (chip: string): string[] =>
-      Array.from(chip.matchAll(/class="rec-comp" title="([^"]*)"/g)).map((m) => m[1]);
+      Array.from(chip.matchAll(/class="rec-comp"[^>]*title="([^"]*)"/g)).map((m) => {
+        const tip = m[1];
+        const cut = tip.indexOf(" — click to equip");
+        return cut >= 0
+          ? tip.slice(0, cut)
+          : tip;
+      });
     const compName = (id: string): string => {
       const c = suite.ctx.COMPS.find((x) => x.id === id)!;
       return suite.view.esc(c.full || c.name);
@@ -767,6 +773,11 @@ describe("CoachView HTML helpers", () => {
       const slotAt = chip.indexOf('class="slot-row"');
       assert.ok(slotAt >= 0 && recAt > slotAt, "equipped slots render above the recommended row");
       assert.ok(compsAt >= 0 && compsAt > recAt, "components row renders below the recommended row");
+      assert.match(
+        chip,
+        /data-act="equip-rec-comp"[^>]*data-unit="kayle"[^>]*data-comp="bow"/,
+        "recommended components are clickable to equip"
+      );
       restore18();
     });
 
@@ -780,7 +791,19 @@ describe("CoachView HTML helpers", () => {
       restore18();
     });
 
-    it("shows no components row when all recommended items are equipped", () => {
+    it("removes one matching recommended component when that component is equipped", () => {
+      const chip = chipOf(
+        render("set18", "eclipse", "kayle", [{ kind: "comp", id: "rod" }, null, null]),
+        "kayle"
+      );
+      // Full need: bow, rod, gloves, rod, rod, rod — one rod equipped leaves five icons.
+      assert.deepEqual(compTitles(chip), [
+        compName("bow"), compName("gloves"), compName("rod"), compName("rod"), compName("rod")
+      ]);
+      restore18();
+    });
+
+    it("keeps an empty components row when all recommended items are equipped", () => {
       const chip = chipOf(
         render("set18", "eclipse", "kayle", [
           { kind: "item", id: "rb" },
@@ -789,7 +812,8 @@ describe("CoachView HTML helpers", () => {
         ]),
         "kayle"
       );
-      assert.doesNotMatch(chip, /rec-comps/);
+      assert.match(chip, /class="rec-comps"/);
+      assert.deepEqual(compTitles(chip), []);
       assert.match(chip, /class="rec-row"/);
       restore18();
     });
@@ -804,10 +828,11 @@ describe("CoachView HTML helpers", () => {
         varus.ranked = ["lunar"];
         const chip18 = chipOf(render("set18", "eclipse", "varus", [null, null, null]), "varus");
         assert.deepEqual(compTitles(chip18), [compName("spatula"), compName("tear")]);
-        // Set 19: Lunar has no recipe, so no Set 18 components leak into the card.
+        // Set 19: Lunar has no recipe — empty comps row stays for layout, no Set 18 comps leak.
         ziggs.ranked = ["lunar"];
         const chip19 = chipOf(render("set19", "hyperpop-reroll", "ziggs", [null, null, null]), "ziggs");
-        assert.doesNotMatch(chip19, /rec-comps/);
+        assert.match(chip19, /class="rec-comps"/);
+        assert.deepEqual(compTitles(chip19), []);
         // Set 19 unit still resolves its own recipes (Striker's Flail = belt + gloves).
         ziggs.ranked = ["flail"];
         const flail = chipOf(render("set19", "hyperpop-reroll", "ziggs", [null, null, null]), "ziggs");

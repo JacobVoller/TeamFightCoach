@@ -1050,9 +1050,16 @@ class CoachView {
             : "Extra copies (bench fodder)"  }" data-act="extras" data-id="${  u.id  }" data-extra="${  n  }"${  disabled  }>${  n  }</button>`;
         }).join("");
         const wornItem: Record<string, boolean> = {};
+        const wornCompIds: string[] = [];
         gearSlots(coachApp.st, u.id).forEach((e) => {
-          if (e && e.kind === "item")
+          if (!e)
+            return;
+
+          if (e.kind === "item")
             wornItem[e.id] = true;
+
+          if (e.kind === "comp")
+            wornCompIds.push(e.id);
         });
         // Artifacts never appear in the recommended strip; each equipped artifact
         // consumes one BiS slot (premium gear), so the next ranked items show instead.
@@ -1111,14 +1118,22 @@ class CoachView {
           if (rec.b)
             compIds.push(rec.b);
         });
+        // Equipped components consume one matching need each (duplicates keep remaining copies).
+        wornCompIds.forEach((cid) => {
+          const at = compIds.indexOf(cid);
+          if (at >= 0)
+            compIds.splice(at, 1);
+        });
         const compMarks = compIds.map((cid) => {
           const c = COMPS.find((x) => x.id === cid);
           if (!c)
             return "";
 
-          return `<span class="rec-comp" title="${  coachView.esc(c.full || c.name)  }">${  coachView.compMark(c, VIEW_ICON_COMP_NEED)  }</span>`;
+          const label = c.full || c.name;
+          return `<button type="button" class="rec-comp" data-act="equip-rec-comp" data-unit="${  coachView.esc(u.id)  }" data-comp="${  coachView.esc(cid)  }" title="${  coachView.esc(`${label} — click to equip`)  }" aria-label="${  coachView.esc(`Equip ${label} on ${u.name}`)  }">${  coachView.compMark(c, VIEW_ICON_COMP_NEED)  }</button>`;
         }).join("");
-        const compRow = compMarks
+        // Keep the comps-row height even when every BiS item is filled (layout stays stable).
+        const compRow = recIds.length
           ? `<div class="rec-comps" aria-label="Components needed for ${  coachView.esc(u.name)  }">${  compMarks  }</div>`
           : "";
         const slotRow = `<div class="slot-row">${  [0, 1, 2].map((n) => {

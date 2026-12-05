@@ -480,6 +480,33 @@ class CoachApp {
         return coachApp.fitIfCapChanged(st, Object.assign({}, st, { gear }));
       }
 
+      if (verb === "equip-rec-comp") {
+        const compId = a;
+        const unitId = b;
+        const eq: Equip = { kind: "comp", id: compId };
+        if (!isEquip(eq) || !unitId)
+          return st;
+
+        const crafted = craftWornIncomingResult(st, unitId, compId, null);
+
+        if (crafted)
+          return coachApp.fitIfCapChanged(st, Object.assign({}, st, { gear: crafted.gear }));
+
+        const gear = sanitizeGear(st.gear);
+        if (!gear[unitId])
+          gear[unitId] = [null, null, null];
+
+        if (holdsTg({ gear }, unitId))
+          return st;
+
+        const idx = coachApp.firstEmptySlot(gear, unitId);
+        if (idx < 0)
+          return st;
+
+        gear[unitId][idx] = eq;
+        return coachApp.fitIfCapChanged(st, Object.assign({}, st, { gear }));
+      }
+
       if (verb === "equip-bench") {
         // equip-bench comp:<id> <unitId> | equip-bench item:<id> <unitId>
         const spec = a || "";
@@ -1821,6 +1848,44 @@ class CoachApp {
         coachApp.logAction(`equip-rec ${  itemId  } ${  unitId}`);
     }
 
+    /** Click a unit-card recommended component → craft if it pairs with worn gear, else first empty slot (no-op if blocked). */
+    equipRecommendedComp(unitId: string, compId: string): void {
+      if (!unitId || !compId)
+        return;
+
+      const eq: Equip = { kind: "comp", id: compId };
+      if (!isEquip(eq))
+        return;
+
+      const crafted = craftWornIncomingResult(coachApp.st, unitId, compId, null);
+
+      if (crafted) {
+        coachApp.setGear(crafted.gear);
+        coachApp.logAction(`equip-rec-comp ${  compId  } ${  unitId}`);
+        return;
+      }
+
+      let placed = false;
+      coachApp.setSt((prev) => {
+        const gear = sanitizeGear(prev.gear);
+        if (!gear[unitId])
+          gear[unitId] = [null, null, null];
+
+        if (holdsTg({ gear: gear }, unitId))
+          return prev;
+
+        const idx = coachApp.firstEmptySlot(gear, unitId);
+        if (idx < 0)
+          return prev;
+
+        gear[unitId][idx] = eq;
+        placed = true;
+        return coachApp.fitIfCapChanged(prev, Object.assign({}, prev, { gear: gear }));
+      });
+      if (placed)
+        coachApp.logAction(`equip-rec-comp ${  compId  } ${  unitId}`);
+    }
+
     removeBenchDrag(raw: string): void {
       const parts = String(raw || "").split(":");
 
@@ -2391,6 +2456,8 @@ class CoachApp {
         }
         else if (act === "equip-rec")
           coachApp.equipRecommended(t.getAttribute("data-unit"), t.getAttribute("data-item"));
+        else if (act === "equip-rec-comp")
+          coachApp.equipRecommendedComp(t.getAttribute("data-unit"), t.getAttribute("data-comp"));
         else if (act === "to-bench") {
 
           if (coachApp.skipClick) { coachApp.skipClick = false; return; }

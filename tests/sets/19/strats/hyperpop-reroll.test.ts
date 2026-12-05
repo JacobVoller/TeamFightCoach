@@ -237,7 +237,7 @@ describe("set19-hyperpop-reroll", () => {
     assert.equal(trist![0], 3, "Tristana back (spread bait)");
   });
 
-  it("builds: Tristana gets IE / LW / Shojin when comps allow", () => {
+  it("builds: Tristana gets IE / Deathblade / LW when comps allow", () => {
     const s = suite.st({
       level: "5", stage: "3-5",
       stars: { ziggs: 2, kobuko: 2, lulu: 2, tristana: 2 },
@@ -253,7 +253,7 @@ describe("set19-hyperpop-reroll", () => {
     const tristBuilds = built.builds.filter((b) => b.unit === "tristana");
     assert.ok(tristBuilds.length, "should suggest items for Tristana");
     const ids = tristBuilds.map((b) => b.item.id);
-    assert.ok(ids.includes("ie") || ids.includes("lw") || ids.includes("shojin"),
+    assert.ok(ids.includes("ie") || ids.includes("db") || ids.includes("lw"),
       `Tristana BiS among suggestions, got: ${  ids.join(",")}`);
   });
 
@@ -645,7 +645,8 @@ describe("set19-hyperpop-reroll", () => {
     assert.doesNotMatch(strat1, /Unlock path|Do not buy XP|\bItems\b.*Ziggs|Ability Power items/);
     assert.doesNotMatch(act1, /Lulu|Tristana|Teemo/);
 
-    // After Kobuko + Seraphine owned (2-5, level 4): ORDER omits those steps and level 4; ACTIONS only shows Lulu (current step)
+    // After Kobuko + Seraphine owned (2-5, level 4): ORDER omits those steps and level 4;
+    // ACTIONS drops the Field-Lulu nag once Ziggs+Kobuko are owned (ORDER still tracks Unlock Lulu).
     const s2 = suite.st({ level: "4", gold: "20", stage: "2-5", stars: { ziggs: 2, kobuko: 1, seraphine: 1 } });
     const f2 = suite.sets.decide(s2);
     const a2 = suite.sets.suggestedActions(s2, f2, { notes: [], bad: {} }, [], { builds: [], places: [], pickLine: null });
@@ -653,8 +654,7 @@ describe("set19-hyperpop-reroll", () => {
     const act2 = a2.filter((x) => view.actionSection(x.text) === "actions").map((x) => x.text).join(" | ");
     assert.match(order2, /Unlock Lulu.*Unlock Tristana.*Unlock Teemo/);
     assert.doesNotMatch(order2, /Unlock Kobuko|Unlock Seraphine|Level 4 at 2-3|Do not buy XP/);
-    assert.match(act2, /Lulu/i);
-    assert.doesNotMatch(act2, /Tristana|Teemo/);
+    assert.doesNotMatch(act2, /Field Kobuko|Lulu|Tristana|Teemo/);
 
     // Seraphine step is time-gated: gone once 2-4 passes even if not owned
     const s2b = suite.st({ level: "4", gold: "20", stage: "2-5", stars: { ziggs: 2 } });
@@ -1164,7 +1164,7 @@ describe("set19-hyperpop-reroll", () => {
   });
 
   it("BOARD_PRIO lists Seraphine before Kobuko (rankOrder / unit strip)", () => {
-    const want = ["ziggs", "seraphine", "kobuko", "tristana", "lulu", "teemo", "swain", "garen"];
+    const want = ["ziggs", "seraphine", "kobuko", "lulu", "tristana", "teemo", "swain", "garen"];
     const strat = suite.ctx.set19HyperpopRerollStrategy;
     assert.deepEqual(JSON.parse(JSON.stringify(strat.BOARD_PRIO)), want);
     const reg = suite.sets.strategiesForSet("set19").find((s) => s.id === "hyperpop-reroll");
@@ -1250,7 +1250,7 @@ describe("set19-hyperpop-reroll", () => {
     });
     const focus = suite.sets.decide(s);
     const acts = suite.sets.suggestedActions(s, focus, { notes: [], bad: {} }, [], { builds: [], places: [], pickLine: null });
-    const tgLine = acts.find((a) => /Thief|Gloves|TG/i.test(a.text || ""));
+    const tgLine = acts.find((a) => /Thief.?s Gloves/i.test(a.text || ""));
     assert.ok(tgLine, acts.map((a) => a.text).join(" | "));
     assert.match(tgLine!.text || "", /^(PUT|PARK).+(3 empty slots|empty carry)/i);
     assert.equal(tgLine!.place, null);
