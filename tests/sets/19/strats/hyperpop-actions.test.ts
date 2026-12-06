@@ -1,0 +1,1161 @@
+import { describe, it, before } from "node:test";
+import assert from "node:assert/strict";
+import { loadCoach, type CoachVm } from "../../../harness";
+
+/**
+ * Hyperpop ACTIONS contract (reforger-gated MOVE, BiS PLACE/HOLD, gold deadline).
+ * Case K snapshots every non-hyperpop strategy's suggestedActions — must stay identical.
+ */
+
+function moveLines(texts: string[]): string[] {
+  return texts.filter((t) => /^MOVE .+ off .+ onto /.test(t) || /^MOVE .+ off .+ to the bench/.test(t));
+}
+
+/** Fixed board for cases A–C (screenshot regression). */
+function caseABoard(suite: {
+  state: CoachVm["coach"]["state"];
+  st: (over?: Partial<CoachState>) => CoachState;
+}, reforger: string): CoachState {
+  const g = suite.state.emptyGear();
+  g.ziggs = [
+    { kind: "item", id: "jg" },
+    { kind: "item", id: "rb" },
+    { kind: "item", id: "flail" }
+  ];
+  g.seraphine = [
+    { kind: "item", id: "shojin" },
+    { kind: "item", id: "morello" },
+    { kind: "item", id: "dcap" }
+  ];
+  g.kobuko = [
+    { kind: "item", id: "gargoyle" },
+    { kind: "item", id: "gargoyle" },
+    { kind: "item", id: "warmog" }
+  ];
+  g.lulu = [null, null, null];
+  g.tristana = [
+    { kind: "item", id: "lw" },
+    { kind: "item", id: "shojin" },
+    null
+  ];
+  g.teemo = [{ kind: "item", id: "jg" }, null, null];
+  g.swain = [null, null, null];
+  g.garen = [null, null, null];
+  return suite.st({
+    stage: "5-2",
+    level: "7",
+    xp: "24",
+    gold: "50",
+    hp: "45",
+    players: "8",
+    reforger,
+    stars: {
+      ziggs: 2,
+      seraphine: 2,
+      kobuko: 2,
+      lulu: 2,
+      tristana: 2,
+      teemo: 1,
+      swain: 1,
+      garen: 1
+    },
+    comps: { sword: 1, cloak: 1 },
+    gear: g,
+    placed: [
+      { id: "kobuko", pos: [0, 3], stars: 2 },
+      { id: "swain", pos: [0, 4], stars: 1 },
+      { id: "garen", pos: [0, 2], stars: 1 },
+      { id: "ziggs", pos: [3, 0], stars: 2 },
+      { id: "seraphine", pos: [3, 6], stars: 2 },
+      { id: "lulu", pos: [3, 3], stars: 2 },
+      { id: "tristana", pos: [3, 5], stars: 2 },
+      { id: "teemo", pos: [3, 1], stars: 1 }
+    ]
+  });
+}
+
+describe("set19-hyperpop-actions", () => {
+  let ctx: CoachVm;
+  let sets: CoachVm["coach"]["sets"];
+  let state: CoachVm["coach"]["state"];
+
+  function activate(): void {
+    sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
+  }
+
+  function st(over?: Partial<CoachState>): CoachState {
+    state.defaultState();
+    activate();
+    const next = Object.assign({}, state.defaultState(), { set: "set19", strategy: "hyperpop-reroll" }, over);
+    activate();
+    if (over && over.stars)
+      next.stars = Object.assign(state.emptyStars(), over.stars);
+    else
+      next.stars = state.emptyStars();
+
+    if (over && over.extras)
+      next.extras = Object.assign(state.emptyExtras(), over.extras);
+    else
+      next.extras = state.emptyExtras();
+
+    if (over && over.comps)
+      next.comps = Object.assign(state.emptyComps(), over.comps);
+
+    if (over && over.gear)
+      next.gear = Object.assign(state.emptyGear(), over.gear);
+    else
+      next.gear = state.emptyGear();
+
+    if (over && over.reforger != null)
+      next.reforger = String(over.reforger);
+
+    return next;
+  }
+
+  function actionsFor(s: CoachState): SuggestedAction[] {
+    activate();
+    sets.applyActiveFromState(s);
+    const focus = sets.decide(s);
+    const spots = sets.placementNotes(s.placed, s);
+    const mistakes = sets.itemNotes(s);
+    const built = sets.suggestBuilds(s, focus.eclipse);
+    return sets.suggestedActions(s, focus, spots, mistakes, built);
+  }
+
+  function actionTexts(actions: SuggestedAction[]): string[] {
+    return actions
+      .map((a) => String(ctx.coachView.actionLabel(a) || a.text || "").trim())
+      .filter(Boolean);
+  }
+
+  function blob(actions: SuggestedAction[]): string {
+    return actionTexts(actions).join(" | ");
+  }
+
+  function sectioned(actions: SuggestedAction[]): { actions: string[]; strategy: string[] } {
+    const out = { actions: [] as string[], strategy: [] as string[] };
+    actionTexts(actions).forEach((t) => {
+      const sec = ctx.coachView.actionSection(t);
+      if (sec === "strategy")
+        out.strategy.push(t);
+      else if (sec === "actions")
+        out.actions.push(t);
+    });
+    return out;
+  }
+
+  /** Assert no component appears in both a STRATEGY HOLD and an ACTIONS PLACE. */
+  function assertHoldPlaceConsistent(texts: string[], label: string): void {
+    const holdComps = new Set<string>();
+    const placeComps = new Set<string>();
+    texts.forEach((t) => {
+      const sec = ctx.coachView.actionSection(t);
+      const hold = /^HOLD (.+) on bench/i.exec(t);
+      const place = /^PLACE (.+) on /i.exec(t);
+      if (sec === "strategy" && hold)
+        holdComps.add(hold[1].toLowerCase());
+      if (sec === "actions" && place)
+        placeComps.add(place[1].toLowerCase());
+    });
+    holdComps.forEach((c) => {
+      assert.ok(!placeComps.has(c), `${label}: ${c} in both HOLD and PLACE — ${texts.join(" | ")}`);
+    });
+  }
+
+  /** Stage 2-1 bug board: Ziggs/Seraphine (1 item each), Kobuko empty, bench component. */
+  function caseLBoard(compId: string, over?: Partial<CoachState>): CoachState {
+    const g = state.emptyGear();
+    g.ziggs = [{ kind: "item", id: "rb" }, null, null];
+    g.seraphine = [{ kind: "item", id: "shojin" }, null, null];
+    g.kobuko = [null, null, null];
+    const comps: CompBag = {};
+    comps[compId] = 1;
+    return st(Object.assign({
+      stage: "2-1",
+      level: "3",
+      xp: "0",
+      gold: "0",
+      hp: "100",
+      players: "8",
+      reforger: "0",
+      stars: { ziggs: 1, seraphine: 1, kobuko: 1 },
+      comps,
+      gear: g,
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 1 },
+        { id: "ziggs", pos: [3, 0], stars: 1 },
+        { id: "seraphine", pos: [3, 6], stars: 1 }
+      ]
+    }, over || {}));
+  }
+
+  /** Snapshot non-hyperpop ACTIONS for case K. */
+  function snapOther(setId: string, stratId: string, over: Partial<CoachState> & {
+    stars: StarMap;
+    comps: CompBag;
+    placed: PlacedUnit[];
+  }): string[] {
+    sets.applyActiveFromState({ set: setId, strategy: stratId });
+    const s = Object.assign({}, state.defaultState(), { set: setId, strategy: stratId }, over);
+    s.stars = Object.assign(state.emptyStars(), over.stars);
+    s.comps = Object.assign(state.emptyComps(), over.comps);
+    s.gear = over.gear
+      ? Object.assign(state.emptyGear(), over.gear)
+      : state.emptyGear();
+    s.placed = over.placed;
+    sets.applyActiveFromState(s);
+    const focus = sets.decide(s);
+    const spots = sets.placementNotes(s.placed, s);
+    const mistakes = sets.itemNotes(s);
+    const built = sets.suggestBuilds(s, focus.eclipse);
+    return sets.suggestedActions(s, focus, spots, mistakes, built)
+      .map((a) => String(ctx.coachView.actionLabel(a) || a.text || "").trim())
+      .filter(Boolean);
+  }
+
+  /** Pre-change ACTIONS baselines for ionic / jhin / eclipse (must stay identical). */
+  const OTHER_ACTIONS_SNAPSHOT = [
+    {
+      label: "ionic",
+      texts: [
+        "Preferred components: belt → vest → cloak → gloves → bow",
+        "MOVE Annie to row 1, column 5",
+        "COMBINE Chain Vest and Negatron Cloak to make Gargoyle Stoneplate, place it on Shyvana (BiS for Shyvana)",
+        "PLACE Tear of the Goddess on Shyvana (for Spirit Visage)",
+        "SAVE to 48 gold.",
+        "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Sparring Gloves",
+        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7"
+      ]
+    },
+    {
+      label: "jhin",
+      texts: [
+        "Preferred components: tear → vest → gloves → rod → belt",
+        "Vladimir unlock: only 1 champion in the two front rows this combat — restore the full front wall after",
+        "MOVE Mel to row 4, column 6",
+        "COMBINE Recurve Bow and Sparring Gloves to make Last Whisper, place it on Jhin (BiS for Jhin)",
+        "SAVE to 50 gold.",
+        "STRATEGY: Unlock reminders — Renata (items on Classical/Choreographer; in-game text wins); Galio at 7 (Bodyguard/Juggernaut/Frontman quest; in-game text wins)",
+        "STRATEGY: Vladimir unlock — one unit in the front two rows for one combat you can lose, then restore the wall",
+        "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions"
+      ]
+    },
+    {
+      label: "eclipse",
+      texts: [
+        "Preferred components: belt → rod → cloak → vest → bow",
+        "COMBINE Recurve Bow and Needlessly Large Rod to make Guinsoo's Rageblade, place it on Kayle (BiS for Kayle)",
+        "SAVE to 50 gold.",
+        "STAY at level 6. Hold XP until 3-stars are done",
+        "HOLD Spatula + Tear of the Goddess → Lunar Emblem",
+        "BUILD Jeweled Gauntlet and Rabadon's Deathcap for Kayle",
+        "KEEP Diana, Aphelios, and Alune"
+      ]
+    }
+  ] as const;
+
+  before(() => {
+    ctx = loadCoach();
+    sets = ctx.coach.sets;
+    state = ctx.coach.state;
+    activate();
+    assert.equal(sets.activeStrategy().id, "hyperpop-reroll");
+  });
+
+  it("A. Screenshot regression — Reforger 0: no MOVE, PLACE sword, HOLD cloak, level do not roll", () => {
+    const s = caseABoard({ state, st }, "0");
+    const actions = actionsFor(s);
+    const texts = actionTexts(actions);
+    const all = texts.join(" | ");
+    assert.equal(moveLines(texts).length, 0, `expected 0 MOVEs, got: ${moveLines(texts).join(" | ")}`);
+    assert.ok(
+      texts.some((t) => /PLACE B\.F\. Sword on Tristana/i.test(t) && /Infinity Edge/i.test(t)),
+      `expected PLACE B.F. Sword on Tristana for Infinity Edge, got: ${all}`
+    );
+    assert.ok(
+      texts.some((t) => /HOLD Negatron Cloak on bench/i.test(t)),
+      `expected HOLD Negatron Cloak on bench, got: ${all}`
+    );
+    assert.ok(!/PLACE .+ on Swain/i.test(all), `no PLACE on Swain: ${all}`);
+    assert.ok(
+      texts.some((t) => /LEVEL to 8 now \(24 gold\), do not roll/i.test(t)),
+      `expected level to 8 now (24 gold), do not roll, got: ${all}`
+    );
+    assert.ok(!/spend (everything )?to stabilize/i.test(all), `no spend to stabilize: ${all}`);
+  });
+
+  it("B. Reforger 1 — only Striker's Flail Ziggs→Teemo", () => {
+    const s = caseABoard({ state, st }, "1");
+    const texts = actionTexts(actionsFor(s));
+    const moves = moveLines(texts);
+    assert.ok(moves.length <= 1, `at most 1 MOVE, got: ${moves.join(" | ")}`);
+    assert.ok(
+      moves.some((t) => /MOVE Striker's Flail off Ziggs onto Teemo/i.test(t)),
+      `expected Flail Ziggs→Teemo, got: ${moves.join(" | ") || texts.join(" | ")}`
+    );
+    assert.ok(!moves.some((t) => /Jeweled Gauntlet/i.test(t)), `no JG move: ${moves.join(" | ")}`);
+    assert.ok(!moves.some((t) => /Rageblade/i.test(t)), `no Rageblade move: ${moves.join(" | ")}`);
+  });
+
+  it("C. Reforger 3 — still only Flail to Teemo; never Rageblade/Gauntlet/Rabadon's", () => {
+    const s = caseABoard({ state, st }, "3");
+    const texts = actionTexts(actionsFor(s));
+    const moves = moveLines(texts);
+    assert.equal(moves.length, 1, `only Flail move, got: ${moves.join(" | ")}`);
+    assert.match(moves[0], /MOVE Striker's Flail off Ziggs onto Teemo/);
+    assert.ok(!moves.some((t) => /Rageblade|Jeweled Gauntlet|Rabadon|Deathcap|Tristana/i.test(t)));
+  });
+
+  it("D. Move count cap — Reforger 1 yields exactly 1 MOVE when two handoffs are valid", () => {
+    const g = state.emptyGear();
+    g.ziggs = [{ kind: "item", id: "jg" }, { kind: "item", id: "flail" }, null];
+    g.teemo = [null, null, null];
+    const s = st({
+      stage: "5-2",
+      level: "8",
+      gold: "20",
+      hp: "60",
+      reforger: "1",
+      stars: { ziggs: 2, teemo: 1, kobuko: 2 },
+      gear: g,
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "ziggs", pos: [3, 0], stars: 2 },
+        { id: "teemo", pos: [3, 1], stars: 1 }
+      ]
+    });
+    const moves = moveLines(actionTexts(actionsFor(s)));
+    assert.equal(moves.length, 1, `exactly 1 MOVE, got: ${moves.join(" | ")}`);
+    assert.match(moves[0], /MOVE .+ off Ziggs onto Teemo/);
+  });
+
+  it("E. No cross-type moves — Jeweled Gauntlet never goes to Tristana", () => {
+    const g = state.emptyGear();
+    g.ziggs = [{ kind: "item", id: "jg" }, null, null];
+    g.tristana = [null, null, null];
+    const s = st({
+      stage: "4-5",
+      level: "7",
+      gold: "30",
+      hp: "60",
+      reforger: "2",
+      stars: { ziggs: 2, tristana: 2, kobuko: 2 },
+      gear: g,
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "ziggs", pos: [3, 0], stars: 2 },
+        { id: "tristana", pos: [3, 5], stars: 2 }
+      ]
+    });
+    const moves = moveLines(actionTexts(actionsFor(s)));
+    assert.ok(
+      !moves.some((t) => /Jeweled Gauntlet.+Tristana/i.test(t)),
+      `no JG→Tristana, got: ${moves.join(" | ")}`
+    );
+  });
+
+  it("F. Duplicate stays put — Ziggs keeps Gauntlet when Teemo already has one", () => {
+    const g = state.emptyGear();
+    g.ziggs = [{ kind: "item", id: "jg" }, null, null];
+    g.teemo = [{ kind: "item", id: "jg" }, null, null];
+    const s = st({
+      stage: "5-1",
+      level: "8",
+      gold: "25",
+      hp: "55",
+      reforger: "2",
+      stars: { ziggs: 2, teemo: 1, kobuko: 2 },
+      gear: g,
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "ziggs", pos: [3, 0], stars: 2 },
+        { id: "teemo", pos: [3, 1], stars: 1 }
+      ]
+    });
+    const moves = moveLines(actionTexts(actionsFor(s)));
+    assert.ok(
+      !moves.some((t) => /Jeweled Gauntlet/i.test(t)),
+      `Ziggs keeps JG, got: ${moves.join(" | ")}`
+    );
+  });
+
+  it("G. Low-priority units get no components — HOLD Chain Vest on bench", () => {
+    const g = state.emptyGear();
+    g.kobuko = [
+      { kind: "item", id: "warmog" },
+      { kind: "item", id: "gargoyle" },
+      { kind: "item", id: "gargoyle" }
+    ];
+    g.ziggs = [
+      { kind: "item", id: "rb" },
+      { kind: "item", id: "jg" },
+      { kind: "item", id: "flail" }
+    ];
+    const s = st({
+      stage: "4-2",
+      level: "7",
+      gold: "40",
+      hp: "60",
+      reforger: "0",
+      stars: { ziggs: 2, kobuko: 2, swain: 1, garen: 1, lulu: 2 },
+      comps: { vest: 1 },
+      gear: g,
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "swain", pos: [0, 4], stars: 1 },
+        { id: "garen", pos: [0, 2], stars: 1 },
+        { id: "ziggs", pos: [3, 0], stars: 2 },
+        { id: "lulu", pos: [3, 3], stars: 2 }
+      ]
+    });
+    const texts = actionTexts(actionsFor(s));
+    const all = texts.join(" | ");
+    assert.ok(/HOLD Chain Vest on bench/i.test(all), `expected HOLD Chain Vest, got: ${all}`);
+    assert.ok(!/PLACE Chain Vest on (Swain|Garen|Lulu)/i.test(all), all);
+  });
+
+  it("H. No BiS labels on Swain, Garen, Lulu", () => {
+    const g = state.emptyGear();
+    g.kobuko = [
+      { kind: "item", id: "warmog" },
+      { kind: "item", id: "gargoyle" },
+      { kind: "item", id: "gargoyle" }
+    ];
+    g.ziggs = [
+      { kind: "item", id: "rb" },
+      { kind: "item", id: "jg" },
+      { kind: "item", id: "flail" }
+    ];
+    const s = st({
+      stage: "5-2",
+      level: "8",
+      gold: "30",
+      hp: "50",
+      reforger: "0",
+      stars: { ziggs: 2, kobuko: 2, swain: 1, garen: 1, lulu: 2, seraphine: 2, tristana: 2 },
+      comps: { cloak: 1, vest: 1, belt: 1 },
+      gear: g,
+      loot: [{ kind: "item", id: "bramble" }],
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "swain", pos: [0, 4], stars: 1 },
+        { id: "garen", pos: [0, 2], stars: 1 },
+        { id: "ziggs", pos: [3, 0], stars: 2 },
+        { id: "lulu", pos: [3, 3], stars: 2 },
+        { id: "seraphine", pos: [3, 6], stars: 2 },
+        { id: "tristana", pos: [3, 5], stars: 2 }
+      ]
+    });
+    const all = blob(actionsFor(s));
+    assert.ok(
+      !/\bBiS\b.*\b(Swain|Garen|Lulu)\b|\b(Swain|Garen|Lulu)\b.*\bBiS\b/i.test(all),
+      `no BiS with leftovers: ${all}`
+    );
+  });
+
+  it("I. Deadline beats rolling — stage 4-1 level 5 gold 60", () => {
+    const s = st({
+      stage: "4-1",
+      level: "5",
+      xp: "0",
+      gold: "60",
+      hp: "30",
+      players: "8",
+      reforger: "0",
+      stars: { ziggs: 2, kobuko: 2, lulu: 1 },
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "ziggs", pos: [3, 0], stars: 2 },
+        { id: "lulu", pos: [3, 3], stars: 1 }
+      ]
+    });
+    const all = blob(actionsFor(s));
+    assert.ok(/LEVEL to \d+ now/i.test(all) && /do not roll/i.test(all), all);
+    assert.ok(!/spend (everything )?to stabilize/i.test(all), all);
+  });
+
+  it("J. Stabilize allowed after deadline — stage 5-3 level 8", () => {
+    const s = st({
+      stage: "5-3",
+      level: "8",
+      xp: "0",
+      gold: "40",
+      hp: "25",
+      players: "8",
+      reforger: "0",
+      stars: { ziggs: 3, kobuko: 3, lulu: 3, teemo: 2, seraphine: 2, tristana: 2, swain: 1, garen: 1 },
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 3 },
+        { id: "swain", pos: [0, 4], stars: 1 },
+        { id: "garen", pos: [0, 2], stars: 1 },
+        { id: "ziggs", pos: [3, 0], stars: 3 },
+        { id: "lulu", pos: [3, 3], stars: 3 },
+        { id: "teemo", pos: [3, 1], stars: 2 },
+        { id: "seraphine", pos: [3, 6], stars: 2 },
+        { id: "tristana", pos: [3, 5], stars: 2 }
+      ]
+    });
+    const all = blob(actionsFor(s));
+    assert.ok(/spend (everything )?to stabilize/i.test(all), `stabilize allowed: ${all}`);
+    assert.ok(!/LEVEL to \d+ now|BUY XP to level/i.test(all), `no level-up push: ${all}`);
+  });
+
+  it("K. Other strategies untouched — ACTIONS snapshot identical", () => {
+    const again = [
+      {
+        label: "ionic",
+        texts: snapOther("set19", "ionic", {
+          level: "7",
+          stage: "4-2",
+          gold: "40",
+          hp: "60",
+          stars: { shyvana: 2, jinx: 1, annie: 2 },
+          comps: { vest: 1, cloak: 1, tear: 1 },
+          placed: [
+            { id: "shyvana", pos: [0, 3], stars: 2 },
+            { id: "jinx", pos: [3, 6], stars: 1 },
+            { id: "annie", pos: [1, 4], stars: 2 }
+          ]
+        })
+      },
+      {
+        label: "jhin",
+        texts: snapOther("set19", "jhin", {
+          level: "8",
+          stage: "5-1",
+          gold: "35",
+          hp: "55",
+          stars: { jhin: 2, thresh: 2, mel: 1 },
+          comps: { bow: 1, gloves: 1 },
+          placed: [
+            { id: "jhin", pos: [3, 6], stars: 2 },
+            { id: "thresh", pos: [0, 3], stars: 2 },
+            { id: "mel", pos: [3, 4], stars: 1 }
+          ]
+        })
+      },
+      {
+        label: "eclipse",
+        texts: snapOther("set18", "eclipse", {
+          level: "6",
+          stage: "3-5",
+          gold: "30",
+          hp: "70",
+          stars: { kayle: 2, leona: 2, aphelios: 1 },
+          comps: { bow: 1, rod: 1 },
+          placed: [
+            { id: "kayle", pos: [3, 6], stars: 2 },
+            { id: "leona", pos: [0, 3], stars: 2 },
+            { id: "aphelios", pos: [3, 5], stars: 1 }
+          ]
+        })
+      }
+    ];
+    const j = (x: unknown): unknown => JSON.parse(JSON.stringify(x));
+    again.forEach((row, i) => {
+      assert.deepEqual(j(row.texts), j(OTHER_ACTIONS_SNAPSHOT[i].texts), row.label);
+    });
+    activate();
+  });
+
+  it("L. Regression — PLACE Chain Vest on Kobuko for Gargoyle; no HOLD / no empty ACTIONS", () => {
+    const s = caseLBoard("vest");
+    const actions = actionsFor(s);
+    const texts = actionTexts(actions);
+    const all = texts.join(" | ");
+    const sec = sectioned(actions);
+    assert.ok(
+      sec.actions.some((t) => /PLACE Chain Vest on Kobuko \(for Gargoyle Stoneplate\)/i.test(t)),
+      `expected PLACE Chain Vest on Kobuko (for Gargoyle Stoneplate), got: ${all}`
+    );
+    assert.ok(!sec.strategy.some((t) => /HOLD Chain Vest/i.test(t)), `no HOLD Chain Vest: ${all}`);
+    assert.ok(!/No immediate actions/i.test(all), `ACTIONS not empty: ${all}`);
+    assert.ok(sec.actions.length > 0, `ACTIONS section non-empty: ${all}`);
+  });
+
+  it("M. Negatron Cloak → PLACE on Kobuko for Gargoyle Stoneplate", () => {
+    const s = caseLBoard("cloak");
+    const texts = actionTexts(actionsFor(s));
+    const all = texts.join(" | ");
+    assert.ok(
+      texts.some((t) => /PLACE Negatron Cloak on Kobuko \(for Gargoyle Stoneplate\)/i.test(t)),
+      `expected PLACE Negatron Cloak on Kobuko (for Gargoyle Stoneplate), got: ${all}`
+    );
+    assert.ok(!/HOLD Negatron Cloak/i.test(all), `no HOLD cloak: ${all}`);
+  });
+
+  it("N. Giant's Belt → PLACE on Kobuko for Warmog's Armor", () => {
+    const s = caseLBoard("belt");
+    const texts = actionTexts(actionsFor(s));
+    const all = texts.join(" | ");
+    assert.ok(
+      texts.some((t) => /PLACE Giant's Belt on Kobuko \(for Warmog's Armor\)/i.test(t)),
+      `expected PLACE Giant's Belt on Kobuko (for Warmog's Armor), got: ${all}`
+    );
+    assert.ok(!/HOLD Giant's Belt/i.test(all), `no HOLD belt: ${all}`);
+  });
+
+  it("O. Completes soonest — worn cloak + bench vest → PLACE Gargoyle and combines", () => {
+    const g = state.emptyGear();
+    g.ziggs = [{ kind: "item", id: "rb" }, null, null];
+    g.seraphine = [{ kind: "item", id: "shojin" }, null, null];
+    g.kobuko = [{ kind: "comp", id: "cloak" }, null, null];
+    const s = st({
+      stage: "2-1",
+      level: "3",
+      gold: "0",
+      hp: "100",
+      reforger: "0",
+      stars: { ziggs: 1, seraphine: 1, kobuko: 1 },
+      comps: { vest: 1 },
+      gear: g,
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 1 },
+        { id: "ziggs", pos: [3, 0], stars: 1 },
+        { id: "seraphine", pos: [3, 6], stars: 1 }
+      ]
+    });
+    const texts = actionTexts(actionsFor(s));
+    const all = texts.join(" | ");
+    assert.ok(
+      texts.some((t) => /PLACE Chain Vest on Kobuko \(for Gargoyle Stoneplate\)/i.test(t))
+        || texts.some((t) =>
+          /COMBINE Chain Vest and Negatron Cloak to make Gargoyle Stoneplate/i.test(t)
+          && /Kobuko/i.test(t)),
+      `expected PLACE or COMBINE vest→Gargoyle on Kobuko, got: ${all}`
+    );
+    assert.ok(
+      texts.some((t) => /COMBINE/i.test(t) && /Gargoyle Stoneplate/i.test(t) && /Kobuko/i.test(t)),
+      `expected combine Gargoyle on Kobuko, got: ${all}`
+    );
+    assert.ok(!/HOLD Chain Vest/i.test(all), `no HOLD vest: ${all}`);
+  });
+
+  it("P. Kobuko full — HOLD Chain Vest; never on Lulu/Garen/Swain", () => {
+    const g = state.emptyGear();
+    g.kobuko = [
+      { kind: "item", id: "warmog" },
+      { kind: "item", id: "gargoyle" },
+      { kind: "item", id: "gargoyle" }
+    ];
+    g.ziggs = [
+      { kind: "item", id: "rb" },
+      { kind: "item", id: "jg" },
+      { kind: "item", id: "flail" }
+    ];
+    const s = st({
+      stage: "4-2",
+      level: "7",
+      gold: "40",
+      hp: "60",
+      reforger: "0",
+      stars: { ziggs: 2, kobuko: 2, lulu: 2, garen: 1, swain: 1 },
+      comps: { vest: 1 },
+      gear: g,
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "swain", pos: [0, 4], stars: 1 },
+        { id: "garen", pos: [0, 2], stars: 1 },
+        { id: "ziggs", pos: [3, 0], stars: 2 },
+        { id: "lulu", pos: [3, 3], stars: 2 }
+      ]
+    });
+    const texts = actionTexts(actionsFor(s));
+    const all = texts.join(" | ");
+    assert.ok(/HOLD Chain Vest on bench/i.test(all), `expected HOLD Chain Vest, got: ${all}`);
+    assert.ok(!/PLACE Chain Vest on (Lulu|Garen|Swain)/i.test(all), all);
+  });
+
+  it("Q. Kobuko off board — HOLD Chain Vest (not Ziggs/Seraphine)", () => {
+    const g = state.emptyGear();
+    g.ziggs = [null, null, null];
+    g.seraphine = [{ kind: "item", id: "shojin" }, null, null];
+    const s = st({
+      stage: "2-1",
+      level: "3",
+      gold: "0",
+      hp: "100",
+      reforger: "0",
+      stars: { ziggs: 1, seraphine: 1 },
+      comps: { vest: 1 },
+      gear: g,
+      placed: [
+        { id: "ziggs", pos: [3, 0], stars: 1 },
+        { id: "seraphine", pos: [3, 6], stars: 1 }
+      ]
+    });
+    const texts = actionTexts(actionsFor(s));
+    const all = texts.join(" | ");
+    assert.ok(/HOLD Chain Vest on bench/i.test(all), `expected HOLD Chain Vest, got: ${all}`);
+    assert.ok(!/PLACE Chain Vest on (Ziggs|Seraphine)/i.test(all), all);
+  });
+
+  it("R. Consistency — no component in both STRATEGY HOLD and ACTIONS PLACE", () => {
+    const states: { label: string; s: CoachState }[] = [
+      { label: "L", s: caseLBoard("vest") },
+      { label: "M", s: caseLBoard("cloak") },
+      { label: "N", s: caseLBoard("belt") },
+      { label: "A", s: caseABoard({ state, st }, "0") },
+      { label: "G-full", s: (() => {
+        const g = state.emptyGear();
+        g.kobuko = [
+          { kind: "item", id: "warmog" },
+          { kind: "item", id: "gargoyle" },
+          { kind: "item", id: "gargoyle" }
+        ];
+        g.ziggs = [
+          { kind: "item", id: "rb" },
+          { kind: "item", id: "jg" },
+          { kind: "item", id: "flail" }
+        ];
+        return st({
+          stage: "4-2",
+          level: "7",
+          gold: "40",
+          reforger: "0",
+          stars: { ziggs: 2, kobuko: 2, swain: 1, garen: 1, lulu: 2 },
+          comps: { vest: 1 },
+          gear: g,
+          placed: [
+            { id: "kobuko", pos: [0, 3], stars: 2 },
+            { id: "swain", pos: [0, 4], stars: 1 },
+            { id: "garen", pos: [0, 2], stars: 1 },
+            { id: "ziggs", pos: [3, 0], stars: 2 },
+            { id: "lulu", pos: [3, 3], stars: 2 }
+          ]
+        });
+      })() },
+      { label: "Q", s: (() => {
+        const g = state.emptyGear();
+        g.ziggs = [null, null, null];
+        g.seraphine = [{ kind: "item", id: "shojin" }, null, null];
+        return st({
+          stage: "2-1",
+          level: "3",
+          gold: "0",
+          reforger: "0",
+          stars: { ziggs: 1, seraphine: 1 },
+          comps: { vest: 1 },
+          gear: g,
+          placed: [
+            { id: "ziggs", pos: [3, 0], stars: 1 },
+            { id: "seraphine", pos: [3, 6], stars: 1 }
+          ]
+        });
+      })() },
+      { label: "O", s: (() => {
+        const g = state.emptyGear();
+        g.ziggs = [{ kind: "item", id: "rb" }, null, null];
+        g.seraphine = [{ kind: "item", id: "shojin" }, null, null];
+        g.kobuko = [{ kind: "comp", id: "cloak" }, null, null];
+        return st({
+          stage: "2-1",
+          level: "3",
+          gold: "0",
+          reforger: "0",
+          stars: { ziggs: 1, seraphine: 1, kobuko: 1 },
+          comps: { vest: 1 },
+          gear: g,
+          placed: [
+            { id: "kobuko", pos: [0, 3], stars: 1 },
+            { id: "ziggs", pos: [3, 0], stars: 1 },
+            { id: "seraphine", pos: [3, 6], stars: 1 }
+          ]
+        });
+      })() }
+    ];
+    states.forEach((row) => {
+      assertHoldPlaceConsistent(actionTexts(actionsFor(row.s)), row.label);
+    });
+  });
+
+  it("S. Other strategies untouched — ACTIONS snapshot identical", () => {
+    const again = [
+      {
+        label: "ionic",
+        texts: snapOther("set19", "ionic", {
+          level: "7",
+          stage: "4-2",
+          gold: "40",
+          hp: "60",
+          stars: { shyvana: 2, jinx: 1, annie: 2 },
+          comps: { vest: 1, cloak: 1, tear: 1 },
+          placed: [
+            { id: "shyvana", pos: [0, 3], stars: 2 },
+            { id: "jinx", pos: [3, 6], stars: 1 },
+            { id: "annie", pos: [1, 4], stars: 2 }
+          ]
+        })
+      },
+      {
+        label: "jhin",
+        texts: snapOther("set19", "jhin", {
+          level: "8",
+          stage: "5-1",
+          gold: "35",
+          hp: "55",
+          stars: { jhin: 2, thresh: 2, mel: 1 },
+          comps: { bow: 1, gloves: 1 },
+          placed: [
+            { id: "jhin", pos: [3, 6], stars: 2 },
+            { id: "thresh", pos: [0, 3], stars: 2 },
+            { id: "mel", pos: [3, 4], stars: 1 }
+          ]
+        })
+      },
+      {
+        label: "eclipse",
+        texts: snapOther("set18", "eclipse", {
+          level: "6",
+          stage: "3-5",
+          gold: "30",
+          hp: "70",
+          stars: { kayle: 2, leona: 2, aphelios: 1 },
+          comps: { bow: 1, rod: 1 },
+          placed: [
+            { id: "kayle", pos: [3, 6], stars: 2 },
+            { id: "leona", pos: [0, 3], stars: 2 },
+            { id: "aphelios", pos: [3, 5], stars: 1 }
+          ]
+        })
+      }
+    ];
+    const j = (x: unknown): unknown => JSON.parse(JSON.stringify(x));
+    again.forEach((row, i) => {
+      assert.deepEqual(j(row.texts), j(OTHER_ACTIONS_SNAPSHOT[i].texts), row.label);
+    });
+    activate();
+    const set19 = sets.activeSet();
+    assert.ok(set19 && set19.id === "set19");
+    assert.equal(set19!.strategies[0].id, "hyperpop-reroll");
+  });
+
+  /** Bug board: Seraphine 2 items, Tristana 1, bench Tear, Reforger 0. */
+  function caseTBoard(over?: Partial<CoachState>): CoachState {
+    const g = state.emptyGear();
+    g.seraphine = [{ kind: "item", id: "shojin" }, { kind: "item", id: "morello" }, null];
+    g.tristana = [{ kind: "item", id: "ie" }, null, null];
+    g.ziggs = [{ kind: "item", id: "rb" }, null, null];
+    g.kobuko = [{ kind: "item", id: "warmog" }, null, null];
+    return st(Object.assign({
+      stage: "3-3",
+      level: "5",
+      gold: "51",
+      hp: "60",
+      reforger: "0",
+      stars: { ziggs: 2, kobuko: 2, seraphine: 2, tristana: 2, lulu: 1 },
+      comps: { tear: 1 },
+      gear: g,
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "ziggs", pos: [3, 0], stars: 2 },
+        { id: "seraphine", pos: [3, 6], stars: 2 },
+        { id: "tristana", pos: [3, 5], stars: 2 },
+        { id: "lulu", pos: [3, 3], stars: 1 }
+      ]
+    }, over || {}));
+  }
+
+  function firstPlaceOrMove(actions: SuggestedAction[]): SuggestedAction | null {
+    return actions.find((a) => {
+      if (a.place && (a.place.comp || a.place.loot != null))
+        return true;
+
+      if (a.move && a.move.kind === "item")
+        return true;
+
+      const t = String(a.text || "");
+      return /^PLACE\b/.test(t) || /^MOVE .+ off .+ onto /.test(t);
+    }) || null;
+  }
+
+  function applyPlaceOrMove(s: CoachState, a: SuggestedAction): CoachState {
+    const next = JSON.parse(JSON.stringify(s)) as CoachState;
+    if (a.place) {
+      const { comp, unit, from, loot } = a.place;
+      const compId = comp || (loot != null && next.loot && next.loot[loot]
+        ? next.loot[loot]!.id
+        : "");
+      if (!compId || !unit)
+        return next;
+
+      if (from) {
+        const src = next.gear[from] || [null, null, null];
+        const si = src.findIndex((e) => e && e.kind === "comp" && e.id === compId);
+        const dest = next.gear[unit] || [null, null, null];
+        const di = dest.findIndex((e) => !e);
+        if (si >= 0 && di >= 0) {
+          dest[di] = src[si];
+          src[si] = null;
+          next.gear[from] = src;
+          next.gear[unit] = dest;
+        }
+        return next;
+      }
+
+      if (loot != null && next.loot) {
+        const eq = next.loot[loot];
+        const dest = next.gear[unit] || [null, null, null];
+        const di = dest.findIndex((e) => !e);
+        if (eq && di >= 0) {
+          dest[di] = { kind: eq.kind, id: eq.id };
+          next.loot[loot] = null;
+          next.gear[unit] = dest;
+        }
+        return next;
+      }
+
+      if ((next.comps[compId] || 0) > 0) {
+        next.comps[compId] = (next.comps[compId] || 0) - 1;
+        const dest = next.gear[unit] || [null, null, null];
+        const di = dest.findIndex((e) => !e);
+        if (di >= 0) {
+          dest[di] = { kind: "comp", id: compId };
+          next.gear[unit] = dest;
+        }
+      }
+      return next;
+    }
+
+    if (a.move && a.move.kind === "item") {
+      const { from, to, item } = a.move;
+      const src = next.gear[from] || [null, null, null];
+      const si = src.findIndex((e) => e && e.id === item);
+      if (si < 0)
+        return next;
+
+      const eq = src[si];
+      src[si] = null;
+      next.gear[from] = src;
+      if (to && eq) {
+        const dest = next.gear[to] || [null, null, null];
+        const di = dest.findIndex((e) => !e);
+        if (di >= 0) {
+          dest[di] = eq;
+          next.gear[to] = dest;
+        }
+      }
+    }
+    return next;
+  }
+
+  function boardFingerprint(s: CoachState): string {
+    const gear = Object.keys(s.gear || {}).sort().map((id) => {
+      const row = (s.gear[id] || []).map((e) => (e
+        ? `${e.kind}:${e.id}`
+        : "-")).join(",");
+      return `${id}=[${row}]`;
+    });
+    const comps = Object.keys(s.comps || {}).sort().map((c) => `${c}:${s.comps[c] || 0}`);
+    return gear.join(";") + "|" + comps.join(",");
+  }
+
+  it("T. Regression — PLACE Tear on Seraphine; after apply, no Tear MOVE", () => {
+    let s = caseTBoard();
+    const first = actionsFor(s);
+    const texts = actionTexts(first);
+    assert.ok(
+      texts.some((t) => /PLACE Tear of the Goddess on Seraphine \(for Void Staff\)/i.test(t)),
+      `expected PLACE Tear on Seraphine for Void Staff, got: ${texts.join(" | ")}`
+    );
+    const act = firstPlaceOrMove(first);
+    assert.ok(act, `expected a PLACE action, got: ${texts.join(" | ")}`);
+    s = applyPlaceOrMove(s, act!);
+    const again = actionTexts(actionsFor(s));
+    const all = again.join(" | ");
+    assert.ok(
+      !again.some((t) => /Tear of the Goddess/i.test(t) && (/MOVE .+ off /i.test(t) || /from=/i.test(t) || /PLACE Tear .+ on Tristana/i.test(t))),
+      `no Tear move after PLACE, got: ${all}`
+    );
+    assert.ok(!/PLACE Tear of the Goddess on Tristana/i.test(all), all);
+  });
+
+  it("U. Reforger 0 — Tear on Tristana stays (no MOVE to Seraphine)", () => {
+    const g = state.emptyGear();
+    g.seraphine = [{ kind: "item", id: "shojin" }, { kind: "item", id: "morello" }, null];
+    g.tristana = [{ kind: "item", id: "ie" }, { kind: "comp", id: "tear" }, null];
+    g.ziggs = [{ kind: "item", id: "rb" }, null, null];
+    g.kobuko = [{ kind: "item", id: "warmog" }, null, null];
+    const s = st({
+      stage: "3-3",
+      level: "5",
+      gold: "51",
+      hp: "60",
+      reforger: "0",
+      stars: { ziggs: 2, kobuko: 2, seraphine: 2, tristana: 2 },
+      comps: {},
+      gear: g,
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "ziggs", pos: [3, 0], stars: 2 },
+        { id: "seraphine", pos: [3, 6], stars: 2 },
+        { id: "tristana", pos: [3, 5], stars: 2 }
+      ]
+    });
+    const all = blob(actionsFor(s));
+    assert.ok(!/MOVE Tear of the Goddess off Tristana/i.test(all), `no MOVE, got: ${all}`);
+    assert.ok(!/PLACE Tear of the Goddess on Seraphine/i.test(all), `no disguised PLACE-from, got: ${all}`);
+  });
+
+  it("V. Reforger 1 — one MOVE Tristana→Seraphine; no reverse", () => {
+    const g = state.emptyGear();
+    g.seraphine = [{ kind: "item", id: "shojin" }, { kind: "item", id: "morello" }, null];
+    g.tristana = [{ kind: "item", id: "ie" }, { kind: "comp", id: "tear" }, null];
+    g.ziggs = [{ kind: "item", id: "rb" }, null, null];
+    g.kobuko = [{ kind: "item", id: "warmog" }, null, null];
+    let s = st({
+      stage: "3-3",
+      level: "5",
+      gold: "51",
+      hp: "60",
+      reforger: "1",
+      stars: { ziggs: 2, kobuko: 2, seraphine: 2, tristana: 2 },
+      comps: {},
+      gear: g,
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "ziggs", pos: [3, 0], stars: 2 },
+        { id: "seraphine", pos: [3, 6], stars: 2 },
+        { id: "tristana", pos: [3, 5], stars: 2 }
+      ]
+    });
+    const first = actionsFor(s);
+    const moves = actionTexts(first).filter((t) => /MOVE Tear of the Goddess off /i.test(t));
+    assert.ok(moves.length <= 1, `at most one Tear MOVE, got: ${moves.join(" | ")}`);
+    assert.ok(
+      moves.some((t) => /MOVE Tear of the Goddess off Tristana onto Seraphine/i.test(t)),
+      `expected Tristana→Seraphine, got: ${actionTexts(first).join(" | ")}`
+    );
+    const act = firstPlaceOrMove(first);
+    assert.ok(act);
+    s = applyPlaceOrMove(s, act!);
+    const again = blob(actionsFor(s));
+    assert.ok(!/MOVE Tear of the Goddess off Seraphine/i.test(again), `no reverse, got: ${again}`);
+  });
+
+  it("W. Convergence — apply first PLACE/MOVE up to 10 times; no cycles", () => {
+    const boards: CoachState[] = [
+      caseTBoard(),
+      caseTBoard({ reforger: "1" }),
+      caseLBoard("vest"),
+      caseLBoard("cloak"),
+      caseABoard({ state, st }, "0"),
+      caseABoard({ state, st }, "1"),
+      (() => {
+        const g = state.emptyGear();
+        g.seraphine = [{ kind: "item", id: "shojin" }, { kind: "item", id: "morello" }, null];
+        g.tristana = [{ kind: "item", id: "ie" }, { kind: "comp", id: "tear" }, null];
+        return st({
+          stage: "3-3",
+          level: "5",
+          gold: "40",
+          reforger: "1",
+          stars: { ziggs: 2, kobuko: 2, seraphine: 2, tristana: 2 },
+          gear: g,
+          placed: [
+            { id: "kobuko", pos: [0, 3], stars: 2 },
+            { id: "ziggs", pos: [3, 0], stars: 2 },
+            { id: "seraphine", pos: [3, 6], stars: 2 },
+            { id: "tristana", pos: [3, 5], stars: 2 }
+          ]
+        });
+      })()
+    ];
+    boards.forEach((base, bi) => {
+      let s = JSON.parse(JSON.stringify(base)) as CoachState;
+      const seen = new Set<string>();
+      seen.add(boardFingerprint(s));
+      let settled = false;
+      for (let step = 0; step < 10; step++) {
+        const acts = actionsFor(s);
+        const act = firstPlaceOrMove(acts);
+        if (!act) {
+          settled = true;
+          break;
+        }
+
+        s = applyPlaceOrMove(s, act);
+        const fp = boardFingerprint(s);
+        assert.ok(!seen.has(fp), `board ${bi} cycle at step ${step}: ${actionTexts(acts).join(" | ")}`);
+        seen.add(fp);
+      }
+      assert.ok(settled, `board ${bi} did not settle within 10 PLACE/MOVE steps`);
+    });
+  });
+
+  it("X. Determinism — same ACTIONS 20× including shuffled placed", () => {
+    const base = caseTBoard();
+    const baseline = actionTexts(actionsFor(base));
+    for (let i = 0; i < 20; i++) {
+      const s = JSON.parse(JSON.stringify(base)) as CoachState;
+      // Fisher–Yates shuffle of placed array (iteration order must not affect output).
+      for (let j = s.placed.length - 1; j > 0; j--) {
+        const k = (i * 17 + j * 3) % (j + 1);
+        const tmp = s.placed[j];
+        s.placed[j] = s.placed[k];
+        s.placed[k] = tmp;
+      }
+      assert.deepEqual(actionTexts(actionsFor(s)), baseline, `shuffle iter ${i}`);
+    }
+  });
+
+  it("Y. Other strategies untouched — ACTIONS snapshot identical", () => {
+    const again = [
+      {
+        label: "ionic",
+        texts: snapOther("set19", "ionic", {
+          level: "7",
+          stage: "4-2",
+          gold: "40",
+          hp: "60",
+          stars: { shyvana: 2, jinx: 1, annie: 2 },
+          comps: { vest: 1, cloak: 1, tear: 1 },
+          placed: [
+            { id: "shyvana", pos: [0, 3], stars: 2 },
+            { id: "jinx", pos: [3, 6], stars: 1 },
+            { id: "annie", pos: [1, 4], stars: 2 }
+          ]
+        })
+      },
+      {
+        label: "jhin",
+        texts: snapOther("set19", "jhin", {
+          level: "8",
+          stage: "5-1",
+          gold: "35",
+          hp: "55",
+          stars: { jhin: 2, thresh: 2, mel: 1 },
+          comps: { bow: 1, gloves: 1 },
+          placed: [
+            { id: "jhin", pos: [3, 6], stars: 2 },
+            { id: "thresh", pos: [0, 3], stars: 2 },
+            { id: "mel", pos: [3, 4], stars: 1 }
+          ]
+        })
+      },
+      {
+        label: "eclipse",
+        texts: snapOther("set18", "eclipse", {
+          level: "6",
+          stage: "3-5",
+          gold: "30",
+          hp: "70",
+          stars: { kayle: 2, leona: 2, aphelios: 1 },
+          comps: { bow: 1, rod: 1 },
+          placed: [
+            { id: "kayle", pos: [3, 6], stars: 2 },
+            { id: "leona", pos: [0, 3], stars: 2 },
+            { id: "aphelios", pos: [3, 5], stars: 1 }
+          ]
+        })
+      }
+    ];
+    const j = (x: unknown): unknown => JSON.parse(JSON.stringify(x));
+    again.forEach((row, i) => {
+      assert.deepEqual(j(row.texts), j(OTHER_ACTIONS_SNAPSHOT[i].texts), row.label);
+    });
+    activate();
+  });
+});

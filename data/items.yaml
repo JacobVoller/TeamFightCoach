@@ -1,4 +1,3 @@
-# Completed-item / emblem catalog (source of truth). Build emits out/data/items.js.
 - id: arch
   name: Archangel's Staff
   short: Archangel's
@@ -6,6 +5,9 @@
   a: rod
   b: tear
   sprite: 0
+  stats:
+    ap: 30
+    mana: 1
 - id: bt
   name: Bloodthirster
   short: Bloodthirster
@@ -13,6 +15,9 @@
   a: sword
   b: cloak
   sprite: 1
+  stats:
+    ad: 20
+    ap: 20
 - id: blue
   name: Blue Buff
   short: Blue Buff
@@ -20,6 +25,10 @@
   a: tear
   b: tear
   sprite: 2
+  stats:
+    ad: 15
+    ap: 15
+    mana: 5
 - id: db
   name: Deathblade
   short: Deathblade
@@ -27,6 +36,8 @@
   a: sword
   b: sword
   sprite: 3
+  stats:
+    ad: 55
 - id: eon
   name: Edge of Night
   short: Edge of Night
@@ -34,6 +45,10 @@
   a: sword
   b: vest
   sprite: 4
+  stats:
+    ad: 10
+    as: 15
+    ap: 10
 - id: gs
   name: Giant Slayer
   short: Giant Slayer
@@ -41,6 +56,10 @@
   a: bow
   b: sword
   sprite: 5
+  stats:
+    ad: 20
+    as: 15
+    ap: 20
 - id: rb
   name: Guinsoo's Rageblade
   short: Rageblade
@@ -48,6 +67,9 @@
   a: bow
   b: rod
   sprite: 6
+  stats:
+    as: 10
+    ap: 10
 - id: hoj
   name: Hand of Justice
   short: Hand of Justice
@@ -55,6 +77,10 @@
   a: tear
   b: gloves
   sprite: 7
+  stats:
+    ad: 15
+    ap: 15
+    mana: 1
 - id: gb
   name: Hextech Gunblade
   short: Gunblade
@@ -62,6 +88,9 @@
   a: sword
   b: rod
   sprite: 8
+  stats:
+    ad: 20
+    ap: 20
 - id: ie
   name: Infinity Edge
   short: Infinity Edge
@@ -69,6 +98,8 @@
   a: sword
   b: gloves
   sprite: 9
+  stats:
+    ad: 35
 - id: jg
   name: Jeweled Gauntlet
   short: Jeweled Gant.
@@ -76,6 +107,8 @@
   a: gloves
   b: rod
   sprite: 10
+  stats:
+    ap: 35
 - id: kraken
   name: Kraken's Fury
   short: Kraken's Fury
@@ -83,6 +116,9 @@
   a: bow
   b: cloak
   sprite: 11
+  stats:
+    ad: 10
+    as: 10
 - id: lw
   name: Last Whisper
   short: Last Whisper
@@ -90,6 +126,9 @@
   a: bow
   b: gloves
   sprite: 12
+  stats:
+    ad: 15
+    as: 20
 - id: morello
   name: Morellonomicon
   short: Morello
@@ -97,6 +136,10 @@
   a: belt
   b: rod
   sprite: 13
+  stats:
+    ap: 20
+    hp: 150
+    mana: 1
 - id: nashor
   name: Nashor's Tooth
   short: Nashor's Tooth
@@ -104,6 +147,10 @@
   a: bow
   b: belt
   sprite: 14
+  stats:
+    as: 10
+    ap: 15
+    hp: 150
 - id: qss
   name: Quicksilver
   short: Quicksilver
@@ -111,6 +158,9 @@
   a: cloak
   b: gloves
   sprite: 15
+  stats:
+    as: 15
+    mr: 20
 - id: dcap
   name: Rabadon's Deathcap
   short: Deathcap
@@ -118,6 +168,8 @@
   a: rod
   b: rod
   sprite: 16
+  stats:
+    ap: 50
 - id: red
   name: Red Buff
   short: Red Buff
@@ -125,6 +177,8 @@
   a: bow
   b: bow
   sprite: 17
+  stats:
+    as: 45
 - id: shojin
   name: Spear of Shojin
   short: Shojin
@@ -132,6 +186,10 @@
   a: tear
   b: sword
   sprite: 18
+  stats:
+    ad: 15
+    ap: 10
+    mana: 1
 - id: sterak
   name: Sterak's Gage
   short: Sterak's
@@ -139,6 +197,9 @@
   a: sword
   b: belt
   sprite: 19
+  stats:
+    ad: 40
+    hp: 300
 - id: flail
   name: Striker's Flail
   short: Striker's Flail
@@ -146,6 +207,9 @@
   a: belt
   b: gloves
   sprite: 20
+  stats:
+    as: 10
+    hp: 150
 - id: void
   name: Void Staff
   short: Void Staff
@@ -153,6 +217,10 @@
   a: bow
   b: tear
   sprite: 21
+  stats:
+    as: 35
+    ap: 15
+    mana: 1
 - id: helm
   name: Adaptive Helm
   short: Adaptive Helm
@@ -160,6 +228,8 @@
   a: tear
   b: cloak
   sprite: 22
+  stats:
+    mana: 2
 - id: bramble
   name: Bramble Vest
   short: Bramble Vest
@@ -167,6 +237,9 @@
   a: vest
   b: vest
   sprite: 23
+  stats:
+    hp: 7
+    armor: 1
 - id: crown
   name: Crownguard
   short: Crownguard
@@ -174,6 +247,9 @@
   a: rod
   b: vest
   sprite: 24
+  stats:
+    ap: 20
+    hp: 100
 - id: claw
   name: Dragon's Claw
   short: Dragon's Claw
@@ -181,6 +257,9 @@
   a: cloak
   b: cloak
   sprite: 25
+  stats:
+    hp: 9
+    mr: 1
 - id: even
   name: Evenshroud
   short: Evenshroud
@@ -188,6 +267,10 @@
   a: cloak
   b: belt
   sprite: 26
+  stats:
+    hp: 150
+    armor: 25
+    mr: 25
 - id: gargoyle
   name: Gargoyle Stoneplate
   short: Stoneplate
@@ -195,6 +278,10 @@
   a: vest
   b: cloak
   sprite: 27
+  stats:
+    hp: 100
+    armor: 10
+    mr: 10
 - id: spark
   name: Ionic Spark
   short: Ionic Spark
@@ -202,6 +289,9 @@
   a: rod
   b: cloak
   sprite: 28
+  stats:
+    ap: 15
+    hp: 250
 - id: vow
   name: Protector's Vow
   short: Protector's Vow
@@ -209,6 +299,8 @@
   a: vest
   b: tear
   sprite: 29
+  stats:
+    mana: 1
 - id: visage
   name: Spirit Visage
   short: Spirit Visage
@@ -216,6 +308,9 @@
   a: belt
   b: tear
   sprite: 30
+  stats:
+    hp: 300
+    mana: 2
 - id: steadfast
   name: Steadfast Heart
   short: Steadfast
@@ -223,6 +318,8 @@
   a: vest
   b: gloves
   sprite: 31
+  stats:
+    hp: 250
 - id: sunfire
   name: Sunfire Cape
   short: Sunfire Cape
@@ -230,6 +327,8 @@
   a: vest
   b: belt
   sprite: 32
+  stats:
+    hp: 150
 - id: tg
   name: Thief's Gloves
   short: Thief's Gloves
@@ -237,6 +336,8 @@
   a: gloves
   b: gloves
   sprite: 33
+  stats:
+    hp: 150
 - id: titan
   name: Titan's Resolve
   short: Titan's Resolve
@@ -244,6 +345,8 @@
   a: bow
   b: vest
   sprite: 34
+  stats:
+    as: 10
 - id: warmog
   name: Warmog's Armor
   short: Warmog's
@@ -251,6 +354,8 @@
   a: belt
   b: belt
   sprite: 35
+  stats:
+    hp: 600
 - id: tcrown
   name: Tactician's Crown
   short: Tact. Crown
@@ -272,7 +377,6 @@
   a: pan
   b: pan
   sprite: 58
-# Generic completed artifact (store special; not craftable from comps).
 - id: artifact
   name: Artifact
   short: Artifact
@@ -281,7 +385,6 @@
   b: null
   sprite: 59
   artifact: true
-# Set 18 (Enchanted Wilds) emblems — recipes are owned by Set18Catalog (src/sets/18/set.ts).
 - id: lunar
   name: Lunar Emblem
   short: Lunar Emblem
@@ -462,8 +565,6 @@
   a: null
   b: null
   sprite: 55
-# Set 19 (Prismatic Tour) emblems — s19-* ids avoid colliding with Set 18 emblems.
-# Recipes are owned by Set19Catalog (src/sets/19/set.ts).
 - id: s19-arcanist
   name: Arcanist Emblem
   short: Arcanist Emblem

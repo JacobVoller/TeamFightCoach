@@ -129,6 +129,7 @@ describe("game-file regression harness", () => {
 
   it("Rageblade on Tristana moves to Ziggs once and does not bounce back", () => {
     const st = applyGameFile(ctx, loadGameCase("hyperpop-ziggs-trist-rb-flip"));
+    st.reforger = "2";
     assert.ok((st.gear.tristana || []).some((e) => e && e.kind === "item" && e.id === "rb"));
     assert.ok((st.gear.ziggs || []).some((e) => e && e.kind === "item" && e.id === "flail"));
 
@@ -162,6 +163,7 @@ describe("game-file regression harness", () => {
 
   it("two Ziggs BiS on Tristana both move onto Ziggs in one pass (no Lulu parking)", () => {
     const st = applyGameFile(ctx, loadGameCase("hyperpop-ziggs-trist-rb-flip"));
+    st.reforger = "2";
     st.gear.ziggs = [{ kind: "item", id: "flail" }, null, null];
     st.gear.tristana = [
       { kind: "item", id: "rb" },

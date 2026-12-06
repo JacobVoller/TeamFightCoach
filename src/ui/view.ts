@@ -38,6 +38,41 @@ const VIEW_STORE_ICON = 36;
 const VIEW_ACTION_ICON = 18;
 const VIEW_PICKER_PORTRAIT = 36;
 
+/** Store finished-item group order (left → right). */
+const STORE_ITEM_GROUP_ORDER: StoreItemGroup[] = ["ap", "ad", "hybrid", "tank"];
+const STORE_ITEM_GROUP_LABEL: Record<StoreItemGroup, string> = {
+  ap: "AP",
+  ad: "AD",
+  hybrid: "Hybrid",
+  tank: "Tank"
+};
+/**
+ * Store group pill backgrounds — theme-adjacent, not the primary gold accent.
+ * Foreground is chosen for contrast in `contrastInk`.
+ */
+const STORE_ITEM_GROUP_PILL: Record<StoreItemGroup, string> = {
+  ap: "#7b6cf0",
+  ad: "#e07a5f",
+  hybrid: "#3db8a8",
+  tank: "#5b7c99"
+};
+/**
+ * Overrides when item stats do not land in the intended Store group.
+ * Listed in the change report for human review.
+ */
+const STORE_ITEM_GROUP_OVERRIDES: Record<string, StoreItemGroup> = {
+  // AP + attack speed (Hybrid by stats) but played as AP carry items.
+  nashor: "ap",
+  void: "ap",
+  // Tank-role items that grant AP/mana (or AS) so stats alone would mis-bucket them.
+  crown: "tank",
+  spark: "tank",
+  helm: "tank",
+  vow: "tank",
+  visage: "tank",
+  titan: "tank"
+};
+
 class CoachView {
 
     esc(s: string): string {
@@ -47,6 +82,113 @@ class CoachView {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    /** Black or near-white ink for max contrast on `bg` (#rgb / #rrggbb). */
+    contrastInk(bg: string): string {
+      const raw = String(bg || "").replace("#", "").trim();
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      if (raw.length === 3) {
+        r = parseInt(raw[0] + raw[0], 16);
+        g = parseInt(raw[1] + raw[1], 16);
+        b = parseInt(raw[2] + raw[2], 16);
+      } else if (raw.length >= 6) {
+        r = parseInt(raw.slice(0, 2), 16);
+        g = parseInt(raw.slice(2, 4), 16);
+        b = parseInt(raw.slice(4, 6), 16);
+      }
+      if (!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(b))
+        return "#f5f5f5";
+
+      // Relative luminance (sRGB) — pick dark ink on light fills.
+      const lin = function(c: number): number {
+        const x = c / 255;
+        return x <= 0.03928
+          ? x / 12.92
+          : Math.pow((x + 0.055) / 1.055, 2.4);
+      };
+      const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+      return L > 0.45
+        ? "#121212"
+        : "#f5f5f5";
+    }
+
+    storeGroupPillStyle(group: StoreItemGroup): string {
+      const bg = STORE_ITEM_GROUP_PILL[group] || STORE_ITEM_GROUP_PILL.hybrid;
+      const fg = coachView.contrastInk(bg);
+      return `--pill-bg:${  bg  };--pill-fg:${  fg}`;
+    }
+
+    /**
+     * Priority badge colors = Store group palette for this unit's first BiS item
+     * (AP / AD / Hybrid / Tank), so unit #s match the Store pills.
+     */
+    unitStoreTypeBadgeStyle(u: UnitDef | null | undefined): string {
+      const ranked = (u && u.ranked) || [];
+      let group: StoreItemGroup = "hybrid";
+      for (let i = 0; i < ranked.length; i++) {
+        const it = ITEM[ranked[i]];
+        if (!it || it.emblem || it.role === "SPECIAL")
+          continue;
+
+        group = coachView.storeItemGroup(it);
+        break;
+      }
+      const bg = STORE_ITEM_GROUP_PILL[group] || STORE_ITEM_GROUP_PILL.hybrid;
+      const fg = coachView.contrastInk(bg);
+      return `--prio-bg:${  bg  };--prio-fg:${  fg}`;
+    }
+
+    /**
+     * Classify a finished Store item into AP / AD / Hybrid / Tank from `stats`
+     * (override map wins). Unclassifiable items → Hybrid.
+     */
+    storeItemGroup(it: ItemDef | null | undefined): StoreItemGroup {
+      if (!it || !it.id)
+        return "hybrid";
+
+      const over = STORE_ITEM_GROUP_OVERRIDES[it.id];
+      if (over)
+        return over;
+
+      const s = it.stats || {};
+      const apSide = !!(s.ap || s.mana);
+      const adAs = !!(s.ad || s.as);
+      const adFamily = !!(s.ad || s.as || s.crit);
+      const tankSide = !!(s.armor || s.mr || s.hp);
+
+      // Both AP/mana and AD/AS → Hybrid (Rageblade, Gunblade, Shojin, …).
+      if (apSide && adAs)
+        return "hybrid";
+
+      // AP or mana with no AD / attack speed / crit → AP.
+      if (apSide && !adFamily)
+        return "ap";
+
+      // AD / AS / crit with no AP/mana → AD.
+      if (adFamily && !apSide)
+        return "ad";
+
+      // Armor / MR / HP as the combat grant, no AP/AD family → Tank.
+      if (tankSide && !apSide && !adFamily)
+        return "tank";
+
+      // Ambiguous / missing stats → Hybrid (caller should list these).
+      return "hybrid";
+    }
+
+    /** Partition finished store items into labeled groups; preserves `items` order within each. */
+    groupStoreItems(items: ItemDef[]): Record<StoreItemGroup, ItemDef[]> {
+      const out: Record<StoreItemGroup, ItemDef[]> = { ap: [], ad: [], hybrid: [], tank: [] };
+      (items || []).forEach((it) => {
+        if (!it)
+          return;
+
+        out[coachView.storeItemGroup(it)].push(it);
+      });
+      return out;
     }
 
     /**
@@ -1161,7 +1303,7 @@ class CoachView {
               ? coachView.heldIcon(eq, VIEW_ICON_SLOT)
               : ""  }</div>`;
         }).join("")  }</div>`;
-        // Set 19: name over the portrait. Hyperpop: item-priority # under the name.
+        // Set 19: name over the portrait. Hyperpop: item-priority # in a Store-type circle on the image.
         let portraitLabels = "";
 
         if (coachApp.st.set === "set19") {
@@ -1169,15 +1311,16 @@ class CoachView {
           let prioHtml = "";
 
           if (coachApp.st.strategy === "hyperpop-reroll") {
-            // Portrait #s use the plan order (Teemo always #3). Live routing still uses itemPrioFor(st).
+            // Plan order (Teemo always #3). Live routing still uses itemPrioFor(st).
             const hp = (globalThis as unknown as {
               set19HyperpopRerollStrategy?: { ITEM_PRIO: string[] };
             }).set19HyperpopRerollStrategy;
             const prioAt = hp
               ? hp.ITEM_PRIO.indexOf(u.id)
               : -1;
-            if (prioAt >= 0)
-              prioHtml = `<span class="item-prio" aria-hidden="true">${  prioAt + 1  }</span>`;
+            if (prioAt >= 0) {
+              prioHtml = `<span class="item-prio" aria-hidden="true" style="${  coachView.unitStoreTypeBadgeStyle(u)  }">${  prioAt + 1  }</span>`;
+            }
           }
 
           portraitLabels = `<span class="portrait-labels">${  nameHtml  }${prioHtml  }</span>`;
@@ -1247,13 +1390,20 @@ class CoachView {
 
       const store = activeStoreOrders();
       const storeItems = store.items.map((id) => ITEM[id]).filter((it) => it && !it.emblem && it.role !== "SPECIAL");
-      const carryItems = storeItems.filter((it) => it.role === "CARRY");
-      const tankItems = storeItems.filter((it) => it.role === "TANK");
+      const byGroup = coachView.groupStoreItems(storeItems);
+      const itemGroupBlocks = STORE_ITEM_GROUP_ORDER.map((g) => {
+        const chips = byGroup[g].map(storeItemChip);
+        if (!chips.length)
+          return "";
+
+        const cols = Math.max(1, Math.ceil(chips.length / 2));
+        const body = `<div class="strip-group" style="--cols:${  cols  }" aria-label="${  coachView.esc(STORE_ITEM_GROUP_LABEL[g])  } items">${ 
+          chips.join("")  }</div>`;
+        return `<div class="store-item-group" data-store-group="${  g  }" style="${  coachView.storeGroupPillStyle(g)  }">` +
+          `<div class="label store-group-pill">${  coachView.esc(STORE_ITEM_GROUP_LABEL[g])  }</div>${  body  }</div>`;
+      }).filter(Boolean);
       const itemStrip = `<div class="item-strip store-strip-split" aria-label="Items">${ 
-        stripGroup("Carry items", carryItems.map(storeItemChip)) 
-        }${storeVhr 
-        }${stripGroup("Tank items", tankItems.map(storeItemChip)) 
-        }</div>`;
+        itemGroupBlocks.join(storeVhr)  }</div>`;
 
       const storeComps = store.comps.map((id) => COMPS.find((c) => c.id === id)).filter(Boolean);
       const specialComps = store.specialComps.map((id) => COMPS.find((c) => c.id === id)).filter(Boolean);

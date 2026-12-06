@@ -43,6 +43,13 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
   DAMAGE_ITEM_IDS: string[] = ["rb", "jg", "flail", "nashor", "dcap", "shojin", "morello", "void", "ie", "lw"];
   /** Tank item ids routed to Kobuko first. */
   TANK_ITEM_IDS: string[] = ["warmog", "gargoyle", "bramble", "claw"];
+  /** Loose components that follow the tank holder line (Kobuko first). */
+  TANK_COMP_IDS: string[] = ["vest", "cloak", "belt"];
+  /**
+   * Deterministic tie-break when holders score equally for an item/component
+   * (Ziggs > Kobuko > Teemo > Seraphine > Tristana). Independent of ownership.
+   */
+  HOLDER_TIEBREAK: string[] = ["ziggs", "kobuko", "teemo", "seraphine", "tristana"];
   /** PROVISIONAL: refresh ~Dec 15 (patch 19.2). */
   BIS: Record<string, string[]> = {
     ziggs: ["rb", "jg", "flail"],
@@ -501,13 +508,14 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     const cost = goldToBuyXp(rem);
     const noRoll = opts.noRoll !== false;
     if (rem <= 0)
-      return `LEVEL up to ${  goal  }${noRoll
-        ? ". Do not roll"
+      return `LEVEL to ${  goal  } now${noRoll
+        ? ", do not roll"
         : ""}`;
 
+    // Deadline / afford line: "LEVEL to 8 now (24 gold), do not roll"
     if (gold >= cost || opts.spendAll)
-      return `BUY XP to level ${  goal  } (${  cost  } gold)${  noRoll
-        ? ". Do not roll"
+      return `LEVEL to ${  goal  } now (${  cost  } gold)${  noRoll
+        ? ", do not roll"
         : ""}`;
 
     if (st.interestDisabled)
@@ -516,6 +524,237 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
         : ""}`;
 
     return set19HyperpopRerollStrategy.saveLine(gold, cost);
+  }
+
+  /** BiS craft list for a holder (PROVISIONAL). Seraphine also "keeps" Deathcap if already held. */
+  holderBisList(uid: string): string[] {
+    return (set19HyperpopRerollStrategy.BIS[uid] || []).slice();
+  }
+  /** True when the holder should keep this completed item (never strip unless Teemo handoff). */
+  holderKeepsItem(uid: string, iid: string): boolean {
+    if ((set19HyperpopRerollStrategy.BIS[uid] || []).indexOf(iid) >= 0)
+      return true;
+
+    // PROVISIONAL: Deathcap is acceptable on Seraphine once held.
+    if (uid === "seraphine" && iid === "dcap")
+      return true;
+
+    return false;
+  }
+  /** Next missing BiS item id for this holder, or null if full / unknown. */
+  nextMissingBis(st: CoachState, uid: string): string | null {
+    const bis = set19HyperpopRerollStrategy.holderBisList(uid);
+    for (let i = 0; i < bis.length; i++) {
+      const iid = bis[i];
+      if (set19HyperpopRerollStrategy.wornItemCopies(st, uid, iid)
+        < set19HyperpopRerollStrategy.maxItemCopies(uid, iid))
+        return iid;
+    }
+    return null;
+  }
+  isTankComp(compId: string): boolean {
+    return set19HyperpopRerollStrategy.TANK_COMP_IDS.indexOf(compId) >= 0;
+  }
+  /**
+   * Component builds toward ANY missing BiS/fallback for this holder.
+   * Prefers an item the holder can complete soonest (already holds the other half),
+   * else the earliest missing BiS that uses the component.
+   */
+  compBuildsAnyBis(st: CoachState, uid: string, compId: string): string | null {
+    const strat = set19HyperpopRerollStrategy;
+    const bis = strat.holderBisList(uid);
+    let soonest: string | null = null;
+    let first: string | null = null;
+    for (let i = 0; i < bis.length; i++) {
+      const iid = bis[i];
+      if (strat.wornItemCopies(st, uid, iid) >= strat.maxItemCopies(uid, iid))
+        continue;
+
+      const it = ITEM[iid];
+      if (!it || it.emblem)
+        continue;
+
+      if (it.a !== compId && it.b !== compId)
+        continue;
+
+      if (!first)
+        first = iid;
+
+      const other = it.a === compId
+        ? it.b
+        : it.a;
+      const hasOther = worn(st, uid).some((e) => e.kind === "comp" && e.id === other)
+        || (other === compId && worn(st, uid).filter((e) => e.kind === "comp" && e.id === compId).length >= 1);
+      if (hasOther) {
+        soonest = iid;
+        break;
+      }
+    }
+    return soonest || first;
+  }
+  /** @deprecated Prefer compBuildsAnyBis — kept for call sites that mean "any missing". */
+  compBuildsNextBis(st: CoachState, uid: string, compId: string): string | null {
+    return set19HyperpopRerollStrategy.compBuildsAnyBis(st, uid, compId);
+  }
+  /** Holder priority for placing `compId`: tank comps → Kobuko; else damage line. */
+  compHolderPrio(st: CoachState, compId: string): string[] {
+    if (set19HyperpopRerollStrategy.isTankComp(compId))
+      return ["kobuko"];
+
+    // Teemo if owned, else Ziggs → Seraphine → Tristana.
+    if ((st.stars.teemo || 0) > 0)
+      return ["teemo", "ziggs", "seraphine", "tristana"];
+
+    return ["ziggs", "seraphine", "tristana"];
+  }
+  /** Board slot key for deterministic ties (row-major); missing units sort last. */
+  boardSlotKey(st: CoachState, uid: string): number {
+    const placed = st.placed || [];
+    for (let i = 0; i < placed.length; i++) {
+      if (placed[i] && placed[i].id === uid && placed[i].pos)
+        return (placed[i].pos[0] || 0) * 10 + (placed[i].pos[1] || 0);
+    }
+    return 999;
+  }
+  /**
+   * Lower is better. Does not depend on whether `uid` currently holds `compId`
+   * (stay-put is applied by callers via strict < comparisons).
+   */
+  compHolderScore(st: CoachState, uid: string, compId: string): number {
+    const target = set19HyperpopRerollStrategy.compBuildsAnyBis(st, uid, compId);
+    if (!target)
+      return 100000;
+
+    const bis = set19HyperpopRerollStrategy.holderBisList(uid);
+    const bisIdx = bis.indexOf(target);
+    const tie = set19HyperpopRerollStrategy.HOLDER_TIEBREAK.indexOf(uid);
+    const tieN = tie >= 0
+      ? tie
+      : 50;
+    const slot = set19HyperpopRerollStrategy.boardSlotKey(st, uid);
+    return (bisIdx < 0
+      ? 50
+      : bisIdx) * 1000 + tieN * 20 + slot;
+  }
+  /** Reforger/remover count from state. */
+  reforgerCount(st: CoachState): number {
+    return Math.max(0, num(st.reforger, 0));
+  }
+  /** Shallow clone of gear/comps/loot used for no-reversal simulation. */
+  cloneEquipState(st: CoachState): CoachState {
+    const gear: Record<string, (Equip | null)[]> = {};
+    const src = sanitizeGear(st.gear);
+    Object.keys(src).forEach((id) => {
+      gear[id] = src[id].map((e) => (e
+        ? { kind: e.kind, id: e.id }
+        : null));
+    });
+    return Object.assign({}, st, {
+      comps: Object.assign({}, st.comps),
+      loot: sanitizeLoot(st.loot).map((e) => (e
+        ? { kind: e.kind, id: e.id }
+        : null)),
+      gear: gear,
+      placed: (st.placed || []).map((p) => Object.assign({}, p, { pos: p.pos
+        ? [p.pos[0], p.pos[1]]
+        : p.pos })),
+      stars: Object.assign({}, st.stars)
+    });
+  }
+  /** Apply a bench/loot PLACE of `compId` onto `unitId` (mutates clone). */
+  applyCompPlace(st: CoachState, compId: string, unitId: string, lootIndex?: number | null): boolean {
+    const row = st.gear[unitId] || [null, null, null];
+    const empty = row.indexOf(null);
+    if (empty < 0)
+      return false;
+
+    if (lootIndex != null) {
+      const loot = sanitizeLoot(st.loot);
+      const eq = loot[lootIndex];
+      if (!eq || eq.kind !== "comp" || eq.id !== compId)
+        return false;
+
+      row[empty] = { kind: "comp", id: compId };
+      loot[lootIndex] = null;
+      st.loot = loot;
+      st.gear[unitId] = row;
+      return true;
+    }
+
+    if (!((st.comps[compId] || 0) > 0))
+      return false;
+
+    st.comps[compId] = (st.comps[compId] || 0) - 1;
+    row[empty] = { kind: "comp", id: compId };
+    st.gear[unitId] = row;
+    return true;
+  }
+  /** Apply a MOVE of a worn component or finished item (mutates clone). */
+  applyGearMove(st: CoachState, fromId: string, toId: string | null, eqId: string): boolean {
+    const src = st.gear[fromId] || [null, null, null];
+    let si = -1;
+    for (let i = 0; i < src.length; i++) {
+      if (src[i] && src[i]!.id === eqId) {
+        si = i;
+        break;
+      }
+    }
+    if (si < 0)
+      return false;
+
+    const eq = src[si]!;
+    src[si] = null;
+    st.gear[fromId] = src;
+    if (!toId)
+      return true;
+
+    const dest = st.gear[toId] || [null, null, null];
+    const empty = dest.indexOf(null);
+    if (empty < 0)
+      return false;
+
+    dest[empty] = eq;
+    st.gear[toId] = dest;
+    return true;
+  }
+  /**
+   * Whether a MOVE of `iid` from → to is legal under Hyperpop ACTION rules.
+   * Requires reforger budget (caller caps count). Dest must list the item in BiS;
+   * source keeps BiS items except Ziggs→Teemo JG/Flail handoff; no carry duplicates.
+   */
+  canMoveItem(st: CoachState, fromId: string, toId: string, iid: string): boolean {
+    if (!(st.stars[fromId] > 0) || !(st.stars[toId] > 0))
+      return false;
+
+    if (!set19HyperpopRerollStrategy.onSuggestedBoard(st, fromId)
+      || !set19HyperpopRerollStrategy.onSuggestedBoard(st, toId))
+      return false;
+
+    if (set19HyperpopRerollStrategy.LEFTOVER_ITEM_HOLDERS.indexOf(toId) >= 0)
+      return false;
+
+    const destBis = set19HyperpopRerollStrategy.holderBisList(toId);
+    if (destBis.indexOf(iid) < 0)
+      return false;
+
+    const handoff = fromId === "ziggs" && toId === "teemo"
+      && set19HyperpopRerollStrategy.ZIGGS_TEEMO_HANDOFF.indexOf(iid) >= 0;
+    if (set19HyperpopRerollStrategy.holderKeepsItem(fromId, iid) && !handoff)
+      return false;
+
+    if (set19HyperpopRerollStrategy.holdsItemAtCap(st, toId, iid))
+      return false;
+
+    if (freeSlots(st, toId) <= 0 || holdsTg(st, toId))
+      return false;
+
+    // Dest must outrank the current holder for this item (damage/tank lines + ITEM_PRIO).
+    const it = ITEM[iid];
+    if (!it)
+      return false;
+
+    return set19HyperpopRerollStrategy.holderScore(toId, it, st, fromId)
+      < set19HyperpopRerollStrategy.holderScore(fromId, it, st, fromId);
   }
   rollUntilLine(unitName: string, floor: number, gold: number): string | null {
 
@@ -1367,21 +1606,35 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       return want.filter(ok)[0] || null;
     }
 
+    const stratDest = set19HyperpopRerollStrategy;
+    function destRank(id: string, sc: number): number {
+      const tie = stratDest.HOLDER_TIEBREAK.indexOf(id);
+      return sc * 10000 + (tie >= 0
+        ? tie
+        : 99) * 100 + stratDest.boardSlotKey(st, id);
+    }
     const fromScore = fromId != null
-      ? set19HyperpopRerollStrategy.holderScore(fromId, it, st, fromId)
+      ? stratDest.holderScore(fromId, it, st, fromId)
       : HOLDER_SCORE_WRONG_ROLE;
     let bestId: string | null = null;
-    let bestScore = fromScore;
+    let bestRank = HOLDER_SCORE_WRONG_ROLE * 10000;
     itemPrio.forEach((id) => {
       if (!ok(id))
         return;
 
-      const sc = set19HyperpopRerollStrategy.holderScore(id, it, st, fromId);
-      // Never route an item onto a wrong-role holder (score >= 2000), and only move to strictly better holders.
-      if (sc >= HOLDER_SCORE_WRONG_ROLE || sc >= bestScore)
+      const sc = stratDest.holderScore(id, it, st, fromId);
+      // Never route onto wrong-role. MOVEs need strictly better holderScore (stay put on ties).
+      if (sc >= HOLDER_SCORE_WRONG_ROLE)
         return;
 
-      bestScore = sc;
+      if (fromId != null && sc >= fromScore)
+        return;
+
+      const rank = destRank(id, sc);
+      if (rank >= bestRank)
+        return;
+
+      bestRank = rank;
       bestId = id;
     });
     return bestId;
@@ -1434,15 +1687,16 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     return bestId;
   }
   bestHolder(compId: string, st: CoachState, _eclipse: EclipsePlan, slots: SlotMap | null | undefined): string | null {
-    const itemPrio = set19HyperpopRerollStrategy.itemPrioFor(st);
+    const strat = set19HyperpopRerollStrategy;
     function holdsComp(uid: string): boolean {
       return worn(st, uid).some((e) => e.kind === "comp" && e.id === compId);
     }
-    const keepParked = (st.comps[compId] || 0) <= 0;
     function onBoard(uid: string): boolean {
       return (st.stars[uid] || 0) > 0
-        && set19HyperpopRerollStrategy.onSuggestedBoard(st, uid)
-        && !holdsTg(st, uid);
+        && strat.onSuggestedBoard(st, uid)
+        && !holdsTg(st, uid)
+        // Lulu / Garen / Swain never receive loose components.
+        && strat.LEFTOVER_ITEM_HOLDERS.indexOf(uid) < 0;
     }
     function open(uid: string): boolean {
       if (!onBoard(uid))
@@ -1456,78 +1710,111 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
 
       return freeSlots(st, uid) > 0;
     }
-    const matches: RankMatch[] = [];
-    itemPrio.forEach((uid) => {
-      const ranked = UNIT[uid].ranked;
-      for (let j = 0; j < ranked.length; j++) {
-        const it = ITEM[ranked[j]];
-        if (!it || it.emblem)
-          continue;
-
-        if (it.a !== compId && it.b !== compId)
-          continue;
-
-        if (set19HyperpopRerollStrategy.holdsItemAtCap(st, uid, it.id))
-          continue;
-
-        matches.push({ uid: uid, owned: (st.stars[uid] || 0) > 0, rank: j });
-        break;
-      }
-    });
-    matches.sort((a, b) => a.rank - b.rank);
-    // Already worn somewhere and none left on the bench: stay put unless an owned BiS
-    // match has a free slot (real reason to relocate). Prevents vest-on-Ziggs → Seraphine flip-flops.
-
-    if (keepParked) {
-      const parkedMatch = matches.filter((m) => m.owned && holdsComp(m.uid) && onBoard(m.uid))[0];
-      if (parkedMatch)
-        return parkedMatch.uid;
-
-      const current = itemPrio.filter((id) => holdsComp(id) && onBoard(id))[0]
-        || activeUnits().map((u) => u.id).filter((id) => holdsComp(id) && onBoard(id))[0]
-        || null;
-      // Kobuko unlock bank: components parked on Ziggs stay until he gets a completed item.
-      if (current === "ziggs" && set19HyperpopRerollStrategy.needsKobukoUnlockItem(st))
-        return "ziggs";
-
-      const bisOpen = matches.filter((m) => m.owned && open(m.uid))[0];
-      if (current && !bisOpen)
-        return current;
-
-      if (current && bisOpen && bisOpen.uid !== current)
-        return bisOpen.uid;
-
-      if (current)
-        return current;
-    }
-
-    // Unlock clock: park first component on Ziggs until Kobuko exists and Ziggs has a completed item.
-
-    if (set19HyperpopRerollStrategy.needsKobukoUnlockItem(st) && (open("ziggs") || holdsComp("ziggs"))) {
+    // Unlock clock: park a non-tank component on Ziggs until Kobuko exists (tank comps wait for Kobuko).
+    if (!strat.isTankComp(compId) && strat.needsKobukoUnlockItem(st)
+      && (open("ziggs") || holdsComp("ziggs"))) {
       if (holdsComp("ziggs") && onBoard("ziggs"))
         return "ziggs";
 
       if (open("ziggs"))
         return "ziggs";
     }
+    // PLACE on the best open BiS holder (score → HOLDER_TIEBREAK → board slot).
+    let bestId: string | null = null;
+    let bestScore = 100000;
+    const prio = strat.compHolderPrio(st, compId);
+    const seen: Record<string, boolean> = {};
+    prio.concat(strat.HOLDER_TIEBREAK).forEach((uid) => {
+      if (seen[uid] || !strat.isPrimaryItemHolder(uid) || !open(uid))
+        return;
 
-    if (!matches.length) {
-      const carryish: Record<string, number> = { sword: 1, bow: 1, rod: 1, gloves: 1, tear: 1 };
-      const prefer = carryish[compId]
-        ? set19HyperpopRerollStrategy.CARRY_IDS.concat(set19HyperpopRerollStrategy.EARLY_CARRY)
-        : set19HyperpopRerollStrategy.TANK_IDS;
-      return prefer.filter((id) => open(id))[0] || itemPrio.filter(open)[0] || null;
+      seen[uid] = true;
+      if (!strat.compBuildsAnyBis(st, uid, compId))
+        return;
+
+      const sc = strat.compHolderScore(st, uid, compId);
+      if (sc < bestScore) {
+        bestScore = sc;
+        bestId = uid;
+      }
+    });
+    if (bestId)
+      return bestId;
+
+    // Already worn somewhere and no BiS PLACE target: stay put (do not flip-flop / HOLD worn comps).
+    if ((st.comps[compId] || 0) <= 0) {
+      const parked = prio.filter((id) => holdsComp(id) && onBoard(id))[0]
+        || activeUnits().map((u) => u.id).filter((id) => holdsComp(id) && onBoard(id)
+          && strat.LEFTOVER_ITEM_HOLDERS.indexOf(id) < 0)[0]
+        || null;
+      if (parked)
+        return parked;
+    }
+    return null;
+  }
+  /**
+   * Strictly better holder for a worn component (MOVE). Stay put wins ties.
+   * Caller must enforce reforger budget.
+   */
+  compMoveDest(compId: string, fromId: string, st: CoachState): string | null {
+    const strat = set19HyperpopRerollStrategy;
+    if (!(st.stars[fromId] > 0) || !strat.onSuggestedBoard(st, fromId))
+      return null;
+
+    const fromScore = strat.compBuildsAnyBis(st, fromId, compId)
+      ? strat.compHolderScore(st, fromId, compId)
+      : 100000;
+    let bestId: string | null = null;
+    let bestScore = fromScore;
+    const seen: Record<string, boolean> = {};
+    strat.compHolderPrio(st, compId).concat(strat.HOLDER_TIEBREAK).forEach((uid) => {
+      if (seen[uid] || uid === fromId || !strat.isPrimaryItemHolder(uid))
+        return;
+
+      seen[uid] = true;
+      if (!(st.stars[uid] > 0) || !strat.onSuggestedBoard(st, uid) || holdsTg(st, uid))
+        return;
+
+      if (strat.LEFTOVER_ITEM_HOLDERS.indexOf(uid) >= 0)
+        return;
+
+      if (freeSlots(st, uid) <= 0)
+        return;
+
+      if (worn(st, uid).some((e) => e.kind === "comp" && e.id === compId))
+        return;
+
+      if (!strat.compBuildsAnyBis(st, uid, compId))
+        return;
+
+      const sc = strat.compHolderScore(st, uid, compId);
+      if (sc < bestScore) {
+        bestScore = sc;
+        bestId = uid;
+      }
+    });
+    return bestId;
+  }
+  /**
+   * True when placing/moving gear onto `destId` would be immediately undone by a MOVE off dest.
+   * With Reforger 0, worn gear never moves — no reversal possible.
+   */
+  reversesAfterEquip(st: CoachState, destId: string, eqId: string, kind: "comp" | "item"): boolean {
+    const strat = set19HyperpopRerollStrategy;
+    if (strat.reforgerCount(st) < 1)
+      return false;
+
+    if (kind === "comp") {
+      const bounce = strat.compMoveDest(eqId, destId, st);
+      return !!(bounce && bounce !== destId);
     }
 
-    const ownedOpen = matches.filter((m) => m.owned && open(m.uid))[0];
-    if (ownedOpen)
-      return ownedOpen.uid;
+    const it = ITEM[eqId];
+    if (!it || it.emblem || it.role === "SPECIAL")
+      return false;
 
-    const anyOpen = matches.filter((m) => open(m.uid))[0];
-    if (anyOpen)
-      return anyOpen.uid;
-
-    return itemPrio.filter(open)[0] || null;
+    const bounce = strat.itemDest(it, destId, st, eclOf(st), {});
+    return !!(bounce && bounce !== destId && strat.canMoveItem(st, destId, bounce, eqId));
   }
 
   decide(st: CoachState): DecideResult {
@@ -1581,7 +1868,15 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       if (lobby)
         body = body.filter((line) => String(line).indexOf("SAVE ") !== 0);
 
-      const hpLine = hpPressure();
+      // Deadline LEVEL with "do not roll" must not also say "spend to stabilize".
+      const noRoll = body.some((line) => /do not roll/i.test(String(line || "")));
+      if (noRoll || action === "LEVEL") {
+        body = body.filter((line) => !/spend to stabilize|spend everything to stabilize/i.test(String(line || "")));
+      }
+
+      const hpLine = (!noRoll && action !== "LEVEL")
+        ? hpPressure()
+        : null;
       if (hpLine && body.indexOf(hpLine) < 0)
         body = [hpLine].concat(body);
 
@@ -1659,8 +1954,6 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
 
     if (stageGe(stage, "4-1") && ecl === true) {
       reasons.push("STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later");
-      // reroll.exe is the only verified augment pick (Blitz, PROVISIONAL); other picks are a DATA GAP.
-      reasons.push("STRATEGY: Augment — reroll.exe is the only verified pick; otherwise use the in-game recommended tab");
     }
 
     if (hyperN && hyperN.n >= 3 && hyperN.n < 5 && stageGe(stage, "4-1")) {
@@ -1854,18 +2147,21 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
           reasons.unshift("Stay at 7 until 5-2, then level to 8");
         }
 
-      } else if (level < 9 && (stageGe(stage, "6-2") || allIn || bleed)) {
+      } else if (level < 9 && (stageGe(stage, "6-2") || allIn)) {
+        // Level 9 deadline is 6-2 — do not push early on bleed; stabilize/roll instead.
         const cost9 = goldToBuyXp(xpToReach(level, st.xp, 9, !!st.cheapLevels));
 
-        if (gold >= cost9 || bleed || allIn) {
-          reasons.unshift(set19HyperpopRerollStrategy.buyXpLine(st, 9, { spendAll: allIn || bleed }) || "BUY XP to level 9");
+        if (gold >= cost9 || allIn) {
+          reasons.unshift(set19HyperpopRerollStrategy.buyXpLine(st, 9, { spendAll: allIn }) || "BUY XP to level 9");
           return pack("LEVEL", reasons);
         }
 
       }
 
-      if (allIn && gold > 0) {
-        reasons.unshift("ROLL. Spend all gold");
+      if ((allIn || bleed) && gold > 0) {
+        reasons.unshift(allIn
+          ? "ROLL. Spend all gold"
+          : "ROLL. Spend to stabilize");
         return pack("ROLL", reasons);
       }
 
@@ -2075,17 +2371,85 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       places.push(row);
       slots[unitId] = (slots[unitId] || 0) - 1;
     }
-    COMP8.concat(["spatula", "pan"]).forEach((c) => {
-      if (!(pool[c] > 0))
+    const heldComps: string[] = [];
+    const stratSb = set19HyperpopRerollStrategy;
+    function rankedPlaceDests(c: string): string[] {
+      const out: string[] = [];
+      const seen: Record<string, boolean> = {};
+      const tryAdd = function(uid: string | null): void {
+        if (!uid || seen[uid])
+          return;
+
+        seen[uid] = true;
+        out.push(uid);
+      };
+      tryAdd(stratSb.bestHolder(c, st, null, slots));
+      stratSb.compHolderPrio(st, c).concat(stratSb.HOLDER_TIEBREAK).forEach((uid) => {
+        if (!stratSb.isPrimaryItemHolder(uid) || !(st.stars[uid] > 0))
+          return;
+
+        if (!stratSb.onSuggestedBoard(st, uid) || holdsTg(st, uid))
+          return;
+
+        if (stratSb.LEFTOVER_ITEM_HOLDERS.indexOf(uid) >= 0)
+          return;
+
+        if ((slots[uid] || 0) <= 0)
+          return;
+
+        if (worn(st, uid).some((e) => e.kind === "comp" && e.id === c))
+          return;
+
+        if (!stratSb.compBuildsAnyBis(st, uid, c))
+          return;
+
+        tryAdd(uid);
+      });
+      out.sort((a, b) => stratSb.compHolderScore(st, a, c) - stratSb.compHolderScore(st, b, c));
+      return out;
+    }
+    function placeLooseComp(c: string, lootIndex?: number): void {
+      // PRE-FIX PROBE: allow worn comps into PLACE pool (restores Tear oscillation).
+      if (lootIndex == null && !(pool[c] > 0))
         return;
 
-      addPlace(c, set19HyperpopRerollStrategy.bestHolder(c, st, null, slots), "");
-    });
+      const dests = rankedPlaceDests(c);
+      let placed = false;
+      for (let di = 0; di < dests.length && !placed; di++) {
+        const dest = dests[di];
+        // No-reversal: simulate PLACE; skip if recomputed MOVE would yank it off dest.
+        const sim = stratSb.cloneEquipState(st);
+        if (!stratSb.applyCompPlace(sim, c, dest, lootIndex != null
+          ? lootIndex
+          : null))
+          continue;
+
+        if (stratSb.reversesAfterEquip(sim, dest, c, "comp"))
+          continue;
+
+        const targetId = stratSb.compBuildsAnyBis(st, dest, c);
+        const why = targetId && ITEM[targetId]
+          ? `for ${ITEM[targetId].name}`
+          : "";
+        addPlace(c, dest, why, lootIndex);
+        placed = true;
+      }
+      if (!placed && (lootIndex != null || (st.comps[c] || 0) > 0))
+        heldComps.push(c);
+    }
+    COMP8.concat(["spatula", "pan"]).forEach((c) => { placeLooseComp(c); });
     sanitizeLoot(st.loot).forEach((eq, i) => {
       if (!eq || eq.kind !== "comp")
         return;
 
-      addPlace(eq.id, set19HyperpopRerollStrategy.bestHolder(eq.id, st, null, slots), "", i);
+      placeLooseComp(eq.id, i);
+    });
+    // Stash bench-holds on the result via pickLine prefix? Prefer dedicated field — use places with unit "".
+    heldComps.forEach((c) => {
+      if (places.some((p) => p.comp === c && !p.unit))
+        return;
+
+      places.push({ comp: c, unit: "", why: "HOLD on bench" });
     });
     let pickLine: string | null = null;
     const leftoverIds = COMP8.filter((c) => pool[c] > 0);
@@ -2152,28 +2516,19 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     if (!unitId || !UNIT[unitId])
       return "park until pair";
 
+    // Never BiS-label Lulu / Garen / Swain.
+    if (set19HyperpopRerollStrategy.LEFTOVER_ITEM_HOLDERS.indexOf(unitId) >= 0)
+      return "temporary holder";
+
     if (unitId === "ziggs" && !(st.stars.kobuko > 0))
       return "Kobuko unlock craft";
 
-    const ranked = UNIT[unitId].ranked || [];
-    for (let i = 0; i < ranked.length; i++) {
-      const it = ITEM[ranked[i]];
-      if (!it || it.emblem)
-        continue;
-
-      if (it.a !== compId && it.b !== compId)
-        continue;
-
-      const _cb37 = worn(st, unitId).some((e) => e.kind === "item" && e.id === it.id);
-      if (_cb37)
-        continue;
-
-      const label = it.short || it.name;
-      if (i === 0)
-        return `for BiS ${  label}`;
-
+    const targetId = set19HyperpopRerollStrategy.compBuildsAnyBis(st, unitId, compId);
+    if (targetId && ITEM[targetId]) {
+      const label = ITEM[targetId].name || ITEM[targetId].short;
       return `for ${  label}`;
     }
+
     return "park until pair";
   }
   combineWhy(note: string | null | undefined, item: ItemDef | null | undefined, unitId: string | null | undefined): string {
@@ -2271,9 +2626,14 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
 
   itemNotes(st: CoachState): CoachNote[] {
     const notes: CoachNote[] = [];
+    const strat = set19HyperpopRerollStrategy;
+    const reforgers = strat.reforgerCount(st);
+    // RULE: MOVE requires a reforger/remover. With 0, emit no MOVE actions at all.
+    if (reforgers < 1)
+      return notes;
+
     const eclipse = eclOf(st);
     const claimed: ClaimMap = {};
-    /** Incoming MOVEs this pass — only mark claimed when no free slots remain. */
     const pendingIn: Record<string, number> = {};
     function openSlots(id: string): number {
       return Math.max(0, freeSlots(st, id) - (pendingIn[id] || 0));
@@ -2285,121 +2645,166 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       pendingIn[id] = (pendingIn[id] || 0) + 1;
       if (openSlots(id) <= 0)
         claimed[id] = true;
-
     }
-    let ziggsLeft = set19HyperpopRerollStrategy.ziggsCompletedCount(st);
-    // Keep non-tank items on Ziggs until Kobuko is owned (stops Archangel's Ziggs↔Seraphine flips).
-    const protectZiggsEarly = set19HyperpopRerollStrategy.ziggsKeepsEarlyAp(st);
-    const protectKobuko = set19HyperpopRerollStrategy.kobukoKeepsItemsUntilFull(st);
+    let movesLeft = reforgers;
+    function alreadyMoved(fromId: string, toId: string | null, iid: string): boolean {
+      return notes.some((n) => typeof n === "object" && n.move && n.move.kind === "item"
+        && n.move.item === iid && n.move.from === fromId && n.move.to === toId);
+    }
+    function pushBisMove(fromId: string, toId: string, iid: string, why: string): void {
+      if (movesLeft <= 0)
+        return;
+
+      if (!strat.canMoveItem(st, fromId, toId, iid))
+        return;
+
+      if (openSlots(toId) <= 0)
+        return;
+
+      if (alreadyMoved(fromId, toId, iid))
+        return;
+
+      const it = ITEM[iid];
+      if (!it)
+        return;
+
+      // No-reversal: simulate MOVE; drop if dest would send it back / elsewhere.
+      const sim = strat.cloneEquipState(st);
+      if (!strat.applyGearMove(sim, fromId, toId, iid))
+        return;
+
+      if (strat.reversesAfterEquip(sim, toId, iid, "item"))
+        return;
+
+      notes.push({
+        text: `MOVE ${it.name} off ${UNIT[fromId].name} onto ${UNIT[toId].name}`,
+        why: why,
+        move: { kind: "item", from: fromId, to: toId, item: iid }
+      });
+      claimIncoming(toId);
+      movesLeft -= 1;
+    }
+
+    // Priority 1: Teemo handoff — JG / Flail off Ziggs onto Teemo (only legal BiS strip exception).
+    if ((st.stars.teemo || 0) > 0 && (st.stars.ziggs || 0) > 0) {
+      strat.ZIGGS_TEEMO_HANDOFF.forEach((iid) => {
+        if (movesLeft <= 0)
+          return;
+
+        if (strat.wornItemCopies(st, "ziggs", iid) <= 0)
+          return;
+
+        pushBisMove("ziggs", "teemo", iid, "Teemo handoff — use Hype Item Remover / Reforger");
+      });
+    }
+
+    // Priority 2: assignItems MOVE list (BiS-gated via canMoveItem).
+    const assigned = strat.assignItemsFromState(st);
+    assigned.forEach((rec) => {
+      if (movesLeft <= 0 || rec.kind !== "move" || !rec.item || !rec.from || !rec.to)
+        return;
+
+      pushBisMove(rec.from, rec.to, rec.item, rec.note || "better BiS holder");
+    });
+
+    // Priority 3: emblem wrong-trait strips + BiS-legal completed-item relocates.
+    const protectKobuko = strat.kobukoKeepsItemsUntilFull(st);
     activeUnits().forEach((u) => {
-      if (!(st.stars[u.id] > 0))
+      if (movesLeft <= 0 || !(st.stars[u.id] > 0))
         return;
 
       worn(st, u.id).forEach((e) => {
-        if (e.kind !== "item" || !ITEM[e.id])
+        if (movesLeft <= 0 || e.kind !== "item" || !ITEM[e.id])
           return;
 
         const it = ITEM[e.id];
         if (it.role === "SPECIAL")
           return;
 
-        if (protectZiggsEarly && u.id === "ziggs" && it.role !== "TANK")
-          return;
-
-        // Never strip Kobuko until he holds 3 completed items.
+        // Never strip Kobuko until he holds 3 completed items (tank fill-first).
         if (protectKobuko && u.id === "kobuko")
           return;
 
         if (it.emblem) {
-          // Only move an emblem worn by a unit that already has that trait (it adds no stack there).
-          if (set19HyperpopRerollStrategy.canHoldEmblemTrait(u.id, it))
+          // Only move an emblem worn by a unit that already has that trait (adds no stack there).
+          if (strat.canHoldEmblemTrait(u.id, it))
             return;
 
-          const eDest = set19HyperpopRerollStrategy.itemDest(it, u.id, st, eclipse, claimed);
+          const eDest = strat.itemDest(it, u.id, st, eclipse, claimed);
           if (eDest === u.id)
             return;
 
           if (!eDest) {
-            // No board unit can take it: strip it to the bench, where emblemAction() names a holder / parks it.
             notes.push({
               text: `MOVE ${it.name} off ${u.name} to the bench`,
               why: `${u.name} already has ${it.trait}`,
               move: { kind: "item", from: u.id, to: null, item: it.id }
             });
-            if (u.id === "ziggs")
-              ziggsLeft -= 1;
-
+            movesLeft -= 1;
             return;
           }
 
-          notes.push({
-            text: `MOVE ${  it.name  } off ${  u.name  } onto ${  UNIT[eDest].name}`,
-            why: set19HyperpopRerollStrategy.moveItemWhy(it, u.id, eDest),
-            move: { kind: "item", from: u.id, to: eDest, item: it.id }
-          });
-          claimIncoming(eDest);
-          if (u.id === "ziggs")
-            ziggsLeft -= 1;
-
-          return;
-        }
-
-        const dest = set19HyperpopRerollStrategy.itemDest(it, u.id, st, eclipse, claimed);
-        if (!dest || dest === u.id)
-          return;
-
-        // Strict stability rule: only MOVE when destination is strictly better than current holder.
-        if (set19HyperpopRerollStrategy.holderScore(dest, it, st, u.id)
-          >= set19HyperpopRerollStrategy.holderScore(u.id, it, st, u.id))
-          return;
-
-        const why = set19HyperpopRerollStrategy.moveItemWhy(it, u.id, dest);
-        const off = set19HyperpopRerollStrategy.upgradeOff(st, dest, it.id);
-
-        if (openSlots(dest) <= 0 || holdsTg(st, dest)) {
-          if (!off)
+          if (openSlots(eDest) <= 0)
             return;
 
           notes.push({
-            text: `${set19HyperpopRerollStrategy.swapOffClause(st, dest, off, eclipse)  }. MOVE ${  it.name  } off ${  u.name  } onto ${  UNIT[dest].name}`,
-            why: why,
-            move: { kind: "steps", steps: [
-              { kind: "item", from: dest, to: set19HyperpopRerollStrategy.relocateDest(st, ITEM[off], dest, eclipse, claimed), item: off },
-              { kind: "item", from: u.id, to: dest, item: it.id }
-            ] }
+            text: `MOVE ${it.name} off ${u.name} onto ${UNIT[eDest].name}`,
+            why: strat.moveItemWhy(it, u.id, eDest),
+            move: { kind: "item", from: u.id, to: eDest, item: it.id }
           });
-        } else {
-          notes.push({
-            text: `MOVE ${  it.name  } off ${  u.name  } onto ${  UNIT[dest].name}`,
-            why: why,
-            move: { kind: "item", from: u.id, to: dest, item: it.id }
-          });
+          claimIncoming(eDest);
+          movesLeft -= 1;
+          return;
         }
 
-        claimIncoming(dest);
-        if (u.id === "ziggs")
-          ziggsLeft -= 1;
+        // Completed items: only to a higher-priority BiS holder (never non-BiS redirects).
+        const prio = strat.itemPrioFor(st);
+        for (let i = 0; i < prio.length && movesLeft > 0; i++) {
+          const dest = prio[i];
+          if (dest === u.id)
+            continue;
+
+          const before = notes.length;
+          pushBisMove(u.id, dest, e.id, strat.moveItemWhy(it, u.id, dest));
+          if (notes.length > before)
+            break;
+        }
       });
     });
-    // assignItems Teemo handoff MOVEs (JG / Flail) — prefer these over score-based flips.
-    const assigned = set19HyperpopRerollStrategy.assignItemsFromState(st);
-    assigned.forEach((rec) => {
-      if (rec.kind !== "move" || !rec.item || !rec.from || !rec.to)
+
+    // Worn components: MOVE only with reforger (already gated above) to a strictly better BiS holder.
+    activeUnits().forEach((u) => {
+      if (movesLeft <= 0 || !(st.stars[u.id] > 0) || !strat.onSuggestedBoard(st, u.id))
         return;
 
-      const already = notes.some((n) => typeof n === "object" && n.move && n.move.kind === "item"
-        && n.move.item === rec.item && n.move.from === rec.from && n.move.to === rec.to);
-      if (already)
-        return;
+      worn(st, u.id).forEach((e) => {
+        if (movesLeft <= 0 || e.kind !== "comp")
+          return;
 
-      const it = ITEM[rec.item];
-      if (!it)
-        return;
+        const dest = strat.compMoveDest(e.id, u.id, st);
+        if (!dest || openSlots(dest) <= 0)
+          return;
 
-      notes.push({
-        text: `MOVE ${it.name} off ${UNIT[rec.from].name} onto ${UNIT[rec.to].name}`,
-        why: rec.note || "Teemo handoff — use Hype Item Remover / Reforger",
-        move: { kind: "item", from: rec.from, to: rec.to, item: rec.item }
+        if (alreadyMoved(u.id, dest, e.id))
+          return;
+
+        // No-reversal: simulate MOVE; drop if dest would immediately send it elsewhere.
+        const sim = strat.cloneEquipState(st);
+        if (!strat.applyGearMove(sim, u.id, dest, e.id))
+          return;
+
+        if (strat.reversesAfterEquip(sim, dest, e.id, "comp"))
+          return;
+
+        const full = compFull(e.id);
+        const why = strat.placeCompWhy(e.id, dest, "", st);
+        notes.push({
+          text: `MOVE ${full} off ${u.name} onto ${UNIT[dest].name}`,
+          why: why,
+          move: { kind: "item", from: u.id, to: dest, item: e.id }
+        });
+        claimIncoming(dest);
+        movesLeft -= 1;
       });
     });
 
@@ -2561,8 +2966,14 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
         reserveSlot(b.unit, { kind: "item", id: b.item.id });
     });
     (built.places || []).forEach((p) => {
-      if (!p.unit)
+      const full = compFull(p.comp);
+      // No valid BiS target — HOLD the component on the bench (never PLACE on leftovers).
+      if (!p.unit) {
+        if (p.why && /HOLD on bench/i.test(p.why))
+          add(`HOLD ${  full  } on bench`, null);
+
         return;
+      }
 
       if (!(st.stars[p.unit] > 0))
         return;
@@ -2576,7 +2987,6 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       if (freeSlots(st, p.unit) <= 0)
         return;
 
-      const full = compFull(p.comp);
       const holders: string[] = [];
       activeUnits().forEach((u) => {
         const _cb38 = worn(st, u.id).some((e) => e.kind === "comp" && e.id === p.comp);
@@ -2612,9 +3022,15 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
         if (doneSameLine)
           return;
 
-        const movePlace = { comp: p.comp, unit: p.unit, from: elsewhere[0] };
-        add(`PLACE ${  full  } on ${  UNIT[p.unit].name}`, null, movePlace, null, why);
-        releaseWorn(elsewhere[0], { kind: "comp", id: p.comp });
+        // Worn component relocate is a MOVE — requires reforger (itemNotes emits these).
+        // Never disguise a reforger-0 flip-flop as PLACE … from=…
+        if (set19HyperpopRerollStrategy.reforgerCount(st) < 1)
+          return;
+
+        const fromId = elsewhere[0];
+        const move: MoveAction = { kind: "item", from: fromId, to: p.unit, item: p.comp };
+        add(`MOVE ${  full  } off ${  UNIT[fromId].name  } onto ${  UNIT[p.unit].name}`, null, null, move, why);
+        releaseWorn(fromId, { kind: "comp", id: p.comp });
         reserveSlot(p.unit, { kind: "comp", id: p.comp });
         return;
       }

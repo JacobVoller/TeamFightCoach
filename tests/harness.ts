@@ -329,6 +329,8 @@ export interface CoachVm {
     buildListIcons: (rest: string, size: number | null | undefined) => string | null;
     actionRichLine: (text: string, size: number | null | undefined, why: string | null | undefined) => string;
     actionLabel: (a: SuggestedAction | null | undefined) => string;
+    storeItemGroup: (it: ItemDef | null | undefined) => StoreItemGroup;
+    groupStoreItems: (items: ItemDef[]) => Record<StoreItemGroup, ItemDef[]>;
     setSelect: () => string;
     strategySelect: () => string;
     hexGeom: () => HexGeom;

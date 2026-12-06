@@ -288,7 +288,7 @@ describe("set19-hyperpop-reroll", () => {
     assert.equal(s19.saveLine!(50, 50), null);
     assert.equal(s19.saveLine!(10, 0), null);
     const buy = s19.buyXpLine!(suite.st({ level: "5", xp: "0", gold: "40", interestDisabled: true }), 6)!;
-    assert.match(buy, /BUY XP to level 6/);
+    assert.match(buy, /LEVEL to 6 now \(20 gold\), do not roll/);
     const save = s19.buyXpLine!(suite.st({ level: "5", xp: "0", gold: "0", interestDisabled: false }), 6)!;
     assert.match(save, /^SAVE/);
   });
@@ -389,6 +389,7 @@ describe("set19-hyperpop-reroll", () => {
   it("itemNotes moves carry loot off tanks onto Tristana", () => {
     const s = suite.st({
       level: "5",
+      reforger: "1",
       stars: { ziggs: 2, kobuko: 2, lulu: 2, tristana: 2 },
       gear: Object.assign(suite.state.emptyGear(), {
         // Kobuko must already hold 3 items before we strip off-plan carry loot.
@@ -537,14 +538,14 @@ describe("set19-hyperpop-reroll", () => {
     );
   });
 
-  it("item MOVE stability: Kraken's Fury on Ziggs vs Kobuko never flip-flops", () => {
+  it("item MOVE stability: Kraken's Fury is not BiS — never MOVE it Ziggs↔Kobuko", () => {
     const basePlaced: PlacedUnit[] = [
       { id: "ziggs", pos: [3, 4], stars: 2 },
       { id: "kobuko", pos: [0, 3], stars: 1 }
     ];
-    // State A1: Kraken's Fury on Ziggs — must NOT suggest moving it onto Kobuko (tank)
+    // Kraken is not in Hyperpop BiS — reforger budget must not invent a MOVE.
     const onZiggs = suite.st({
-      level: "4", stage: "2-5",
+      level: "4", stage: "2-5", reforger: "2",
       stars: { ziggs: 2, kobuko: 1 },
       gear: Object.assign(suite.state.emptyGear(), {
         ziggs: [{ kind: "item", id: "kraken" }, null, null],
@@ -554,15 +555,14 @@ describe("set19-hyperpop-reroll", () => {
     });
     const notesOnZiggs = suite.sets.itemNotes(onZiggs);
     assert.ok(
-      !notesOnZiggs.some((n) => /MOVE Kraken's Fury off Ziggs/i.test(typeof n === "string"
+      !notesOnZiggs.some((n) => /Kraken's Fury/i.test(typeof n === "string"
         ? n
         : n.text)),
-      `must not move Kraken's Fury off Ziggs onto Kobuko, got: ${JSON.stringify(notesOnZiggs)}`
+      `must not MOVE Kraken (not BiS), got: ${JSON.stringify(notesOnZiggs)}`
     );
 
-    // State A2: Kraken on full Kobuko — strip carry once he already has 3; State B must not reverse
     const onKobuko = suite.st({
-      level: "4", stage: "2-5",
+      level: "4", stage: "2-5", reforger: "2",
       stars: { ziggs: 2, kobuko: 1 },
       gear: Object.assign(suite.state.emptyGear(), {
         ziggs: [null, null, null],
@@ -575,26 +575,9 @@ describe("set19-hyperpop-reroll", () => {
       placed: basePlaced
     });
     const notesA = suite.sets.itemNotes(onKobuko);
-    const moveNote = notesA.find((n) => typeof n === "object" && n.move && n.move.kind === "item" && n.move.item === "kraken");
-    assert.ok(moveNote && typeof moveNote === "object" && moveNote.move && moveNote.move.kind === "item");
-    assert.equal(moveNote.move.from, "kobuko");
-    assert.equal(moveNote.move.to, "ziggs");
-
-    // Apply the suggested MOVE to produce State B (Kobuko keeps his 2 tank items)
-    const stateB = suite.st({
-      level: "4", stage: "2-5",
-      stars: { ziggs: 2, kobuko: 1 },
-      gear: Object.assign(suite.state.emptyGear(), {
-        ziggs: [{ kind: "item", id: "kraken" }, null, null],
-        kobuko: [{ kind: "item", id: "warmog" }, { kind: "item", id: "gargoyle" }, null]
-      }),
-      placed: basePlaced
-    });
-    const notesB = suite.sets.itemNotes(stateB);
     assert.ok(
-      !notesB.some((n) => typeof n === "object" && n.move && n.move.kind === "item"
-        && n.move.item === "kraken" && n.move.from === "ziggs" && n.move.to === "kobuko"),
-      "State B must not emit the reverse MOVE"
+      !notesA.some((n) => typeof n === "object" && n.move && n.move.kind === "item" && n.move.item === "kraken"),
+      `Kraken is not BiS — no MOVE off Kobuko, got: ${JSON.stringify(notesA)}`
     );
   });
 
@@ -800,7 +783,7 @@ describe("set19-hyperpop-reroll", () => {
     assert.equal(suite.sets.itemDest(suite.ctx.ITEM["s19-kda"], null, sLoot, true, {}), "kobuko");
   });
 
-  it("screenshot state (4-2, lv5, 11 HP): only moves carry off tank, never contradicts Sunfire/GS/Red Buff", () => {
+  it("screenshot state (4-2, lv5, 11 HP): BiS-only MOVEs — never flip-flop Sunfire/GS/Red Buff/Kraken", () => {
     const g = suite.state.emptyGear();
     g.ziggs = [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, { kind: "comp", id: "tear" }];
     g.kobuko = [{ kind: "item", id: "kraken" }, { kind: "item", id: "sunfire" }, { kind: "item", id: "warmog" }];
@@ -808,7 +791,7 @@ describe("set19-hyperpop-reroll", () => {
     g.tristana = [{ kind: "item", id: "gs" }, { kind: "item", id: "red" }, { kind: "item", id: "ie" }];
     g.lulu = [null, null, null];
     const s = suite.st({
-      stage: "4-2", level: "5", hp: "11", gold: "20", players: "8",
+      stage: "4-2", level: "5", hp: "11", gold: "20", players: "8", reforger: "3",
       stars: { ziggs: 3, kobuko: 2, seraphine: 1, tristana: 1, lulu: 1 },
       gear: g,
       placed: [
@@ -823,27 +806,11 @@ describe("set19-hyperpop-reroll", () => {
     const texts = notes.map((n) => (typeof n === "string"
       ? n
       : n.text));
-    // Must NOT emit the bogus flip-flop MOVEs from the screenshot
+    // Must NOT emit the bogus flip-flop MOVEs from the screenshot (Kraken is not Seraphine BiS).
     assert.ok(!texts.some((t) => /Sunfire Cape off Kobuko/i.test(t)), `unexpected Sunfire move: ${texts.join(" | ")}`);
     assert.ok(!texts.some((t) => /Giant Slayer off Tristana/i.test(t)), `unexpected GS move: ${texts.join(" | ")}`);
     assert.ok(!texts.some((t) => /Red Buff off Tristana/i.test(t)), `unexpected Red Buff move: ${texts.join(" | ")}`);
-    // Only Kraken's Fury moves off tank Kobuko onto open carry Seraphine
-    assert.equal(notes.length, 1, `expected only Kraken move, got: ${texts.join(" | ")}`);
-    assert.match(texts[0], /MOVE Kraken's Fury off Kobuko onto Seraphine/);
-    // Applying that single MOVE reaches a fixed point (0 further MOVEs)
-    const g2 = JSON.parse(JSON.stringify(g));
-    g2.kobuko = [null, { kind: "item", id: "sunfire" }, { kind: "item", id: "warmog" }];
-    g2.seraphine = [{ kind: "item", id: "kraken" }, null, null];
-    const s2 = suite.st({
-      stage: "4-2", level: "5", hp: "11", gold: "20", players: "8",
-      stars: { ziggs: 3, kobuko: 2, seraphine: 1, tristana: 1, lulu: 1 },
-      gear: g2,
-      placed: s.placed
-    });
-    const notesAfter = suite.sets.itemNotes(s2);
-    assert.equal(notesAfter.length, 0, `applying screenshot MOVE must reach a fixed point, got: ${notesAfter.map((n) => (typeof n === "string"
-      ? n
-      : n.text)).join(" | ")}`);
+    assert.ok(!texts.some((t) => /Kraken's Fury/i.test(t)), `Kraken is not BiS — no MOVE: ${texts.join(" | ")}`);
   });
 
   it("placement & craft consistency: every suggestBuilds craft and loot PLACE never immediately triggers a MOVE off that holder", () => {
@@ -1224,7 +1191,7 @@ describe("set19-hyperpop-reroll", () => {
 
   it("Teemo unlocked → Ziggs damage items MOVE to Teemo", () => {
     const s = suite.st({
-      level: "8", stage: "5-1",
+      level: "8", stage: "5-1", reforger: "2",
       stars: { ziggs: 2, kobuko: 2, teemo: 1 },
       gear: Object.assign(suite.state.emptyGear(), {
         ziggs: [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, null],
@@ -1349,37 +1316,58 @@ describe("set19-hyperpop-reroll", () => {
     assert.deepEqual(JSON.parse(JSON.stringify(reg!.rankOrder)), want);
   });
 
-  it("PLACE component on Kobuko is clickable when the only copy is worn on another unit (place.from)", () => {
-    const s = suite.st({
-      level: "5", stage: "3-5",
-      stars: { ziggs: 2, kobuko: 2 },
-      comps: { vest: 0 },
-      gear: Object.assign(suite.state.emptyGear(), {
-        ziggs: [{ kind: "comp", id: "vest" }, null, null],
-        kobuko: [null, null, null]
-      }),
-      placed: [
-        { id: "ziggs", pos: [3, 4], stars: 2 },
-        { id: "kobuko", pos: [0, 3], stars: 2 }
-      ]
-    });
-    // BiS holder (Kobuko) still wins over a leftover park on Ziggs.
+  it("MOVE worn vest Ziggs→Kobuko when reforger ≥ 1 (warmog already held)", () => {
     const bestHolder = (suite.strategy as StrategyDef & {
       bestHolder: (c: string, st: CoachState, e: null, slots: null) => string | null;
     }).bestHolder.bind(suite.strategy);
-    assert.equal(bestHolder("vest", s, null, null), "kobuko");
-    const focus = suite.sets.decide(s);
-    const built: SuggestBuildsResult = {
-      builds: [],
-      places: [{ comp: "vest", unit: "kobuko", why: "Kobuko Gargoyle" }],
-      pickLine: null
-    };
-    const acts = suite.sets.suggestedActions(s, focus, { notes: [], bad: {} }, [], built);
-    const place = acts.find((a) => /PLACE Chain Vest on Kobuko/i.test(a.text || ""));
-    assert.ok(place && place.place, place?.text);
-    assert.equal(place!.place!.unit, "kobuko");
-    assert.equal(place!.place!.comp, "vest");
-    assert.equal(place!.place!.from, "ziggs");
+    function vestBoard(reforger: string): CoachState {
+      return suite.st({
+        level: "5",
+        stage: "3-5",
+        reforger,
+        stars: { ziggs: 2, kobuko: 2 },
+        comps: { vest: 0 },
+        gear: Object.assign(suite.state.emptyGear(), {
+          ziggs: [{ kind: "comp", id: "vest" }, null, null],
+          // Next missing BiS is Gargoyle (vest+cloak) once Warmog is on.
+          kobuko: [{ kind: "item", id: "warmog" }, null, null]
+        }),
+        placed: [
+          { id: "ziggs", pos: [3, 4] as PosCoord, stars: 2 },
+          { id: "kobuko", pos: [0, 3] as PosCoord, stars: 2 }
+        ]
+      });
+    }
+    const s0 = vestBoard("0");
+    assert.equal(bestHolder("vest", s0, null, null), "kobuko");
+    const acts0 = suite.sets.suggestedActions(
+      s0,
+      suite.sets.decide(s0),
+      { notes: [], bad: {} },
+      suite.sets.itemNotes(s0),
+      suite.sets.suggestBuilds(s0, null)
+    );
+    assert.ok(
+      !acts0.some((a) => /Chain Vest/i.test(a.text || "") && (/PLACE|MOVE .+ off Ziggs/i.test(a.text || ""))),
+      `reforger 0: no vest relocate, got: ${acts0.map((a) => a.text).join(" | ")}`
+    );
+
+    const s1 = vestBoard("1");
+    const acts1 = suite.sets.suggestedActions(
+      s1,
+      suite.sets.decide(s1),
+      { notes: [], bad: {} },
+      suite.sets.itemNotes(s1),
+      suite.sets.suggestBuilds(s1, null)
+    );
+    const mv = acts1.find((a) => /MOVE Chain Vest off Ziggs onto Kobuko/i.test(a.text || ""));
+    assert.ok(mv && mv.move && mv.move.kind === "item", mv?.text || acts1.map((a) => a.text).join(" | "));
+    if (!mv || !mv.move || mv.move.kind !== "item")
+      return;
+
+    assert.equal(mv.move.from, "ziggs");
+    assert.equal(mv.move.to, "kobuko");
+    assert.equal(mv.move.item, "vest");
   });
 
   it("vest parked on Ziggs for unlock does not immediately flip to Seraphine", () => {
@@ -1616,6 +1604,7 @@ describe("set19-hyperpop-reroll", () => {
       // Arcanist Emblem on Ziggs (already Arcanist) -> Kobuko
       const s = realistic("s19-arcanist", { ziggs: [{ kind: "item", id: "s19-arcanist" }, { kind: "item", id: "rb" }, null] });
       s.loot = [];
+      s.reforger = "1";
       const notes = suite.sets.itemNotes(s);
       const mv = notes.find((n) => typeof n === "object" && /^MOVE Arcanist Emblem off Ziggs onto /.test(n.text));
       assert.ok(mv && typeof mv === "object");

@@ -484,6 +484,9 @@ button { color: inherit; }
   max-width: 100%;
 }
 .unit-grid .chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   padding: 6px;
   gap: 4px;
   flex: none;
@@ -532,13 +535,14 @@ button { color: inherit; }
    tracked advance width in em, so each name fills the chip: short names grow,
    long names shrink to one line. 8px matches the horizontal padding.
    letter-spacing must stay -0.03em — it is baked into --name-em.
-   Hyperpop also shows item-priority # under the name. */
+   Hyperpop item-priority # sits on the image under the name; fill matches Store group. */
 .unit-grid .chip .ghost > .portrait-labels {
   position: absolute;
   inset: 0;
   z-index: 1;
   display: flex;
   flex-direction: column;
+  align-items: center;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -566,16 +570,22 @@ button { color: inherit; }
 }
 .unit-grid .chip .ghost > .portrait-labels > .item-prio {
   flex: 0 0 auto;
-  display: block;
-  width: 100%;
-  margin: 2px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(28cqw, 22px);
+  height: min(28cqw, 22px);
+  margin: 4px 0 0;
   padding: 0;
-  text-align: center;
-  line-height: 1;
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: var(--prio-bg, var(--fill-secondary));
+  color: var(--prio-fg, var(--text-primary));
   font-weight: 800;
-  font-size: min(48cqw, 28px);
-  color: #fff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  font-size: min(16cqw, 12px);
+  line-height: 1;
+  letter-spacing: 0;
+  text-shadow: none;
 }
 .unit-grid .chip .slot {
   width: 32px;
@@ -696,6 +706,37 @@ button { color: inherit; }
   min-width: 0;
   align-content: flex-start;
 }
+/* Finished-item buckets (AP / AD / Hybrid / Tank): label + icon grid. */
+.store-strip-split .store-item-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 0 1 auto;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+}
+.store-strip-split .store-item-group > .label.store-group-pill {
+  margin-bottom: 0;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--pill-bg, var(--fill-secondary));
+  color: var(--pill-fg, var(--text-primary));
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.store-strip-split .store-item-group .strip-group {
+  flex: none;
+}
 /* Specials sit between VHRs as one cluster: spat+pan[+artifact] row, then 3 tacticians. */
 .store-strip-split .special-cluster {
   display: flex;
@@ -785,10 +826,12 @@ button { color: inherit; }
 /* Still too tight for preferred 2-row pitch: full-width groups shrink tracks via minmax. */
 @container store (max-width: 300px) {
   .store-strip-split .strip-group,
-  .store-strip-split .special-cluster {
+  .store-strip-split .special-cluster,
+  .store-strip-split .store-item-group {
     width: 100%;
   }
-  .store-strip-split .special-cluster .strip-group {
+  .store-strip-split .special-cluster .strip-group,
+  .store-strip-split .store-item-group .strip-group {
     width: 100%;
   }
 }
