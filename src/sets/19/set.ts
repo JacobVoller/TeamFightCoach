@@ -19,6 +19,8 @@ class Set19Catalog implements SetCatalog {
   readonly id = "set19";
   readonly number = 19;
   readonly name = "Set 19 Prismatic Tour";
+  /** Full Set 19 augment catalog (patch 19.1 / tft.ninja). */
+  readonly augments: AugmentDef[] = SET19_AUGMENTS.slice();
 
   readonly hyperpop = ["ziggs", "kobuko", "lulu", "tristana", "teemo"];
   readonly frontman = ["kobuko", "swain", "elise", "shyvana", "thresh", "galio"]; // Garen is NOT Frontman
@@ -205,7 +207,8 @@ class Set19Catalog implements SetCatalog {
       units: this.units,
       traits: this.traits,
       store: this.store,
-      recipes: this.recipes
+      recipes: this.recipes,
+      augments: this.augments
     });
   }
 }

@@ -130,12 +130,13 @@ export interface CoachVm {
       resolveSetAndStrategy: (setId: string, strategyId: string) => { set: string; strategy: string };
       migrateLegacyStrategyId: (raw: string) => { set: string; strategy: string } | null;
       applyActiveFromState: (st: Pick<CoachState, "set" | "strategy">) => void;
-      registerSet: (def: Omit<SetDef, "strategies" | "units" | "traits" | "store" | "recipes"> & {
+      registerSet: (def: Omit<SetDef, "strategies" | "units" | "traits" | "store" | "recipes" | "augments"> & {
         strategies?: StrategyDef[];
         units?: UnitDef[];
         traits?: SetTraitDef[];
         store?: SetStoreOrders;
         recipes?: ItemRecipe[];
+        augments?: AugmentDef[];
       }) => void;
       registerStrategy: (setId: string, def: StrategyDef) => void;
       setActiveSet: (id: string) => SetDef | null;

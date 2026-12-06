@@ -7,5 +7,7 @@ interface SetCatalog{
   readonly traits: SetTraitDef[];
   readonly store: SetStoreOrders;
   readonly recipes: ItemRecipe[];
+  /** Augment catalog for this set (may be empty). */
+  readonly augments: AugmentDef[];
   register(): void;
 }

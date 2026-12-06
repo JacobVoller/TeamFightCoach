@@ -993,6 +993,62 @@ class CoachView {
         cells  }</svg></div>`;
     }
 
+    /** True when the active strategy implements optional rankAugments(). */
+    strategyRanksAugments(strat?: StrategyDef | null): boolean {
+      return !!(strat && typeof strat.rankAugments === "function");
+    }
+
+    /** Resolve strategy.rankAugments ids against the active set catalog. */
+    rankedAugmentsList(st: CoachState): AugmentDef[] {
+      const strat = activeStrategy();
+      if (!coachView.strategyRanksAugments(strat))
+        return [];
+
+      const ids = strat!.rankAugments!(st) || [];
+      const catalog = ((activeSet() && activeSet()!.augments) || []).slice();
+      const byId: Record<string, AugmentDef> = {};
+      catalog.forEach((a) => {
+        if (a && a.id)
+          byId[a.id] = a;
+      });
+      const out: AugmentDef[] = [];
+      ids.forEach((id) => {
+        const row = byId[id];
+        if (row)
+          out.push(row);
+      });
+      return out;
+    }
+
+    renderAugments(): string {
+      const ranked = coachView.rankedAugmentsList(coachApp.st);
+      const tiers: { id: string; label: string; cls: string }[] = [
+        { id: "silver", label: "SILVER", cls: "augment-col--silver" },
+        { id: "gold", label: "GOLD", cls: "augment-col--gold" },
+        { id: "prismatic", label: "PRISMATIC", cls: "augment-col--prismatic" }
+      ];
+      const cols = tiers
+        .map((tier) => {
+        const rows = ranked
+          .filter((a) => String(a.tier || "").toLowerCase() === tier.id)
+          .map((a, idx) => {
+          return `<div class="augment-row">` +
+            `<strong class="augment-n">${  idx + 1  }.</strong>` +
+            `<div class="augment-body">` +
+            `<div class="augment-name">${  coachView.esc(a.name)  }</div>` +
+            `<div class="augment-desc">${  coachView.esc(a.description || "")  }</div>` +
+            `</div></div>`;
+        })
+          .join("");
+        return `<div class="augment-col ${  tier.cls  }">` +
+          `<h3 class="augment-col-h">${  tier.label  }</h3>` +
+          `<div class="augment-col-body">${  rows || '<div class="augment-empty">—</div>'  }</div>` +
+          `</div>`;
+      })
+        .join("");
+      return `<div class="augments-board">${  cols  }</div>`;
+    }
+
     renderRanks(): string {
       let recIt: ItemDef | undefined;
       const rankOrder = (activeStrategy() && activeStrategy().rankOrder) || [];
@@ -1770,11 +1826,22 @@ class CoachView {
 
       const historyOn = !!coachApp.historyOpen;
       const loadOn = !!coachApp.loadOpen;
+      const showAugments = coachView.strategyRanksAugments(activeStrategy());
+      if (!showAugments && coachApp.refTab === "augments")
+        coachApp.refTab = null;
+
+      const railTabs = [
+        { id: "ranks", label: "SUGGESTED ITEMS", icon: "../assets/rail-list.png" },
+        { id: "grid", label: "RECIPES", icon: "../assets/rail-grid.png?v=2" }
+      ];
+      if (showAugments)
+        railTabs.push({ id: "augments", label: "AUGMENTS", icon: "../assets/rail-augments.png?v=2" });
+
       const rail = `<nav class="rail" aria-label="Reference panels">` +
         `<a class="rail-btn" href="https://op.gg/tft/summoners/na/iron-XJDQ" target="_blank" rel="noopener noreferrer" title="STATS" aria-label="STATS">` +
         `<span class="rail-icon" aria-hidden="true" style="background-image:url('../assets/rail-stats.png?v=2')"></span></a>` +
         `<hr class="rail-hr">${ 
-        [{ id: "ranks", label: "SUGGESTED ITEMS", icon: "../assets/rail-list.png" }, { id: "grid", label: "RECIPES", icon: "../assets/rail-grid.png?v=2" }]
+        railTabs
           .map((tab) => {
           const on = coachApp.refTab === tab.id;
           return `<button type="button" class="rail-btn${  on
@@ -1818,17 +1885,22 @@ class CoachView {
       } else if (coachApp.refTab) {
         const modalTitle = coachApp.refTab === "ranks"
           ? "SUGGESTED ITEMS"
-          : "RECIPES";
+          : coachApp.refTab === "augments"
+            ? "AUGMENTS"
+            : "RECIPES";
         const craftLegend = coachApp.refTab === "grid"
           ? '<div class="craft-legend"><span class="craft-legend-chip carry">CARRY</span><span class="craft-legend-chip tank">TANK</span><span class="craft-legend-chip special">SPECIAL</span></div>'
           : "";
+        const body = coachApp.refTab === "ranks"
+          ? coachView.renderRanks()
+          : coachApp.refTab === "augments"
+            ? coachView.renderAugments()
+            : coachView.renderCraftGrid();
         modal = `<div class="modal-scrim" data-act="close-modal" aria-hidden="true"></div>` +
           `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="${  modalTitle  }">` +
           `<div class="modal-head"><h2 class="modal-h">${  modalTitle  }</h2>${  craftLegend  }</div>` +
           `<button type="button" class="modal-x" aria-label="Close" title="Close" data-act="close-modal"></button>${ 
-          coachApp.refTab === "ranks"
-            ? coachView.renderRanks()
-            : coachView.renderCraftGrid() 
+          body 
           }</div></div>`;
       }
 

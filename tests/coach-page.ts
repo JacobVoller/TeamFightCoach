@@ -24,6 +24,7 @@ export class CoachPage {
       "sets/18/set.js",
       "sets/18/strats/eclipse.js",
       "sets/18/strats/teemo.js",
+      "sets/19/augments.js",
       "sets/19/set.js",
       "sets/19/strats/hyperpop-reroll/constants.js",
       "sets/19/strats/hyperpop-reroll/game-file-legacy.js",

@@ -184,8 +184,9 @@ class ItemCraft {
     if (!slots)
       return null;
 
+    // Block duplicate completed items unless BiS still wants another copy (e.g. Kobuko 2× Gargoyle).
     const alreadyHas = slots.some(e => e && e.kind === "item" && e.id === item.id);
-    if (alreadyHas)
+    if (alreadyHas && !wantsBisItem(st, unitId, item.id))
       return null;
 
     const holdsTgSlot = slots.some(e => e && e.kind === "item" && e.id === "tg");

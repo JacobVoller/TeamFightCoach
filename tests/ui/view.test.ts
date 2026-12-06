@@ -620,6 +620,62 @@ describe("CoachView HTML helpers", () => {
     assert.doesNotMatch(set18Html, /class="name"/);
   });
 
+  it("AUGMENTS rail icon shows only when strategy.rankAugments exists; modal lists priority order", () => {
+    const focus: DecideResult = { action: "HOLD", reasons: [], eclipse: true, traits: [] };
+    const spots: PlacementNotes = { notes: [], bad: {} };
+    const render = (set: string, strategy: string, refTab: string | null): string => {
+      suite
+        .ctx
+        .coachApp!.pick = null;
+      suite
+        .ctx
+        .coachApp!.refTab = refTab;
+      suite
+        .ctx
+        .coachApp!.historyOpen = false;
+      suite
+        .ctx
+        .coachApp!.loadOpen = false;
+      suite
+        .ctx
+        .coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), { set, strategy });
+      suite
+        .ctx
+        .coach
+        .sets
+        .applyActiveFromState({ set, strategy });
+      return suite
+        .view
+        .page([], focus, spots, []);
+    };
+
+    const hyperpop = render("set19", "hyperpop-reroll", null);
+    assert.match(hyperpop, /data-act="rail" data-id="augments"/);
+    assert.match(hyperpop, /rail-augments\.png/);
+    // Augments button sits above GAME FILE (download).
+    const augAt = hyperpop.indexOf('data-id="augments"');
+    const dlAt = hyperpop.indexOf('data-act="history"');
+    assert.ok(augAt >= 0 && dlAt > augAt, "AUGMENTS rail icon should be above download");
+
+    const ionic = render("set19", "ionic", null);
+    assert.doesNotMatch(ionic, /data-id="augments"/);
+
+    const eclipse = render("set18", "eclipse", null);
+    assert.doesNotMatch(eclipse, /data-id="augments"/);
+
+    const modal = render("set19", "hyperpop-reroll", "augments");
+    assert.match(modal, /aria-label="AUGMENTS"/);
+    assert.match(modal, /class="augments-board"/);
+    assert.match(modal, /augment-col--silver/);
+    assert.match(modal, /augment-col--gold/);
+    assert.match(modal, /augment-col--prismatic/);
+    assert.match(modal, /class="augment-col-h">SILVER</);
+    assert.match(modal, /class="augment-col-h">GOLD</);
+    assert.match(modal, /class="augment-col-h">PRISMATIC</);
+    // Within GOLD column, reroll.exe is priority #1 for Hyperpop.
+    assert.match(modal, /augment-col--gold[\s\S]*?<strong class="augment-n">1\.<\/strong>[\s\S]*?reroll\.exe/i);
+  });
+
   it("hex board shows the first-letter overlay only for Set 19 Hyperpop Reroll", () => {
     const focus: DecideResult = { action: "HOLD", reasons: [], eclipse: true, traits: [] };
     const spots: PlacementNotes = { notes: [], bad: {} };

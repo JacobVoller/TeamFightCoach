@@ -33,5 +33,7 @@ interface Strategy {
   ): string | null;
   saveLine?(gold: number, floor: number): string | null;
   buyXpLine?(st: CoachState, target: number, opts?: BuyXpOpts): string | null;
+  /** Optional: augment ids from the set catalog, highest priority first. */
+  rankAugments?(st: CoachState): string[];
   toDefinition(): StrategyDef;
 }

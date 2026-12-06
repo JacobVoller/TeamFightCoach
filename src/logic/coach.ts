@@ -524,12 +524,13 @@ function applyActiveFromState(st: Pick<CoachState, "set" | "strategy">): void {
     .applyActiveFromState(st);
 }
 
-function registerSet(def: Omit<SetDef, "strategies" | "units" | "traits" | "store" | "recipes"> & {
+function registerSet(def: Omit<SetDef, "strategies" | "units" | "traits" | "store" | "recipes" | "augments"> & {
   strategies?: StrategyDef[];
   units?: UnitDef[];
   traits?: SetTraitDef[];
   store?: SetStoreOrders;
   recipes?: ItemRecipe[];
+  augments?: AugmentDef[];
 }): void {
   return coach
     .sets

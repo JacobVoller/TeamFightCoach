@@ -366,7 +366,7 @@ describe("item craft helpers", () => {
     assert.equal(made.gear.kayle[1], null);
   });
 
-  it("craftResult rejects duplicate item, TG holder, or missing comps", () => {
+  it("craftResult rejects non-BiS duplicate item, TG holder, or missing comps", () => {
     const dup = suite.st({
       stars: { kayle: 2 },
       comps: { bow: 1, rod: 1 },
@@ -400,6 +400,49 @@ describe("item craft helpers", () => {
       .ctx
       .ITEM
       .rb, "kayle", null), null);
+  });
+
+  it("craftResult COMBINE allows a second BiS Gargoyle on Kobuko (ACTIONS click)", () => {
+    // suite.st() defaults active set to set18; activate set19 after so sanitizeGear keeps Kobuko.
+    const s = suite.st({
+      set: "set19",
+      strategy: "hyperpop-reroll",
+      stars: { kobuko: 2 },
+      comps: { vest: 1, cloak: 1 }
+    });
+    suite
+      .sets
+      .applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
+    s.gear = Object.assign(suite.state.emptyGear(), {
+      kobuko: [
+        { kind: "item", id: "gargoyle" },
+        { kind: "item", id: "sunfire" },
+        null
+      ]
+    });
+    const next = suite
+      .craft
+      .craftResult(s, suite
+      .ctx
+      .ITEM
+      .gargoyle, "kobuko", null);
+    assert.ok(next, "COMBINE click must craft a second Stoneplate when BiS still wants one");
+    assert.equal(next!
+      .comps
+      .vest || 0, 0);
+    assert.equal(next!
+      .comps
+      .cloak || 0, 0);
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(next!
+        .gear
+        .kobuko)),
+      [
+        { kind: "item", id: "gargoyle" },
+        { kind: "item", id: "sunfire" },
+        { kind: "item", id: "gargoyle" }
+      ]
+    );
   });
 
   it("craftResult can displace an off item onto another unit or loot", () => {

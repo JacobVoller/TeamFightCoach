@@ -316,12 +316,13 @@ class SetRegistry {
     this.activeStrategyId = r.strategy;
   }
 
-  registerSet(def: Omit<SetDef, "strategies" | "units" | "traits" | "store" | "recipes"> & {
+  registerSet(def: Omit<SetDef, "strategies" | "units" | "traits" | "store" | "recipes" | "augments"> & {
     strategies?: StrategyDef[];
     units?: UnitDef[];
     traits?: SetTraitDef[];
     store?: SetStoreOrders;
     recipes?: ItemRecipe[];
+    augments?: AugmentDef[];
   }): void {
     if (!def || !def.id || !(def.number > 0))
       return;
@@ -362,6 +363,16 @@ class SetRegistry {
     const recipes = Array.isArray(def.recipes)
       ? this.normalizeRecipes(def.recipes)
       : undefined;
+    const augments = Array.isArray(def.augments)
+      ? def
+        .augments
+        .map((a) => ({
+      id: a.id,
+      name: a.name,
+      tier: a.tier,
+      description: a.description
+    }))
+      : undefined;
 
     if (units) {
       units.forEach((u) => {
@@ -389,6 +400,9 @@ class SetRegistry {
       if (recipes)
         existing.recipes = recipes;
 
+      if (augments)
+        existing.augments = augments;
+
       return;
     }
 
@@ -400,6 +414,7 @@ class SetRegistry {
       traits: traits || [],
       store: store || this.emptyStoreOrders(),
       recipes: recipes || [],
+      augments: augments || [],
       strategies: Array.isArray(def.strategies)
         ? def
           .strategies

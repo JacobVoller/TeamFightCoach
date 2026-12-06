@@ -146,12 +146,13 @@ declare function activeRecipes(): ItemRecipe[];
 declare function recipesForSet(setId: string): ItemRecipe[];
 declare function activeItems(): ItemDef[];
 declare function setHasItem(setDef: SetDef | null | undefined, itemId: string): boolean;
-declare function registerSet(def: Omit<SetDef, "strategies" | "units" | "traits" | "store" | "recipes"> & {
+declare function registerSet(def: Omit<SetDef, "strategies" | "units" | "traits" | "store" | "recipes" | "augments"> & {
   strategies?: StrategyDef[];
   units?: UnitDef[];
   traits?: SetTraitDef[];
   store?: SetStoreOrders;
   recipes?: ItemRecipe[];
+  augments?: AugmentDef[];
 }): void;
 declare function registerStrategy(setId: string, def: StrategyDef): void;
 declare function setActiveSet(id: string): SetDef | null;

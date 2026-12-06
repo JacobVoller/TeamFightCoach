@@ -12,5 +12,7 @@ interface SetDef {
   store: SetStoreOrders;
   /** Set-owned two-component crafting recipes (base items + set emblems). */
   recipes: ItemRecipe[];
+  /** Set-owned augment catalog (empty when the set has none wired yet). */
+  augments: AugmentDef[];
   strategies: StrategyDef[];
 }

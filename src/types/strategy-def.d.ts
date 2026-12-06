@@ -51,4 +51,9 @@ interface StrategyDef{
   hideableOrderPatterns?: string[];
   /** ACTIONS lines hidden when hideOptionalOrderSteps is on (RegExp sources). */
   hideableActionPatterns?: string[];
+  /**
+   * Optional: augment ids from the active set catalog, highest priority first.
+   * Presence enables the AUGMENTS rail icon / modal.
+   */
+  rankAugments?: (st: CoachState) => string[];
 }

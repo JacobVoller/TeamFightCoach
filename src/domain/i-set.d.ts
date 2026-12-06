@@ -5,4 +5,6 @@ interface ISet{
   readonly number: number;
   readonly units: readonly UnitDef[];
   readonly traits: readonly SetTraitDef[];
+  /** Augment catalog for this set. Empty when unset / unsupported. */
+  augments(): readonly AugmentDef[];
 }

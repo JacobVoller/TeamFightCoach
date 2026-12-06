@@ -5,6 +5,8 @@ class Set18Catalog implements SetCatalog {
   readonly id = "set18";
   readonly number = 18;
   readonly name = "Set 18 Enchanted Wilds";
+  /** Set 18 augment catalog not wired — empty list (not throw). */
+  readonly augments: AugmentDef[] = [];
 
   readonly solar = ["kayle", "sejuani", "leona"];
   readonly lunar = ["diana", "aphelios", "alune"];
@@ -104,7 +106,8 @@ class Set18Catalog implements SetCatalog {
       units: this.units,
       traits: this.traits,
       store: this.store,
-      recipes: this.recipes
+      recipes: this.recipes,
+      augments: this.augments
     });
   }
 }

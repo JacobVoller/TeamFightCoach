@@ -110,6 +110,86 @@ describe("set registry / catalogs", () => {
       .latestSet()!.id, "set19");
   });
 
+  it("sets expose augments(); Set 18 empty, Set 19 catalog includes reroll.exe", () => {
+    const set18 = suite
+      .sets
+      .findSet("set18")!;
+    assert.ok(Array.isArray(set18.augments));
+    assert.equal(set18
+      .augments
+      .length, 0);
+
+    const set19 = suite
+      .sets
+      .findSet("set19")!;
+    assert.ok(Array.isArray(set19.augments));
+    assert.ok(set19
+      .augments
+      .length >= 300, `expected full Set 19 augment catalog, got ${set19
+      .augments
+      .length}`);
+    const reroll = set19
+      .augments
+      .find((a) => a.id === "reroll-exe");
+    assert.ok(reroll);
+    assert.equal(reroll.name, "reroll.exe");
+    assert.match(reroll.description, /Ziggs/i);
+
+    const adapter18 = suite
+      .ctx
+      .findSetAdapter("set18");
+    assert.ok(adapter18);
+    assert.deepEqual(JSON.parse(JSON.stringify(adapter18.augments())), []);
+
+    const adapter19 = suite
+      .ctx
+      .findSetAdapter("set19");
+    assert.ok(adapter19);
+    assert.equal(adapter19
+      .augments()
+      .length, set19
+      .augments
+      .length);
+  });
+
+  it("Hyperpop rankAugments orders priority ids that resolve in the Set 19 catalog", () => {
+    suite.activate("set19", "hyperpop-reroll");
+    const strat = suite
+      .sets
+      .activeStrategy()!;
+    assert.equal(typeof strat.rankAugments, "function");
+    const st = Object.assign(suite.state.defaultState(), { set: "set19", strategy: "hyperpop-reroll" });
+    const ids = strat.rankAugments!(st);
+    assert.ok(ids.length > 0);
+    assert.equal(ids[0], "reroll-exe");
+    assert.ok(ids.includes("bonus-gifts-plus"), "Bonus Gifts+ should be ranked for Hyperpop");
+    assert.ok(ids.includes("bonus-gifts"));
+    assert.ok(ids.includes("rare-collection"));
+    assert.ok(ids.includes("pandoras-bench"));
+    const catalog = suite
+      .sets
+      .findSet("set19")!.augments;
+    const byId = new Map(catalog.map((a) => [a.id, a]));
+    for (const id of ids) {
+      assert.ok(byId.has(id), `rankAugments id missing from catalog: ${id}`);
+    }
+    // GOLD column resolves Bonus Gifts+ from the ranked list.
+    const goldRanked = ids
+      .map((id) => byId.get(id)!)
+      .filter((a) => a.tier === "gold");
+    assert.ok(goldRanked.some((a) => a.id === "bonus-gifts-plus"));
+    assert.ok(goldRanked.some((a) => a.id === "reroll-exe"));
+
+    suite.activate("set19", "ionic");
+    assert.equal(typeof suite
+      .sets
+      .activeStrategy()!.rankAugments, "undefined");
+    suite.activate("set18", "eclipse");
+    assert.equal(typeof suite
+      .sets
+      .activeStrategy()!.rankAugments, "undefined");
+  });
+
   it("lists strategies per set; unknown set yields empty list", () => {
     const s18 = JSON.parse(JSON.stringify(suite.sets.strategiesForSet("set18").map((s) => s.id)));
     assert.deepEqual(s18, ["eclipse", "teemo"]);

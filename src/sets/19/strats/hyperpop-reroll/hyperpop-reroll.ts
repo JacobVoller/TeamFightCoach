@@ -47,6 +47,47 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
   buyXpLine(st: CoachState, target: number, opts?: BuyXpOpts) {
     return hyperpopLevelingPolicy.buyXpLine(st, target, opts);
   }
+  /**
+   * Augment priority for Hyperpop lv5 slow-roll (patch 19.1).
+   * Lead with LUM.GG Kobuko Hyperpop S-tier (Dec 2026): Pandora's Bench, reroll.exe,
+   * Rare Collection, Bonus Gifts / +, Prismatic Ticket, Cloning — then other reroll /
+   * economy picks. Emblem augments sit lower (5 Hyperpop does not need the emblem).
+   */
+  rankAugments(_st: CoachState): string[] {
+    return [
+      "reroll-exe",
+      "pandoras-bench",
+      "rare-collection",
+      "bonus-gifts-plus",
+      "bonus-gifts",
+      "prismatic-ticket",
+      "cloning",
+      "calculated-loss",
+      "rolling-for-days",
+      "trade-sector-plus",
+      "trade-sector",
+      "all-that-shimmers-plus",
+      "all-that-shimmers",
+      "slightly-magic-roll",
+      "patience-is-a-virtue",
+      "keeping-tempo",
+      "commerce-core",
+      "booster-pack-plus-plus",
+      "booster-pack-plus",
+      "booster-pack",
+      "slammin-plus",
+      "slammin",
+      "branching-out-plus",
+      "branching-out",
+      "the-trait-tree-plus",
+      "the-trait-tree",
+      "silver-destiny-plus-plus",
+      "silver-destiny-plus",
+      "silver-destiny",
+      "epoch-plus",
+      "epoch"
+    ];
+  }
   rollUntilLine(unitName: string, floor: number, gold: number) {
     return hyperpopLevelingPolicy.rollUntilLine(unitName, floor, gold);
   }
@@ -794,6 +835,7 @@ registerStrategy("set19", {
   itemDest: set19HyperpopRerollStrategy.itemDest,
   saveLine: set19HyperpopRerollStrategy.saveLine,
   buyXpLine: set19HyperpopRerollStrategy.buyXpLine,
+  rankAugments: set19HyperpopRerollStrategy.rankAugments,
   /* Hyperpop artifact column, best placement lift first (TFT Flow + MetaBot Ziggs, PROVISIONAL ~Dec 15 / 19.2).
      Holders are units this coach plays. Missing icons use the generic artifact art. */
   artifacts: [
