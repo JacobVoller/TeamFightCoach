@@ -403,6 +403,75 @@ describe("set19-hyperpop-actions", () => {
     );
   });
 
+  it("G2. Gloves go to Ziggs for JG — not Tristana IE — while Ziggs still has an open slot", () => {
+    // Screenshot regression: Ziggs #1 with Shojin+RB (no JG); Tristana has DB+LW; gloves on bench.
+    const g = state.emptyGear();
+    g.ziggs = [
+      { kind: "item", id: "shojin" },
+      { kind: "item", id: "rb" },
+      null
+    ];
+    g.seraphine = [
+      { kind: "item", id: "shojin" },
+      { kind: "item", id: "morello" },
+      { kind: "item", id: "archangel" }
+    ];
+    g.kobuko = [
+      { kind: "item", id: "bramble" },
+      { kind: "item", id: "claw" },
+      { kind: "item", id: "warmog" }
+    ];
+    g.lulu = [
+      { kind: "item", id: "blue" },
+      { kind: "item", id: "jg" },
+      { kind: "item", id: "shojin" }
+    ];
+    g.tristana = [
+      { kind: "item", id: "db" },
+      { kind: "item", id: "lw" },
+      null
+    ];
+    g.teemo = [null, null, null];
+    const s = st({
+      stage: "3-2",
+      level: "5",
+      xp: "0",
+      gold: "0",
+      hp: "50",
+      reforger: "0",
+      interestDisabled: true,
+      stars: {
+        ziggs: 2,
+        kobuko: 2,
+        lulu: 2,
+        tristana: 2,
+        seraphine: 2,
+        teemo: 1,
+        swain: 1,
+        garen: 1
+      },
+      comps: { gloves: 1 },
+      gear: g,
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "ziggs", pos: [3, 0], stars: 2 },
+        { id: "lulu", pos: [3, 3], stars: 2 },
+        { id: "tristana", pos: [3, 5], stars: 2 },
+        { id: "seraphine", pos: [3, 6], stars: 2 }
+      ]
+    });
+    const texts = actionTexts(actionsFor(s));
+    const all = texts.join(" | ");
+    assert.ok(
+      texts.some((t) => /PLACE Sparring Gloves on Ziggs/i.test(t) && /Jeweled Gauntlet/i.test(t)),
+      `expected PLACE Gloves on Ziggs for JG, got: ${all}`
+    );
+    assert.ok(
+      !/PLACE Sparring Gloves on Tristana/i.test(all),
+      `must not prefer Tristana IE over Ziggs JG: ${all}`
+    );
+  });
+
   it("G. Low-priority units get no components — HOLD Chain Vest on bench", () => {
     const g = state.emptyGear();
     g.kobuko = [

@@ -54,7 +54,9 @@ var REFORGE_SCORE_OFF_PLAN = 70;
 var REFORGE_SCORE_DUPE = 85;
 /** Comp holder score when the unit has no BiS/fallback that uses the component. */
 var COMP_HOLDER_SCORE_NONE = 100000;
-/** Comp holder score weights / fallbacks (lower total is better). */
+/** Comp holder score weights / fallbacks (lower total is better).
+ *  Holder priority (itemPrioFor) dominates in-unit BiS rank so Ziggs #2 BiS beats Tristana #1. */
+var COMP_HOLDER_PRIO_WEIGHT = 10000;
 var COMP_HOLDER_BIS_WEIGHT = 1000;
 var COMP_HOLDER_TIE_WEIGHT = 20;
 var COMP_HOLDER_TIE_FALLBACK = 50;

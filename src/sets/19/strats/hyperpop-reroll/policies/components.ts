@@ -71,6 +71,18 @@ class HyperpopComponentsPolicy {
     if (!target)
       return COMP_HOLDER_SCORE_NONE;
 
+    // Live holder order beats in-unit BiS rank (Ziggs JG before Tristana IE).
+    // Tank comps (vest/cloak/belt) keep the tank line first so Warmog stays on Kobuko.
+    const itemPrio = hyperpopItemsPolicy.itemPrioFor(st);
+    const holderPrio = hyperpopComponentsPolicy.isTankComp(compId)
+      ? hyperpopRerollConstants
+        .TANK_IDS
+        .concat(itemPrio)
+      : itemPrio;
+    const pIdx = holderPrio.indexOf(uid);
+    const holderPart = pIdx < 0
+      ? COMP_HOLDER_TIE_FALLBACK
+      : pIdx;
     const bis = hyperpopItemsPolicy.holderBisList(uid);
     const bisIdx = bis.indexOf(target);
     const tie = set19HyperpopRerollStrategy
@@ -83,7 +95,10 @@ class HyperpopComponentsPolicy {
     const bisPart = bisIdx < 0
       ? COMP_HOLDER_TIE_FALLBACK
       : bisIdx;
-    return bisPart * COMP_HOLDER_BIS_WEIGHT + tieN * COMP_HOLDER_TIE_WEIGHT + slot;
+    return holderPart * COMP_HOLDER_PRIO_WEIGHT
+      + bisPart * COMP_HOLDER_BIS_WEIGHT
+      + tieN * COMP_HOLDER_TIE_WEIGHT
+      + slot;
   }
 
   bestHolder(compId: string, st: CoachState, _eclipse: EclipsePlan, slots: SlotMap | null | undefined): string | null {

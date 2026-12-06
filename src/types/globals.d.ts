@@ -46,6 +46,7 @@ declare var REFORGE_SCORE_STUCK: number;
 declare var REFORGE_SCORE_OFF_PLAN: number;
 declare var REFORGE_SCORE_DUPE: number;
 declare var COMP_HOLDER_SCORE_NONE: number;
+declare var COMP_HOLDER_PRIO_WEIGHT: number;
 declare var COMP_HOLDER_BIS_WEIGHT: number;
 declare var COMP_HOLDER_TIE_WEIGHT: number;
 declare var COMP_HOLDER_TIE_FALLBACK: number;
