@@ -6,7 +6,7 @@ const path = require("path");
 const root = path.join(__dirname, "..");
 const outDir = path.join(root, "out");
 const indexPath = path.join(outDir, "index.html");
-const harnessPath = path.join(root, "tests", "harness.ts");
+const harnessPath = path.join(root, "tests", "coach-page.ts");
 
 function walkJs(dir, base) {
   if (!fs.existsSync(dir)) return [];
@@ -30,7 +30,7 @@ function scriptSrcs(html) {
 
 function harnessRels(src) {
   const block = src.match(/this\.rels\s*=\s*\[([\s\S]*?)\];/);
-  if (!block) throw new Error("tests/harness.ts: could not find CoachPage.rels");
+  if (!block) throw new Error("tests/coach-page.ts: could not find CoachPage.rels");
   const rels = [];
   const re = /"([^"]+\.js)"/g;
   let m;
@@ -56,7 +56,7 @@ const harness = fs.readFileSync(harnessPath, "utf8");
 const harnessScripts = harnessRels(harness);
 const missingInHarness = setFiles.filter((rel) => harnessScripts.indexOf(rel) < 0);
 if (missingInHarness.length) {
-  console.error("validate-scripts: tests/harness.ts missing set scripts:\n  " + missingInHarness.join("\n  "));
+  console.error("validate-scripts: tests/coach-page.ts missing set scripts:\n  " + missingInHarness.join("\n  "));
   process.exit(1);
 }
 

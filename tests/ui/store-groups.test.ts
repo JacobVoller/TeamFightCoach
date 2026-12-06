@@ -23,7 +23,10 @@ describe("store-item-groups", () => {
 
   function finishedStoreItems(): ItemDef[] {
     const store = sets.activeStoreOrders();
-    return store.items.map((id) => ctx.ITEM[id]).filter((it) => it && !it.emblem && it.role !== "SPECIAL");
+    return store
+      .items
+      .map((id) => ctx.ITEM[id])
+      .filter((it) => it && !it.emblem && it.role !== "SPECIAL");
   }
 
   function snapStrategy(setId: string, stratId: string, over: Partial<CoachState> & {
@@ -44,12 +47,21 @@ describe("store-item-groups", () => {
       const it = ctx.ITEM[id];
       return `${id}:${sets.itemDest(it, null, st, focus.eclipse, {}) || "null"}`;
     });
-    const actions = sets.suggestedActions(
+    const actions = sets
+      .suggestedActions(
       st, focus, sets.placementNotes(st.placed, st), sets.itemNotes(st), built
-    ).map((a) => String(ctx.coachView.actionLabel(a) || a.text || "").trim()).filter(Boolean);
+    )
+      .map((a) => String(ctx
+      .coachView
+      .actionLabel(a) || a.text || "").trim())
+      .filter(Boolean);
     return {
       label: `${setId}/${stratId}`,
-      builds: built.builds.map((b) => `${b.unit}:${b.item.id}`),
+      builds: built
+        .builds
+        .map((b) => `${b.unit}:${b
+        .item
+        .id}`),
       dests,
       actions
     };
@@ -57,8 +69,12 @@ describe("store-item-groups", () => {
 
   before(() => {
     ctx = loadCoach();
-    sets = ctx.coach.sets;
-    state = ctx.coach.state;
+    sets = ctx
+      .coach
+      .sets;
+    state = ctx
+      .coach
+      .state;
     sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
 
     // Freeze pre-layout-change baselines (strategies untouched by Store regroup).
@@ -119,10 +135,14 @@ describe("store-item-groups", () => {
 
   it("every finished store item appears in exactly one group; count unchanged", () => {
     const items = finishedStoreItems();
-    const grouped = ctx.coachView.groupStoreItems(items);
+    const grouped = ctx
+      .coachView
+      .groupStoreItems(items);
     const flat = (["ap", "ad", "hybrid", "tank"] as StoreItemGroup[]).flatMap((g) => grouped[g]);
     assert.equal(flat.length, items.length);
-    const ids = flat.map((it) => it.id).sort();
+    const ids = flat
+      .map((it) => it.id)
+      .sort();
     const uniq = Array.from(new Set(ids));
     assert.deepEqual(JSON.parse(JSON.stringify(uniq)), JSON.parse(JSON.stringify(ids)));
     assert.deepEqual(
@@ -132,7 +152,9 @@ describe("store-item-groups", () => {
   });
 
   it("named items land in the expected groups", () => {
-    const g = (id: string): StoreItemGroup => ctx.coachView.storeItemGroup(ctx.ITEM[id]);
+    const g = (id: string): StoreItemGroup => ctx
+      .coachView
+      .storeItemGroup(ctx.ITEM[id]);
     assert.equal(g("jg"), "ap");
     assert.equal(g("dcap"), "ap");
     assert.equal(g("nashor"), "ap");
@@ -159,7 +181,9 @@ describe("store-item-groups", () => {
       refTab: null
     };
     sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
-    const html = ctx.coachView.page(
+    const html = ctx
+      .coachView
+      .page(
       [],
       { action: "HOLD", reasons: [], eclipse: null, traits: [] },
       { notes: [], bad: {} },
@@ -177,7 +201,9 @@ describe("store-item-groups", () => {
     assert.match(html, /data-store-group="hybrid"[^>]*--pill-bg:#3db8a8/);
     assert.match(html, /data-store-group="tank"[^>]*--pill-bg:#5b7c99/);
 
-    const grouped = ctx.coachView.groupStoreItems(finishedStoreItems());
+    const grouped = ctx
+      .coachView
+      .groupStoreItems(finishedStoreItems());
     (["ap", "ad", "hybrid", "tank"] as StoreItemGroup[]).forEach((g) => {
       const sample = grouped[g][0];
       assert.ok(sample, `expected items in ${g}`);

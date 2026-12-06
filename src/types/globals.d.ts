@@ -12,8 +12,12 @@ declare var BOARD_PRIO_NONE: number;
 declare var HOLDER_SCORE_RANKED_BASE: number;
 declare var HOLDER_SCORE_PRIO_STEP: number;
 declare var HOLDER_SCORE_STAR_STEP: number;
-declare var HOLDER_SCORE_TEEMO_PARK: number;
 declare var HOLDER_SCORE_UNRANKED: number;
+declare function hideOptionalOrderSnapshotKey(): string;
+declare function readHideOptionalOrderFromSnapshot(
+  raw: Record<string, unknown>,
+  prev: boolean
+): boolean;
 declare var HOLDER_SCORE_NEUTRAL: number;
 declare var HOLDER_SCORE_WRONG_ROLE: number;
 declare var GOLD_INTEREST: number;
@@ -49,6 +53,22 @@ declare var BOARD_SLOT_MISSING: number;
 declare var DEST_RANK_SCORE_WEIGHT: number;
 declare var DEST_RANK_TIE_WEIGHT: number;
 declare var DEST_RANK_TIE_FALLBACK: number;
+declare var STAGE_MIN: number;
+declare var STAGE_MAX: number;
+declare var ROUND_MIN: number;
+declare var ROUND_MAX: number;
+declare var ROUND_CAROUSEL: number;
+declare var ROUND_SPECIAL: number;
+declare var ROUND_LAST_PLAYABLE: number;
+declare var INTEREST_GOLD_PER: number;
+declare var INTEREST_GOLD_MAX: number;
+declare var STAGE_BUMP_GUARD: number;
+declare var LEVEL_MIN: number;
+declare var LEVEL_MAX: number;
+declare var PLAYERS_MIN: number;
+declare var PLAYERS_MAX: number;
+declare var GEAR_SLOT_MAX: number;
+declare var PARSE_INT_RADIX: number;
 
 declare function emptyStars(): StarMap;
 declare function emptyExtras(): ExtrasMap;
@@ -93,6 +113,7 @@ declare function preferredComponentIds(st: CoachState, strat: StrategyDef | null
 declare function preferredComponentsLine(st: CoachState, strat: StrategyDef | null | undefined): string | null;
 declare function holdsTg(st: HasGear | null | undefined, id: string): boolean;
 declare function freeSlots(st: HasGear | null | undefined, id: string): number;
+declare function wantsBisItem(st: HasGear | null | undefined, unitId: string, itemId: string): boolean;
 declare function isArtifactItem(id: string | null | undefined): boolean;
 declare function itemEquipRank(uid: string, iid: string): number;
 declare function artifactBisCredit(st: HasGear | null | undefined, id: string): number;
@@ -153,3 +174,31 @@ declare function eclipsePlan(owned: string[], spat: number, tear: number, stage:
 declare function hasLunarEmblem(st: CoachState): boolean;
 declare function relocateDest(st: CoachState, it: ItemDef | null | undefined, fromId: string | null, eclipse: EclipsePlan, claimed: ClaimMap): string | null;
 declare function itemDest(it: ItemDef | null | undefined, fromId: string | null, st: CoachState, eclipse: EclipsePlan, claimed: ClaimMap): string | null;
+
+declare function isPreferredComponentsTip(text: string): boolean;
+declare function inferReasonFromSuggested(
+  a: SuggestedAction,
+  kind: RecommendedActionKind
+): {
+  reasonCode: string;
+  params: Record<string, string | number | boolean | null>;
+  whyCode?: string;
+  whyParams?: Record<string, string | number | boolean | null>;
+};
+declare function formatRecommendedActionText(a: RecommendedAction): string;
+declare function formatWhy(a: RecommendedAction): string | undefined;
+declare function proseReasonCodeForText(text: string): string | null;
+declare function formatProseCopy(code: string): string;
+
+declare var coachFormatter: CoachFormatter;
+
+declare var gameStateFactory: GameStateFactory;
+declare var gameEngine: GameEngine;
+declare function findSetAdapter(setId: SetId): ISet | null;
+declare function strategiesForSetId(setId: SetId): IStrategy[];
+declare function resolveStrategy(setId: SetId, strategyId: StrategyId | "" | null | undefined): IStrategy;
+declare function registerStrategyInstance(
+  strategyId: StrategyId,
+  factory: (setId: SetId, def: StrategyDef) => IStrategy
+): void;
+declare function policyInterestGold(gold: number): number;

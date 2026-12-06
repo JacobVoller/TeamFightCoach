@@ -13,10 +13,18 @@ class GameCore {
   constructor(ctx: CoachVm) {
     this.ctx = ctx;
     this.data = ctx.gameData;
-    this.state = ctx.coach.state;
-    this.board = ctx.coach.board;
-    this.gear = ctx.coach.gear;
-    this.craft = ctx.coach.craft;
+    this.state = ctx
+      .coach
+      .state;
+    this.board = ctx
+      .coach
+      .board;
+    this.gear = ctx
+      .coach
+      .gear;
+    this.craft = ctx
+      .coach
+      .craft;
   }
 }
 
@@ -24,17 +32,33 @@ const game = new GameCore(loadCoach());
 
 describe("game core", () => {
   it("Rageblade recipe is bow+rod", () => {
-    assert.equal(game.data.ITEM.rb.a, "bow");
-    assert.equal(game.data.ITEM.rb.b, "rod");
-    const rb = game.craft.pairItem("bow", "rod");
+    assert.equal(game
+      .data
+      .ITEM
+      .rb
+      .a, "bow");
+    assert.equal(game
+      .data
+      .ITEM
+      .rb
+      .b, "rod");
+    const rb = game
+      .craft
+      .pairItem("bow", "rod");
     assert.ok(rb);
     assert.equal(rb.id, "rb");
     assert.equal(game.craft.canMake({ bow: 1, rod: 1 }, "bow", "rod"), true);
   });
 
   it("Lunar Emblem recipe is spatula+tear (Set 18)", () => {
-    game.ctx.coach.sets.setActiveSet("set18");
-    const lunar = game.craft.pairItem("spatula", "tear");
+    game
+      .ctx
+      .coach
+      .sets
+      .setActiveSet("set18");
+    const lunar = game
+      .craft
+      .pairItem("spatula", "tear");
     assert.ok(lunar);
     assert.equal(lunar.id, "lunar");
     assert.equal(game.craft.canMake({ spatula: 1, tear: 1 }, "spatula", "tear"), true);
@@ -52,7 +76,9 @@ describe("game core", () => {
   });
 
   it("defaultState and board primitives work", () => {
-    const fresh = game.state.defaultState();
+    const fresh = game
+      .state
+      .defaultState();
     assert.ok(fresh && typeof fresh === "object");
     assert.equal("contested" in fresh, false);
     assert.equal(game.board.boardCap({ level: "7" } as CoachState), 7);
@@ -62,24 +88,51 @@ describe("game core", () => {
   });
 
   it("worn / gearSlots and placeUnit / moveOrSwap", () => {
-    const st = game.state.defaultState();
-    st.gear.kayle = [{ kind: "item", id: "rb" }, null, null];
-    assert.equal(game.gear.worn(st, "kayle").length, 1);
+    const st = game
+      .state
+      .defaultState();
+    st
+      .gear
+      .kayle = [{ kind: "item", id: "rb" }, null, null];
+    assert.equal(game
+      .gear
+      .worn(st, "kayle")
+      .length, 1);
     assert.equal(game.gear.gearSlots(st, "kayle")[0]!.id, "rb");
-    let placed = game.board.placeUnit([], "kayle", [3, 6], 2);
+    let placed = game
+      .board
+      .placeUnit([], "kayle", [3, 6], 2);
     assert.equal(placed.length, 1);
-    placed = game.board.moveOrSwap(placed, [3, 6], [3, 5]);
+    placed = game
+      .board
+      .moveOrSwap(placed, [3, 6], [3, 5]);
     assert.deepEqual(placed[0].pos, [3, 5]);
   });
 
   it("game layer exposes XP cost math, not SAVE/BUY XP advice helpers", () => {
-    assert.equal(typeof game.state.xpToReach, "function");
-    assert.equal(typeof game.state.goldToBuyXp, "function");
-    assert.equal(typeof game.state.nextInterest, "function");
-    assert.equal(typeof game.ctx.xpToReach, "function");
-    assert.equal(typeof game.ctx.goldToBuyXp, "function");
-    assert.equal(typeof game.ctx.nextInterest, "function");
-    assert.equal(typeof game.ctx.saveLine, "undefined");
-    assert.equal(typeof game.ctx.buyXpLine, "undefined");
+    assert.equal(typeof game
+      .state
+      .xpToReach, "function");
+    assert.equal(typeof game
+      .state
+      .goldToBuyXp, "function");
+    assert.equal(typeof game
+      .state
+      .nextInterest, "function");
+    assert.equal(typeof game
+      .ctx
+      .xpToReach, "function");
+    assert.equal(typeof game
+      .ctx
+      .goldToBuyXp, "function");
+    assert.equal(typeof game
+      .ctx
+      .nextInterest, "function");
+    assert.equal(typeof game
+      .ctx
+      .saveLine, "undefined");
+    assert.equal(typeof game
+      .ctx
+      .buyXpLine, "undefined");
   });
 });

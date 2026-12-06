@@ -13,26 +13,42 @@ class EclipseFixtures {
 
   constructor(ctx: CoachVm) {
     this.ctx = ctx;
-    this.state = ctx.coach.state;
-    this.sets = ctx.coach.sets;
-    this.board = ctx.coach.board;
+    this.state = ctx
+      .coach
+      .state;
+    this.sets = ctx
+      .coach
+      .sets;
+    this.board = ctx
+      .coach
+      .board;
     this.data = ctx.gameData;
   }
 
   st(over?: Partial<CoachState>): CoachState {
-    this.state.defaultState();
-    this.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    this
+      .state
+      .defaultState();
+    this
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "eclipse" });
     const next = Object.assign({}, this.state.defaultState(), { set: "set18", strategy: "eclipse" }, over);
-    this.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    this
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "eclipse" });
     if (over && over.stars)
       next.stars = Object.assign(this.state.emptyStars(), over.stars);
     else
-      next.stars = this.state.emptyStars();
+      next.stars = this
+        .state
+        .emptyStars();
 
     if (over && over.extras)
       next.extras = Object.assign(this.state.emptyExtras(), over.extras);
     else
-      next.extras = this.state.emptyExtras();
+      next.extras = this
+        .state
+        .emptyExtras();
 
     if (over && over.comps)
       next.comps = Object.assign(this.state.emptyComps(), over.comps);
@@ -40,7 +56,9 @@ class EclipseFixtures {
     if (over && over.gear)
       next.gear = Object.assign(this.state.emptyGear(), over.gear);
     else
-      next.gear = this.state.emptyGear();
+      next.gear = this
+        .state
+        .emptyGear();
 
     return next;
   }
@@ -64,25 +82,56 @@ const fx = new EclipseFixtures(c);
 
 describe("set18-eclipse", () => {
   const strat = () => {
-    c.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
-    return c.coach.sets.activeStrategy();
+    c
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    return c
+      .coach
+      .sets
+      .activeStrategy();
   };
 
   it("nests Eclipse strategy under Set 18", () => {
-    const set18 = c.coach.sets.findSet("set18");
+    const set18 = c
+      .coach
+      .sets
+      .findSet("set18");
     assert.ok(set18);
     assert.equal(set18.id, "set18");
     assert.equal(set18.number, 18);
-    const ids = c.coach.sets.strategiesForSet("set18").map((s) => s.id);
+    const ids = c
+      .coach
+      .sets
+      .strategiesForSet("set18")
+      .map((s) => s.id);
     assert.deepEqual(JSON.parse(JSON.stringify(ids)), ["eclipse", "teemo"]);
     assert.equal(ids[0], "eclipse");
-    const legacy = c.coach.sets.resolveSetAndStrategy("", "set18-eclipse");
+    const legacy = c
+      .coach
+      .sets
+      .resolveSetAndStrategy("", "set18-eclipse");
     assert.equal(legacy.set, "set18");
     assert.equal(legacy.strategy, "eclipse");
-    c.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
-    assert.equal(c.coach.sets.activeSet().id, "set18");
-    assert.equal(c.coach.sets.activeStrategy().id, "eclipse");
-    assert.equal(c.coach.sets.activeStrategy().name, "Eclipse");
+    c
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    assert.equal(c
+      .coach
+      .sets
+      .activeSet()
+      .id, "set18");
+    assert.equal(c
+      .coach
+      .sets
+      .activeStrategy()
+      .id, "eclipse");
+    assert.equal(c
+      .coach
+      .sets
+      .activeStrategy()
+      .name, "Eclipse");
   });
 
   it("strategy owns saveLine / buyXpLine (not game globals)", () => {
@@ -139,7 +188,10 @@ describe("set18-eclipse", () => {
       extras: { kayle: 0, sejuani: 5 },
       comps: { spatula: 1, tear: 1 },
     });
-    const focus = c.coach.sets.decide(s);
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
     assert.equal(focus.action, "ROLL");
     const roll = (focus.reasons || []).find((r) => /^ROLL\b/.test(String(r)));
     assert.ok(roll, `expected a ROLL reason, got: ${(focus.reasons || []).join(" | ")}`);
@@ -153,7 +205,10 @@ describe("set18-eclipse", () => {
       stars: { kayle: 2, sejuani: 2, leona: 2, varus: 2, shen: 2, diana: 2, aphelios: 1 },
       comps: { spatula: 0, tear: 0 },
     });
-    const focus = c.coach.sets.decide(s);
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
     assert.equal(focus.action, "LEVEL");
     assert.equal(focus.eclipse, true); // still on the Eclipse plan, hunting Alune
     const blob = (focus.reasons || []).join(" ");
@@ -171,7 +226,10 @@ describe("set18-eclipse", () => {
       stars: { kayle: 2, sejuani: 2, leona: 2, varus: 2, shen: 2, diana: 2, aphelios: 1 },
       comps: { spatula: 0, tear: 0 },
     });
-    const focus = c.coach.sets.decide(s);
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
     const blob = (focus.reasons || []).join(" | ");
     const saves = (focus.reasons || []).filter((r) => /^SAVE\b/.test(String(r)));
     assert.ok(saves.length, `expected a SAVE line when interest is on and gold is short: ${  blob}`);
@@ -190,7 +248,10 @@ describe("set18-eclipse", () => {
       stars: { kayle: 2, sejuani: 2, leona: 2, varus: 2, shen: 2, diana: 2, aphelios: 1 },
       comps: { spatula: 0, tear: 0 },
     });
-    const focus = c.coach.sets.decide(s);
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
     const blob = (focus.reasons || []).join(" | ");
     assert.doesNotMatch(blob, /SAVE to \d+/);
     assert.doesNotMatch(blob, /SAVE to 72/);
@@ -211,18 +272,44 @@ describe("set18-eclipse", () => {
         { id: "sejuani", pos: [0, 3], stars: 2 },
       ],
     });
-    const built = c.coach.sets.suggestBuilds(s, c.coach.state.eclOf(s));
-    const rb = built.builds.filter((b) => b.item && b.item.id === "rb");
+    const built = c
+      .coach
+      .sets
+      .suggestBuilds(s, c.coach.state.eclOf(s));
+    const rb = built
+      .builds
+      .filter((b) => b.item && b
+      .item
+      .id === "rb");
     assert.ok(rb.length, "should suggest Rageblade");
     assert.equal(rb[0].unit, "kayle");
-    assert.ok(!built.builds.some((b) => b.unit === "aphelios" && b.item && b.item.id === "rb"));
-    assert.ok(!built.builds.some((b) => b.unit === "alune" && b.item && (b.item.id === "jg" || b.item.id === "dcap")));
-    const dest = c.coach.sets.itemDest(c.gameData.ITEM.rb, null, s, c.coach.state.eclOf(s), {});
+    assert.ok(!built
+      .builds
+      .some((b) => b.unit === "aphelios" && b.item && b
+      .item
+      .id === "rb"));
+    assert.ok(!built
+      .builds
+      .some((b) => b.unit === "alune" && b.item && (b
+      .item
+      .id === "jg" || b
+      .item
+      .id === "dcap")));
+    const dest = c
+      .coach
+      .sets
+      .itemDest(c
+      .gameData
+      .ITEM
+      .rb, null, s, c.coach.state.eclOf(s), {});
     assert.equal(dest, "kayle");
   });
 
   it("moves carry items off Aphelios / Diana / Alune onto Kayle", () => {
-    const gear = c.coach.state.emptyGear();
+    const gear = c
+      .coach
+      .state
+      .emptyGear();
     gear.aphelios = [{ kind: "item", id: "rb" }, null, null];
     const s = fx.st({
       level: "8", stage: "4-2",
@@ -235,9 +322,14 @@ describe("set18-eclipse", () => {
         { id: "varus", pos: [2, 6], stars: 2 },
       ],
     });
-    const notes = c.coach.sets.itemNotes(s).map((n) => (typeof n === "string"
+    const notes = c
+      .coach
+      .sets
+      .itemNotes(s)
+      .map((n) => (typeof n === "string"
       ? n
-      : n.text)).join(" ");
+      : n.text))
+      .join(" ");
     assert.match(notes, /MOVE /);
     assert.match(notes, /Rageblade|Guinsoo/i);
     assert.match(notes, /Aphelios/);
@@ -245,7 +337,10 @@ describe("set18-eclipse", () => {
   });
 
   it("moves tank items onto Sejuani before further Varus items when she has empty slots", () => {
-    const gear = c.coach.state.emptyGear();
+    const gear = c
+      .coach
+      .state
+      .emptyGear();
     gear.shen = [{ kind: "item", id: "warmog" }, { kind: "item", id: "gargoyle" }, null];
     const s = fx.st({
       level: "7", stage: "4-1",
@@ -258,9 +353,14 @@ describe("set18-eclipse", () => {
         { id: "varus", pos: [2, 6], stars: 2 },
       ],
     });
-    const notes = c.coach.sets.itemNotes(s).map((n) => (typeof n === "string"
+    const notes = c
+      .coach
+      .sets
+      .itemNotes(s)
+      .map((n) => (typeof n === "string"
       ? n
-      : n.text)).join(" ");
+      : n.text))
+      .join(" ");
     assert.match(notes, /Sejuani/);
     assert.match(notes, /Shen|tank/i);
   });
@@ -270,7 +370,10 @@ describe("set18-eclipse", () => {
       level: "7", stage: "4-2",
       stars: { kayle: 2, varus: 2, sejuani: 2, leona: 2, shen: 2, amumu: 1, diana: 2, aphelios: 1, alune: 1 },
     });
-    const placed = c.coach.sets.suggestPositions([], s);
+    const placed = c
+      .coach
+      .sets
+      .suggestPositions([], s);
     const ids = placed.map((p) => p.id);
     assert.ok(ids.includes("kayle"));
     assert.ok(ids.includes("varus"));
@@ -281,7 +384,10 @@ describe("set18-eclipse", () => {
   it("level 7 full Eclipse line + lunar emblem path: field Alune/Aphelios (not KEEP Shen); STRATEGY activates Eclipse", () => {
     // Screenshot repro: owns STAR3 + Diana/Aphelios/Alune and spat+tear (or worn emblem),
     // but ECLIPSE_PRIO used to keep Shen/Amumu and bench Lunars — coaching never activated Eclipse.
-    const gear = c.coach.state.emptyGear();
+    const gear = c
+      .coach
+      .state
+      .emptyGear();
     gear.varus = [{ kind: "item", id: "lunar" }, null, null];
     const placed: PlacedUnit[] = [
       { id: "kayle", pos: [3, 6], stars: 3 },
@@ -304,10 +410,17 @@ describe("set18-eclipse", () => {
     });
     assert.equal(c.coach.sets.hasLunarEmblem(s), true);
     assert.equal(c.coach.sets.eclipsePlan(
-      c.coach.state.ownedIds(s.stars), s.comps.spatula, s.comps.tear, s.stage, true
+      c.coach.state.ownedIds(s.stars), s
+        .comps
+        .spatula, s
+        .comps
+        .tear, s.stage, true
     ), true);
 
-    const ideal = c.coach.sets.suggestPositions(placed, s);
+    const ideal = c
+      .coach
+      .sets
+      .suggestPositions(placed, s);
     const ids = ideal.map((p) => p.id);
     assert.ok(ids.includes("aphelios"), `Aphelios must be fielded for Eclipse, got: ${ids.join(",")}`);
     assert.ok(ids.includes("alune"), `Alune must be fielded for Eclipse, got: ${ids.join(",")}`);
@@ -317,20 +430,34 @@ describe("set18-eclipse", () => {
     // Prefer activating Eclipse over parking Shen when cap is tight.
     assert.ok(!ids.includes("shen"), `BENCH Shen for Lunar activation, got: ${ids.join(",")}`);
 
-    const spots = c.coach.sets.placementNotes(placed, s);
+    const spots = c
+      .coach
+      .sets
+      .placementNotes(placed, s);
     const noteBlob = (spots.notes || []).join(" | ");
     assert.match(noteBlob, /BENCH Shen/i, noteBlob);
     assert.match(noteBlob, /ADD (Aphelios|Alune)/i, noteBlob);
 
-    const focus = c.coach.sets.decide(s);
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
     assert.equal(focus.eclipse, true);
     const reasonBlob = (focus.reasons || []).join(" | ");
     assert.match(reasonBlob, /activates Eclipse/i, reasonBlob);
     assert.doesNotMatch(reasonBlob, /KEEP Shen/i);
 
-    const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
-    const actions = c.coach.sets.suggestedActions(s, focus, spots, c.coach.sets.itemNotes(s), built);
-    const actionBlob = fx.texts(actions).join(" | ");
+    const built = c
+      .coach
+      .sets
+      .suggestBuilds(s, focus.eclipse);
+    const actions = c
+      .coach
+      .sets
+      .suggestedActions(s, focus, spots, c.coach.sets.itemNotes(s), built);
+    const actionBlob = fx
+      .texts(actions)
+      .join(" | ");
     assert.match(actionBlob, /activates Eclipse|ADD (Aphelios|Alune)|BENCH Shen/i, actionBlob);
   });
 
@@ -340,7 +467,10 @@ describe("set18-eclipse", () => {
       stars: { kayle: 1, diana: 1 },
       comps: { spatula: 0, tear: 0 },
     });
-    const focus = c.coach.sets.decide(s);
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
     assert.equal(focus.eclipse, null);
     const hold = (focus.reasons || []).find((r) => /^HOLD\b/.test(String(r)));
     assert.ok(hold, `expected a HOLD recipe reason, got: ${  (focus.reasons || []).join(" | ")}`);
@@ -350,7 +480,10 @@ describe("set18-eclipse", () => {
 
   it("before 4-1 with Lunar Emblem already on Varus: no HOLD spatula+tear → Lunar Emblem", () => {
     // Screenshot case: still hunting Eclipse (ecl null) but emblem is already crafted/equipped.
-    const gear = c.coach.state.emptyGear();
+    const gear = c
+      .coach
+      .state
+      .emptyGear();
     gear.varus = [
       { kind: "item", id: "lunar" },
       { kind: "item", id: "rb" },
@@ -370,7 +503,10 @@ describe("set18-eclipse", () => {
       ],
     });
     assert.equal(c.coach.sets.hasLunarEmblem(s), true);
-    const focus = c.coach.sets.decide(s);
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
     assert.equal(focus.eclipse, null);
     const reasonBlob = (focus.reasons || []).join(" | ");
     assert.match(reasonBlob, /KEEP Diana, Aphelios, and Alune/);
@@ -379,8 +515,13 @@ describe("set18-eclipse", () => {
       `must not HOLD spatula+tear for Lunar when emblem owned, got: ${reasonBlob}`
     );
     // Spatula/tear leftovers must not reserve or place "for Lunar Emblem" once owned.
-    const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
-    assert.ok(!(built.builds || []).some((b) => b.item && b.item.id === "lunar"), "must not craft another Lunar Emblem");
+    const built = c
+      .coach
+      .sets
+      .suggestBuilds(s, focus.eclipse);
+    assert.ok(!(built.builds || []).some((b) => b.item && b
+      .item
+      .id === "lunar"), "must not craft another Lunar Emblem");
     assert.ok(
       !(built.places || []).some((p) => (p.comp === "spatula" || p.comp === "tear") && /Lunar Emblem/i.test(p.why || "")),
       `places must not park spatula/tear for Lunar Emblem, got: ${JSON.stringify(built.places)}`
@@ -399,13 +540,21 @@ describe("set18-eclipse", () => {
         { id: "leona", pos: [0, 4], stars: 2 },
       ],
     });
-    const focus = c.coach.sets.decide(s);
-    const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
+    const built = c
+      .coach
+      .sets
+      .suggestBuilds(s, focus.eclipse);
     assert.ok(built.pickLine, "expected pickLine for leftover belt");
     assert.match(built.pickLine, /^Need Complete: Giant's Belt/);
     assert.doesNotMatch(built.pickLine, /Need a second component to finish a pair/);
     assert.doesNotMatch(built.pickLine, /, then /);
-    assert.ok(built.pickLine.indexOf("; Pick:") >= 0, built.pickLine);
+    assert.ok(built
+      .pickLine
+      .indexOf("; Pick:") >= 0, built.pickLine);
     // pickLine should match needPairLine(held, picks) for the lexed partner comps.
     const pickChunk = built.pickLine.split("; Pick: ")[1] || "";
     const pickIds: string[] = [];
@@ -414,13 +563,21 @@ describe("set18-eclipse", () => {
         pickIds.push(t.id);
     }
     assert.equal(built.pickLine, c.needPairLine(["belt"], pickIds));
-    const actions = c.coach.sets.suggestedActions(s, focus, c.coach.sets.placementNotes(s.placed, s), [], built);
-    const need = fx.texts(actions).find((t) => /^Need\b/.test(t));
+    const actions = c
+      .coach
+      .sets
+      .suggestedActions(s, focus, c.coach.sets.placementNotes(s.placed, s), [], built);
+    const need = fx
+      .texts(actions)
+      .find((t) => /^Need\b/.test(t));
     assert.equal(need, built.pickLine);
   });
 
   it("Lunar Emblem goes to Varus; Eclipse is off if the emblem is only on a benched unit", () => {
-    const gear = c.coach.state.emptyGear();
+    const gear = c
+      .coach
+      .state
+      .emptyGear();
     gear.varus = [{ kind: "item", id: "lunar" }, null, null];
     const s = fx.st({
       level: "8", stage: "4-2",
@@ -436,7 +593,10 @@ describe("set18-eclipse", () => {
       ],
     });
     assert.equal(c.coach.sets.hasLunarEmblem(s), false);
-    const focus = c.coach.sets.decide(s);
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
     const ecl = (focus.traits || []).find((t) => t.name === "Eclipse");
     assert.ok(ecl);
     assert.equal(ecl.on, false);
@@ -445,7 +605,10 @@ describe("set18-eclipse", () => {
   it("prefers Varus over Sejuani for Lunar Emblem — never MOVE off Varus onto Sejuani", () => {
     // Screenshot case: 3★ Varus full (Lunar + combat items), Sejuani has a free slot.
     // Old LUNAR freer treated Sejuani as a "better emblem holder" and stripped Varus.
-    const gear = c.coach.state.emptyGear();
+    const gear = c
+      .coach
+      .state
+      .emptyGear();
     gear.varus = [
       { kind: "item", id: "lunar" },
       { kind: "item", id: "shojin" },
@@ -471,11 +634,19 @@ describe("set18-eclipse", () => {
     const blob = notes.join(" | ");
     assert.doesNotMatch(blob, /MOVE Lunar Emblem off Varus onto Sejuani/i, blob);
     assert.doesNotMatch(blob, /MOVE Lunar Emblem off Varus/i, blob);
-    const strat = c.coach.sets.activeStrategy();
-    assert.equal(strat.relocateDest(s, c.ITEM.lunar, "varus", true, {}), null);
+    const strat = c
+      .coach
+      .sets
+      .activeStrategy();
+    assert.equal(strat.relocateDest(s, c
+      .ITEM
+      .lunar, "varus", true, {}), null);
 
     // Sejuani holding Lunar with Varus open → MOVE onto Varus (preferred holder).
-    const gear2 = c.coach.state.emptyGear();
+    const gear2 = c
+      .coach
+      .state
+      .emptyGear();
     gear2.sejuani = [{ kind: "item", id: "lunar" }, { kind: "item", id: "warmog" }, null];
     gear2.varus = [{ kind: "item", id: "shojin" }, null, null];
     const s2 = fx.st({
@@ -490,9 +661,13 @@ describe("set18-eclipse", () => {
         { id: "diana", pos: [0, 5], stars: 1 },
       ],
     });
-    const notes2 = fx.texts(c.coach.sets.itemNotes(s2)).join(" | ");
+    const notes2 = fx
+      .texts(c.coach.sets.itemNotes(s2))
+      .join(" | ");
     assert.match(notes2, /MOVE Lunar Emblem off Sejuani onto Varus/i, notes2);
-    assert.equal(c.coach.sets.activeStrategy().relocateDest(s2, c.ITEM.lunar, "sejuani", true, {}), "varus");
+    assert.equal(c.coach.sets.activeStrategy().relocateDest(s2, c
+      .ITEM
+      .lunar, "sejuani", true, {}), "varus");
   });
 
   it("after all STAR3 are 3-star at level 6/7: LEVEL toward 8+, no 'Do not level to 9'", () => {
@@ -500,7 +675,10 @@ describe("set18-eclipse", () => {
       level: "7", gold: "80", stage: "5-1",
       stars: { kayle: 3, sejuani: 3, leona: 3, shen: 3, varus: 3, diana: 2, aphelios: 2 },
     });
-    const focus = c.coach.sets.decide(s);
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
     assert.equal(focus.action, "LEVEL");
     const blob = (focus.reasons || []).join(" ");
     assert.doesNotMatch(blob, /Do not level to 9/);
@@ -508,7 +686,10 @@ describe("set18-eclipse", () => {
   });
 
   it("Recommended Actions order is HP, board, items, craft, econ, later", () => {
-    const gear = c.coach.state.emptyGear();
+    const gear = c
+      .coach
+      .state
+      .emptyGear();
     gear.aphelios = [{ kind: "item", id: "rb" }, null, null];
     const s = fx.st({
       level: "7", gold: "20", hp: "20", stage: "4-1",
@@ -524,11 +705,26 @@ describe("set18-eclipse", () => {
         { id: "aphelios", pos: [3, 5], stars: 1 },
       ],
     });
-    const focus = c.coach.sets.decide(s);
-    const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
-    const spots = c.coach.sets.placementNotes(s.placed, s);
-    const mistakes = c.coach.sets.itemNotes(s);
-    const actions = c.coach.sets.suggestedActions(s, focus, spots, mistakes, built);
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
+    const built = c
+      .coach
+      .sets
+      .suggestBuilds(s, focus.eclipse);
+    const spots = c
+      .coach
+      .sets
+      .placementNotes(s.placed, s);
+    const mistakes = c
+      .coach
+      .sets
+      .itemNotes(s);
+    const actions = c
+      .coach
+      .sets
+      .suggestedActions(s, focus, spots, mistakes, built);
     const lines = fx.texts(actions);
     function firstIndex(re: RegExp): number {
       return lines.findIndex((t) => re.test(t));
@@ -544,7 +740,10 @@ describe("set18-eclipse", () => {
 
   it("BUILD Kayle BiS goals are STRATEGY notes, not ACTIONS", () => {
     // Kayle 2★ with gear so itemNotes emits BUILD … for Kayle (missing Rageblade / JG / Deathcap).
-    const gear = c.coach.state.emptyGear();
+    const gear = c
+      .coach
+      .state
+      .emptyGear();
     gear.kayle = [{ kind: "comp", id: "sword" }, null, null];
     const s = fx.st({
       level: "8", gold: "50", stage: "4-2",
@@ -558,39 +757,53 @@ describe("set18-eclipse", () => {
         { id: "leona", pos: [0, 4], stars: 2 },
       ],
     });
-    const mistakes = c.coach.sets.itemNotes(s);
-    const noteBlob = mistakes.map((n) => (typeof n === "string"
+    const mistakes = c
+      .coach
+      .sets
+      .itemNotes(s);
+    const noteBlob = mistakes
+      .map((n) => (typeof n === "string"
       ? n
-      : n.text || "")).join(" | ");
+      : n.text || ""))
+      .join(" | ");
     assert.match(noteBlob, /BUILD .+ for Kayle/);
     assert.match(noteBlob, /Rageblade|Guinsoo/i);
     assert.match(noteBlob, /Jeweled Gauntlet|Deathcap/i);
 
-    const focus = c.coach.sets.decide(s);
-    const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
-    const spots = c.coach.sets.placementNotes(s.placed, s);
-    const actions = c.coach.sets.suggestedActions(s, focus, spots, mistakes, built);
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
+    const built = c
+      .coach
+      .sets
+      .suggestBuilds(s, focus.eclipse);
+    const spots = c
+      .coach
+      .sets
+      .placementNotes(s.placed, s);
+    const actions = c
+      .coach
+      .sets
+      .suggestedActions(s, focus, spots, mistakes, built);
     // Mirror coachView.actionSection: BUILD is STRATEGY, not the ASAP ACTIONS list.
     function lineSection(text: string | undefined): "strategy" | "actions" {
       const t = String(text || "").replace(/^\s+/, "");
-      if (/^STRATEGY:/i.test(t))
-        return "strategy";
-
-      if (/^(SAVE|STAY|KEEP|HOLD|PIVOT|PLAY|BUILD)\b/.test(t))
-        return "strategy";
-
-      if (/^Need\b/.test(t))
-        return "strategy";
-
-      if (/Eclipse is already on/.test(t))
-        return "strategy";
-
-      if (/Spend all gold/.test(t) && !/^ROLL\b/.test(t) && !/Under \d+ HP/.test(t))
-        return "strategy";
-
-      return "actions";
+      return (/^STRATEGY:/i.test(t))
+        ? "strategy"
+        : (/^(SAVE|STAY|KEEP|HOLD|PIVOT|PLAY|BUILD)\b/.test(t))
+        ? "strategy"
+        : (/^Need\b/.test(t))
+        ? "strategy"
+        : (/Eclipse is already on/.test(t))
+        ? "strategy"
+        : (/Spend all gold/.test(t) && !/^ROLL\b/.test(t) && !/Under \d+ HP/.test(t))
+        ? "strategy"
+        : "actions";
     }
-    const buildLines = fx.texts(actions).filter((t) => /^BUILD\b/.test(t));
+    const buildLines = fx
+      .texts(actions)
+      .filter((t) => /^BUILD\b/.test(t));
     assert.ok(buildLines.length, "BUILD should surface for the STRATEGY callout");
     for (const t of buildLines) {
       assert.equal(lineSection(t), "strategy");
@@ -598,7 +811,9 @@ describe("set18-eclipse", () => {
     const asap = actions.filter((a) => lineSection(typeof a === "string"
       ? a
       : a.text) === "actions");
-    assert.ok(!fx.texts(asap).some((t) => /^BUILD\b/.test(t)), "BUILD must not appear under ACTIONS");
+    assert.ok(!fx
+      .texts(asap)
+      .some((t) => /^BUILD\b/.test(t)), "BUILD must not appear under ACTIONS");
     // True ASAP item work may still be present; BUILD itself is not a craft/place row.
     for (const a of actions) {
       if (typeof a === "string" || !/^BUILD\b/.test(a.text || ""))
@@ -612,7 +827,10 @@ describe("set18-eclipse", () => {
   it("artifact + 2 top BiS fills Kayle — no BUILD third item or MOVE onto her", () => {
     // Kayle wears generic artifact + Rageblade + JG (2 of top 3). Artifact credit covers Deathcap.
     // Bar is full — STRATEGY must not Need/BUILD Deathcap; ACTIONS must not MOVE/PLACE onto her.
-    const gear = c.coach.state.emptyGear();
+    const gear = c
+      .coach
+      .state
+      .emptyGear();
     gear.kayle = [
       { kind: "item", id: "artifact" },
       { kind: "item", id: "rb" },
@@ -636,17 +854,36 @@ describe("set18-eclipse", () => {
     assert.deepEqual(JSON.parse(JSON.stringify(c.coach.gear.remainingBisNeed(s, "kayle", 3))), []);
     assert.equal(c.coach.gear.freeSlots(s, "kayle"), 0);
 
-    const mistakes = c.coach.sets.itemNotes(s);
-    const noteBlob = mistakes.map((n) => (typeof n === "string"
+    const mistakes = c
+      .coach
+      .sets
+      .itemNotes(s);
+    const noteBlob = mistakes
+      .map((n) => (typeof n === "string"
       ? n
-      : n.text || "")).join(" | ");
+      : n.text || ""))
+      .join(" | ");
     assert.doesNotMatch(noteBlob, /BUILD .+ for Kayle/i, noteBlob);
 
-    const focus = c.coach.sets.decide(s);
-    const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
-    assert.ok(!(built.builds || []).some((b) => b.unit === "kayle" && b.item && b.item.id === "dcap"));
-    const spots = c.coach.sets.placementNotes(s.placed, s);
-    const actions = c.coach.sets.suggestedActions(s, focus, spots, mistakes, built);
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
+    const built = c
+      .coach
+      .sets
+      .suggestBuilds(s, focus.eclipse);
+    assert.ok(!(built.builds || []).some((b) => b.unit === "kayle" && b.item && b
+      .item
+      .id === "dcap"));
+    const spots = c
+      .coach
+      .sets
+      .placementNotes(s.placed, s);
+    const actions = c
+      .coach
+      .sets
+      .suggestedActions(s, focus, spots, mistakes, built);
     const lines = fx.texts(actions);
     assert.ok(!lines.some((t) => /^BUILD\b/.test(t) && /for Kayle/.test(t)), lines.join(" | "));
     assert.ok(!lines.some((t) => /^Need\b/.test(t) && /Deathcap/i.test(t)), lines.join(" | "));
@@ -661,7 +898,10 @@ describe("set18-eclipse", () => {
       level: "8", stage: "4-2",
       stars: { kayle: 3, varus: 2, aphelios: 2, sejuani: 2, leona: 2, shen: 2 },
     });
-    const stdPos = c.coach.sets.suggestPositions([], std);
+    const stdPos = c
+      .coach
+      .sets
+      .suggestPositions([], std);
     assert.deepEqual(fx.posOf(stdPos, "kayle"), [3, 6]);
     const kayle = stdPos.find((p) => p.id === "kayle");
     const lunar = stdPos.find((p) => p.id === "aphelios" || p.id === "alune");
@@ -673,7 +913,10 @@ describe("set18-eclipse", () => {
       level: "8", stage: "5-1",
       stars: { kayle: 3, varus: 2, aphelios: 2, alune: 1, sejuani: 2, leona: 2, shen: 2, diana: 2 },
     });
-    const dblPos = c.coach.sets.suggestPositions([], dbl);
+    const dblPos = c
+      .coach
+      .sets
+      .suggestPositions([], dbl);
     assert.deepEqual(fx.posOf(dblPos, "kayle"), [3, 6]);
     const k2 = dblPos.find((p) => p.id === "kayle");
     for (const lid of ["aphelios", "alune"]) {
@@ -691,7 +934,10 @@ describe("set18-eclipse", () => {
       level: "7", stage: "4-2",
       stars: { kayle: 2, varus: 1, alune: 1, leona: 2, sejuani: 2, shen: 2, amumu: 1 },
     });
-    const placed = c.coach.sets.suggestPositions([], s);
+    const placed = c
+      .coach
+      .sets
+      .suggestPositions([], s);
     const kayle = placed.find((p) => p.id === "kayle");
     const varus = placed.find((p) => p.id === "varus");
     const alune = placed.find((p) => p.id === "alune");
@@ -710,7 +956,10 @@ describe("set18-eclipse", () => {
       level: "8", stage: "4-5",
       stars: { kayle: 2, varus: 1, aphelios: 1, alune: 1, leona: 2, sejuani: 2, shen: 2 },
     });
-    const placed = c.coach.sets.suggestPositions([], s);
+    const placed = c
+      .coach
+      .sets
+      .suggestPositions([], s);
     assert.deepEqual(fx.posOf(placed, "aphelios"), [3, 5], "Aphelios keeps the Kayle-adjacent STD hex");
     assert.deepEqual(fx.posOf(placed, "alune"), [2, 6], "Alune uses the other Kayle-touch hex (POS_DBL)");
     const kayle = placed.find((p) => p.id === "kayle");
@@ -726,7 +975,10 @@ describe("set18-eclipse", () => {
       level: "3", gold: "8", stage: "2-1",
       stars: { varus: 2, shen: 1, leona: 1 }, // no Kayle — early board like the screenshot
     });
-    const placed = c.coach.sets.suggestPositions([], s);
+    const placed = c
+      .coach
+      .sets
+      .suggestPositions([], s);
     const varus = placed.find((p) => p.id === "varus");
     assert.ok(varus, "Varus should be placed");
     assert.equal(varus.pos[0], 3, "without Kayle, Varus belongs on the back row");
@@ -739,11 +991,18 @@ describe("set18-eclipse", () => {
       level: "5", gold: "20", stage: "2-4",
       stars: { leona: 2, kayle: 1 }, // no Sejuani / Shen / Amumu
     });
-    const placed = c.coach.sets.suggestPositions([], s);
+    const placed = c
+      .coach
+      .sets
+      .suggestPositions([], s);
     const leona = placed.find((p) => p.id === "leona");
     assert.ok(leona, "Leona should be placed");
     assert.equal(leona.pos[0], 0, "Leona belongs on the front row, even with no other tanks");
-    const notes = (c.coach.sets.placementNotes(placed, s).notes || []).join(" ");
+    const notes = (c
+      .coach
+      .sets
+      .placementNotes(placed, s)
+      .notes || []).join(" ");
     assert.doesNotMatch(notes, /MOVE Leona to row 1|second row/i);
   });
 
@@ -752,7 +1011,10 @@ describe("set18-eclipse", () => {
       level: "3", gold: "10", stage: "2-1",
       stars: { leona: 1 },
     });
-    const placed = c.coach.sets.suggestPositions([], s);
+    const placed = c
+      .coach
+      .sets
+      .suggestPositions([], s);
     assert.equal(placed.length, 1);
     assert.deepEqual(fx.posOf(placed, "leona"), [0, 3]);
   });
@@ -762,7 +1024,10 @@ describe("set18-eclipse", () => {
       level: "3", gold: "10", stage: "2-2",
       stars: { leona: 1, shen: 2, kayle: 1 },
     });
-    const placed = c.coach.sets.suggestPositions([], s);
+    const placed = c
+      .coach
+      .sets
+      .suggestPositions([], s);
     const leona = placed.find((p) => p.id === "leona");
     const shen = placed.find((p) => p.id === "shen");
     assert.ok(leona, "Leona should be placed");
@@ -783,7 +1048,10 @@ describe("set18-eclipse", () => {
       level: "8", stage: "4-5",
       stars: { kayle: 3, varus: 2, sejuani: 2, leona: 2, shen: 2, amumu: 1, diana: 2, aphelios: 2, alune: 1 },
     });
-    const placed = c.coach.sets.suggestPositions([], s);
+    const placed = c
+      .coach
+      .sets
+      .suggestPositions([], s);
     const front = ["leona", "sejuani", "shen", "amumu", "diana"];
     const carries = ["kayle", "varus", "aphelios", "alune", "xayah"];
     for (const id of front) {
@@ -796,7 +1064,11 @@ describe("set18-eclipse", () => {
       if (p)
         assert.notEqual(p.pos[0], 0, `${id  } must not be on the front row`);
     }
-    const notes = (c.coach.sets.placementNotes(placed, s).notes || []).join(" ");
+    const notes = (c
+      .coach
+      .sets
+      .placementNotes(placed, s)
+      .notes || []).join(" ");
     assert.doesNotMatch(notes, /MOVE (Leona|Sejuani|Shen|Amumu|Diana) to row 1|second row/i);
   });
 
@@ -821,19 +1093,39 @@ describe("set18-eclipse", () => {
     assert.equal(c.coach.board.boardCap(s), 6);
     assert.equal(placed.length, 5);
 
-    const ideal = c.coach.sets.suggestPositions(placed, s);
+    const ideal = c
+      .coach
+      .sets
+      .suggestPositions(placed, s);
     assert.ok(ideal.some((p) => p.id === "amumu"), "suggestPositions must include Amumu as the 6th");
     assert.equal(ideal.length, 6);
 
-    const spots = c.coach.sets.placementNotes(placed, s);
+    const spots = c
+      .coach
+      .sets
+      .placementNotes(placed, s);
     const noteBlob = (spots.notes || []).join(" | ");
     assert.match(noteBlob, /ADD Amumu to row \d+, column \d+/i, noteBlob);
 
-    const focus = c.coach.sets.decide(s);
-    const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
-    const mistakes = c.coach.sets.itemNotes(s);
-    const actions = c.coach.sets.suggestedActions(s, focus, spots, mistakes, built);
-    const actionBlob = fx.texts(actions).join(" | ");
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
+    const built = c
+      .coach
+      .sets
+      .suggestBuilds(s, focus.eclipse);
+    const mistakes = c
+      .coach
+      .sets
+      .itemNotes(s);
+    const actions = c
+      .coach
+      .sets
+      .suggestedActions(s, focus, spots, mistakes, built);
+    const actionBlob = fx
+      .texts(actions)
+      .join(" | ");
     assert.match(actionBlob, /ADD Amumu to row \d+, column \d+/i, actionBlob);
   });
 
@@ -862,14 +1154,27 @@ describe("set18-eclipse", () => {
     // Same transition as setLevel("6"): new level + xp reset, then fitBoard fill.
     const nextLv = Object.assign({}, s5, { level: "6", xp: "0" });
     assert.equal(c.coach.board.boardCap(nextLv), 6);
-    const ideal = c.coach.sets.suggestPositions(placed, nextLv);
-    const filled = c.coach.board.fillEmptyFromSuggest(placed, nextLv);
-    const synced = c.coach.state.syncBoard(nextLv, filled);
+    const ideal = c
+      .coach
+      .sets
+      .suggestPositions(placed, nextLv);
+    const filled = c
+      .coach
+      .board
+      .fillEmptyFromSuggest(placed, nextLv);
+    const synced = c
+      .coach
+      .state
+      .syncBoard(nextLv, filled);
 
     assert.equal(synced.level, "6");
-    assert.equal(synced.placed.length, 6);
+    assert.equal(synced
+      .placed
+      .length, 6);
     assert.ok(synced.placed.some((p) => p.id === "amumu"), "Amumu must appear on the board after level-up");
-    assert.equal(synced.stars.amumu, 2);
+    assert.equal(synced
+      .stars
+      .amumu, 2);
 
     // New unit hex matches suggestPositions ideal (same layout UPDATE applies).
     assert.deepEqual(fx.posOf(synced.placed, "amumu"), fx.posOf(ideal, "amumu"));
@@ -894,11 +1199,26 @@ describe("set18-eclipse", () => {
       kayle: 3, aphelios: 2, leona: 2, diana: 2, sejuani: 2, shen: 2, varus: 2, alune: 1,
     };
     function actionsFor(s: CoachState): SuggestedAction[] {
-      const focus = c.coach.sets.decide(s);
-      const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
-      const spots = c.coach.sets.placementNotes(s.placed, s);
-      const mistakes = c.coach.sets.itemNotes(s);
-      return c.coach.sets.suggestedActions(s, focus, spots, mistakes, built);
+      const focus = c
+        .coach
+        .sets
+        .decide(s);
+      const built = c
+        .coach
+        .sets
+        .suggestBuilds(s, focus.eclipse);
+      const spots = c
+        .coach
+        .sets
+        .placementNotes(s.placed, s);
+      const mistakes = c
+        .coach
+        .sets
+        .itemNotes(s);
+      return c
+        .coach
+        .sets
+        .suggestedActions(s, focus, spots, mistakes, built);
     }
     function moveBlob(actions: CoachNote[]): string {
       return actions
@@ -917,7 +1237,10 @@ describe("set18-eclipse", () => {
     }
 
     // State A: items still on Aphelios — must not REMOVE/MOVE them to bench with no holder.
-    const gearA = c.coach.state.emptyGear();
+    const gearA = c
+      .coach
+      .state
+      .emptyGear();
     gearA.kayle = [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, { kind: "item", id: "dcap" }];
     gearA.varus = [{ kind: "item", id: "ie" }, { kind: "item", id: "db" }, { kind: "item", id: "lw" }];
     gearA.aphelios = [{ kind: "item", id: "shojin" }, { kind: "item", id: "dcap" }, null];
@@ -928,9 +1251,18 @@ describe("set18-eclipse", () => {
     });
     // With Eclipse activation prio, Alune is on the suggested 7 — Shojin may move to Alune (her #1),
     // but neither item may strip silently to the bench. Deathcap stays (not Alune-ranked).
-    const shojinDest = c.coach.sets.itemDest(c.gameData.ITEM.shojin, "aphelios", stateA, c.coach.state.eclOf(stateA), {});
+    const shojinDest = c
+      .coach
+      .sets
+      .itemDest(c
+      .gameData
+      .ITEM
+      .shojin, "aphelios", stateA, c.coach.state.eclOf(stateA), {});
     assert.ok(shojinDest === null || shojinDest === "alune", `Shojin dest should be Alune or stay, got: ${shojinDest}`);
-    assert.equal(c.coach.sets.itemDest(c.gameData.ITEM.dcap, "aphelios", stateA, c.coach.state.eclOf(stateA), {}), null);
+    assert.equal(c.coach.sets.itemDest(c
+      .gameData
+      .ITEM
+      .dcap, "aphelios", stateA, c.coach.state.eclOf(stateA), {}), null);
     const blobA = moveBlob(actionsFor(stateA));
     assert.doesNotMatch(blobA, /MOVE Spear of Shojin off Aphelios to the bench/i, blobA);
     assert.doesNotMatch(blobA, /MOVE Rabadon'?s Deathcap off Aphelios to the bench/i, blobA);
@@ -939,7 +1271,10 @@ describe("set18-eclipse", () => {
     assert.doesNotMatch(blobA, /MOVE Rabadon'?s Deathcap off Aphelios onto /i, blobA);
 
     // State B: after the buggy strip — items on bench, Aphelios empty → must PLACE somewhere.
-    const gearB = c.coach.state.emptyGear();
+    const gearB = c
+      .coach
+      .state
+      .emptyGear();
     gearB.kayle = [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, { kind: "item", id: "dcap" }];
     gearB.varus = [{ kind: "item", id: "ie" }, { kind: "item", id: "db" }, { kind: "item", id: "lw" }];
     gearB.aphelios = [null, null, null];
@@ -950,7 +1285,9 @@ describe("set18-eclipse", () => {
       loot: [{ kind: "item", id: "dcap" }, { kind: "item", id: "shojin" }],
       placed,
     });
-    const blobB = fx.texts(actionsFor(stateB)).join(" | ");
+    const blobB = fx
+      .texts(actionsFor(stateB))
+      .join(" | ");
     assert.match(blobB, /PLACE (Rabadon'?s Deathcap on Aphelios|Spear of Shojin on (Aphelios|Alune))/i, blobB);
     assert.doesNotMatch(blobB, /PLACE (Bloodthirster|Thief'?s Gloves) on (Sejuani|Leona)/i, blobB);
   });
@@ -971,19 +1308,39 @@ describe("set18-eclipse", () => {
       kayle: 2, aphelios: 2, alune: 2, sejuani: 2, diana: 2, leona: 2, shen: 2, varus: 2,
     };
     function actionsFor(s: CoachState): SuggestedAction[] {
-      const focus = c.coach.sets.decide(s);
-      const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
-      const spots = c.coach.sets.placementNotes(s.placed, s);
-      const mistakes = c.coach.sets.itemNotes(s);
-      return c.coach.sets.suggestedActions(s, focus, spots, mistakes, built);
+      const focus = c
+        .coach
+        .sets
+        .decide(s);
+      const built = c
+        .coach
+        .sets
+        .suggestBuilds(s, focus.eclipse);
+      const spots = c
+        .coach
+        .sets
+        .placementNotes(s.placed, s);
+      const mistakes = c
+        .coach
+        .sets
+        .itemNotes(s);
+      return c
+        .coach
+        .sets
+        .suggestedActions(s, focus, spots, mistakes, built);
     }
     function voidMoves(blob: string): string[] {
-      return blob.split(" | ").filter((t) => /Void Staff/i.test(t) && /MOVE .+ off .+ onto /i.test(t));
+      return blob
+        .split(" | ")
+        .filter((t) => /Void Staff/i.test(t) && /MOVE .+ off .+ onto /i.test(t));
     }
 
     // Carries full so overflow park is the only itemDest path (mirrors late Eclipse board).
     const fullCarries = (): GearTable => {
-      const gear = c.coach.state.emptyGear();
+      const gear = c
+        .coach
+        .state
+        .emptyGear();
       gear.kayle = [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, { kind: "item", id: "dcap" }];
       gear.varus = [{ kind: "item", id: "ie" }, { kind: "item", id: "db" }, { kind: "item", id: "lw" }];
       gear.sejuani = [{ kind: "item", id: "warmog" }, { kind: "item", id: "bramble" }, { kind: "item", id: "claw" }];
@@ -998,13 +1355,21 @@ describe("set18-eclipse", () => {
       level: "7", gold: "51", hp: "40", stage: "5-5", xp: "46",
       stars, gear: gearA, placed,
     });
-    const ecl = c.coach.state.eclOf(stateA);
+    const ecl = c
+      .coach
+      .state
+      .eclOf(stateA);
     assert.equal(
-      c.coach.sets.itemDest(c.gameData.ITEM.void, "aphelios", stateA, ecl, {}),
+      c.coach.sets.itemDest(c
+        .gameData
+        .ITEM
+        .void, "aphelios", stateA, ecl, {}),
       "alune",
       "Void on Aphelios should relocate once onto ranked Alune"
     );
-    const blobA = fx.texts(actionsFor(stateA)).join(" | ");
+    const blobA = fx
+      .texts(actionsFor(stateA))
+      .join(" | ");
     assert.match(blobA, /MOVE Void Staff off Aphelios onto Alune/i, blobA);
     assert.doesNotMatch(blobA, /MOVE Void Staff off Alune onto Aphelios/i, blobA);
 
@@ -1017,11 +1382,16 @@ describe("set18-eclipse", () => {
       stars, gear: gearB, placed,
     });
     assert.equal(
-      c.coach.sets.itemDest(c.gameData.ITEM.void, "alune", stateB, c.coach.state.eclOf(stateB), {}),
+      c.coach.sets.itemDest(c
+        .gameData
+        .ITEM
+        .void, "alune", stateB, c.coach.state.eclOf(stateB), {}),
       null,
       "Void already on Alune must stay (no Aphelios park bounce)"
     );
-    const blobB = fx.texts(actionsFor(stateB)).join(" | ");
+    const blobB = fx
+      .texts(actionsFor(stateB))
+      .join(" | ");
     assert.doesNotMatch(blobB, /MOVE Void Staff off Alune onto Aphelios/i, blobB);
     assert.equal(voidMoves(blobB).length, 0, `no Void MOVE tips when stable on Alune, got: ${blobB}`);
 
@@ -1034,10 +1404,15 @@ describe("set18-eclipse", () => {
       stars, gear: gearC, placed,
     });
     assert.equal(
-      c.coach.sets.itemDest(c.gameData.ITEM.void, "alune", stateC, c.coach.state.eclOf(stateC), {}),
+      c.coach.sets.itemDest(c
+        .gameData
+        .ITEM
+        .void, "alune", stateC, c.coach.state.eclOf(stateC), {}),
       null
     );
-    const blobC = fx.texts(actionsFor(stateC)).join(" | ");
+    const blobC = fx
+      .texts(actionsFor(stateC))
+      .join(" | ");
     assert.doesNotMatch(blobC, /MOVE Void Staff off Alune onto Aphelios/i, blobC);
 
     // Across the flip-flop pair: never emit opposing Void MOVE tips for the same decide path.
@@ -1058,18 +1433,40 @@ describe("set18-eclipse", () => {
     ];
     const stars = { kayle: 3, varus: 2, leona: 2, sejuani: 2, shen: 2, amumu: 2 };
     function actionsFor(s: CoachState): SuggestedAction[] {
-      const focus = c.coach.sets.decide(s);
-      const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
-      const spots = c.coach.sets.placementNotes(s.placed, s);
-      const mistakes = c.coach.sets.itemNotes(s);
-      return c.coach.sets.suggestedActions(s, focus, spots, mistakes, built);
+      const focus = c
+        .coach
+        .sets
+        .decide(s);
+      const built = c
+        .coach
+        .sets
+        .suggestBuilds(s, focus.eclipse);
+      const spots = c
+        .coach
+        .sets
+        .placementNotes(s.placed, s);
+      const mistakes = c
+        .coach
+        .sets
+        .itemNotes(s);
+      return c
+        .coach
+        .sets
+        .suggestedActions(s, focus, spots, mistakes, built);
     }
     function cloneGear(gear: unknown): GearTable {
-      return c.coach.state.sanitizeGear(gear);
+      return c
+        .coach
+        .state
+        .sanitizeGear(gear);
     }
     function applyItemMoves(s: CoachState, moves: Array<MoveAction | null | undefined>): CoachState {
       const gear = cloneGear(s.gear);
-      const loot = c.coach.state.sanitizeLoot(s.loot).slice();
+      const loot = c
+        .coach
+        .state
+        .sanitizeLoot(s.loot)
+        .slice();
       for (const move of moves) {
         if (!move || move.kind !== "item")
           continue;
@@ -1102,7 +1499,10 @@ describe("set18-eclipse", () => {
     }
 
     // State A: items already on the parking tanks the buggy PLACE targeted.
-    const gearA = c.coach.state.emptyGear();
+    const gearA = c
+      .coach
+      .state
+      .emptyGear();
     gearA.kayle = [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, { kind: "item", id: "hoj" }];
     gearA.varus = [{ kind: "item", id: "warmog" }, { kind: "item", id: "gargoyle" }, { kind: "item", id: "bramble" }];
     gearA.leona = [{ kind: "item", id: "tg" }, null, null];
@@ -1127,11 +1527,15 @@ describe("set18-eclipse", () => {
     } else {
       const gearBenched = cloneGear(stateA.gear);
       const lootBenched = [];
-      const btSlot = gearBenched.sejuani.findIndex((e) => e && e.id === "bt");
+      const btSlot = gearBenched
+        .sejuani
+        .findIndex((e) => e && e.id === "bt");
       assert.ok(btSlot >= 0);
       lootBenched.push(gearBenched.sejuani[btSlot]);
       gearBenched.sejuani[btSlot] = null;
-      const tgSlot = gearBenched.leona.findIndex((e) => e && e.id === "tg");
+      const tgSlot = gearBenched
+        .leona
+        .findIndex((e) => e && e.id === "tg");
       assert.ok(tgSlot >= 0);
       lootBenched.push(gearBenched.leona[tgSlot]);
       gearBenched.leona[tgSlot] = null;
@@ -1139,14 +1543,19 @@ describe("set18-eclipse", () => {
     }
 
     const actionsAfter = actionsFor(afterRemove);
-    const placeBlob = fx.texts(actionsAfter).join(" | ");
+    const placeBlob = fx
+      .texts(actionsAfter)
+      .join(" | ");
     assert.doesNotMatch(placeBlob, /PLACE Bloodthirster on Sejuani/i,
       `must not PLACE BT back onto Sejuani after remove-to-bench: ${  placeBlob}`);
     assert.doesNotMatch(placeBlob, /PLACE Thief'?s Gloves on Leona/i,
       `must not PLACE TG back onto Leona after remove-to-bench: ${  placeBlob}`);
 
     // State B (screenshot): BT+TG already on bench, Sejuani has a free slot, Leona empty.
-    const gearBench = c.coach.state.emptyGear();
+    const gearBench = c
+      .coach
+      .state
+      .emptyGear();
     gearBench.kayle = [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, { kind: "item", id: "hoj" }];
     gearBench.varus = [{ kind: "item", id: "warmog" }, { kind: "item", id: "gargoyle" }, { kind: "item", id: "bramble" }];
     gearBench.leona = [null, null, null];
@@ -1159,7 +1568,9 @@ describe("set18-eclipse", () => {
       loot: [{ kind: "item", id: "bt" }, { kind: "item", id: "tg" }],
       placed,
     });
-    const blobB = fx.texts(actionsFor(stateB)).join(" | ");
+    const blobB = fx
+      .texts(actionsFor(stateB))
+      .join(" | ");
     assert.doesNotMatch(blobB, /PLACE Bloodthirster on Sejuani/i, blobB);
     assert.doesNotMatch(blobB, /PLACE Thief'?s Gloves on Leona/i, blobB);
     // No empty carry for TG / no carry slot for BT — leave on bench rather than wrong-role PLACE.
@@ -1174,7 +1585,10 @@ describe("set18-eclipse", () => {
       stars: { kayle: 3, sejuani: 2, leona: 2, varus: 2, shen: 2, diana: 2, aphelios: 1, alistar: 2 },
       comps: { spatula: 0, tear: 0 }
     });
-    const f1 = c.coach.sets.decide(withAli);
+    const f1 = c
+      .coach
+      .sets
+      .decide(withAli);
     assert.equal(f1.eclipse, false);
     assert.match((f1.reasons || []).join(" | "), /PIVOT to Teemo Reroll: Eclipse is dead/);
     assert.match((f1.reasons || []).join(" | "), /PIVOT off Eclipse/);
@@ -1184,7 +1598,10 @@ describe("set18-eclipse", () => {
       stars: { kayle: 3, sejuani: 2, leona: 2, varus: 2, shen: 2, diana: 2, aphelios: 1 },
       comps: { spatula: 0, tear: 0 }
     });
-    const f2 = c.coach.sets.decide(noTeemo);
+    const f2 = c
+      .coach
+      .sets
+      .decide(noTeemo);
     assert.equal(f2.eclipse, false);
     assert.match((f2.reasons || []).join(" | "), /PIVOT off Eclipse/);
     assert.doesNotMatch((f2.reasons || []).join(" | "), /PIVOT to Teemo Reroll/);
@@ -1194,7 +1611,10 @@ describe("set18-eclipse", () => {
     // Late-game: Kayle wears JG + Deathcap + BF Sword; bench has another sword and a rod.
     // COMP8 order would pair sword+sword → Deathblade first; ranked preference must pick
     // sword+rod → Hextech Gunblade (Kayle #4) for the craft-ready Raw ACTION.
-    const gear = c.coach.state.emptyGear();
+    const gear = c
+      .coach
+      .state
+      .emptyGear();
     gear.kayle = [
       { kind: "item", id: "jg" },
       { kind: "item", id: "dcap" },
@@ -1214,14 +1634,39 @@ describe("set18-eclipse", () => {
         { id: "amumu", pos: [0, 1], stars: 1 }
       ]
     });
-    assert.equal(c.coach.craft.pairItem("sword", "rod").id, "gb");
-    assert.equal(c.coach.craft.pairItem("sword", "sword").id, "db");
-    const focus = c.coach.sets.decide(s);
-    const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
-    const spots = c.coach.sets.placementNotes(s.placed, s);
-    const mistakes = c.coach.sets.itemNotes(s, focus.eclipse);
-    const actions = c.coach.sets.suggestedActions(s, focus, spots, mistakes, built);
-    const raw = fx.texts(actions).find((t) => /Raw .+ on Kayle/.test(t));
+    assert.equal(c
+      .coach
+      .craft
+      .pairItem("sword", "rod")
+      .id, "gb");
+    assert.equal(c
+      .coach
+      .craft
+      .pairItem("sword", "sword")
+      .id, "db");
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
+    const built = c
+      .coach
+      .sets
+      .suggestBuilds(s, focus.eclipse);
+    const spots = c
+      .coach
+      .sets
+      .placementNotes(s.placed, s);
+    const mistakes = c
+      .coach
+      .sets
+      .itemNotes(s, focus.eclipse);
+    const actions = c
+      .coach
+      .sets
+      .suggestedActions(s, focus, spots, mistakes, built);
+    const raw = fx
+      .texts(actions)
+      .find((t) => /Raw .+ on Kayle/.test(t));
     assert.ok(raw, fx.texts(actions).join(" | "));
     assert.match(raw, /craft into Hextech Gunblade/);
     assert.doesNotMatch(raw, /Deathblade/);
@@ -1229,7 +1674,10 @@ describe("set18-eclipse", () => {
 
   it("COMBINE Bramble on Leona click crafts when both vests are parked on Kayle", () => {
     // suggestBuilds plans COMBINE using board-wide comps; craftResult must pull them on click.
-    const gear = c.coach.state.emptyGear();
+    const gear = c
+      .coach
+      .state
+      .emptyGear();
     gear.kayle = [
       { kind: "comp", id: "vest" },
       { kind: "comp", id: "vest" },
@@ -1255,19 +1703,39 @@ describe("set18-eclipse", () => {
         { id: "amumu", pos: [0, 1], stars: 1 }
       ]
     });
-    const focus = c.coach.sets.decide(s);
-    const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
-    const spots = c.coach.sets.placementNotes(s.placed, s);
-    const mistakes = c.coach.sets.itemNotes(s, focus.eclipse);
-    const actions = c.coach.sets.suggestedActions(s, focus, spots, mistakes, built);
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
+    const built = c
+      .coach
+      .sets
+      .suggestBuilds(s, focus.eclipse);
+    const spots = c
+      .coach
+      .sets
+      .placementNotes(s.placed, s);
+    const mistakes = c
+      .coach
+      .sets
+      .itemNotes(s, focus.eclipse);
+    const actions = c
+      .coach
+      .sets
+      .suggestedActions(s, focus, spots, mistakes, built);
     const combine = actions.find((a) => a.craft != null && /Bramble Vest/.test(a.text) && /Leona/.test(a.text));
     assert.ok(combine, fx.texts(actions).join(" | "));
     assert.equal(combine.why, "Leona #5");
     const row = built.builds[combine.craft as number];
     assert.ok(row);
     assert.equal(row.unit, "leona");
-    assert.equal(row.item.id, "bramble");
-    const made = c.coach.craft.craftResult(s, row.item, row.unit, row.off);
+    assert.equal(row
+      .item
+      .id, "bramble");
+    const made = c
+      .coach
+      .craft
+      .craftResult(s, row.item, row.unit, row.off);
     assert.ok(made, "ACTION click must apply COMBINE when comps are worn elsewhere");
     assert.deepEqual(JSON.parse(JSON.stringify(made.gear.leona[0])), { kind: "item", id: "bramble" });
     assert.equal(made.gear.kayle[0], null);
@@ -1278,7 +1746,10 @@ describe("set18-eclipse", () => {
     // Screenshot / angry-user: ACTIONS said COMBINE Belt+Tear → Spirit Visage on Leona (Leona #3)
     // while Leona already wore Gargoyle + Warmog + Spirit Visage (full). Prefer another tank that
     // still needs Visage, or emit no Visage COMBINE if nobody does.
-    const gear = c.coach.state.emptyGear();
+    const gear = c
+      .coach
+      .state
+      .emptyGear();
     gear.kayle = [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, null];
     gear.varus = [{ kind: "item", id: "rb" }, { kind: "item", id: "shojin" }, null];
     gear.sejuani = [
@@ -1313,30 +1784,60 @@ describe("set18-eclipse", () => {
     assert.equal(c.coach.gear.freeSlots(s, "leona"), 0);
     assert.ok(c.coach.gear.worn(s, "leona").some((e) => e.kind === "item" && e.id === "visage"));
 
-    const focus = c.coach.sets.decide(s);
-    const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
-    const leonaVisage = built.builds.filter((b) => b.unit === "leona" && b.item && b.item.id === "visage");
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
+    const built = c
+      .coach
+      .sets
+      .suggestBuilds(s, focus.eclipse);
+    const leonaVisage = built
+      .builds
+      .filter((b) => b.unit === "leona" && b.item && b
+      .item
+      .id === "visage");
     assert.equal(leonaVisage.length, 0, "suggestBuilds must not plan Visage on Leona when she owns it");
 
-    const spots = c.coach.sets.placementNotes(s.placed, s);
-    const mistakes = c.coach.sets.itemNotes(s);
-    const actions = c.coach.sets.suggestedActions(s, focus, spots, mistakes, built);
-    const blob = fx.texts(actions).join(" | ");
+    const spots = c
+      .coach
+      .sets
+      .placementNotes(s.placed, s);
+    const mistakes = c
+      .coach
+      .sets
+      .itemNotes(s);
+    const actions = c
+      .coach
+      .sets
+      .suggestedActions(s, focus, spots, mistakes, built);
+    const blob = fx
+      .texts(actions)
+      .join(" | ");
     assert.doesNotMatch(blob, /Spirit Visage.*Leona|Leona.*Spirit Visage/i, blob);
 
-    const visageBuilds = built.builds.filter((b) => b.item && b.item.id === "visage");
+    const visageBuilds = built
+      .builds
+      .filter((b) => b.item && b
+      .item
+      .id === "visage");
 
     if (visageBuilds.length) {
       // Belt+tear should go to a tank that still needs Visage (Sejuani), not a duplicate on Leona.
       assert.ok(visageBuilds.every((b) => b.unit !== "leona"));
       assert.ok(
         visageBuilds.some((b) => b.unit === "sejuani"),
-        `expected Sejuani Visage craft when she lacks it, got: ${visageBuilds.map((b) => b.unit).join(",")}`
+        `expected Sejuani Visage craft when she lacks it, got: ${visageBuilds
+          .map((b) => b.unit)
+          .join(",")}`
       );
     }
 
     // Every ranked Visage holder already owns one → no Visage COMBINE at all.
-    const gearFull = c.coach.state.emptyGear();
+    const gearFull = c
+      .coach
+      .state
+      .emptyGear();
     gearFull.kayle = [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, { kind: "item", id: "dcap" }];
     gearFull.varus = [{ kind: "item", id: "ie" }, { kind: "item", id: "db" }, { kind: "item", id: "lw" }];
     const tankVisage = [
@@ -1356,14 +1857,28 @@ describe("set18-eclipse", () => {
       gear: gearFull,
       placed
     });
-    const focusNone = c.coach.sets.decide(sNone);
-    const builtNone = c.coach.sets.suggestBuilds(sNone, focusNone.eclipse);
+    const focusNone = c
+      .coach
+      .sets
+      .decide(sNone);
+    const builtNone = c
+      .coach
+      .sets
+      .suggestBuilds(sNone, focusNone.eclipse);
     assert.equal(
-      builtNone.builds.filter((b) => b.item && b.item.id === "visage").length,
+      builtNone
+        .builds
+        .filter((b) => b.item && b
+        .item
+        .id === "visage")
+        .length,
       0,
       "no Visage COMBINE when every ranked holder already has one"
     );
-    const actionsNone = c.coach.sets.suggestedActions(
+    const actionsNone = c
+      .coach
+      .sets
+      .suggestedActions(
       sNone, focusNone, c.coach.sets.placementNotes(sNone.placed, sNone), c.coach.sets.itemNotes(sNone), builtNone
     );
     assert.doesNotMatch(fx.texts(actionsNone).join(" | "), /Spirit Visage/i);

@@ -32,7 +32,9 @@ class CoachStateStore {
     const allow: Record<string, boolean> = {};
     activeUnits().forEach(u => { allow[u.id] = true; });
     const stars = emptyStars();
-    Object.keys(st.stars || {}).forEach(id => {
+    Object
+      .keys(st.stars || {})
+      .forEach(id => {
       if (!allow[id])
         return;
 
@@ -42,7 +44,9 @@ class CoachStateStore {
         : 0;
     });
     const extras = emptyExtras();
-    Object.keys(st.extras || {}).forEach(id => {
+    Object
+      .keys(st.extras || {})
+      .forEach(id => {
       if (!allow[id])
         return;
 
@@ -104,7 +108,7 @@ class CoachStateStore {
     applyActiveFromState(resolved);
     return {
       level: "3", xp: "0", gold: "0", hp: "100", stage: "2-1", players: "8", reforger: "0",
-      randomize: false, interestDisabled: false, cheapLevels: false, hideSeraphineStep: false,
+      randomize: false, interestDisabled: false, cheapLevels: false, hideOptionalOrderSteps: false,
       set: resolved.set, strategy: resolved.strategy,
       stars: emptyStars(), extras: emptyExtras(),
       comps: emptyComps(), gear: emptyGear(), loot: [], placed: []
@@ -112,10 +116,12 @@ class CoachStateStore {
   }
 
   sanitizeLoot(raw: unknown): Equip[] {
-    if (!Array.isArray(raw))
-      return [];
-
-    return raw.filter(isEquip).map(e => ({ kind: e.kind, id: e.id })).slice(0, LOOT_CAP);
+    return (!Array.isArray(raw))
+      ? []
+      : raw
+        .filter(isEquip)
+        .map(e => ({ kind: e.kind, id: e.id }))
+        .slice(0, LOOT_CAP);
   }
 
   /**
@@ -125,20 +131,18 @@ class CoachStateStore {
    */
   xpCap(level: number, cheapLevels?: boolean): number {
     const need = XP_TO_NEXT[level];
-    if (need == null)
-      return 0;
-
-    return cheapLevels
+    return (need == null)
+      ? 0
+      : cheapLevels
       ? Math.max(2, need - 2)
       : need;
   }
 
   clampXp(level: string | number | null | undefined, xp: string | number | null | undefined, cheapLevels?: boolean): number {
     const cap = xpCap(Math.min(10, Math.max(1, num(level, 3))), !!cheapLevels);
-    if (cap <= 0)
-      return 0;
-
-    return Math.max(0, Math.min(cap - 1, num(xp, 0)));
+    return (cap <= 0)
+      ? 0
+      : Math.max(0, Math.min(cap - 1, num(xp, 0)));
   }
 
   xpToReach(level: string | number | null | undefined, xp: string | number | null | undefined, target: string | number | null | undefined, cheapLevels?: boolean): number {
@@ -159,10 +163,9 @@ class CoachStateStore {
   }
 
   goldToBuyXp(xpAmount: number): number {
-    if (!(xpAmount > 0))
-      return 0;
-
-    return Math.ceil(xpAmount / 4) * 4;
+    return (!(xpAmount > 0))
+      ? 0
+      : Math.ceil(xpAmount / 4) * 4;
   }
 
   sanitizeGear(raw: unknown, placedRaw?: unknown): GearTable {
@@ -266,7 +269,23 @@ class CoachStateStore {
   }
 
   eclOf(st: CoachState): EclipsePlan {
-    return eclipsePlan(ownedIds(st.stars || emptyStars()), st.comps.spatula, st.comps.tear, st.stage, hasLunarEmblem(st));
+    // Resolve from st (not activeStrategy) so recommend() can inject a strategy without the registry.
+    const s = coach
+      .sets
+      .strategyFor(st);
+    return (!s)
+      ? null
+      : s.eclipsePlan(
+      ownedIds(st.stars || emptyStars()),
+      st
+        .comps
+        .spatula,
+      st
+        .comps
+        .tear,
+      st.stage,
+      hasLunarEmblem(st)
+    );
   }
 
   traitTint(hex: string): string {
@@ -300,20 +319,25 @@ class CoachStateStore {
   }
 
   stageGe(a: string, b: string): boolean {
-    const as = a.split("-").map(x => parseInt(x, 10));
-    const bs = b.split("-").map(x => parseInt(x, 10));
+    const as = a
+      .split("-")
+      .map(x => parseInt(x, 10));
+    const bs = b
+      .split("-")
+      .map(x => parseInt(x, 10));
     return as[0] > bs[0] || (as[0] === bs[0] && as[1] >= bs[1]);
   }
 
   ownedIds(stars: StarMap): string[] {
-    return activeUnits().map(u => u.id).filter(id => (stars[id] || 0) > 0);
+    return activeUnits()
+      .map(u => u.id)
+      .filter(id => (stars[id] || 0) > 0);
   }
 
   nextInterest(gold: number): number | null {
-    if (gold >= GOLD_INTEREST)
-      return null;
-
-    return Math.floor(gold / 10) * 10 + 10;
+    return (gold >= GOLD_INTEREST)
+      ? null
+      : Math.floor(gold / 10) * 10 + 10;
   }
 
   missing3(stars: StarMap, ids: string[]): string | null {

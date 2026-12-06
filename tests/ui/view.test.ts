@@ -9,10 +9,19 @@ class ViewSuite {
   constructor(ctx: CoachVm) {
     this.ctx = ctx;
     this.view = ctx.coachView;
-    ctx.coach.state.defaultState();
-    ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    ctx
+      .coach
+      .state
+      .defaultState();
+    ctx
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "eclipse" });
     const st = Object.assign(ctx.coach.state.defaultState(), { set: "set18", strategy: "eclipse" });
-    ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    ctx
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "eclipse" });
     st.stars = Object.assign(ctx.coach.state.emptyStars(), { kayle: 2, leona: 0 });
     ctx.coachApp = {
       st: st,
@@ -35,7 +44,11 @@ describe("CoachView HTML helpers", () => {
   });
 
   it("unitPortrait uses monogram for fallback units", () => {
-    suite.ctx.coach.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
+    suite
+      .ctx
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
     const stub: UnitDef = {
       id: "stub-fallback",
       name: "Ziggs",
@@ -45,12 +58,16 @@ describe("CoachView HTML helpers", () => {
       sprite: 0,
       fallback: true
     };
-    const html = suite.view.unitPortrait(stub, 32);
+    const html = suite
+      .view
+      .unitPortrait(stub, 32);
     assert.match(html, /unit-mono/);
     assert.match(html, />Z</);
     assert.match(html, /--unit-border:#ff5ec8/);
     assert.doesNotMatch(html, /units\.png/);
-    const fluid = suite.view.unitPortrait(stub, 72, true);
+    const fluid = suite
+      .view
+      .unitPortrait(stub, 72, true);
     assert.match(fluid, /aspect-ratio:1/);
     assert.doesNotMatch(fluid, /font-size:/);
   });
@@ -63,78 +80,141 @@ describe("CoachView HTML helpers", () => {
       jhin: ["jhin", "thresh", "samira", "vladimir"]
     };
     for (const strat of strategies) {
-      suite.ctx.coach.sets.applyActiveFromState({ set: "set19", strategy: strat });
+      suite
+        .ctx
+        .coach
+        .sets
+        .applyActiveFromState({ set: "set19", strategy: strat });
       for (const id of sampleByStrat[strat]) {
         const u = suite.ctx.UNIT[id];
         assert.ok(u, `${strat}:${id}`);
         assert.equal(u.fallback, undefined, `${id} should not be fallback`);
         assert.ok(u.sprite >= 20 && u.sprite <= 50, `${id} sprite ${u.sprite}`);
-        const html = suite.view.unitPortrait(u, 72, true);
+        const html = suite
+          .view
+          .unitPortrait(u, 72, true);
         assert.match(html, /units\.png/);
         assert.doesNotMatch(html, /unit-mono/);
       }
     }
     // Full catalog: no Set 19 unit remains a monogram.
-    const all = Object.values(suite.ctx.UNIT).filter((u) => u && u.sprite >= 20 && u.sprite <= 50);
+    const all = Object
+      .values(suite
+      .ctx
+      .UNIT)
+      .filter((u) => u && u.sprite >= 20 && u.sprite <= 50);
     assert.ok(all.length >= 31);
     for (const u of all) {
       assert.equal(u.fallback, undefined, u.id);
     }
-    assert.equal(suite.ctx.UNIT.leona19?.id, "leona19");
-    assert.equal(suite.ctx.UNIT.teemo?.id, "teemo");
-    assert.equal(suite.ctx.UNIT.kobuko?.id, "kobuko");
+    assert.equal(suite
+      .ctx
+      .UNIT
+      .leona19?.id, "leona19");
+    assert.equal(suite
+      .ctx
+      .UNIT
+      .teemo?.id, "teemo");
+    assert.equal(suite
+      .ctx
+      .UNIT
+      .kobuko?.id, "kobuko");
     // Row 3 of a 10×6 sheet: index 20 → Y = 2/5 = 40%.
-    const ziggsHtml = suite.view.unitPortrait(suite.ctx.UNIT.ziggs, 72, true);
+    const ziggsHtml = suite
+      .view
+      .unitPortrait(suite
+      .ctx
+      .UNIT
+      .ziggs, 72, true);
     assert.match(ziggsHtml, /background-position:[^;]*40(?:\.0+)?%/);
-    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    suite
+      .ctx
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "eclipse" });
   });
 
   it("unitPortrait uses Set 18 sprite sheet for Xayah (not monogram)", () => {
-    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
-    const xayah = suite.ctx.UNIT.xayah;
+    suite
+      .ctx
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    const xayah = suite
+      .ctx
+      .UNIT
+      .xayah;
     assert.ok(xayah);
     assert.equal(xayah.fallback, undefined);
-    const html = suite.view.unitPortrait(xayah, 72, true);
+    const html = suite
+      .view
+      .unitPortrait(xayah, 72, true);
     assert.match(html, /units\.png/);
     assert.doesNotMatch(html, /unit-mono/);
   });
 
   it("unitPortrait uses Set 18 sprite sheet for Teemo Reroll units (not monogram)", () => {
-    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "teemo" });
-    const teemo = suite.ctx.UNIT.teemo18;
+    suite
+      .ctx
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "teemo" });
+    const teemo = suite
+      .ctx
+      .UNIT
+      .teemo18;
     assert.ok(teemo);
     assert.equal(teemo.fallback, undefined);
     assert.equal(teemo.sprite, 10);
-    const html = suite.view.unitPortrait(teemo, 72, true);
+    const html = suite
+      .view
+      .unitPortrait(teemo, 72, true);
     assert.match(html, /units\.png/);
     assert.doesNotMatch(html, /unit-mono/);
     // Row 2 of a 10×6 sheet: index 10 → background-position Y = 1/5 = 20%.
     assert.match(html, /background-position:[^;]*20(?:\.0+)?%/);
-    const alistar = suite.ctx.UNIT.alistar;
+    const alistar = suite
+      .ctx
+      .UNIT
+      .alistar;
     assert.ok(alistar && alistar.fallback === undefined && alistar.sprite === 11);
-    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    suite
+      .ctx
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "eclipse" });
   });
 
   it("sprite / unitIcon / compIcon / itemIcon emit background CSS", () => {
-    const fixed = suite.view.sprite("unit", 0, 32, "Kayle");
+    const fixed = suite
+      .view
+      .sprite("unit", 0, 32, "Kayle");
     assert.match(fixed, /class="sprite"/);
     assert.match(fixed, /background-image/);
     assert.match(fixed, /32px/);
-    const fluid = suite.view.unitIcon(0, 40, "Kayle", true);
+    const fluid = suite
+      .view
+      .unitIcon(0, 40, "Kayle", true);
     assert.match(fluid, /aspect-ratio:1/);
     assert.match(suite.view.compIcon(0, 22, "Bow"), /sprite/);
     assert.match(suite.view.itemIcon(0, 28, "Rageblade"), /sprite/);
   });
 
   it("compMark / emblemMark / heldIcon cover mark and sprite paths", () => {
-    const withSprite = suite.ctx.COMPS.find((c) => c.sprite != null)!;
+    const withSprite = suite
+      .ctx
+      .COMPS
+      .find((c) => c.sprite != null)!;
     assert.match(suite.view.compMark(withSprite, 24), /sprite|comp-mark/);
     assert.equal(suite.view.compMark(null, 24), "");
     const noSprite = Object.assign({}, withSprite, { sprite: null, mark: "XX", full: "Full Name" });
     assert.match(suite.view.compMark(noSprite, 24), /comp-mark/);
     assert.match(suite.view.compMark(noSprite, 24, true), /aspect-ratio/);
 
-    const emblem = suite.ctx.ITEM.lunar;
+    const emblem = suite
+      .ctx
+      .ITEM
+      .lunar;
     assert.ok(emblem);
     assert.match(suite.view.emblemMark(emblem, 24), /emblem-mark/);
     assert.match(suite.view.emblemMark(emblem, 24, true), /aspect-ratio/);
@@ -151,28 +231,38 @@ describe("CoachView HTML helpers", () => {
   });
 
   it("richLine / markPlayList tint Play lists and icons", () => {
-    const html = suite.view.richLine("Play Kayle, Leona, and Varus", 22, true);
+    const html = suite
+      .view
+      .richLine("Play Kayle, Leona, and Varus", 22, true);
     assert.match(html, /richline/);
     assert.match(html, /Kayle/);
     assert.match(html, /class="own"|class="miss"/);
-    const hold = suite.view.richLine("HOLD Spatula + Tear of the Goddess → Lunar Emblem", null);
+    const hold = suite
+      .view
+      .richLine("HOLD Spatula + Tear of the Goddess → Lunar Emblem", null);
     assert.match(hold, /tok/);
   });
 
   it("holdRecipeIcons / needPairIcons / buildListIcons / entityIconOnly", () => {
-    const hold = suite.view.holdRecipeIcons("Spatula + Tear of the Goddess → Lunar Emblem", 22);
+    const hold = suite
+      .view
+      .holdRecipeIcons("Spatula + Tear of the Goddess → Lunar Emblem", 22);
     assert.ok(hold);
     assert.match(hold, /\+/);
     assert.equal(suite.view.holdRecipeIcons("only one entity Kayle", 22), null);
 
-    const need = suite.view.needPairIcons("Complete: Giant's Belt; Pick: Tear of the Goddess → Chain Vest", null);
+    const need = suite
+      .view
+      .needPairIcons("Complete: Giant's Belt; Pick: Tear of the Goddess → Chain Vest", null);
     assert.ok(need);
     assert.match(need, /Complete:/);
     assert.match(need, /Pick:/);
     assert.equal(suite.view.needPairIcons("not a need line", 22), null);
     assert.ok(suite.view.needPairIcons("Complete: Giant's Belt", 22));
 
-    const preferred = suite.view.preferredComponentsIcons(
+    const preferred = suite
+      .view
+      .preferredComponentsIcons(
       "Preferred components: rod → belt → tear → bow → vest",
       18
     );
@@ -183,7 +273,9 @@ describe("CoachView HTML helpers", () => {
     assert.doesNotMatch(preferred!, /<strong>[^<]*(?:Rod|Belt|Tear|Bow|Vest)/);
     assert.equal(suite.view.preferredComponentsIcons("not preferred", 18), null);
 
-    const build = suite.view.buildListIcons(
+    const build = suite
+      .view
+      .buildListIcons(
       "Guinsoo's Rageblade, Jeweled Gauntlet, and Rabadon's Deathcap for Kayle",
       18
     );
@@ -207,19 +299,25 @@ describe("CoachView HTML helpers", () => {
   it("actionRichLine emphasizes verbs and HOLD/NEED/BUILD icon recipes", () => {
     assert.match(suite.view.actionRichLine("ROLL for Kayle", 22, "tempo"), /<strong>ROLL<\/strong>/);
     assert.match(suite.view.actionRichLine("ROLL for Kayle", 22, "tempo"), /rl-why/);
-    const hold = suite.view.actionRichLine(
+    const hold = suite
+      .view
+      .actionRichLine(
       "HOLD Spatula + Tear of the Goddess → Lunar Emblem",
       22,
       null
     );
     assert.match(hold, /HOLD/);
-    const need = suite.view.actionRichLine(
+    const need = suite
+      .view
+      .actionRichLine(
       "NEED Complete: Giant's Belt; Pick: Tear of the Goddess",
       22,
       null
     );
     assert.match(need, /NEED/);
-    const preferred = suite.view.actionRichLine(
+    const preferred = suite
+      .view
+      .actionRichLine(
       "Preferred components: rod → belt → tear",
       18,
       null
@@ -228,7 +326,9 @@ describe("CoachView HTML helpers", () => {
     assert.match(preferred, /Preferred components/);
     assert.match(preferred, /\u2014/);
     assert.match(preferred, /tok/);
-    const build = suite.view.actionRichLine(
+    const build = suite
+      .view
+      .actionRichLine(
       "BUILD Guinsoo's Rageblade, Jeweled Gauntlet, and Rabadon's Deathcap for Kayle",
       18,
       null
@@ -249,26 +349,34 @@ describe("CoachView HTML helpers", () => {
     assert.match(suite.view.strategySelect(), /strategy-select/);
     assert.match(suite.view.strategySelect(), /Eclipse/);
 
-    const g = suite.view.hexGeom();
+    const g = suite
+      .view
+      .hexGeom();
     assert.equal(g.cols, 7);
     assert.equal(g.rows, 4);
     assert.ok(g.ctr(0, 0)[0] > 0);
     assert.match(g.hex(10, 10, 5), /,/);
 
-    const board = suite.view.renderHexBoard(
+    const board = suite
+      .view
+      .renderHexBoard(
       [{ id: "kayle", pos: [3, 6], stars: 2 }],
       { kayle: true }
     );
     assert.match(board, /hex-board/);
     assert.match(board, /kayle|Kayle/i);
 
-    suite.ctx.coachApp!.recipe = "kayle-rb";
+    suite
+      .ctx
+      .coachApp!.recipe = "kayle-rb";
     assert.match(suite.view.renderRanks(), /ranks/);
     assert.match(suite.view.renderCraftGrid(), /craft-grid/);
   });
 
   it("page renders main chrome with actions and focus tone", () => {
-    const html = suite.view.page(
+    const html = suite
+      .view
+      .page(
       [{ id: "kayle", pos: [3, 6], stars: 2 }],
       { action: "ROLL", reasons: ["ROLL for Kayle"], eclipse: true, traits: [] },
       { notes: [], bad: {} },
@@ -290,7 +398,9 @@ describe("CoachView HTML helpers", () => {
     assert.equal(suite.view.actionSection("SAVE to 50 gold."), "strategy");
     assert.equal(suite.view.actionSection("ROLL for Ziggs"), "actions");
 
-    const html = suite.view.page(
+    const html = suite
+      .view
+      .page(
       [],
       { action: "HOLD", reasons: [], eclipse: true, traits: [] },
       { notes: [], bad: {} },
@@ -325,7 +435,9 @@ describe("CoachView HTML helpers", () => {
       { text: "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)", craft: null, place: null, move: null, why: null },
       { text: "ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs", craft: null, place: null, move: null, why: null }
     ];
-    const html = suite.view.page(
+    const html = suite
+      .view
+      .page(
       [],
       { action: "HOLD", reasons: [], eclipse: true, traits: [] },
       { notes: [], bad: {} },
@@ -348,7 +460,9 @@ describe("CoachView HTML helpers", () => {
     assert.match(stratBlock![0], /Lock Hyperpop/);
 
     // Hidden when no ORDER tips (Set 18 / pivots); STRATEGY still always renders.
-    const none = suite.view.page([], { action: "HOLD", reasons: [], eclipse: true, traits: [] }, { notes: [], bad: {} }, [acts[0]]);
+    const none = suite
+      .view
+      .page([], { action: "HOLD", reasons: [], eclipse: true, traits: [] }, { notes: [], bad: {} }, [acts[0]]);
     assert.doesNotMatch(none, /data-id="order"/);
     assert.match(none, /data-id="strategy"/);
   });
@@ -358,12 +472,20 @@ describe("CoachView HTML helpers", () => {
     const spots: PlacementNotes = { notes: [], bad: {} };
 
     // defaultState() re-applies latest set; always applyActiveFromState after it.
-    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+    suite
+      .ctx
+      .coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
       set: "set18",
       strategy: "eclipse"
     });
-    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
-    const eclipseHtml = suite.view.page([], focus, spots, []);
+    suite
+      .ctx
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    const eclipseHtml = suite
+      .view
+      .page([], focus, spots, []);
     assert.match(eclipseHtml, /data-unit="kayle"/);
     assert.match(eclipseHtml, /data-unit="alune"/);
     assert.doesNotMatch(eclipseHtml, /data-unit="teemo18"/);
@@ -371,12 +493,20 @@ describe("CoachView HTML helpers", () => {
     assert.doesNotMatch(eclipseHtml, /data-unit="kobuko18"/);
     assert.doesNotMatch(eclipseHtml, /data-unit="xayah"/);
 
-    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+    suite
+      .ctx
+      .coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
       set: "set18",
       strategy: "teemo"
     });
-    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "teemo" });
-    const teemoHtml = suite.view.page([], focus, spots, []);
+    suite
+      .ctx
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "teemo" });
+    const teemoHtml = suite
+      .view
+      .page([], focus, spots, []);
     assert.match(teemoHtml, /data-unit="teemo18"/);
     assert.match(teemoHtml, /data-unit="alistar"/);
     assert.match(teemoHtml, /data-unit="kobuko18"/);
@@ -385,12 +515,18 @@ describe("CoachView HTML helpers", () => {
     assert.doesNotMatch(teemoHtml, /data-unit="kayle"/);
     assert.doesNotMatch(teemoHtml, /data-unit="alune"/);
 
-    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+    suite
+      .ctx
+      .coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
       set: "set18",
       strategy: "eclipse",
       stars: Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 2, leona: 0 })
     });
-    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    suite
+      .ctx
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "eclipse" });
   });
 
   it("Set 19 unit cards overlay the display name; Set 18 cards do not", () => {
@@ -403,20 +539,33 @@ describe("CoachView HTML helpers", () => {
         : null;
     };
     const unitCardGhosts = (html: string): { id: string; ghost: string; chip: string }[] => {
-      return html.split('<div class="chip" data-drop="unit"').slice(1).map((part) => {
+      return html
+        .split('<div class="chip" data-drop="unit"')
+        .slice(1)
+        .map((part) => {
         const id = (part.match(/data-unit="([^"]+)"/) || [])[1] || "";
         const ghost = (part.match(/<button type="button" class="ghost"[^>]*>([\s\S]*?)<\/button>/) || [])[1] || "";
         return { id, ghost, chip: part };
       });
     };
 
-    suite.ctx.coachApp!.pick = null;
-    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+    suite
+      .ctx
+      .coachApp!.pick = null;
+    suite
+      .ctx
+      .coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
       set: "set19",
       strategy: "hyperpop-reroll"
     });
-    suite.ctx.coach.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
-    const set19Html = suite.view.page(
+    suite
+      .ctx
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
+    const set19Html = suite
+      .view
+      .page(
       [{ id: "ziggs", pos: [3, 4], stars: 1 }],
       focus,
       spots,
@@ -447,13 +596,21 @@ describe("CoachView HTML helpers", () => {
     assert.ok(hexes.length >= 1, "placed unit renders a hex portrait");
     for (const hex of hexes) assert.doesNotMatch(hex, /class="name"/);
 
-    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+    suite
+      .ctx
+      .coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
       set: "set18",
       strategy: "eclipse",
       stars: Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 2, leona: 0 })
     });
-    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
-    const set18Html = suite.view.page([], focus, spots, []);
+    suite
+      .ctx
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    const set18Html = suite
+      .view
+      .page([], focus, spots, []);
     const set18Cards = unitCardGhosts(set18Html);
     assert.ok(set18Cards.some((c) => c.id === "kayle"), "Kayle card in the Set 18 units grid");
     for (const card of set18Cards) {
@@ -468,9 +625,17 @@ describe("CoachView HTML helpers", () => {
     const hexPortraits = (html: string): string[] =>
       html.match(/<div[^>]*class="hex-portrait[^"]*"[^>]*>[\s\S]*?<\/div>/g) || [];
     const render = (set: string, strategy: string, placed: PlacedUnit[]): string[] => {
-      suite.ctx.coachApp!.pick = null;
-      suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), { set, strategy });
-      suite.ctx.coach.sets.applyActiveFromState({ set, strategy });
+      suite
+        .ctx
+        .coachApp!.pick = null;
+      suite
+        .ctx
+        .coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), { set, strategy });
+      suite
+        .ctx
+        .coach
+        .sets
+        .applyActiveFromState({ set, strategy });
       return hexPortraits(suite.view.page(placed, focus, spots, []));
     };
     const letterOf = (hex: string): string | null => {
@@ -515,14 +680,22 @@ describe("CoachView HTML helpers", () => {
   });
 
   it("XP stepper wires + / +2 / +4 / RESET with stat-delta and caps", () => {
-    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+    suite
+      .ctx
+      .coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
       set: "set18",
       strategy: "eclipse",
       level: "3",
       xp: "0"
     });
-    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
-    const html = suite.view.page(
+    suite
+      .ctx
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    const html = suite
+      .view
+      .page(
       [],
       { action: "ROLL", reasons: [], eclipse: true, traits: [] },
       { notes: [], bad: {} },
@@ -546,7 +719,11 @@ describe("CoachView HTML helpers", () => {
       /data-act="stat-set" data-key="xp" data-v="0"[^>]*>RESET/
     );
     // +1 / +2 use same clamp ceiling the click handler applies for XP.
-    const hi = Math.max(0, suite.ctx.coach.state.xpCap(3) - 1);
+    const hi = Math.max(0, suite
+      .ctx
+      .coach
+      .state
+      .xpCap(3) - 1);
     assert.equal(hi, 5);
     assert.equal(suite.ctx.coach.state.clampXp(3, 0 + 1), 1);
     assert.equal(suite.ctx.coach.state.clampXp(3, 0 + 2), 2);
@@ -555,15 +732,23 @@ describe("CoachView HTML helpers", () => {
   });
 
   it("CHEAP LEVELS checkbox present; XP meta uses reduced cap when on", () => {
-    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+    suite
+      .ctx
+      .coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
       set: "set18",
       strategy: "eclipse",
       level: "3",
       xp: "0",
       cheapLevels: false
     });
-    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
-    const offHtml = suite.view.page(
+    suite
+      .ctx
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    const offHtml = suite
+      .view
+      .page(
       [],
       { action: "ROLL", reasons: [], eclipse: true, traits: [] },
       { notes: [], bad: {} },
@@ -575,8 +760,14 @@ describe("CoachView HTML helpers", () => {
     assert.match(offHtml, /0 \/ 6 XP/);
     assert.doesNotMatch(offHtml, /id="chk-cheap-levels"[^>]*checked/);
 
-    suite.ctx.coachApp!.st.cheapLevels = true;
-    const onHtml = suite.view.page(
+    suite
+      .ctx
+      .coachApp!
+      .st
+      .cheapLevels = true;
+    const onHtml = suite
+      .view
+      .page(
       [],
       { action: "ROLL", reasons: [], eclipse: true, traits: [] },
       { notes: [], bad: {} },
@@ -589,9 +780,19 @@ describe("CoachView HTML helpers", () => {
   });
 
   it("unit extras lit colors: 3 silver / 1·2·4·5 bronze; 3★ disables extras", () => {
-    suite.ctx.coachApp!.st.stars = Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 2, leona: 3 });
-    suite.ctx.coachApp!.st.extras = Object.assign(suite.ctx.coach.state.emptyExtras(), { kayle: 3, leona: 2 });
-    const html = suite.view.page(
+    suite
+      .ctx
+      .coachApp!
+      .st
+      .stars = Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 2, leona: 3 });
+    suite
+      .ctx
+      .coachApp!
+      .st
+      .extras = Object.assign(suite.ctx.coach.state.emptyExtras(), { kayle: 3, leona: 2 });
+    const html = suite
+      .view
+      .page(
       [
         { id: "kayle", pos: [3, 6], stars: 2 },
         { id: "leona", pos: [0, 3], stars: 3 }
@@ -610,9 +811,27 @@ describe("CoachView HTML helpers", () => {
 
   it("unowned unit keeps extras 1 enabled (click → ★1 in app handler)", () => {
     // stars default 0 / unowned: extras segs must stay clickable so extras "1" can activate ★1.
-    suite.ctx.coachApp!.st.stars = suite.ctx.coach.state.emptyStars();
-    suite.ctx.coachApp!.st.extras = suite.ctx.coach.state.emptyExtras();
-    const html = suite.view.page(
+    suite
+      .ctx
+      .coachApp!
+      .st
+      .stars = suite
+      .ctx
+      .coach
+      .state
+      .emptyStars();
+    suite
+      .ctx
+      .coachApp!
+      .st
+      .extras = suite
+      .ctx
+      .coach
+      .state
+      .emptyExtras();
+    const html = suite
+      .view
+      .page(
       [],
       { action: "HOLD", reasons: [], eclipse: true, traits: [] },
       { notes: [], bad: {} },
@@ -624,9 +843,19 @@ describe("CoachView HTML helpers", () => {
 
   it("1★ unit keeps extras 2 enabled (click → ★2 in app handler)", () => {
     // 1★: extras "2" promotes to ★2 (clears extras); must stay clickable — not disabled.
-    suite.ctx.coachApp!.st.stars = Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 1 });
-    suite.ctx.coachApp!.st.extras = Object.assign(suite.ctx.coach.state.emptyExtras(), { kayle: 3 });
-    const html = suite.view.page(
+    suite
+      .ctx
+      .coachApp!
+      .st
+      .stars = Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 1 });
+    suite
+      .ctx
+      .coachApp!
+      .st
+      .extras = Object.assign(suite.ctx.coach.state.emptyExtras(), { kayle: 3 });
+    const html = suite
+      .view
+      .page(
       [{ id: "kayle", pos: [3, 6], stars: 1 }],
       { action: "HOLD", reasons: [], eclipse: true, traits: [] },
       { notes: [], bad: {} },
@@ -638,9 +867,23 @@ describe("CoachView HTML helpers", () => {
 
   it("1★ unit keeps extras 3 enabled (setExtras → ★2)", () => {
     // 1★: extras reaching 3 promotes to ★2 and clears that unit's bench; control must stay clickable.
-    suite.ctx.coachApp!.st.stars = Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 1 });
-    suite.ctx.coachApp!.st.extras = suite.ctx.coach.state.emptyExtras();
-    const html = suite.view.page(
+    suite
+      .ctx
+      .coachApp!
+      .st
+      .stars = Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 1 });
+    suite
+      .ctx
+      .coachApp!
+      .st
+      .extras = suite
+      .ctx
+      .coach
+      .state
+      .emptyExtras();
+    const html = suite
+      .view
+      .page(
       [{ id: "kayle", pos: [3, 6], stars: 1 }],
       { action: "HOLD", reasons: [], eclipse: true, traits: [] },
       { notes: [], bad: {} },
@@ -651,13 +894,30 @@ describe("CoachView HTML helpers", () => {
   });
 
   it("store special row shows generic artifact to the right of pan", () => {
-    const store = suite.ctx.coach.sets.activeStoreOrders();
+    const store = suite
+      .ctx
+      .coach
+      .sets
+      .activeStoreOrders();
     assert.deepEqual(JSON.parse(JSON.stringify(store.specialComps)), ["spatula", "pan"]);
     assert.equal(store.specialItems[0], "artifact");
-    assert.ok(suite.ctx.ITEM.artifact && suite.ctx.ITEM.artifact.artifact);
-    assert.equal(suite.ctx.ITEM.artifact.sprite, 59);
+    assert.ok(suite
+      .ctx
+      .ITEM
+      .artifact && suite
+      .ctx
+      .ITEM
+      .artifact
+      .artifact);
+    assert.equal(suite
+      .ctx
+      .ITEM
+      .artifact
+      .sprite, 59);
 
-    const html = suite.view.page(
+    const html = suite
+      .view
+      .page(
       [],
       { action: "HOLD", reasons: [], eclipse: true, traits: [] },
       { notes: [], bad: {} },
@@ -674,13 +934,26 @@ describe("CoachView HTML helpers", () => {
   });
 
   it("equipped artifact is not listed in unit recommended / top items", () => {
-    const kayle = suite.ctx.UNIT.kayle;
+    const kayle = suite
+      .ctx
+      .UNIT
+      .kayle;
     assert.ok(kayle && kayle.ranked && kayle.ranked[0] === "rb");
-    suite.ctx.coachApp!.st.stars = Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 2 });
-    suite.ctx.coachApp!.st.gear = Object.assign(suite.ctx.coach.state.emptyGear(), {
+    suite
+      .ctx
+      .coachApp!
+      .st
+      .stars = Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 2 });
+    suite
+      .ctx
+      .coachApp!
+      .st
+      .gear = Object.assign(suite.ctx.coach.state.emptyGear(), {
       kayle: [{ kind: "item", id: "artifact" }, null, null]
     });
-    const html = suite.view.page(
+    const html = suite
+      .view
+      .page(
       [{ id: "kayle", pos: [3, 6], stars: 2 }],
       { action: "HOLD", reasons: [], eclipse: true, traits: [] },
       { notes: [], bad: {} },
@@ -703,12 +976,20 @@ describe("CoachView HTML helpers", () => {
   });
 
   it("Set 19 store emblem strip renders Bodyguard, K/DA, Hyperpop, Frontman emblems", () => {
-    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+    suite
+      .ctx
+      .coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
       set: "set19",
       strategy: "hyperpop-reroll"
     });
-    suite.ctx.coach.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
-    const html = suite.view.page(
+    suite
+      .ctx
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
+    const html = suite
+      .view
+      .page(
       [],
       { action: "HOLD", reasons: [], eclipse: null, traits: [] },
       { notes: [], bad: {} },
@@ -720,12 +1001,18 @@ describe("CoachView HTML helpers", () => {
     assert.match(html, /data-drag="item" data-id="s19-hyperpop"/);
     assert.match(html, /data-drag="item" data-id="s19-frontman"/);
     // Restore Set 18 state for any subsequent tests
-    suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+    suite
+      .ctx
+      .coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
       set: "set18",
       strategy: "eclipse",
       stars: Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 2, leona: 0 })
     });
-    suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    suite
+      .ctx
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "eclipse" });
   });
 
   describe("unit card needed-components row", () => {
@@ -734,12 +1021,22 @@ describe("CoachView HTML helpers", () => {
 
     const render = (set: string, strategy: string, unitId: string, gear: (Equip | null)[]): string => {
       const st = Object.assign(suite.ctx.coach.state.defaultState(), { set, strategy });
-      suite.ctx.coach.sets.applyActiveFromState({ set, strategy });
+      suite
+        .ctx
+        .coach
+        .sets
+        .applyActiveFromState({ set, strategy });
       st.stars = Object.assign(suite.ctx.coach.state.emptyStars(), { [unitId]: 1 });
       st.gear = Object.assign(suite.ctx.coach.state.emptyGear(), { [unitId]: gear });
-      suite.ctx.coachApp!.pick = null;
-      suite.ctx.coachApp!.st = st;
-      return suite.view.page([], focus, spots, []);
+      suite
+        .ctx
+        .coachApp!.pick = null;
+      suite
+        .ctx
+        .coachApp!.st = st;
+      return suite
+        .view
+        .page([], focus, spots, []);
     };
     const chipOf = (html: string, unitId: string): string => {
       const marker = `data-drop="unit" data-unit="${unitId}"`;
@@ -754,7 +1051,9 @@ describe("CoachView HTML helpers", () => {
         : rest;
     };
     const compTitles = (chip: string): string[] =>
-      Array.from(chip.matchAll(/class="rec-comp"[^>]*title="([^"]*)"/g)).map((m) => {
+      Array
+        .from(chip.matchAll(/class="rec-comp"[^>]*title="([^"]*)"/g))
+        .map((m) => {
         const tip = m[1];
         const cut = tip.indexOf(" — click to equip");
         return cut >= 0
@@ -762,16 +1061,27 @@ describe("CoachView HTML helpers", () => {
           : tip;
       });
     const compName = (id: string): string => {
-      const c = suite.ctx.COMPS.find((x) => x.id === id)!;
-      return suite.view.esc(c.full || c.name);
+      const c = suite
+        .ctx
+        .COMPS
+        .find((x) => x.id === id)!;
+      return suite
+        .view
+        .esc(c.full || c.name);
     };
     const restore18 = (): void => {
-      suite.ctx.coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
+      suite
+        .ctx
+        .coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), {
         set: "set18",
         strategy: "eclipse",
         stars: Object.assign(suite.ctx.coach.state.emptyStars(), { kayle: 2, leona: 0 })
       });
-      suite.ctx.coach.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+      suite
+        .ctx
+        .coach
+        .sets
+        .applyActiveFromState({ set: "set18", strategy: "eclipse" });
     };
 
     it("shows each recipe component for un-equipped recommended items below the recommended row", () => {
@@ -804,7 +1114,11 @@ describe("CoachView HTML helpers", () => {
     });
 
     it("duplicate BiS (Kobuko 2× Gargoyle): one equipped copy crosses off only one recommended slot", () => {
-      suite.ctx.coach.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
+      suite
+        .ctx
+        .coach
+        .sets
+        .applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
       assert.deepEqual(
         JSON.parse(JSON.stringify(suite.ctx.UNIT.kobuko.ranked.slice(0, 3))),
         ["warmog", "gargoyle", "gargoyle"]
@@ -817,9 +1131,11 @@ describe("CoachView HTML helpers", () => {
         ]),
         "kobuko"
       );
-      const recButtons = Array.from(
+      const recButtons = Array
+        .from(
         chip.matchAll(/class="rec-item([^"]*)"[^>]*data-item="([^"]+)"/g)
-      ).map((m) => ({ worn: /\bworn\b/.test(m[1]), item: m[2] }));
+      )
+        .map((m) => ({ worn: /\bworn\b/.test(m[1]), item: m[2] }));
       assert.deepEqual(recButtons, [
         { worn: false, item: "warmog" },
         { worn: true, item: "gargoyle" },
@@ -860,8 +1176,14 @@ describe("CoachView HTML helpers", () => {
     });
 
     it("respects the active set's recipe table (Set 19 vs Set 18 Lunar Emblem)", () => {
-      const varus = suite.ctx.UNIT.varus;
-      const ziggs = suite.ctx.UNIT.ziggs;
+      const varus = suite
+        .ctx
+        .UNIT
+        .varus;
+      const ziggs = suite
+        .ctx
+        .UNIT
+        .ziggs;
       const varusRanked = varus.ranked;
       const ziggsRanked = ziggs.ranked;
       try {

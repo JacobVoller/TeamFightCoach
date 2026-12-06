@@ -2,9 +2,33 @@ class CoachApp {
 
     root = document.getElementById("app");
 
-    st = defaultState();
+    /** Single source of truth for the board/economy. CoachState is derived read-only via `st`. */
+    gs: GameState = gameStateFactory.fromCoachState(defaultState());
+
+    /** Mid-edit blank numeric fields (GameState cannot hold ""). Cleared on commit. */
+    statDraft: Partial<Record<StatKey, string>> = {};
 
     ready = false;
+
+    /**
+     * Derived CoachState projection for legacy view/helpers.
+     * Getter merges statDraft for mid-edit blanks. Setter replaces GameState (tests / load helpers).
+     */
+    get st(): CoachState {
+      const base = gameStateFactory.toCoachState(coachApp.gs);
+      (Object.keys(coachApp.statDraft) as StatKey[]).forEach((k) => {
+        const v = coachApp.statDraft[k];
+        if (v !== undefined)
+          base[k] = v;
+      });
+      return base;
+    }
+    set st(v: CoachState) {
+      coachApp.statDraft = {};
+      // Activate set before sanitize/fromCoachState so roster-scoped stars/gear survive.
+      applyActiveFromState(v);
+      coachApp.gs = gameStateFactory.fromCoachState(v);
+    }
 
     craftUndo: CraftUndo | null = null;
 
@@ -52,8 +76,191 @@ class CoachApp {
 
     svgEl: SVGSVGElement | null = null;
 
-    /** Debounce: after HP settles 2s, auto-increment stage. */
+    /**
+     * Debounce: merge rapid HP edits into one HpChanged (engine advances on net decrease).
+     * pendingHp holds the committed-on-timer value; draft shows it immediately.
+     */
     hpStageTimer: ReturnType<typeof setTimeout> | null = null;
+    pendingHp: number | null = null;
+
+    /** Previous GameState for one-click undo of the last GameEvent. */
+    eventUndo: GameState | null = null;
+
+    /**
+     * Apply one or more GameEvents as a single undo step (batch).
+     */
+    dispatchGameEventBatch(events: GameEvent[]): void {
+      if (!events.length)
+        return;
+
+      const before = coachApp.gs;
+      coachApp.eventUndo = before;
+      coachApp.statDraft = {};
+      let next = before;
+      for (let i = 0; i < events.length; i++)
+        next = gameEngine.applyEvent(next, events[i]);
+
+      coachApp.gs = next;
+      applyActiveFromState(coachApp.st);
+      coachApp.persist();
+      coachApp.render();
+    }
+
+    /** Apply a typed GameEvent via GameEngine (pure). Stores undo snapshot first. */
+    dispatchGameEvent(event: GameEvent): void {
+      coachApp.dispatchGameEventBatch([event]);
+    }
+
+    coachJsonEqual(a: unknown, b: unknown): boolean {
+      return JSON.stringify(a) === JSON.stringify(b);
+    }
+
+    /** Build typed events for a CoachState transition (bench / gear / roster fields). */
+    coachDiffEvents(prev: CoachState, next: CoachState): GameEvent[] {
+      const events: GameEvent[] = [];
+      if (String(prev.level) !== String(next.level))
+        events.push({ type: "LevelChanged", level: num(next.level, 3) });
+
+      if (String(prev.xp) !== String(next.xp))
+        events.push({ type: "XpChanged", xp: num(next.xp, 0) });
+
+      if (String(prev.players) !== String(next.players))
+        events.push({ type: "PlayersChanged", players: num(next.players, 8) });
+
+      if (String(prev.reforger) !== String(next.reforger))
+        events.push({ type: "ReforgerChanged", reforger: num(next.reforger, 0) });
+
+      if (prev.randomize !== next.randomize)
+        events.push({ type: "FlagChanged", flag: "randomize", value: !!next.randomize });
+
+      if (prev.interestDisabled !== next.interestDisabled)
+        events.push({ type: "FlagChanged", flag: "interestDisabled", value: !!next.interestDisabled });
+
+      if (prev.cheapLevels !== next.cheapLevels)
+        events.push({ type: "FlagChanged", flag: "cheapLevels", value: !!next.cheapLevels });
+
+      if (prev.hideOptionalOrderSteps !== next.hideOptionalOrderSteps)
+        events.push({
+          type: "FlagChanged",
+          flag: "hideOptionalOrderSteps",
+          value: !!next.hideOptionalOrderSteps
+        });
+
+      if (prev.set !== next.set || prev.strategy !== next.strategy) {
+        events.push({
+          type: "SetChanged",
+          setId: next.set,
+          strategyId: next.strategy || undefined
+        });
+      }
+
+      const placedChanged = !coachApp.coachJsonEqual(prev.placed || [], next.placed || []);
+
+      if (placedChanged) {
+        events.push({
+          type: "PlacedChanged",
+          placed: (next.placed || []).map((p) => ({
+            id: p.id,
+            pos: [p.pos[0], p.pos[1]] as PosCoord,
+            stars: p.stars
+          }))
+        });
+      } else
+        if (!coachApp.coachJsonEqual(prev.stars, next.stars))
+          events.push({ type: "StarsChanged", stars: Object.assign({}, next.stars) });
+
+      if (!coachApp.coachJsonEqual(prev.extras, next.extras))
+        events.push({ type: "ExtrasChanged", extras: Object.assign({}, next.extras || emptyExtras()) });
+
+      const gearPrev = sanitizeGear(prev.gear, prev.placed);
+      const gearNext = sanitizeGear(next.gear, next.placed);
+      const gearChanged = !coachApp.coachJsonEqual(gearPrev, gearNext);
+      if (gearChanged)
+        events.push({ type: "GearChanged", gear: gearNext });
+
+      const compsChanged = !coachApp.coachJsonEqual(prev.comps, next.comps);
+      const lootPrev = sanitizeLoot(prev.loot);
+      const lootNext = sanitizeLoot(next.loot);
+      const lootChanged = !coachApp.coachJsonEqual(lootPrev, lootNext);
+      if (compsChanged && !lootChanged)
+        events.push({ type: "CompsChanged", comps: Object.assign({}, next.comps) });
+      else if (lootChanged && !compsChanged)
+        events.push({ type: "LootChanged", loot: lootNext.map((e) => ({ kind: e.kind, id: e.id })) });
+      else if (compsChanged || lootChanged) {
+        const bench: { comps?: CompBag; loot?: readonly Equip[] } = {};
+        if (compsChanged)
+          bench.comps = Object.assign({}, next.comps);
+
+        if (lootChanged)
+          bench.loot = lootNext.map((e) => ({ kind: e.kind, id: e.id }));
+
+        events.push({ type: "BenchChanged", ...bench });
+      }
+
+      return events;
+    }
+
+    /** Apply a CoachState patch via typed events (one undo step). */
+    dispatchCoachPatch(next: CoachState | ((prev: CoachState) => CoachState)): void {
+      const resolved = typeof next === "function"
+        ? next(coachApp.st)
+        : next;
+
+      if (resolved === coachApp.st)
+        return;
+
+      if (coachApp.hasBlankStat(resolved)) {
+        const draft: Partial<Record<StatKey, string>> = {};
+        (["gold", "hp", "xp", "reforger"] as StatKey[]).forEach((k) => {
+          if (String(resolved[k] ?? "") === "")
+            draft[k] = "";
+        });
+        coachApp.statDraft = draft;
+        coachApp.persist();
+        coachApp.render();
+        return;
+      }
+
+      const events = coachApp.coachDiffEvents(coachApp.st, resolved);
+      if (!events.length)
+        return;
+
+      coachApp.dispatchGameEventBatch(events);
+    }
+
+    /**
+     * Load / RESET only — emits StateReplaced.
+     * In-game edits must use typed GameEvents (batch via dispatchGameEventBatch).
+     */
+    replaceGameState(next: GameState, opts?: { undo?: boolean }): void {
+
+      if (opts && opts.undo === false) {
+        coachApp.statDraft = {};
+        coachApp.gs = next;
+        applyActiveFromState(coachApp.st);
+        coachApp.persist();
+        coachApp.render();
+        return;
+      }
+
+      coachApp.dispatchGameEvent({ type: "StateReplaced", state: next });
+    }
+
+    /** Restore state from before the last dispatchGameEvent. */
+    undoLastEvent(): void {
+      if (!coachApp.eventUndo)
+        return;
+
+      coachApp.clearHpStageTimer();
+      coachApp.pendingHp = null;
+      const prev = coachApp.eventUndo;
+      coachApp.eventUndo = null;
+      coachApp.statDraft = {};
+      coachApp.gs = prev;
+      applyActiveFromState(coachApp.st);
+      coachApp.persist();
+      coachApp.render();
+    }
 
     persist(): void {
       if (!coachApp.ready)
@@ -74,7 +281,9 @@ class CoachApp {
       if (!trimmed || !coachApp.ready)
         return;
 
-      coachApp.actionLog.push(trimmed);
+      coachApp
+        .actionLog
+        .push(trimmed);
       coachApp.persist();
     }
 
@@ -91,7 +300,7 @@ class CoachApp {
         randomize: !!st.randomize,
         interestDisabled: !!st.interestDisabled,
         cheapLevels: !!st.cheapLevels,
-        hideSeraphineStep: !!st.hideSeraphineStep,
+        [hideOptionalOrderSnapshotKey()]: !!st.hideOptionalOrderSteps,
         stars: st.stars,
         extras: st.extras,
         comps: st.comps,
@@ -185,7 +394,10 @@ class CoachApp {
 
         if (snapPending || t.charAt(0) === "{") {
           const jsonText = snapPending
-            ? lines.slice(i).join("\n").trim()
+            ? lines
+              .slice(i)
+              .join("\n")
+              .trim()
             : t;
           snapshot = JSON.parse(jsonText) as Record<string, unknown>;
           break;
@@ -251,9 +463,10 @@ class CoachApp {
           ? !!raw.interestDisabled
           : !!st.interestDisabled,
         cheapLevels,
-        hideSeraphineStep: raw.hideSeraphineStep != null
-          ? !!raw.hideSeraphineStep
-          : !!st.hideSeraphineStep,
+        hideOptionalOrderSteps: readHideOptionalOrderFromSnapshot(
+          raw as Record<string, unknown>,
+          !!st.hideOptionalOrderSteps
+        ),
         stars: raw.stars
           ? sanitizeStars(raw.stars)
           : st.stars,
@@ -284,7 +497,10 @@ class CoachApp {
 
     /** Pure state transition for one game-file / action-log line. Unknown verbs are no-ops. */
     applyLogLine(st: CoachState, line: string): CoachState {
-      const tokens = String(line || "").trim().split(/\s+/).filter(Boolean);
+      const tokens = String(line || "")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
       if (!tokens.length)
         return st;
 
@@ -300,10 +516,9 @@ class CoachApp {
         const extras = Object.assign({}, st.extras || emptyExtras());
         extras[id] = 0;
         const next = Object.assign({}, st, { stars, extras });
-        if (s === 0)
-          return syncBoard(next, suggestPositions(removeUnit(st.placed || [], id), next));
-
-        return syncBoard(next, autoPlace(st.placed || [], id, s, next));
+        return (s === 0)
+          ? syncBoard(next, suggestPositions(removeUnit(st.placed || [], id), next))
+          : syncBoard(next, autoPlace(st.placed || [], id, s, next));
       }
 
       if (verb === "set-extras") {
@@ -354,12 +569,15 @@ class CoachApp {
       }
 
       if (verb === "move") {
-        const from = String(a || "").split(",").map((x) => Number(x)) as PosCoord;
-        const to = String(b || "").split(",").map((x) => Number(x)) as PosCoord;
-        if (from.length !== 2 || to.length !== 2)
-          return st;
-
-        return syncBoard(st, moveOrSwap(st.placed || [], from, to));
+        const from = String(a || "")
+          .split(",")
+          .map((x) => Number(x)) as PosCoord;
+        const to = String(b || "")
+          .split(",")
+          .map((x) => Number(x)) as PosCoord;
+        return (from.length !== 2 || to.length !== 2)
+          ? st
+          : syncBoard(st, moveOrSwap(st.placed || [], from, to));
       }
 
       if (verb === "suggest-layout") {
@@ -462,8 +680,8 @@ class CoachApp {
           gear[unitId] = [null, null, null];
 
         const row = gear[unitId];
-        const alreadyWorn = row.some((e) => e && e.kind === "item" && e.id === itemId);
-        if (alreadyWorn)
+        // Duplicate BiS (2× Gargoyle) is allowed while the plan still wants another copy.
+        if (!wantsBisItem(st, unitId, itemId))
           return st;
 
         if (holdsTg({ gear }, unitId))
@@ -533,10 +751,9 @@ class CoachApp {
           }
 
           const placed = placeCompResult(st, cid, unitId);
-          if (!placed)
-            return st;
-
-          return coachApp.fitIfCapChanged(st, Object.assign({}, st, {
+          return (!placed)
+            ? st
+            : coachApp.fitIfCapChanged(st, Object.assign({}, st, {
             comps: placed.comps,
             gear: placed.gear
           }));
@@ -654,10 +871,9 @@ class CoachApp {
             return Object.assign({}, st, { gear: crafted.gear });
 
           const placed = placeCompResult(st, mComp[1], unitId);
-          if (!placed)
-            return st;
-
-          return Object.assign({}, st, { comps: placed.comps, gear: placed.gear });
+          return (!placed)
+            ? st
+            : Object.assign({}, st, { comps: placed.comps, gear: placed.gear });
         }
 
         return st;
@@ -697,59 +913,53 @@ class CoachApp {
       }
 
       if (verb === "stage-s") {
-        const r = parseInt(String(st.stage).split("-")[1] || "1", 10);
+        const r = parseInt(String(st.stage).split("-")[1] || String(ROUND_MIN), PARSE_INT_RADIX);
         return Object.assign({}, st, {
-          stage: `${a}-${Number.isFinite(r) && r >= 1 && r <= 7
+          stage: `${a}-${Number.isFinite(r) && r >= ROUND_MIN && r <= ROUND_MAX
             ? r
-            : 1}`
+            : ROUND_MIN}`
         });
       }
 
       if (verb === "stage-r") {
-        const s = parseInt(String(st.stage).split("-")[0] || "2", 10);
+        const s = parseInt(String(st.stage).split("-")[0] || String(STAGE_MIN), PARSE_INT_RADIX);
         const stage = Number.isFinite(s)
           ? s
-          : 2;
-        let r = num(a, 1);
-        if (r === 4)
-          r = 5;
-        else if (r === 7) {
-          if (stage >= 7)
-            return Object.assign({}, st, { stage: "7-6" });
-
-          return Object.assign({}, st, { stage: `${stage + 1}-1` });
+          : STAGE_MIN;
+        let r = num(a, ROUND_MIN);
+        if (r === ROUND_CAROUSEL)
+          r = ROUND_CAROUSEL + 1;
+        else if (r === ROUND_SPECIAL) {
+          return (stage >= STAGE_MAX)
+            ? Object.assign({}, st, { stage: `${STAGE_MAX}-${ROUND_LAST_PLAYABLE}` })
+            : Object.assign({}, st, { stage: `${stage + 1}-${ROUND_MIN}` });
         }
         return Object.assign({}, st, { stage: `${stage}-${r}` });
       }
 
       if (verb === "stage-inc") {
-        const order: string[] = [];
-        for (let s = 2; s <= 7; s++) {
-          for (let r = 1; r <= 7; r++) {
-
-            if (r === 4 || r === 7)
-              continue;
-
-            order.push(`${s}-${r}`);
-          }
-        }
+        const order: string[] = gameEngine
+          .playableStages()
+          .slice();
         let idx = order.indexOf(st.stage);
 
         if (idx < 0) {
-          const parts = String(st.stage).split("-").map((x) => parseInt(x, 10));
+          const parts = String(st.stage)
+            .split("-")
+            .map((x) => parseInt(x, PARSE_INT_RADIX));
           const ss = Number.isFinite(parts[0])
             ? parts[0]
-            : 2;
+            : STAGE_MIN;
           const rr = Number.isFinite(parts[1])
             ? parts[1]
-            : 1;
+            : ROUND_MIN;
           let bump = st.stage;
-          if (rr === 4)
-            bump = `${ss}-5`;
-          else if (rr === 7)
-            bump = ss >= 7
-            ? "7-6"
-            : `${ss + 1}-1`;
+          if (rr === ROUND_CAROUSEL)
+            bump = `${ss}-${ROUND_CAROUSEL + 1}`;
+          else if (rr === ROUND_SPECIAL)
+            bump = ss >= STAGE_MAX
+            ? `${STAGE_MAX}-${ROUND_LAST_PLAYABLE}`
+            : `${ss + 1}-${ROUND_MIN}`;
 
           idx = order.indexOf(bump);
           if (idx < 0)
@@ -758,10 +968,9 @@ class CoachApp {
           return Object.assign({}, st, { stage: order[idx] });
         }
 
-        if (idx >= order.length - 1)
-          return st;
-
-        return Object.assign({}, st, { stage: order[idx + 1] });
+        return (idx >= order.length - 1)
+          ? st
+          : Object.assign({}, st, { stage: order[idx + 1] });
       }
 
       if (verb === "players") {
@@ -783,10 +992,9 @@ class CoachApp {
 
       if (["gold", "hp", "xp", "reforger"].indexOf(verb) >= 0) {
         const delta = Number(a);
-        if (!Number.isFinite(delta))
-          return st;
-
-        return coachApp.applyStatValue(st, verb as StatKey, num(st[verb as StatKey], 0) + delta);
+        return (!Number.isFinite(delta))
+          ? st
+          : coachApp.applyStatValue(st, verb as StatKey, num(st[verb as StatKey], 0) + delta);
       }
 
       if (verb === "set-stage" || (verb === "set-stat" && a === "stage")) {
@@ -807,7 +1015,7 @@ class CoachApp {
           : verb === "cheap-levels"
             ? "cheapLevels"
             : verb === "hide-seraphine-step"
-              ? "hideSeraphineStep"
+              ? "hideOptionalOrderSteps"
               : "randomize";
         const next = Object.assign({}, st, { [key]: on });
         if (key === "cheapLevels")
@@ -821,13 +1029,12 @@ class CoachApp {
           randomize: "randomize",
           interestDisabled: "interest-disabled",
           cheapLevels: "cheap-levels",
-          hideSeraphineStep: "hide-seraphine-step"
+          hideOptionalOrderSteps: "hide-seraphine-step"
         };
         const mapped = map[a];
-        if (!mapped)
-          return st;
-
-        return coachApp.applyLogLine(st, `${mapped} ${b || "on"}`);
+        return (!mapped)
+          ? st
+          : coachApp.applyLogLine(st, `${mapped} ${b || "on"}`);
       }
 
       if (verb === "set") {
@@ -850,19 +1057,15 @@ class CoachApp {
 
     setStatToLogLine(key: string, value: string): string {
       const k = String(key || "").toLowerCase();
-      if (k === "level")
-        return `set-level ${value}`;
-
-      if (k === "stage")
-        return `set-stage ${value}`;
-
-      if (k === "players")
-        return `players ${value}`;
-
-      if (["gold", "hp", "xp", "reforger"].indexOf(k) >= 0)
-        return `set-${k} ${value}`;
-
-      return `set-${k} ${value}`;
+      return (k === "level")
+        ? `set-level ${value}`
+        : (k === "stage")
+        ? `set-stage ${value}`
+        : (k === "players")
+        ? `players ${value}`
+        : (["gold", "hp", "xp", "reforger"].indexOf(k) >= 0)
+        ? `set-${k} ${value}`
+        : `set-${k} ${value}`;
     }
 
     applyStatValue(st: CoachState, key: StatKey, value: number): CoachState {
@@ -905,7 +1108,9 @@ class CoachApp {
       }
 
       const noHeader = !parsed.set && !parsed.strategy;
-      const noBody = !parsed.actions.length && !parsed.snapshot;
+      const noBody = !parsed
+        .actions
+        .length && !parsed.snapshot;
 
       if (noHeader && noBody) {
         return { ok: false, error: "Paste a game file first" };
@@ -913,7 +1118,9 @@ class CoachApp {
 
       try {
         const resolved = resolveSetAndStrategy(
-          parsed.set || coachApp.st.set || "",
+          parsed.set || coachApp
+            .st
+            .set || "",
           parsed.strategy || ""
         );
         applyActiveFromState(resolved);
@@ -923,10 +1130,14 @@ class CoachApp {
         applyActiveFromState(st);
         st = isolateRoster(st);
 
-        for (let i = 0; i < parsed.actions.length; i++) {
+        for (let i = 0; i < parsed
+          .actions
+          .length; i++) {
           st = coachApp.applyLogLine(st, parsed.actions[i]);
         }
-        const hadSnapshotBoard = !!(parsed.snapshot && parsed.snapshot.placed);
+        const hadSnapshotBoard = !!(parsed.snapshot && parsed
+          .snapshot
+          .placed);
 
         if (parsed.snapshot) {
           st = coachApp.applySnapshot(st, parsed.snapshot);
@@ -944,7 +1155,9 @@ class CoachApp {
 
         st = syncBoard(st, st.placed || []);
 
-        coachApp.actionLog = parsed.actions.slice();
+        coachApp.actionLog = parsed
+          .actions
+          .slice();
         coachApp.craftUndo = null;
         coachApp.pick = null;
         coachApp.slotPick = null;
@@ -956,22 +1169,25 @@ class CoachApp {
         coachApp.loadError = "";
         coachApp.loadDraft = "";
         coachApp.clearHpStageTimer();
-        coachApp.st = st;
-        coachApp.persist();
-        coachApp.render();
+        coachApp.replaceGameState(gameStateFactory.fromCoachState(st), { undo: false });
         return { ok: true };
       } catch (e) {
         return { ok: false, error: "Could not load game file" };
       }
     }
 
+    /** True when a control is mid-edit with a blank numeric field (skip GameState validation). */
+    hasBlankStat(st: CoachState): boolean {
+      const keys: StatKey[] = ["gold", "hp", "xp", "reforger"];
+      for (let i = 0; i < keys.length; i++) {
+        if (String(st[keys[i]] ?? "") === "")
+          return true;
+      }
+      return false;
+    }
+
     setSt(next: CoachState | ((prev: CoachState) => CoachState)): void {
-      coachApp.st = typeof next === "function"
-        ? next(coachApp.st)
-        : next;
-      applyActiveFromState(coachApp.st);
-      coachApp.persist();
-      coachApp.render();
+      coachApp.dispatchCoachPatch(next);
     }
 
     loadState(): void {
@@ -987,7 +1203,10 @@ class CoachApp {
             : envelope;
 
           if (isV2 && Array.isArray(envelope.actionLog)) {
-            coachApp.actionLog = envelope.actionLog.map((x: unknown) => String(x || "").trim()).filter(Boolean);
+            coachApp.actionLog = envelope
+              .actionLog
+              .map((x: unknown) => String(x || "").trim())
+              .filter(Boolean);
           } else {
             coachApp.actionLog = [];
           }
@@ -1017,7 +1236,10 @@ class CoachApp {
             randomize: !!parsed.randomize,
             interestDisabled: !!parsed.interestDisabled,
             cheapLevels: cheapLevels,
-            hideSeraphineStep: !!parsed.hideSeraphineStep,
+            hideOptionalOrderSteps: readHideOptionalOrderFromSnapshot(
+              parsed as Record<string, unknown>,
+              false
+            ),
             set: migrated.set,
             strategy: migrated.strategy,
             stars: sanitizeStars(parsed.stars),
@@ -1031,7 +1253,11 @@ class CoachApp {
           };
 
           if (!Array.isArray(parsed.placed)) {
-            const ecl = eclipsePlan(ownedIds(base.stars), base.comps.spatula, base.comps.tear, base.stage, hasLunarEmblem(base));
+            const ecl = eclipsePlan(ownedIds(base.stars), base
+              .comps
+              .spatula, base
+              .comps
+              .tear, base.stage, hasLunarEmblem(base));
             base.placed = migratePlaced(base.stars, ecl, base);
           } else {
             base.stars = Object.assign(sanitizeStars(parsed.stars), starsFromPlaced(base.placed));
@@ -1040,96 +1266,142 @@ class CoachApp {
           }
 
           base.placed = suggestPositions(base.placed, base);
-          coachApp.st = isolateRoster(base);
+          coachApp.gs = gameStateFactory.fromCoachState(isolateRoster(base));
         }
 
       } catch (e) { /* ignore */ }
-      const resolved = resolveSetAndStrategy(coachApp.st.set, coachApp.st.strategy);
-      coachApp.st.set = resolved.set;
-      coachApp.st.strategy = resolved.strategy;
-      applyActiveFromState(coachApp.st);
-      coachApp.st = isolateRoster(coachApp.st);
+      const resolved = resolveSetAndStrategy(coachApp
+        .st
+        .set, coachApp
+        .st
+        .strategy);
+      applyActiveFromState(resolved);
+      const isolated = isolateRoster(Object.assign({}, coachApp.st, {
+        set: resolved.set,
+        strategy: resolved.strategy
+      }));
+      coachApp.gs = gameStateFactory.fromCoachState(isolated);
+      coachApp.statDraft = {};
       coachApp.ready = true;
     }
 
     setStar(id: string, s: number): void {
       coachApp.logAction(`set-star ${  id  } ${  s}`);
-      coachApp.setSt((prev) => {
-        const stars = Object.assign({}, prev.stars);
-        stars[id] = s;
-        const extras = Object.assign({}, prev.extras || emptyExtras());
-        // Extras are bench fodder toward the next star — clear on any star-level change
-        // (including unowned / 3★, where extras stay 0).
-        extras[id] = 0;
-        const next = Object.assign({}, prev, { stars: stars, extras: extras });
-        const board = prev.placed || [];
-        if (s === 0)
-          return syncBoard(next, suggestPositions(removeUnit(board, id), next));
-
-        return syncBoard(next, autoPlace(board, id, s, next));
-      });
+      const prev = coachApp.st;
+      const stars = Object.assign({}, prev.stars);
+      stars[id] = s;
+      const extras = Object.assign({}, prev.extras || emptyExtras());
+      // Extras are bench fodder toward the next star — clear on any star-level change
+      // (including unowned / 3★, where extras stay 0).
+      extras[id] = 0;
+      const next = Object.assign({}, prev, { stars: stars, extras: extras });
+      const board = prev.placed || [];
+      const resolved = (s === 0)
+        ? syncBoard(next, suggestPositions(removeUnit(board, id), next))
+        : syncBoard(next, autoPlace(board, id, s, next));
+      coachApp.dispatchGameEventBatch([{
+        type: "UnitStarSet",
+        unitId: id,
+        stars: s,
+        extras: Object.assign({}, resolved.extras || emptyExtras()),
+        placed: (resolved.placed || []).map((p) => ({
+          id: p.id,
+          pos: [p.pos[0], p.pos[1]] as PosCoord,
+          stars: p.stars
+        }))
+      }]);
     }
 
     /** Set bench extras (1–5) for a unit; clicking the current value clears to 0. */
     setExtras(id: string, n: number): void {
       let logLine = "";
-      coachApp.setSt((prev) => {
-        const extras = Object.assign({}, prev.extras || emptyExtras());
-        const star = prev.stars[id] || 0;
-        // Unowned / 3★: no bench fodder — keep cleared and ignore clicks.
-        // (Unowned + extras "1" → setStar 1; 1★ + extras "2" → setStar 2 — both in click handler.)
-        // 1★ + extras reaching 3 → promote to ★2 here (same as setStar 2).
+      const prev = coachApp.st;
+      const extras = Object.assign({}, prev.extras || emptyExtras());
+      const star = prev.stars[id] || 0;
 
-        if (star === 0 || star >= 3) {
-          extras[id] = 0;
-          return Object.assign({}, prev, { extras: extras });
-        }
+      if (star === 0 || star >= 3) {
+        extras[id] = 0;
+        coachApp.dispatchGameEvent({ type: "ExtrasChanged", extras: extras });
+        return;
+      }
 
-        const cur = extras[id] || 0;
-        const next = n === cur
-          ? 0
-          : Math.max(0, Math.min(5, Math.floor(n)));
-        // 1★ with 3 benched copies → activate 2★ and clear this unit's bench only.
+      const cur = extras[id] || 0;
+      const nextExtra = n === cur
+        ? 0
+        : Math.max(0, Math.min(5, Math.floor(n)));
 
-        if (star === 1 && next === 3) {
-          const stars = Object.assign({}, prev.stars);
-          stars[id] = 2;
-          extras[id] = 0;
-          logLine = `set-extras ${  id  } 3`;
-          const promoted = Object.assign({}, prev, { stars: stars, extras: extras });
-          return syncBoard(promoted, autoPlace(prev.placed || [], id, 2, promoted));
-        }
-
-        extras[id] = next;
+      if (star === 1 && nextExtra === 3) {
+        const stars = Object.assign({}, prev.stars);
+        stars[id] = 2;
+        extras[id] = 0;
+        logLine = `set-extras ${  id  } 3`;
+        const promoted = Object.assign({}, prev, { stars: stars, extras: extras });
+        const resolved = syncBoard(promoted, autoPlace(prev.placed || [], id, 2, promoted));
+        coachApp.dispatchGameEventBatch([{
+          type: "UnitStarSet",
+          unitId: id,
+          stars: 2,
+          extras: Object.assign({}, resolved.extras || emptyExtras()),
+          placed: (resolved.placed || []).map((p) => ({
+            id: p.id,
+            pos: [p.pos[0], p.pos[1]] as PosCoord,
+            stars: p.stars
+          }))
+        }]);
+      } else {
+        extras[id] = nextExtra;
         const was = (prev.extras && prev.extras[id]) || 0;
-        if (next !== was)
-          logLine = `set-extras ${  id  } ${  next}`;
+        if (nextExtra !== was)
+          logLine = `set-extras ${  id  } ${  nextExtra}`;
 
-        return Object.assign({}, prev, { extras: extras });
-      });
+        coachApp.dispatchGameEvent({ type: "ExtrasChanged", extras: extras });
+      }
+
       if (logLine)
         coachApp.logAction(logLine);
     }
 
     toggleUnit(id: string): void {
       coachApp.logAction(`toggle-unit ${  id}`);
-      coachApp.setSt((prev) => {
-        const board = prev.placed || [];
-        const owned = (prev.stars[id] || 0) > 0 || board.some((p) => p.id === id);
-        const stars = Object.assign({}, prev.stars);
-        const extras = Object.assign({}, prev.extras || emptyExtras());
+      const prev = coachApp.st;
+      const board = prev.placed || [];
+      const owned = (prev.stars[id] || 0) > 0 || board.some((p) => p.id === id);
+      const stars = Object.assign({}, prev.stars);
+      const extras = Object.assign({}, prev.extras || emptyExtras());
 
-        if (owned) {
-          stars[id] = 0;
-          extras[id] = 0;
-          const next = Object.assign({}, prev, { stars: stars, extras: extras });
-          return syncBoard(next, suggestPositions(removeUnit(board, id), next));
-        }
+      if (owned) {
+        stars[id] = 0;
+        extras[id] = 0;
+        const next = Object.assign({}, prev, { stars: stars, extras: extras });
+        const resolved = syncBoard(next, suggestPositions(removeUnit(board, id), next));
+        coachApp.dispatchGameEventBatch([{
+          type: "UnitStarSet",
+          unitId: id,
+          stars: 0,
+          extras: Object.assign({}, resolved.extras || emptyExtras()),
+          placed: (resolved.placed || []).map((p) => ({
+            id: p.id,
+            pos: [p.pos[0], p.pos[1]] as PosCoord,
+            stars: p.stars
+          }))
+        }]);
+        return;
+      }
 
-        stars[id] = 1;
-        const on = Object.assign({}, prev, { stars: stars, extras: extras });
-        return syncBoard(on, autoPlace(board, id, 1, on));
-      });
+      stars[id] = 1;
+      const on = Object.assign({}, prev, { stars: stars, extras: extras });
+      const resolved = syncBoard(on, autoPlace(board, id, 1, on));
+      coachApp.dispatchGameEventBatch([{
+        type: "UnitStarSet",
+        unitId: id,
+        stars: 1,
+        extras: Object.assign({}, resolved.extras || emptyExtras()),
+        placed: (resolved.placed || []).map((p) => ({
+          id: p.id,
+          pos: [p.pos[0], p.pos[1]] as PosCoord,
+          stars: p.stars
+        }))
+      }]);
     }
 
     putOnHex(id: string, stars: number): void {
@@ -1137,7 +1409,12 @@ class CoachApp {
         return;
 
       const dest = coachApp.pick;
-      coachApp.setSt((prev) => syncBoard(prev, placeUnit(prev.placed || [], id, dest, stars)));
+      coachApp.dispatchGameEvent({
+        type: "UnitPlaced",
+        unitId: id,
+        pos: dest,
+        stars: stars
+      });
       coachApp.pick = null;
       coachApp.slotPick = null;
       coachApp.moving = false;
@@ -1148,10 +1425,12 @@ class CoachApp {
       if (!coachApp.pick)
         return;
 
-      const placed = coachApp.st.placed || [];
+      const placed = coachApp
+        .st
+        .placed || [];
       const occ = placed.find((p) => p.pos[0] === coachApp.pick[0] && p.pos[1] === coachApp.pick[1]);
       if (occ)
-        coachApp.setSt((prev) => syncBoard(prev, removeUnit(prev.placed || [], occ.id)));
+        coachApp.dispatchGameEvent({ type: "UnitRemoved", unitId: occ.id });
 
       coachApp.pick = null;
       coachApp.slotPick = null;
@@ -1161,7 +1440,7 @@ class CoachApp {
 
     applyMove(from: PosCoord, to: PosCoord): void {
       coachApp.logAction(`move ${  from.join(",")  } ${  to.join(",")}`);
-      coachApp.setSt((prev) => syncBoard(prev, moveOrSwap(prev.placed || [], from, to)));
+      coachApp.dispatchGameEvent({ type: "UnitMoved", from: from, to: to });
       coachApp.pick = null;
       coachApp.slotPick = null;
       coachApp.moving = false;
@@ -1171,7 +1450,16 @@ class CoachApp {
     }
 
     suggestLayout(): void {
-      coachApp.setSt((prev) => syncBoard(prev, suggestPositions(prev.placed || [], prev)));
+      const prev = coachApp.st;
+      const resolved = syncBoard(prev, suggestPositions(prev.placed || [], prev));
+      coachApp.dispatchGameEvent({
+        type: "PlacedChanged",
+        placed: (resolved.placed || []).map((p) => ({
+          id: p.id,
+          pos: [p.pos[0], p.pos[1]] as PosCoord,
+          stars: p.stars
+        }))
+      });
       coachApp.pick = null;
       coachApp.slotPick = null;
       coachApp.moving = false;
@@ -1184,23 +1472,38 @@ class CoachApp {
     }
 
     fitIfCapChanged(prev: CoachState, next: CoachState): CoachState {
-      if (boardCap(prev) === boardCap(next))
-        return next;
-
-      return coachApp.fitBoard(next);
+      return (boardCap(prev) === boardCap(next))
+        ? next
+        : coachApp.fitBoard(next);
     }
 
     /** Level segment / INCREMENT — raises cap then auto-fills owned ideals into empty slots. */
     setLevel(v: string): void {
       coachApp.logAction(`set-level ${  v}`);
-      coachApp.setSt((p) => {
-        const prev = num(p.level, 3);
-        const next = num(v, prev);
-        const xp = next > prev
-          ? 0
-          : clampXp(next, p.xp, !!p.cheapLevels);
-        return coachApp.fitBoard(Object.assign({}, p, { level: String(v), xp: String(xp) }));
-      });
+      const p = coachApp.st;
+      const prevLevel = num(p.level, 3);
+      const nextLevel = num(v, prevLevel);
+      const xp = nextLevel > prevLevel
+        ? 0
+        : clampXp(nextLevel, p.xp, !!p.cheapLevels);
+      const resolved = coachApp.fitBoard(Object.assign({}, p, { level: String(v), xp: String(xp) }));
+      const events: GameEvent[] = [
+        { type: "LevelChanged", level: nextLevel },
+        { type: "XpChanged", xp: num(resolved.xp, 0) }
+      ];
+
+      if (!coachApp.coachJsonEqual(p.placed || [], resolved.placed || [])) {
+        events.push({
+          type: "PlacedChanged",
+          placed: (resolved.placed || []).map((pu) => ({
+            id: pu.id,
+            pos: [pu.pos[0], pu.pos[1]] as PosCoord,
+            stars: pu.stars
+          }))
+        });
+      }
+
+      coachApp.dispatchGameEventBatch(events);
     }
 
     addComp(id: string, d: number): void {
@@ -1230,7 +1533,13 @@ class CoachApp {
       coachApp.logAction(`craft ${  item.id  } ${  unitId  }${offId
         ? ` off:${  offId}`
         : ""}`);
-      coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+      coachApp.craftUndo = { comps: Object.assign({}, coachApp
+        .st
+        .comps), gear: sanitizeGear(coachApp
+        .st
+        .gear), loot: sanitizeLoot(coachApp
+        .st
+        .loot) };
       coachApp.setSt((prev) => {
         let loot = sanitizeLoot(prev.loot);
         if (next.lootAdd)
@@ -1241,8 +1550,12 @@ class CoachApp {
     }
 
     placeLootOnUnit(index: number | string, unitId: string): void {
-      const gear = sanitizeGear(coachApp.st.gear);
-      const loot = sanitizeLoot(coachApp.st.loot);
+      const gear = sanitizeGear(coachApp
+        .st
+        .gear);
+      const loot = sanitizeLoot(coachApp
+        .st
+        .loot);
       const li = Number(index);
       const taken = loot[li];
       if (!taken || !UNIT[unitId] || !gear[unitId])
@@ -1252,7 +1565,13 @@ class CoachApp {
         const craftedLoot = craftWornIncomingResult(coachApp.st, unitId, taken.id, null);
 
         if (craftedLoot) {
-          coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+          coachApp.craftUndo = { comps: Object.assign({}, coachApp
+            .st
+            .comps), gear: sanitizeGear(coachApp
+            .st
+            .gear), loot: sanitizeLoot(coachApp
+            .st
+            .loot) };
           loot.splice(li, 1);
           coachApp.setSt((p) => coachApp.fitIfCapChanged(p, Object.assign({}, p, { gear: craftedLoot.gear, loot: loot })));
           return;
@@ -1262,7 +1581,13 @@ class CoachApp {
         if (cIdx < 0 || holdsTg({ gear: gear }, unitId))
           return;
 
-        coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+        coachApp.craftUndo = { comps: Object.assign({}, coachApp
+          .st
+          .comps), gear: sanitizeGear(coachApp
+          .st
+          .gear), loot: sanitizeLoot(coachApp
+          .st
+          .loot) };
         gear[unitId][cIdx] = { kind: "comp", id: taken.id };
         loot.splice(li, 1);
         coachApp.setSt((p) => coachApp.fitIfCapChanged(p, Object.assign({}, p, { gear: gear, loot: loot })));
@@ -1287,7 +1612,13 @@ class CoachApp {
       if (holdsTg({ gear: gear }, unitId))
         return;
 
-      coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+      coachApp.craftUndo = { comps: Object.assign({}, coachApp
+        .st
+        .comps), gear: sanitizeGear(coachApp
+        .st
+        .gear), loot: sanitizeLoot(coachApp
+        .st
+        .loot) };
       gear[unitId][idx] = taken;
       loot.splice(li, 1);
       coachApp.setSt((p) => coachApp.fitIfCapChanged(p, Object.assign({}, p, { gear: gear, loot: loot })));
@@ -1321,10 +1652,9 @@ class CoachApp {
 
       const eqItem = ITEM[eq.id];
       const alreadyEmblem = gear[unitId].some((e) => e && e.kind === "item" && e.id === eq.id);
-      if (eqItem && eqItem.emblem && alreadyEmblem)
-        return false;
-
-      return coachApp.firstEmptySlot(gear, unitId) >= 0;
+      return (eqItem && eqItem.emblem && alreadyEmblem)
+        ? false
+        : coachApp.firstEmptySlot(gear, unitId) >= 0;
     }
 
     /** Transfer one worn item/comp; mutates gear/loot. Returns true if something moved. */
@@ -1362,8 +1692,12 @@ class CoachApp {
         if (!steps.length)
           return;
 
-        const gearS = sanitizeGear(coachApp.st.gear);
-        const lootS = sanitizeLoot(coachApp.st.loot);
+        const gearS = sanitizeGear(coachApp
+          .st
+          .gear);
+        const lootS = sanitizeLoot(coachApp
+          .st
+          .loot);
         let changedS = false;
         for (let s = 0; s < steps.length; s++) {
           const step = steps[s];
@@ -1376,25 +1710,45 @@ class CoachApp {
         if (!changedS)
           return;
 
-        coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+        coachApp.craftUndo = { comps: Object.assign({}, coachApp
+          .st
+          .comps), gear: sanitizeGear(coachApp
+          .st
+          .gear), loot: sanitizeLoot(coachApp
+          .st
+          .loot) };
         coachApp.setSt((p) => coachApp.fitIfCapChanged(p, Object.assign({}, p, { gear: gearS, loot: lootS })));
         return;
       }
 
       if (move.kind === "item") {
-        const gearI = sanitizeGear(coachApp.st.gear);
-        const lootI = sanitizeLoot(coachApp.st.loot);
+        const gearI = sanitizeGear(coachApp
+          .st
+          .gear);
+        const lootI = sanitizeLoot(coachApp
+          .st
+          .loot);
         if (!coachApp.transferWornOnce(gearI, lootI, move.from, move.to, "item", move.item))
           return;
 
-        coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+        coachApp.craftUndo = { comps: Object.assign({}, coachApp
+          .st
+          .comps), gear: sanitizeGear(coachApp
+          .st
+          .gear), loot: sanitizeLoot(coachApp
+          .st
+          .loot) };
         coachApp.setSt((p) => coachApp.fitIfCapChanged(p, Object.assign({}, p, { gear: gearI, loot: lootI })));
         return;
       }
 
       if (move.kind === "tank") {
-        const gearT = sanitizeGear(coachApp.st.gear);
-        const lootT = sanitizeLoot(coachApp.st.loot);
+        const gearT = sanitizeGear(coachApp
+          .st
+          .gear);
+        const lootT = sanitizeLoot(coachApp
+          .st
+          .loot);
         const fromT = move.from;
         const toT = move.to;
         const missingGear = !gearT[fromT] || !gearT[toT];
@@ -1431,14 +1785,24 @@ class CoachApp {
         if (!changedT)
           return;
 
-        coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+        coachApp.craftUndo = { comps: Object.assign({}, coachApp
+          .st
+          .comps), gear: sanitizeGear(coachApp
+          .st
+          .gear), loot: sanitizeLoot(coachApp
+          .st
+          .loot) };
         coachApp.setSt((p) => coachApp.fitIfCapChanged(p, Object.assign({}, p, { gear: gearT, loot: lootT })));
         return;
       }
 
       if (move.kind === "extras") {
-        const gearE = sanitizeGear(coachApp.st.gear);
-        const lootE = sanitizeLoot(coachApp.st.loot);
+        const gearE = sanitizeGear(coachApp
+          .st
+          .gear);
+        const lootE = sanitizeLoot(coachApp
+          .st
+          .loot);
         const need = Math.max(1, Number(move.count) || 1);
         let movedE = 0;
         while (movedE < need) {
@@ -1450,26 +1814,50 @@ class CoachApp {
         if (!movedE)
           return;
 
-        coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+        coachApp.craftUndo = { comps: Object.assign({}, coachApp
+          .st
+          .comps), gear: sanitizeGear(coachApp
+          .st
+          .gear), loot: sanitizeLoot(coachApp
+          .st
+          .loot) };
         coachApp.setSt((p) => coachApp.fitIfCapChanged(p, Object.assign({}, p, { gear: gearE, loot: lootE })));
         return;
       }
 
       if (move.kind === "reforge") {
-        if (!(num(coachApp.st.reforger, 0) > 0) || !move.eq || !move.from)
+        if (!(num(coachApp
+          .st
+          .reforger, 0) > 0) || !move.eq || !move.from)
           return;
 
-        const gearR = sanitizeGear(coachApp.st.gear);
-        const lootR = sanitizeLoot(coachApp.st.loot);
+        const gearR = sanitizeGear(coachApp
+          .st
+          .gear);
+        const lootR = sanitizeLoot(coachApp
+          .st
+          .loot);
         // Same as MOVE-to-bench: strip worn gear onto loot, then spend one reforger.
-        if (!coachApp.transferWornOnce(gearR, lootR, move.from, null, move.eq.kind, move.eq.id))
+        if (!coachApp.transferWornOnce(gearR, lootR, move.from, null, move
+          .eq
+          .kind, move
+          .eq
+          .id))
           return;
 
         coachApp.craftUndo = {
-          comps: Object.assign({}, coachApp.st.comps),
-          gear: sanitizeGear(coachApp.st.gear),
-          loot: sanitizeLoot(coachApp.st.loot),
-          reforger: String(coachApp.st.reforger)
+          comps: Object.assign({}, coachApp
+            .st
+            .comps),
+          gear: sanitizeGear(coachApp
+            .st
+            .gear),
+          loot: sanitizeLoot(coachApp
+            .st
+            .loot),
+          reforger: String(coachApp
+            .st
+            .reforger)
         };
         coachApp.setSt((p) => coachApp.fitIfCapChanged(p, Object.assign({}, p, {
             gear: gearR,
@@ -1483,7 +1871,9 @@ class CoachApp {
     placeCompOnUnit(compId: string, unitId: string, fromUnit?: string | null): void {
 
       if (fromUnit) {
-        let gear = sanitizeGear(coachApp.st.gear);
+        let gear = sanitizeGear(coachApp
+          .st
+          .gear);
         const src = gear[fromUnit];
         const dest = gear[unitId];
         if (!src || !dest)
@@ -1504,7 +1894,11 @@ class CoachApp {
           : null);
 
         if (crafted) {
-          coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear) };
+          coachApp.craftUndo = { comps: Object.assign({}, coachApp
+            .st
+            .comps), gear: sanitizeGear(coachApp
+            .st
+            .gear) };
           gear = crafted.gear;
           if (gear[fromUnit] && gear[fromUnit][si])
             gear[fromUnit][si] = null;
@@ -1517,7 +1911,11 @@ class CoachApp {
         if (empty < 0)
           return;
 
-        coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear) };
+        coachApp.craftUndo = { comps: Object.assign({}, coachApp
+          .st
+          .comps), gear: sanitizeGear(coachApp
+          .st
+          .gear) };
         dest[empty] = src[si];
         src[si] = null;
         coachApp.setGear(gear);
@@ -1530,7 +1928,11 @@ class CoachApp {
         if (!((coachApp.st.comps[compId] || 0) > 0))
           return;
 
-        coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear) };
+        coachApp.craftUndo = { comps: Object.assign({}, coachApp
+          .st
+          .comps), gear: sanitizeGear(coachApp
+          .st
+          .gear) };
         coachApp.setSt((prev) => {
           const comps = Object.assign({}, prev.comps);
           comps[compId] = Math.max(0, (comps[compId] || 0) - 1);
@@ -1543,7 +1945,11 @@ class CoachApp {
       if (!next)
         return;
 
-      coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear) };
+      coachApp.craftUndo = { comps: Object.assign({}, coachApp
+        .st
+        .comps), gear: sanitizeGear(coachApp
+        .st
+        .gear) };
       coachApp.setSt((prev) => coachApp.fitIfCapChanged(prev, Object.assign({}, prev, { comps: next.comps, gear: next.gear })));
     }
 
@@ -1589,8 +1995,12 @@ class CoachApp {
 
     applyEquip(raw: string, zone: { getAttribute(name: string): string | null }): void {
       const parts = String(raw || "").split(":");
-      let gear = sanitizeGear(coachApp.st.gear);
-      const loot = sanitizeLoot(coachApp.st.loot);
+      let gear = sanitizeGear(coachApp
+        .st
+        .gear);
+      const loot = sanitizeLoot(coachApp
+        .st
+        .loot);
       const dropKind = zone.getAttribute("data-drop");
 
       if (dropKind === "bench") {
@@ -1660,7 +2070,13 @@ class CoachApp {
             : null);
 
           if (slotCraft) {
-            coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+            coachApp.craftUndo = { comps: Object.assign({}, coachApp
+              .st
+              .comps), gear: sanitizeGear(coachApp
+              .st
+              .gear), loot: sanitizeLoot(coachApp
+              .st
+              .loot) };
             gear = slotCraft.gear;
             if (gear[su] && gear[su][si])
               gear[su][si] = null;
@@ -1709,7 +2125,13 @@ class CoachApp {
         const benchCraft = craftWornIncomingResult(coachApp.st, unitId, cid, null);
 
         if (benchCraft) {
-          coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+          coachApp.craftUndo = { comps: Object.assign({}, coachApp
+            .st
+            .comps), gear: sanitizeGear(coachApp
+            .st
+            .gear), loot: sanitizeLoot(coachApp
+            .st
+            .loot) };
           coachApp.setSt((p) => {
             const comps = Object.assign({}, p.comps);
             comps[cid] = Math.max(0, (comps[cid] || 0) - 1);
@@ -1785,7 +2207,13 @@ class CoachApp {
         const storeCraft = craftWornIncomingResult(coachApp.st, unitId, eq.id, null);
 
         if (storeCraft) {
-          coachApp.craftUndo = { comps: Object.assign({}, coachApp.st.comps), gear: sanitizeGear(coachApp.st.gear), loot: sanitizeLoot(coachApp.st.loot) };
+          coachApp.craftUndo = { comps: Object.assign({}, coachApp
+            .st
+            .comps), gear: sanitizeGear(coachApp
+            .st
+            .gear), loot: sanitizeLoot(coachApp
+            .st
+            .loot) };
           coachApp.setGear(storeCraft.gear);
           return;
         }
@@ -1826,8 +2254,8 @@ class CoachApp {
           gear[unitId] = [null, null, null];
 
         const row = gear[unitId];
-        const alreadyWorn = row.some((e) => e && e.kind === "item" && e.id === itemId);
-        if (alreadyWorn)
+        // Duplicate BiS (2× Gargoyle) is allowed while the plan still wants another copy.
+        if (!wantsBisItem(prev, unitId, itemId))
           return prev;
 
         if (holdsTg({ gear: gear }, unitId))
@@ -1896,7 +2324,9 @@ class CoachApp {
 
       if (parts[0] === "bench-loot") {
         const i = Number(parts[1]);
-        const preview = sanitizeLoot(coachApp.st.loot);
+        const preview = sanitizeLoot(coachApp
+          .st
+          .loot);
         if (i < 0 || i >= preview.length)
           return;
 
@@ -1916,8 +2346,12 @@ class CoachApp {
     }
 
     resetAll(): void {
-      const keepSet = coachApp.st.set;
-      const keepStrat = coachApp.st.strategy;
+      const keepSet = coachApp
+        .st
+        .set;
+      const keepStrat = coachApp
+        .st
+        .strategy;
       coachApp.actionLog = [];
       coachApp.craftUndo = null;
       coachApp.pick = null;
@@ -1935,7 +2369,11 @@ class CoachApp {
       next.set = resolved.set;
       next.strategy = resolved.strategy;
       applyActiveFromState(next);
-      coachApp.setSt(next);
+      coachApp.pendingHp = null;
+      coachApp.dispatchGameEvent({
+        type: "StateReplaced",
+        state: gameStateFactory.fromCoachState(next)
+      });
     }
 
     clearHpStageTimer(): void {
@@ -1947,60 +2385,30 @@ class CoachApp {
 
     }
 
-    /** Restart 2s debounce; when it fires, bump stage once (same path as INCREMENT). */
-    scheduleHpStageBump(): void {
+    /**
+     * Queue an HP value; after 2s of quiet, emit one HpChanged with the net value.
+     * Engine advances the round iff HP decreased vs stored GameState.
+     */
+    queueHpChanged(hp: number): void {
+      const next = Math.max(0, Math.floor(hp));
+      coachApp.pendingHp = next;
+      coachApp.statDraft = Object.assign({}, coachApp.statDraft, { hp: String(next) });
       coachApp.clearHpStageTimer();
       coachApp.hpStageTimer = setTimeout(() => {
         coachApp.hpStageTimer = null;
-        coachApp.incStage();
+        const finalHp = coachApp.pendingHp;
+        coachApp.pendingHp = null;
+        if (finalHp == null)
+          return;
+
+        coachApp.dispatchGameEvent({ type: "HpChanged", hp: finalHp });
       }, HP_STAGE_BUMP_MS);
+      coachApp.render();
     }
 
-    /** Advance one playable stage (skips carousel/special rounds; no-op at max). */
+    /** Advance one playable stage (manual INCREMENT; skips carousel/special rounds). */
     incStage(): void {
-      coachApp.setSt((p) => {
-        // Skip carousel (4) and special (7) rounds when advancing.
-        const order: string[] = [];
-        for (let s = 2; s <= 7; s++) {
-          for (let r = 1; r <= 7; r++) {
-
-            if (r === 4 || r === 7)
-              continue;
-
-            order.push(`${s}-${r}`);
-          }
-        }
-        let i = order.indexOf(p.stage);
-
-        if (i < 0) {
-          // Landed on skipped 4/7 (or unknown) — map to next playable stage.
-          const parts = p.stage.split("-").map((x) => parseInt(x, 10));
-          const s = Number.isFinite(parts[0])
-            ? parts[0]
-            : 2;
-          const r = Number.isFinite(parts[1])
-            ? parts[1]
-            : 1;
-          let bump = p.stage;
-          if (r === 4)
-            bump = `${s}-5`;
-          else if (r === 7)
-            bump = s >= 7
-            ? "7-6"
-            : `${s + 1}-1`;
-
-          i = order.indexOf(bump);
-          if (i < 0)
-            i = 0;
-
-          return Object.assign({}, p, { stage: order[i] });
-        }
-
-        if (i >= order.length - 1)
-          return p;
-
-        return Object.assign({}, p, { stage: order[i + 1] });
-      });
+      coachApp.dispatchGameEvent({ type: "StageIncrement" });
     }
 
     clampStat(n: number, min: number, max?: number | null): string {
@@ -2026,16 +2434,28 @@ class CoachApp {
         ? field.selectionEnd
         : null;
 
-      const placed = coachApp.st.placed || [];
-      const focus = decide(coachApp.st);
-      const built = suggestBuilds(coachApp.st, focus.eclipse);
-      const spots = placementNotes(placed, coachApp.st);
-      const mistakes = itemNotes(coachApp.st);
-      const actions = suggestedActions(coachApp.st, focus, spots, mistakes, built);
+      const placed = coachApp
+        .st
+        .placed || [];
+      // Domain path: pure IStrategy.recommend(GameState) → format to legacy SuggestedAction[] / DecideResult.
+      const gs = coachApp.gs;
+      const strat = resolveStrategy(gs.setId, gs.strategyId);
+      const rec = strat.recommend(gs);
+      const actions = coachFormatter.formatRecommendations(rec);
+      const focus = coachFormatter.formatFocus(rec);
+      const spots: PlacementNotes = {
+        notes: rec
+          .positioning
+          .slice(),
+        bad: Object.assign({}, rec.placementBad)
+      };
+      const built = rec.builds;
       coachApp.pendingActionApply = coachView.movesInDisplayOrder(actions);
       coachApp.pendingCraftApply = (built.builds || []).slice();
 
-      coachApp.root.innerHTML = coachView.page(placed, focus, spots, actions);
+      coachApp
+        .root
+        .innerHTML = coachView.page(placed, focus, spots, actions);
 
       coachApp.bindHex();
       coachApp.bindCraftGrid();
@@ -2089,23 +2509,36 @@ class CoachApp {
         return;
 
       const selKey = coachApp.pick
-        ? coachApp.pick.join(",")
+        ? coachApp
+          .pick
+          .join(",")
         : "";
       const moveKey = coachApp.moving && coachApp.pick
-        ? coachApp.pick.join(",")
+        ? coachApp
+          .pick
+          .join(",")
         : "";
       const overKey = coachApp.dragOver
-        ? coachApp.dragOver.join(",")
+        ? coachApp
+          .dragOver
+          .join(",")
         : "";
       const dragKey = coachApp.dragging
-        ? coachApp.dragging.join(",")
+        ? coachApp
+          .dragging
+          .join(",")
         : "";
-      coachApp.svgEl.querySelectorAll("g[data-hex]").forEach((g) => {
+      coachApp
+        .svgEl
+        .querySelectorAll("g[data-hex]")
+        .forEach((g) => {
         const key = g.getAttribute("data-hex");
         const isOver = overKey === key;
         const isDrag = dragKey === key;
         const isSel = selKey === key || moveKey === key;
-        (g as SVGElement).style.opacity = isDrag
+        (g as SVGElement)
+          .style
+          .opacity = isDrag
           ? "0.55"
           : "1";
         const base = g.querySelector("polygon");
@@ -2139,7 +2572,9 @@ class CoachApp {
       if (!coachApp.svgEl)
         return;
 
-      coachApp.svgEl.addEventListener("pointermove",  (e: PointerEvent) => {
+      coachApp
+        .svgEl
+        .addEventListener("pointermove",  (e: PointerEvent) => {
         const d = coachApp.dragRef;
         if (!d)
           return;
@@ -2160,7 +2595,9 @@ class CoachApp {
         if (!same) { coachApp.dragOver = hit; coachApp.paintDrag(); }
 
       });
-      coachApp.svgEl.addEventListener("pointerup", (e) => {
+      coachApp
+        .svgEl
+        .addEventListener("pointerup", (e) => {
         const d = coachApp.dragRef;
         coachApp.dragRef = null;
 
@@ -2182,34 +2619,47 @@ class CoachApp {
         else { coachApp.dragging = null; coachApp.dragOver = null; coachApp.render(); }
         setTimeout(() => { coachApp.skipClick = false; }, 0);
       });
-      coachApp.svgEl.addEventListener("pointercancel",  () => {
+      coachApp
+        .svgEl
+        .addEventListener("pointercancel",  () => {
         coachApp.dragRef = null;
         coachApp.dragging = null;
         coachApp.dragOver = null;
         coachApp.render();
       });
-      coachApp.svgEl.addEventListener("click", (e) => {
+      coachApp
+        .svgEl
+        .addEventListener("click", (e) => {
         const g = (e.target as Element).closest("[data-hex]");
-        if (!g || !coachApp.svgEl.contains(g))
+        if (!g || !coachApp
+          .svgEl
+          .contains(g))
           return;
 
         if (coachApp.skipClick) { coachApp.skipClick = false; return; }
 
         coachApp.chooseHex(Number(g.getAttribute("data-r")), Number(g.getAttribute("data-c")));
       });
-      coachApp.svgEl.querySelectorAll("g[data-hex]").forEach((g) => {
+      coachApp
+        .svgEl
+        .querySelectorAll("g[data-hex]")
+        .forEach((g) => {
         g.addEventListener("pointerdown",  (e: PointerEvent) => {
           if (e.button != null && e.button !== 0)
             return;
 
           const r = Number(g.getAttribute("data-r"));
           const c = Number(g.getAttribute("data-c"));
-          const occ = (coachApp.st.placed || []).find((p) => p.pos[0] === r && p.pos[1] === c);
+          const occ = (coachApp
+            .st
+            .placed || []).find((p) => p.pos[0] === r && p.pos[1] === c);
           if (!occ)
             return;
 
           coachApp.dragRef = { from: [r, c], x: e.clientX, y: e.clientY, active: false };
-          try { coachApp.svgEl.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+          try { coachApp
+            .svgEl
+            .setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
         });
       });
     }
@@ -2237,12 +2687,28 @@ class CoachApp {
 
         const row = cell.getAttribute("data-row");
         const col = cell.getAttribute("data-col");
-        grid.querySelectorAll(".lit").forEach((el) => { el.classList.remove("lit"); });
-        grid.querySelectorAll(`[data-row="${  row  }"]`).forEach((el) => { el.classList.add("lit"); });
-        grid.querySelectorAll(`[data-col="${  col  }"]`).forEach((el) => { el.classList.add("lit"); });
+        grid
+          .querySelectorAll(".lit")
+          .forEach((el) => { el
+          .classList
+          .remove("lit"); });
+        grid
+          .querySelectorAll(`[data-row="${  row  }"]`)
+          .forEach((el) => { el
+          .classList
+          .add("lit"); });
+        grid
+          .querySelectorAll(`[data-col="${  col  }"]`)
+          .forEach((el) => { el
+          .classList
+          .add("lit"); });
       });
       grid.addEventListener("mouseleave",  () => {
-        grid.querySelectorAll(".lit").forEach((el) => { el.classList.remove("lit"); });
+        grid
+          .querySelectorAll(".lit")
+          .forEach((el) => { el
+          .classList
+          .remove("lit"); });
       });
     }
 
@@ -2251,7 +2717,12 @@ class CoachApp {
     dragPayload = "";
 
     clearDropOn(): void {
-      coachApp.root.querySelectorAll(".drop-on").forEach((n) => { n.classList.remove("drop-on"); });
+      coachApp
+        .root
+        .querySelectorAll(".drop-on")
+        .forEach((n) => { n
+        .classList
+        .remove("drop-on"); });
     }
 
     markDropOn(zone: Element | null | undefined): void {
@@ -2259,21 +2730,29 @@ class CoachApp {
       if (!zone)
         return;
 
-      zone.classList.add("drop-on");
+      zone
+        .classList
+        .add("drop-on");
 
       if (zone.getAttribute("data-drop") === "bench") {
         const bar = zone.querySelector(".bench-bar");
         if (bar)
-          bar.classList.add("drop-on");
+          bar
+            .classList
+            .add("drop-on");
       }
 
     }
   boot(): void {
 
-      coachApp.root.addEventListener("focusin", (e) => {
+      coachApp
+        .root
+        .addEventListener("focusin", (e) => {
         coachApp.selectStatInput(e.target as HTMLInputElement | null);
       });
-      coachApp.root.addEventListener("click", (e) => {
+      coachApp
+        .root
+        .addEventListener("click", (e) => {
         const rawIn = e.target as Node | null;
         const elIn = rawIn && rawIn.nodeType === 1
           ? rawIn as HTMLInputElement
@@ -2281,7 +2760,9 @@ class CoachApp {
         coachApp.selectStatInput(elIn);
       });
 
-      coachApp.root.addEventListener("click", (e) => {
+      coachApp
+        .root
+        .addEventListener("click", (e) => {
         // Clicks on button label text can target a Text node (no .closest) — climb to Element.
         const raw = e.target as Node | null;
         const from = raw && raw.nodeType === 1
@@ -2330,35 +2811,33 @@ class CoachApp {
           coachApp.setLevel(v);
         else if (act === "stage-s") {
           coachApp.logAction(`stage-s ${  v}`);
-          coachApp.setSt((p) => {
-          const r = parseInt(p.stage.split("-")[1] || "1", 10);
-          return Object.assign({}, p, { stage: `${v  }-${  Number.isFinite(r) && r >= 1 && r <= 7
+          const r = parseInt(String(coachApp
+            .st
+            .stage).split("-")[1] || String(ROUND_MIN), PARSE_INT_RADIX);
+          const round = Number.isFinite(r) && r >= ROUND_MIN && r <= ROUND_MAX
             ? r
-            : 1}` });
-        });
+            : ROUND_MIN;
+          // Engine normalizes carousel/special rounds on StageSet.
+          coachApp.dispatchGameEvent({ type: "StageSet", stage: `${v}-${round}` });
         }
         else if (act === "stage-r") {
           coachApp.logAction(`stage-r ${  v}`);
-          coachApp.setSt((p) => {
-          const s = parseInt(p.stage.split("-")[0] || "2", 10);
+          const s = parseInt(String(coachApp
+            .st
+            .stage).split("-")[0] || String(STAGE_MIN), PARSE_INT_RADIX);
           const stage = Number.isFinite(s)
             ? s
-            : 2;
-          let r = num(v, 1);
-          // Rounds 4 and 7 are carousel / special — bump past them on select.
-          if (r === 4)
-            r = 5;
-          else if (r === 7) {
-            if (stage >= 7)
-              return Object.assign({}, p, { stage: "7-6" });
-
-            return Object.assign({}, p, { stage: `${stage + 1}-1` });
-          }
-          return Object.assign({}, p, { stage: `${stage  }-${  r}` });
-        });
+            : STAGE_MIN;
+          // Pass raw round (incl. 4/7); GameEngine.normalizeStage bumps carousel/special.
+          coachApp.dispatchGameEvent({ type: "StageSet", stage: `${stage}-${num(v, 1)}` });
+        }
+        else if (act === "undo-event") {
+          coachApp.undoLastEvent();
         }
         else if (act === "level-inc") {
-          let i = LEVELS.indexOf(String(coachApp.st.level));
+          let i = LEVELS.indexOf(String(coachApp
+            .st
+            .level));
           if (i < 0)
             i = 0;
 
@@ -2369,17 +2848,20 @@ class CoachApp {
           coachApp.logAction("stage-inc");
           coachApp.incStage();
         }
-        else if (act === "players-dec")
-          coachApp.setSt((p) => {
+        else if (act === "players-dec") {
+          const p = coachApp.st;
           let i = PLAYERS.indexOf(String(p.players));
           if (i < 0)
             i = PLAYERS.length - 1;
 
-          return Object.assign({}, p, { players: PLAYERS[Math.max(0, i - 1)] });
-        });
+          coachApp.dispatchGameEvent({
+            type: "PlayersChanged",
+            players: num(PLAYERS[Math.max(0, i - 1)], 8)
+          });
+        }
         else if (act === "players") {
           coachApp.logAction(`players ${  v}`);
-          coachApp.setSt((p) => Object.assign({}, p, { players: v }));
+          coachApp.dispatchGameEvent({ type: "PlayersChanged", players: num(v, 8) });
         }
         else if (act === "stat-delta" || act === "stat-set") {
           const key = t.getAttribute("data-key") as StatKey;
@@ -2396,20 +2878,17 @@ class CoachApp {
           if (act === "stat-delta" && !Number.isFinite(delta))
             return;
 
-          coachApp.setSt((p) => {
-            const next = Object.assign({}, p);
-            const hi = key === "xp"
-              ? Math.max(0, xpCap(num(p.level, 3), !!p.cheapLevels) - 1)
-              : max;
-            next[key] = coachApp.clampStat(
-              setTo != null && Number.isFinite(setTo)
-                ? setTo
-                : num(p[key], 0) + delta,
-              min,
-              hi
-            );
-            return next;
-          });
+          const hi = key === "xp"
+            ? Math.max(0, xpCap(num(coachApp
+              .st
+              .level, 3), !!coachApp
+              .st
+              .cheapLevels) - 1)
+            : max;
+          const rawVal = setTo != null && Number.isFinite(setTo)
+            ? setTo
+            : num(coachApp.st[key], 0) + delta;
+          const clamped = Number(coachApp.clampStat(rawVal, min, hi));
           if (act === "stat-set" && setTo != null)
             coachApp.logAction(`set-${  key  } ${  setTo}`);
           else if (act === "stat-delta")
@@ -2418,7 +2897,19 @@ class CoachApp {
             : ""  }${  delta}`);
 
           if (key === "hp")
-            coachApp.scheduleHpStageBump();
+            coachApp.queueHpChanged(clamped);
+          else if (key === "gold")
+            coachApp.dispatchGameEvent({ type: "GoldChanged", gold: clamped });
+          else if (key === "xp")
+            coachApp.dispatchGameEvent({ type: "XpChanged", xp: clamped });
+          else if (key === "reforger")
+            coachApp.dispatchGameEvent({ type: "ReforgerChanged", reforger: clamped });
+          else
+            coachApp.setSt((p) => {
+              const next = Object.assign({}, p);
+              next[key] = coachApp.clampStat(rawVal, min, hi);
+              return next;
+            });
         }
         else if (act === "toggle-unit")
           coachApp.toggleUnit(id);
@@ -2498,11 +2989,13 @@ class CoachApp {
             : t.querySelector("input[type='checkbox']")) as HTMLInputElement | null;
           const on = box
             ? !!box.checked
-            : !coachApp.st.randomize;
+            : !coachApp
+              .st
+              .randomize;
           coachApp.logAction(`randomize ${  on
             ? "on"
             : "off"}`);
-          coachApp.setSt((p) => Object.assign({}, p, { randomize: on }));
+          coachApp.dispatchGameEvent({ type: "FlagChanged", flag: "randomize", value: on });
           return;
         }
         else if (act === "toggle-interest") {
@@ -2511,11 +3004,13 @@ class CoachApp {
             : t.querySelector("input[type='checkbox']")) as HTMLInputElement | null;
           const interestOn = interestBox
             ? !!interestBox.checked
-            : !coachApp.st.interestDisabled;
+            : !coachApp
+              .st
+              .interestDisabled;
           coachApp.logAction(`interest-disabled ${  interestOn
             ? "on"
             : "off"}`);
-          coachApp.setSt((p) => Object.assign({}, p, { interestDisabled: interestOn }));
+          coachApp.dispatchGameEvent({ type: "FlagChanged", flag: "interestDisabled", value: interestOn });
           return;
         }
         else if (act === "toggle-cheap-levels") {
@@ -2524,27 +3019,36 @@ class CoachApp {
             : t.querySelector("input[type='checkbox']")) as HTMLInputElement | null;
           const cheapOn = cheapBox
             ? !!cheapBox.checked
-            : !coachApp.st.cheapLevels;
+            : !coachApp
+              .st
+              .cheapLevels;
           coachApp.logAction(`cheap-levels ${  cheapOn
             ? "on"
             : "off"}`);
-          coachApp.setSt((p) => Object.assign({}, p, {
-            cheapLevels: cheapOn,
-            xp: String(clampXp(p.level, p.xp, cheapOn))
-          }));
+          const p = coachApp.st;
+          coachApp.dispatchGameEventBatch([
+            { type: "FlagChanged", flag: "cheapLevels", value: cheapOn },
+            { type: "XpChanged", xp: clampXp(p.level, p.xp, cheapOn) }
+          ]);
           return;
         }
-        else if (act === "toggle-hide-seraphine") {
+        else if (act === "toggle-hide-optional-order") {
           const hideBox = (t.tagName === "INPUT"
             ? t
             : t.querySelector("input[type='checkbox']")) as HTMLInputElement | null;
           const hideOn = hideBox
             ? !!hideBox.checked
-            : !coachApp.st.hideSeraphineStep;
+            : !coachApp
+              .st
+              .hideOptionalOrderSteps;
           coachApp.logAction(`hide-seraphine-step ${  hideOn
             ? "on"
             : "off"}`);
-          coachApp.setSt((p) => Object.assign({}, p, { hideSeraphineStep: hideOn }));
+          coachApp.dispatchGameEvent({
+            type: "FlagChanged",
+            flag: "hideOptionalOrderSteps",
+            value: hideOn
+          });
           return;
         }
         else if (act === "history") {
@@ -2569,8 +3073,13 @@ class CoachApp {
             ? ta.value
             : coachApp.formatGameFile();
 
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).catch(() => { /* ignore */ });
+          if (navigator.clipboard && navigator
+            .clipboard
+            .writeText) {
+            navigator
+              .clipboard
+              .writeText(text)
+              .catch(() => { /* ignore */ });
           }
 
           return;
@@ -2644,7 +3153,9 @@ class CoachApp {
 
       });
 
-      coachApp.root.addEventListener("change", (e) => {
+      coachApp
+        .root
+        .addEventListener("change", (e) => {
         const t = e.target as HTMLSelectElement | null;
         if (!t)
           return;
@@ -2655,28 +3166,41 @@ class CoachApp {
           const resolved = resolveSetAndStrategy(t.value, "");
           applyActiveFromState(resolved);
           coachApp.logAction(`set ${  resolved.set}`);
-          coachApp.setSt((p) => {
-            let next = Object.assign({}, p, { set: resolved.set, strategy: resolved.strategy });
-            next = isolateRoster(next);
-            next.placed = suggestPositions(next.placed || [], next);
-            return next;
-          });
+          const p = coachApp.st;
+          let next = Object.assign({}, p, { set: resolved.set, strategy: resolved.strategy });
+          next = isolateRoster(next);
+          next.placed = suggestPositions(next.placed || [], next);
+          const events: GameEvent[] = [{
+            type: "SetChanged",
+            setId: resolved.set,
+            strategyId: resolved.strategy || undefined
+          }];
+          events.push(...coachApp
+            .coachDiffEvents(p, next)
+            .filter((e) => e.type !== "SetChanged"));
+          coachApp.dispatchGameEventBatch(events);
           return;
         }
 
         if (act !== "strategy")
           return;
 
-        if (!coachApp.st.set)
+        if (!coachApp
+          .st
+          .set)
           return;
 
-        const resolvedStrat = resolveSetAndStrategy(coachApp.st.set, t.value);
+        const resolvedStrat = resolveSetAndStrategy(coachApp
+          .st
+          .set, t.value);
         applyActiveFromState(resolvedStrat);
         coachApp.logAction(`strategy ${  resolvedStrat.strategy}`);
-        coachApp.setSt((p) => Object.assign({}, p, { strategy: resolvedStrat.strategy }));
+        coachApp.dispatchGameEvent({ type: "StrategyChanged", strategyId: resolvedStrat.strategy });
       });
 
-      coachApp.root.addEventListener("input", (e) => {
+      coachApp
+        .root
+        .addEventListener("input", (e) => {
         const t = e.target as HTMLInputElement | null;
         if (!t || t.getAttribute("data-act") !== "stat-input")
           return;
@@ -2690,9 +3214,6 @@ class CoachApp {
 
         if (raw === "") {
           coachApp.setSt((p) => { const n2 = Object.assign({}, p); n2[key] = ""; return n2; });
-          if (key === "hp")
-            coachApp.scheduleHpStageBump();
-
           return;
         }
 
@@ -2702,16 +3223,28 @@ class CoachApp {
         if (!Number.isFinite(parsed))
           return;
 
-        coachApp.setSt((p) => {
-          const n2 = Object.assign({}, p);
-          const hi = key === "xp"
-            ? Math.max(0, xpCap(num(p.level, 3), !!p.cheapLevels) - 1)
-            : max;
-          n2[key] = coachApp.clampStat(parsed, min, hi);
-          return n2;
-        });
+        const hi = key === "xp"
+          ? Math.max(0, xpCap(num(coachApp
+            .st
+            .level, 3), !!coachApp
+            .st
+            .cheapLevels) - 1)
+          : max;
+        const clamped = Number(coachApp.clampStat(parsed, min, hi));
         if (key === "hp")
-          coachApp.scheduleHpStageBump();
+          coachApp.queueHpChanged(clamped);
+        else if (key === "gold")
+          coachApp.dispatchGameEvent({ type: "GoldChanged", gold: clamped });
+        else if (key === "xp")
+          coachApp.dispatchGameEvent({ type: "XpChanged", xp: clamped });
+        else if (key === "reforger")
+          coachApp.dispatchGameEvent({ type: "ReforgerChanged", reforger: clamped });
+        else
+          coachApp.setSt((p) => {
+            const n2 = Object.assign({}, p);
+            n2[key] = coachApp.clampStat(parsed, min, hi);
+            return n2;
+          });
       });
 
       window.addEventListener("keydown", (e) => {
@@ -2729,9 +3262,13 @@ class CoachApp {
 
       });
 
-      coachApp.root.addEventListener("dragstart", (e) => {
+      coachApp
+        .root
+        .addEventListener("dragstart", (e) => {
         const el = (e.target as Element).closest("[data-drag]");
-        if (!el || !coachApp.root.contains(el) || !e.dataTransfer)
+        if (!el || !coachApp
+          .root
+          .contains(el) || !e.dataTransfer)
           return;
 
         const kind = el.getAttribute("data-drag");
@@ -2748,17 +3285,27 @@ class CoachApp {
             ? `bench-loot:${  el.getAttribute("data-i")}`
             : `${kind  }:${  el.getAttribute("data-id")}`;
         try {
-          e.dataTransfer.setData("text/plain", coachApp.dragPayload);
-          e.dataTransfer.setData("text", coachApp.dragPayload);
+          e
+            .dataTransfer
+            .setData("text/plain", coachApp.dragPayload);
+          e
+            .dataTransfer
+            .setData("text", coachApp.dragPayload);
         } catch (err) { /* IE */ }
-        e.dataTransfer.effectAllowed = kind === "slot" || coachApp.benchDrag
+        e
+          .dataTransfer
+          .effectAllowed = kind === "slot" || coachApp.benchDrag
           ? "move"
           : "copy";
       });
 
-      coachApp.root.addEventListener("dragover", (e) => {
+      coachApp
+        .root
+        .addEventListener("dragover", (e) => {
         const zone = (e.target as Element).closest("[data-drop]");
-        if (!zone || !coachApp.root.contains(zone))
+        if (!zone || !coachApp
+          .root
+          .contains(zone))
           return;
 
         e.preventDefault();
@@ -2766,10 +3313,14 @@ class CoachApp {
         // dropEffect must match effectAllowed or the browser rejects the drop.
 
         if (e.dataTransfer) {
-          const allow = String(e.dataTransfer.effectAllowed || "");
+          const allow = String(e
+            .dataTransfer
+            .effectAllowed || "");
           const allowMove = allow === "move" || allow.indexOf("move") === 0;
           const draggingSlot = !!(coachApp.slotDrag || coachApp.benchDrag);
-          e.dataTransfer.dropEffect = allowMove && draggingSlot
+          e
+            .dataTransfer
+            .dropEffect = allowMove && draggingSlot
             ? "move"
             : "copy";
         }
@@ -2777,9 +3328,13 @@ class CoachApp {
         coachApp.markDropOn(zone);
       });
 
-      coachApp.root.addEventListener("drop", (e) => {
+      coachApp
+        .root
+        .addEventListener("drop", (e) => {
         const zone = (e.target as Element).closest("[data-drop]");
-        if (!zone || !coachApp.root.contains(zone))
+        if (!zone || !coachApp
+          .root
+          .contains(zone))
           return;
 
         e.preventDefault();
@@ -2787,11 +3342,17 @@ class CoachApp {
         coachApp.slotDrop = true;
         coachApp.clearDropOn();
         let raw = "";
-        try { raw = (e.dataTransfer && (e.dataTransfer.getData("text/plain") || e.dataTransfer.getData("text"))) || ""; } catch (err) { raw = ""; }
+        try { raw = (e.dataTransfer && (e
+          .dataTransfer
+          .getData("text/plain") || e
+          .dataTransfer
+          .getData("text"))) || ""; } catch (err) { raw = ""; }
         coachApp.applyEquip(raw || coachApp.dragPayload, zone);
       });
 
-      coachApp.root.addEventListener("dragend", (e) => {
+      coachApp
+        .root
+        .addEventListener("dragend", (e) => {
         coachApp.clearDropOn();
         const info = coachApp.slotDrag;
         const bKind = coachApp.benchDrag;
@@ -2814,7 +3375,9 @@ class CoachApp {
             ? underB.closest("[data-drop]")
             : null;
 
-          if (zoneB && coachApp.root.contains(zoneB)) {
+          if (zoneB && coachApp
+            .root
+            .contains(zoneB)) {
             coachApp.applyEquip(payload, zoneB);
             return;
           }
@@ -2831,12 +3394,16 @@ class CoachApp {
           ? under.closest("[data-drop]")
           : null;
 
-        if (zone && coachApp.root.contains(zone)) {
+        if (zone && coachApp
+          .root
+          .contains(zone)) {
           coachApp.applyEquip(`slot:${  info.unit  }:${  info.n}`, zone);
           return;
         }
 
-        const gear = sanitizeGear(coachApp.st.gear);
+        const gear = sanitizeGear(coachApp
+          .st
+          .gear);
         if (!gear[info.unit])
           return;
 

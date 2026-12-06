@@ -11,10 +11,9 @@ interface CoachState {
   /** When true, each level's XP requirement is max(2, normal − 2) (TFT cheap levels). */
   cheapLevels: boolean;
   /**
-   * Set 19 Hyperpop Reroll only: when true, the "Unlock Seraphine" step is hidden from ORDER and its
-   * matching "Do 4 rerolls…" line is hidden from ACTIONS (display only; the strategy output is unchanged).
+   * When true, strategy-configured optional ORDER/ACTIONS tips are hidden (display-only).
    */
-  hideSeraphineStep: boolean;
+  hideOptionalOrderSteps: boolean;
   /** Active TFT set id (e.g. "set18"). Empty → strategy select disabled. */
   set: string;
   /** Strategy id within the active set (e.g. "eclipse"). */

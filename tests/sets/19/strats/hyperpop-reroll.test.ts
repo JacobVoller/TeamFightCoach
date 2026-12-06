@@ -10,29 +10,41 @@ class Set19Suite {
 
   constructor(ctx: CoachVm) {
     this.ctx = ctx;
-    this.sets = ctx.coach.sets;
-    this.state = ctx.coach.state;
+    this.sets = ctx
+      .coach
+      .sets;
+    this.state = ctx
+      .coach
+      .state;
     this.strategy = ctx.set19HyperpopRerollStrategy;
   }
 
   activate(): void {
-    this.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
+    this
+      .sets
+      .applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
   }
 
   st(over?: Partial<CoachState>): CoachState {
-    this.state.defaultState();
+    this
+      .state
+      .defaultState();
     this.activate();
     const next = Object.assign({}, this.state.defaultState(), { set: "set19", strategy: "hyperpop-reroll" }, over);
     this.activate();
     if (over && over.stars)
       next.stars = Object.assign(this.state.emptyStars(), over.stars);
     else
-      next.stars = this.state.emptyStars();
+      next.stars = this
+        .state
+        .emptyStars();
 
     if (over && over.extras)
       next.extras = Object.assign(this.state.emptyExtras(), over.extras);
     else
-      next.extras = this.state.emptyExtras();
+      next.extras = this
+        .state
+        .emptyExtras();
 
     if (over && over.comps)
       next.comps = Object.assign(this.state.emptyComps(), over.comps);
@@ -40,7 +52,9 @@ class Set19Suite {
     if (over && over.gear)
       next.gear = Object.assign(this.state.emptyGear(), over.gear);
     else
-      next.gear = this.state.emptyGear();
+      next.gear = this
+        .state
+        .emptyGear();
 
     return next;
   }
@@ -57,70 +71,164 @@ const suite = new Set19Suite(loadCoach());
 
 describe("set19-hyperpop-reroll", () => {
   it("registers Set 19 with Hyperpop Reroll default; empty resolve picks latest set", () => {
-    const set19 = suite.sets.findSet("set19");
+    const set19 = suite
+      .sets
+      .findSet("set19");
     assert.ok(set19);
     assert.equal(set19.number, 19);
     assert.match(set19.name, /Prismatic Tour|Set 19/);
     assert.ok(Array.isArray(set19.units));
     assert.ok(set19.units.some((u) => u.id === "tristana"));
 
-    const ids = suite.sets.strategiesForSet("set19").map((s) => s.id);
+    const ids = suite
+      .sets
+      .strategiesForSet("set19")
+      .map((s) => s.id);
     assert.deepEqual(JSON.parse(JSON.stringify(ids)), ["hyperpop-reroll", "ionic", "jhin"]);
 
-    const latest = suite.sets.latestSet();
+    const latest = suite
+      .sets
+      .latestSet();
     assert.ok(latest);
     assert.equal(latest.id, "set19");
     assert.equal(latest.number, 19);
 
-    const resolved = suite.sets.resolveSetAndStrategy("", "");
+    const resolved = suite
+      .sets
+      .resolveSetAndStrategy("", "");
     assert.equal(resolved.set, "set19");
     assert.equal(resolved.strategy, "hyperpop-reroll");
-    assert.equal(suite.sets.resolveSetAndStrategy("set19", "default").strategy, "hyperpop-reroll");
+    assert.equal(suite
+      .sets
+      .resolveSetAndStrategy("set19", "default")
+      .strategy, "hyperpop-reroll");
 
     suite.activate();
-    assert.equal(suite.sets.activeSet().id, "set19");
-    assert.equal(suite.sets.activeStrategy().id, "hyperpop-reroll");
-    assert.equal(suite.sets.activeStrategy().name, "Hyperpop Reroll");
-    assert.equal(suite.strategy.id, "hyperpop-reroll");
-    assert.equal(suite.strategy.name, "Hyperpop Reroll");
+    assert.equal(suite
+      .sets
+      .activeSet()
+      .id, "set19");
+    assert.equal(suite
+      .sets
+      .activeStrategy()
+      .id, "hyperpop-reroll");
+    assert.equal(suite
+      .sets
+      .activeStrategy()
+      .name, "Hyperpop Reroll");
+    assert.equal(suite
+      .strategy
+      .id, "hyperpop-reroll");
+    assert.equal(suite
+      .strategy
+      .name, "Hyperpop Reroll");
+  });
+
+  it("exposes an ordered Hyperpop artifact tip list for the ARTIFACT fold", () => {
+    suite.activate();
+    const arts = suite
+      .sets
+      .activeStrategy()
+      .artifacts;
+    assert.ok(Array.isArray(arts) && arts.length >= 5);
+    // JSON round-trip: VM strings are not reference-equal to host literals under deepEqual.
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(arts.map((a) => a.name))),
+      [
+        "Flickerblades",
+        "Statikk Shiv",
+        "Gambler's Blade",
+        "Lich Bane",
+        "Wit's End",
+        "Lightshield Crest",
+        "The Indomitable",
+        "Infinity Force"
+      ]
+    );
+    assert.equal(String(arts[0].holder), "Ziggs");
+    assert.equal(String(arts[5].holder), "Kobuko");
+    arts.forEach((a) => {
+      assert.ok(a.icon && a.note);
+    });
   });
 
   it("merges Set 19 units into UNIT and activeUnits / allKnownUnits", () => {
     suite.activate();
-    assert.ok(suite.ctx.UNIT.ziggs);
-    assert.ok(suite.ctx.UNIT.tristana);
-    assert.ok(suite.ctx.UNIT.kobuko);
+    assert.ok(suite
+      .ctx
+      .UNIT
+      .ziggs);
+    assert.ok(suite
+      .ctx
+      .UNIT
+      .tristana);
+    assert.ok(suite
+      .ctx
+      .UNIT
+      .kobuko);
     assert.equal(suite.ctx.UNIT.tristana.ranked[0], "ie");
     assert.ok(suite.ctx.UNIT.ziggs.traits.includes("Arcanist"));
     assert.ok(suite.ctx.UNIT.lulu.traits.includes("Choreographer"));
     assert.ok(suite.ctx.UNIT.tristana.traits.includes("Hitmaker"));
     assert.ok(suite.ctx.UNIT.teemo.traits.includes("Hype Man"));
     assert.ok(suite.ctx.UNIT.swain.traits.includes("Rock"));
-    assert.ok(!suite.ctx.UNIT.garen.traits.includes("Frontman"));
+    assert.ok(!suite
+      .ctx
+      .UNIT
+      .garen
+      .traits
+      .includes("Frontman"));
     assert.ok(suite.ctx.UNIT.garen.traits.includes("Synthwave"));
-    assert.equal(suite.ctx.UNIT.leona19.cost, 4);
-    assert.equal(suite.ctx.UNIT.leona.cost, 1);
+    assert.equal(suite
+      .ctx
+      .UNIT
+      .leona19
+      .cost, 4);
+    assert.equal(suite
+      .ctx
+      .UNIT
+      .leona
+      .cost, 1);
     // JSON round-trip copies out of the vm realm (cross-context deepStrictEqual fails on strings).
     const activeIds = JSON.parse(JSON.stringify(suite.sets.activeUnits().map((u) => u.id)));
     ["ziggs", "tristana", "kobuko", "teemo", "swain", "garen", "lulu", "jinx", "gwen", "jhin", "thresh", "leona19"].forEach((id) => {
       assert.ok(activeIds.includes(id), `missing ${id}`);
     });
     // No unit id appears in more than one set's roster
-    const set18 = suite.sets.findSet("set18")!.units.map((u) => u.id);
-    const set19ids = suite.sets.findSet("set19")!.units.map((u) => u.id);
+    const set18 = suite
+      .sets
+      .findSet("set18")!
+      .units
+      .map((u) => u.id);
+    const set19ids = suite
+      .sets
+      .findSet("set19")!
+      .units
+      .map((u) => u.id);
     set19ids.forEach((id) => {
       assert.ok(!set18.includes(id), `id clash: ${id}`);
     });
-    const known = suite.sets.allKnownUnits().map((u) => u.id);
+    const known = suite
+      .sets
+      .allKnownUnits()
+      .map((u) => u.id);
     assert.ok(known.includes("kayle"));
     assert.ok(known.includes("ziggs"));
-    assert.equal(suite.state.emptyStars().ziggs, 0);
+    assert.equal(suite
+      .state
+      .emptyStars()
+      .ziggs, 0);
     // Active-set stars table — Set 18 ids are not present while Set 19 is active.
-    assert.equal(suite.state.emptyStars().kayle, undefined);
+    assert.equal(suite
+      .state
+      .emptyStars()
+      .kayle, undefined);
   });
 
   it("owned pool / board ignore Set 18 stars after switching to Set 19", () => {
-    suite.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    suite
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "eclipse" });
     const prior: CoachState = Object.assign(suite.state.defaultState(), {
       set: "set18",
       strategy: "eclipse",
@@ -130,15 +238,25 @@ describe("set19-hyperpop-reroll", () => {
         { id: "leona", pos: [0, 3] as PosCoord, stars: 2 }
       ]
     });
-    suite.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
-    const st: CoachState = suite.state.isolateRoster(Object.assign({}, prior, { set: "set19", strategy: "hyperpop-reroll" }));
+    suite
+      .sets
+      .applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
+    const st: CoachState = suite
+      .state
+      .isolateRoster(Object.assign({}, prior, { set: "set19", strategy: "hyperpop-reroll" }));
     st.stars = Object.assign(suite.state.emptyStars(), st.stars, { ziggs: 1, kobuko: 1 });
-    assert.equal(st.stars.kayle || 0, 0);
+    assert.equal(st
+      .stars
+      .kayle || 0, 0);
     assert.ok(!(st.placed || []).some((p) => p.id === "kayle"));
-    const pool = suite.ctx.ownedPlacedPool(st, st.placed || []);
+    const pool = suite
+      .ctx
+      .ownedPlacedPool(st, st.placed || []);
     assert.ok(!pool.some((p) => p.id === "kayle"));
     assert.ok(pool.some((p) => p.id === "ziggs"));
-    const notes = suite.strategy.itemNotes!(st);
+    const notes = suite
+      .strategy
+      .itemNotes!(st);
     assert.ok(!notes.some((n) => /Kayle/i.test(typeof n === "string"
       ? n
       : n.text)));
@@ -160,8 +278,12 @@ describe("set19-hyperpop-reroll", () => {
         { id: "lulu", pos: [3, 3] as PosCoord, stars: 2 }
       ]
     });
-    const built = suite.sets.suggestBuilds(s, true);
-    assert.ok(built.builds.some((b) => b.unit === "ziggs" && b.item.id === "rb"));
+    const built = suite
+      .sets
+      .suggestBuilds(s, true);
+    assert.ok(built.builds.some((b) => b.unit === "ziggs" && b
+      .item
+      .id === "rb"));
   });
 
   it("early stage: craft / item-on-2★-Ziggs unlock language", () => {
@@ -169,7 +291,9 @@ describe("set19-hyperpop-reroll", () => {
       level: "4", gold: "20", stage: "2-3",
       stars: { ziggs: 2 }
     });
-    const focus = suite.sets.decide(s);
+    const focus = suite
+      .sets
+      .decide(s);
     const blob = (focus.reasons || []).join(" | ");
     assert.match(blob, /Ziggs/i);
     assert.match(blob, /item|unlock|Kobuko/i);
@@ -181,7 +305,9 @@ describe("set19-hyperpop-reroll", () => {
       level: "5", gold: "56", stage: "3-2",
       stars: { ziggs: 2, kobuko: 2, lulu: 2, tristana: 1 }
     });
-    const focus = suite.sets.decide(s);
+    const focus = suite
+      .sets
+      .decide(s);
     assert.equal(focus.action, "ROLL");
     assert.equal(focus.eclipse, true);
     const blob = (focus.reasons || []).join(" | ");
@@ -195,7 +321,9 @@ describe("set19-hyperpop-reroll", () => {
       level: "5", gold: "50", stage: "4-1", xp: "0",
       stars: { ziggs: 3, kobuko: 3, lulu: 3, tristana: 3 }
     });
-    const focus = suite.sets.decide(s);
+    const focus = suite
+      .sets
+      .decide(s);
     assert.equal(focus.action, "LEVEL");
     const blob = (focus.reasons || []).join(" | ");
     assert.match(blob, /level 6|BUY XP/i);
@@ -217,7 +345,9 @@ describe("set19-hyperpop-reroll", () => {
         { id: "garen", pos: [3, 1], stars: 1 }
       ]
     });
-    const placed = suite.sets.suggestPositions(s.placed, s);
+    const placed = suite
+      .sets
+      .suggestPositions(s.placed, s);
     const kobuko = suite.posOf(placed, "kobuko");
     const swain = suite.posOf(placed, "swain");
     const garen = suite.posOf(placed, "garen");
@@ -255,10 +385,16 @@ describe("set19-hyperpop-reroll", () => {
         { id: "tristana", pos: [3, 6], stars: 2 }
       ]
     });
-    const built = suite.sets.suggestBuilds(s, suite.state.eclOf(s));
-    const tristBuilds = built.builds.filter((b) => b.unit === "tristana");
+    const built = suite
+      .sets
+      .suggestBuilds(s, suite.state.eclOf(s));
+    const tristBuilds = built
+      .builds
+      .filter((b) => b.unit === "tristana");
     assert.ok(tristBuilds.length, "should suggest items for Tristana");
-    const ids = tristBuilds.map((b) => b.item.id);
+    const ids = tristBuilds.map((b) => b
+      .item
+      .id);
     assert.ok(ids.includes("ie") || ids.includes("lw") || ids.includes("shojin"),
       `Tristana BiS among suggestions, got: ${  ids.join(",")}`);
   });
@@ -267,14 +403,18 @@ describe("set19-hyperpop-reroll", () => {
     suite.activate();
     const s = suite.st({ level: "5", stage: "4-2", stars: {} });
     assert.equal(suite.sets.activeStrategy().hasLunarEmblem(s), false);
-    const focus = suite.sets.decide(s);
+    const focus = suite
+      .sets
+      .decide(s);
     assert.equal(focus.eclipse, false);
     const blob = (focus.reasons || []).join(" | ");
     assert.match(blob, /STRATEGY:.*Jinx|Jhin|Ionic|Classical/i);
   });
 
   it("eclipsePlan unlocks with Kobuko or late Ziggs; false when opener dead", () => {
-    const strat = suite.sets.activeStrategy();
+    const strat = suite
+      .sets
+      .activeStrategy();
     assert.equal(strat.eclipsePlan(["kobuko"], 0, 0, "2-1", false), true);
     assert.equal(strat.eclipsePlan(["ziggs"], 0, 0, "3-2", false), true);
     assert.equal(strat.eclipsePlan(["ziggs"], 0, 0, "4-1", false), true);
@@ -294,12 +434,16 @@ describe("set19-hyperpop-reroll", () => {
   });
 
   it("level 4 before 2-3 HOLDs; at 2-3 with gold LEVELs", () => {
-    const hold = suite.sets.decide(suite.st({
+    const hold = suite
+      .sets
+      .decide(suite.st({
       level: "3", gold: "20", stage: "2-1",
       stars: { ziggs: 1 }
     }));
     assert.equal(hold.action, "HOLD");
-    const level = suite.sets.decide(suite.st({
+    const level = suite
+      .sets
+      .decide(suite.st({
       level: "3", gold: "40", stage: "2-3", xp: "0",
       stars: { ziggs: 2 }
     }));
@@ -308,12 +452,16 @@ describe("set19-hyperpop-reroll", () => {
   });
 
   it("level 5 push at 3-2 and low-HP bleed spend", () => {
-    const level = suite.sets.decide(suite.st({
+    const level = suite
+      .sets
+      .decide(suite.st({
       level: "4", gold: "40", stage: "3-2", xp: "0",
       stars: { ziggs: 2, kobuko: 1 }
     }));
     assert.equal(level.action, "LEVEL");
-    const bleed = suite.sets.decide(suite.st({
+    const bleed = suite
+      .sets
+      .decide(suite.st({
       level: "5", gold: "20", hp: "20", stage: "3-5",
       stars: { ziggs: 2, kobuko: 2, lulu: 1, tristana: 1 }
     }));
@@ -321,7 +469,9 @@ describe("set19-hyperpop-reroll", () => {
   });
 
   it("missing 3★ after leveling past 5 still ROLLs", () => {
-    const focus = suite.sets.decide(suite.st({
+    const focus = suite
+      .sets
+      .decide(suite.st({
       level: "6", gold: "60", stage: "4-2",
       stars: { ziggs: 3, kobuko: 3, lulu: 2, tristana: 3 }
     }));
@@ -330,12 +480,16 @@ describe("set19-hyperpop-reroll", () => {
   });
 
   it("all STAR3 at level 6 before 4-5 HOLDs; at 4-5 LEVELs to 7", () => {
-    const hold = suite.sets.decide(suite.st({
+    const hold = suite
+      .sets
+      .decide(suite.st({
       level: "6", gold: "40", stage: "4-3",
       stars: { ziggs: 3, kobuko: 3, lulu: 3, tristana: 3 }
     }));
     assert.equal(hold.action, "HOLD");
-    const level = suite.sets.decide(suite.st({
+    const level = suite
+      .sets
+      .decide(suite.st({
       level: "6", gold: "50", stage: "4-5", xp: "0",
       stars: { ziggs: 3, kobuko: 3, lulu: 3, tristana: 3 }
     }));
@@ -355,10 +509,18 @@ describe("set19-hyperpop-reroll", () => {
         { id: "teemo", pos: [3, 1], stars: 1 }
       ]
     });
-    const notes = suite.sets.placementNotes(s.placed, s);
+    const notes = suite
+      .sets
+      .placementNotes(s.placed, s);
     const blob = (notes.notes || []).join(" | ");
     assert.match(blob, /MOVE Tristana to the back row|MOVE Kobuko to the front row|BENCH/i);
-    assert.ok(notes.bad.tristana || notes.bad.kobuko || notes.bad.teemo);
+    assert.ok(notes
+      .bad
+      .tristana || notes
+      .bad
+      .kobuko || notes
+      .bad
+      .teemo);
   });
 
   it("itemDest crafts unlock item on 2★ Ziggs before Kobuko", () => {
@@ -367,7 +529,12 @@ describe("set19-hyperpop-reroll", () => {
       stars: { ziggs: 2 },
       placed: [{ id: "ziggs", pos: [3, 4], stars: 2 }]
     });
-    const dest = suite.sets.itemDest(suite.ctx.ITEM.rb, null, s, null, {});
+    const dest = suite
+      .sets
+      .itemDest(suite
+      .ctx
+      .ITEM
+      .rb, null, s, null, {});
     assert.equal(dest, "ziggs");
   });
 
@@ -382,7 +549,12 @@ describe("set19-hyperpop-reroll", () => {
         { id: "tristana", pos: [3, 6], stars: 2 }
       ]
     });
-    const dest = suite.sets.itemDest(suite.ctx.ITEM.ie, null, s, true, {});
+    const dest = suite
+      .sets
+      .itemDest(suite
+      .ctx
+      .ITEM
+      .ie, null, s, true, {});
     assert.equal(dest, "tristana");
   });
 
@@ -403,10 +575,14 @@ describe("set19-hyperpop-reroll", () => {
         { id: "tristana", pos: [3, 6], stars: 2 }
       ]
     });
-    const notes = suite.sets.itemNotes(s);
-    const blob = notes.map((n) => (typeof n === "string"
+    const notes = suite
+      .sets
+      .itemNotes(s);
+    const blob = notes
+      .map((n) => (typeof n === "string"
       ? n
-      : n.text)).join(" | ");
+      : n.text))
+      .join(" | ");
     assert.match(blob, /MOVE .+ off Kobuko onto Tristana/i);
   });
 
@@ -427,7 +603,9 @@ describe("set19-hyperpop-reroll", () => {
         { id: "seraphine", pos: [3, 6], stars: 1 }
       ]
     });
-    const notes = suite.sets.itemNotes(s);
+    const notes = suite
+      .sets
+      .itemNotes(s);
     const texts = notes.map((n) => (typeof n === "string"
       ? n
       : n.text));
@@ -449,15 +627,30 @@ describe("set19-hyperpop-reroll", () => {
         { id: "tristana", pos: [3, 6], stars: 2 }
       ]
     });
-    const focus = suite.sets.decide(s);
-    const spots = suite.sets.placementNotes(s.placed, s);
-    const mistakes = suite.sets.itemNotes(s);
-    const built = suite.sets.suggestBuilds(s, focus.eclipse);
-    const actions = suite.sets.suggestedActions(s, focus, spots, mistakes, built);
+    const focus = suite
+      .sets
+      .decide(s);
+    const spots = suite
+      .sets
+      .placementNotes(s.placed, s);
+    const mistakes = suite
+      .sets
+      .itemNotes(s);
+    const built = suite
+      .sets
+      .suggestBuilds(s, focus.eclipse);
+    const actions = suite
+      .sets
+      .suggestedActions(s, focus, spots, mistakes, built);
     assert.ok(actions.length > 0);
-    const texts = actions.map((a) => a.text || "").join(" | ");
+    const texts = actions
+      .map((a) => a.text || "")
+      .join(" | ");
     assert.match(texts, /COMBINE|PLACE|ROLL|HOLD|BUY|LEVEL|MOVE|STRATEGY/i);
-    const stratTips = actions.filter((a) => suite.ctx.coachView.actionSection(a.text) === "strategy");
+    const stratTips = actions.filter((a) => suite
+      .ctx
+      .coachView
+      .actionSection(a.text) === "strategy");
     assert.ok(stratTips.length >= 1);
     assert.match(String(stratTips[0].text || ""), /^Preferred components:/);
   });
@@ -474,8 +667,12 @@ describe("set19-hyperpop-reroll", () => {
         { id: "tristana", pos: [3, 6], stars: 2 }
       ]
     });
-    const built = suite.sets.suggestBuilds(s, true);
-    assert.ok(built.places.length || built.pickLine);
+    const built = suite
+      .sets
+      .suggestBuilds(s, true);
+    assert.ok(built
+      .places
+      .length || built.pickLine);
 
     if (built.pickLine) {
       assert.match(built.pickLine, /^Need Complete:/);
@@ -485,7 +682,9 @@ describe("set19-hyperpop-reroll", () => {
   });
 
   it("low lobby players forces spend-all messaging", () => {
-    const focus = suite.sets.decide(suite.st({
+    const focus = suite
+      .sets
+      .decide(suite.st({
       level: "5", gold: "30", stage: "4-2", players: "2",
       stars: { ziggs: 2, kobuko: 2, lulu: 2, tristana: 1 }
     }));
@@ -498,16 +697,32 @@ describe("set19-hyperpop-reroll", () => {
       level: "3", gold: "12", stage: "2-1",
       stars: { ziggs: 1 }
     });
-    const focus = suite.sets.decide(s);
-    const spots = suite.sets.placementNotes(s.placed, s);
-    const mistakes = suite.sets.itemNotes(s);
-    const built = suite.sets.suggestBuilds(s, focus.eclipse);
-    const actions = suite.sets.suggestedActions(s, focus, spots, mistakes, built);
+    const focus = suite
+      .sets
+      .decide(s);
+    const spots = suite
+      .sets
+      .placementNotes(s.placed, s);
+    const mistakes = suite
+      .sets
+      .itemNotes(s);
+    const built = suite
+      .sets
+      .suggestBuilds(s, focus.eclipse);
+    const actions = suite
+      .sets
+      .suggestedActions(s, focus, spots, mistakes, built);
     const xpTip = actions.find((a) => /not buy XP before 2-3/i.test(a.text || ""));
     assert.ok(xpTip, "expected no-XP-before-2-3 tip at level 3 / stage 2-1");
     assert.equal(suite.ctx.coachView.actionSection(xpTip!.text), "order");
     assert.match(xpTip!.text, /^ORDER: Do not buy XP before 2-3/);
-    const strat = actions.filter((a) => suite.ctx.coachView.actionSection(a.text) === "strategy").map((a) => a.text).join(" | ");
+    const strat = actions
+      .filter((a) => suite
+      .ctx
+      .coachView
+      .actionSection(a.text) === "strategy")
+      .map((a) => a.text)
+      .join(" | ");
     assert.doesNotMatch(strat, /Do not buy XP|Level 4 at 2-3|Unlock path|Items — first completed item/);
   });
 
@@ -517,7 +732,9 @@ describe("set19-hyperpop-reroll", () => {
       stars: { ziggs: 2 },
       placed: [{ id: "ziggs", pos: [3, 4], stars: 2 }]
     });
-    const focusEmpty = suite.sets.decide(empty);
+    const focusEmpty = suite
+      .sets
+      .decide(empty);
     assert.ok(
       (focusEmpty.reasons || []).some((r) => /slam .+ item on 2★ Ziggs/i.test(r)),
       "slam tip should appear when 2★ Ziggs has 0 completed items"
@@ -531,7 +748,9 @@ describe("set19-hyperpop-reroll", () => {
       }),
       placed: [{ id: "ziggs", pos: [3, 4], stars: 2 }]
     });
-    const focusGeared = suite.sets.decide(geared);
+    const focusGeared = suite
+      .sets
+      .decide(geared);
     assert.ok(
       !(focusGeared.reasons || []).some((r) => /slam .+ item on 2★ Ziggs/i.test(r)),
       "slam tip must disappear once 2★ Ziggs already holds completed items"
@@ -553,7 +772,9 @@ describe("set19-hyperpop-reroll", () => {
       }),
       placed: basePlaced
     });
-    const notesOnZiggs = suite.sets.itemNotes(onZiggs);
+    const notesOnZiggs = suite
+      .sets
+      .itemNotes(onZiggs);
     assert.ok(
       !notesOnZiggs.some((n) => /Kraken's Fury/i.test(typeof n === "string"
         ? n
@@ -574,9 +795,15 @@ describe("set19-hyperpop-reroll", () => {
       }),
       placed: basePlaced
     });
-    const notesA = suite.sets.itemNotes(onKobuko);
+    const notesA = suite
+      .sets
+      .itemNotes(onKobuko);
     assert.ok(
-      !notesA.some((n) => typeof n === "object" && n.move && n.move.kind === "item" && n.move.item === "kraken"),
+      !notesA.some((n) => typeof n === "object" && n.move && n
+        .move
+        .kind === "item" && n
+        .move
+        .item === "kraken"),
       `Kraken is not BiS — no MOVE off Kobuko, got: ${JSON.stringify(notesA)}`
     );
   });
@@ -605,45 +832,87 @@ describe("set19-hyperpop-reroll", () => {
       }
     ];
     for (const c of cases) {
-      const gA = suite.state.emptyGear();
+      const gA = suite
+        .state
+        .emptyGear();
       gA[c.holder] = [{ kind: "item", id: c.item }, null, null];
       const stA = suite.st({ level: "5", stage: "3-2", stars: c.stars, gear: gA, placed: c.placed });
-      const notesA = suite.sets.itemNotes(stA);
-      const mv = notesA.find((n) => typeof n === "object" && n.move && n.move.kind === "item" && n.move.item === c.item);
+      const notesA = suite
+        .sets
+        .itemNotes(stA);
+      const mv = notesA.find((n) => typeof n === "object" && n.move && n
+        .move
+        .kind === "item" && n
+        .move
+        .item === c.item);
       if (!mv || typeof mv !== "object")
         continue;
 
-      if (!mv.move || mv.move.kind !== "item")
+      if (!mv.move || mv
+        .move
+        .kind !== "item")
         continue;
 
-      if (!mv.move.to)
+      if (!mv
+        .move
+        .to)
         continue;
 
-      const mvFrom = mv.move.from;
-      const mvTo = mv.move.to;
-      const gB = suite.state.emptyGear();
+      const mvFrom = mv
+        .move
+        .from;
+      const mvTo = mv
+        .move
+        .to;
+      const gB = suite
+        .state
+        .emptyGear();
       gB[mvTo] = [{ kind: "item", id: c.item }, null, null];
       const stB = suite.st({ level: "5", stage: "3-2", stars: c.stars, gear: gB, placed: c.placed });
-      const notesB = suite.sets.itemNotes(stB);
-      const rev = notesB.find((n) => typeof n === "object" && n.move && n.move.kind === "item"
-        && n.move.item === c.item && n.move.from === mvTo && n.move.to === mvFrom);
+      const notesB = suite
+        .sets
+        .itemNotes(stB);
+      const rev = notesB.find((n) => typeof n === "object" && n.move && n
+        .move
+        .kind === "item"
+        && n
+          .move
+          .item === c.item && n
+          .move
+          .from === mvTo && n
+          .move
+          .to === mvFrom);
       assert.equal(rev, undefined, `flip-flop for ${c.item}: ${mvFrom} <-> ${mvTo}`);
     }
   });
 
   it("ORDER lists the remaining unlock / level steps in order; ACTIONS shows only the current unlock step", () => {
-    const view = suite.ctx.coachView;
+    const view = suite
+      .ctx
+      .coachView;
     const orderOf = (acts: Array<{ text: string }>): string[] =>
-      acts.filter((x) => view.actionSection(x.text) === "order").map((x) => x.text);
+      acts
+        .filter((x) => view.actionSection(x.text) === "order")
+        .map((x) => x.text);
     const idx = (lines: string[], re: RegExp): number => lines.findIndex((l) => re.test(l));
 
     // Early (2-1, Ziggs 1★ only): ORDER has XP gate → level 4 → Kobuko → Seraphine → …
     const s1 = suite.st({ level: "3", gold: "12", stage: "2-1", stars: { ziggs: 1 } });
-    const f1 = suite.sets.decide(s1);
-    const a1 = suite.sets.suggestedActions(s1, f1, { notes: [], bad: {} }, [], { builds: [], places: [], pickLine: null });
+    const f1 = suite
+      .sets
+      .decide(s1);
+    const a1 = suite
+      .sets
+      .suggestedActions(s1, f1, { notes: [], bad: {} }, [], { builds: [], places: [], pickLine: null });
     const order1 = orderOf(a1);
-    const strat1 = a1.filter((x) => view.actionSection(x.text) === "strategy").map((x) => x.text).join(" | ");
-    const act1 = a1.filter((x) => view.actionSection(x.text) === "actions").map((x) => x.text).join(" | ");
+    const strat1 = a1
+      .filter((x) => view.actionSection(x.text) === "strategy")
+      .map((x) => x.text)
+      .join(" | ");
+    const act1 = a1
+      .filter((x) => view.actionSection(x.text) === "actions")
+      .map((x) => x.text)
+      .join(" | ");
     const seq1 = [/Do not buy XP before 2-3/, /Level 4 at 2-3/,
       /Unlock Kobuko — 1 completed item on 2★ Ziggs/, /Unlock Seraphine — 4 rerolls before the 2-4 carousel/,
       /Level 5 at 3-2/, /Unlock Lulu — 10 Hyperpop casts/, /Unlock Tristana — 5 Hyperpop kills/, /Unlock Teemo — 900 Hype/,
@@ -667,10 +936,17 @@ describe("set19-hyperpop-reroll", () => {
     // After Kobuko + Seraphine owned (2-5, level 4): ORDER omits those steps and level 4;
     // ACTIONS drops the Field-Lulu nag once Ziggs+Kobuko are owned (ORDER still tracks Unlock Lulu).
     const s2 = suite.st({ level: "4", gold: "20", stage: "2-5", stars: { ziggs: 2, kobuko: 1, seraphine: 1 } });
-    const f2 = suite.sets.decide(s2);
-    const a2 = suite.sets.suggestedActions(s2, f2, { notes: [], bad: {} }, [], { builds: [], places: [], pickLine: null });
+    const f2 = suite
+      .sets
+      .decide(s2);
+    const a2 = suite
+      .sets
+      .suggestedActions(s2, f2, { notes: [], bad: {} }, [], { builds: [], places: [], pickLine: null });
     const order2 = orderOf(a2).join(" | ");
-    const act2 = a2.filter((x) => view.actionSection(x.text) === "actions").map((x) => x.text).join(" | ");
+    const act2 = a2
+      .filter((x) => view.actionSection(x.text) === "actions")
+      .map((x) => x.text)
+      .join(" | ");
     assert.match(order2, /Unlock Lulu.*Unlock Tristana.*Unlock Teemo/);
     assert.doesNotMatch(order2, /Unlock Kobuko|Unlock Seraphine|Level 4 at 2-3|Do not buy XP/);
     assert.doesNotMatch(act2, /Field Kobuko|Lulu|Tristana|Teemo/);
@@ -686,14 +962,19 @@ describe("set19-hyperpop-reroll", () => {
       level: "9", gold: "40", stage: "6-2",
       stars: { ziggs: 3, kobuko: 3, lulu: 3, tristana: 2, seraphine: 2, teemo: 1 }
     });
-    const f3 = suite.sets.decide(s3);
+    const f3 = suite
+      .sets
+      .decide(s3);
     assert.ok(!(f3.reasons || []).some((r) => /^ORDER:/i.test(r)));
     // Mid-game, all unlocks owned: Stage 4+ gold tip + remaining level gates
     const s4 = suite.st({
       level: "7", gold: "40", stage: "5-1",
       stars: { ziggs: 3, kobuko: 3, lulu: 3, tristana: 2, seraphine: 2, teemo: 1 }
     });
-    const order4 = (suite.sets.decide(s4).reasons || []).filter((r) => /^ORDER:/i.test(r));
+    const order4 = (suite
+      .sets
+      .decide(s4)
+      .reasons || []).filter((r) => /^ORDER:/i.test(r));
     assert.deepEqual(Array.from(order4), [
       "ORDER: Stage 4+ gold — hit level deadlines (6 by 4-1, 7 by 4-5, 8 by 5-2); do not burn gold finishing 3★ units",
       "ORDER: Level 8 at 5-2",
@@ -703,7 +984,10 @@ describe("set19-hyperpop-reroll", () => {
 
   it("ORDER Stage 3 level-5 gold plan and low-health tip; Stage 4 deadline beats unfinished 3★", () => {
     const orderOf = (st: CoachState): string[] =>
-      (suite.sets.decide(st).reasons || []).filter((r) => /^ORDER:/i.test(r));
+      (suite
+        .sets
+        .decide(st)
+        .reasons || []).filter((r) => /^ORDER:/i.test(r));
 
     const mid = suite.st({
       level: "5", gold: "40", stage: "3-5", hp: "80",
@@ -714,7 +998,9 @@ describe("set19-hyperpop-reroll", () => {
     assert.match(midOrder, /Low health — fine to drop below 50/);
     assert.doesNotMatch(midOrder, /Stage 2 gold|Stage 4\+ gold/);
 
-    const focusMid = suite.sets.decide(mid);
+    const focusMid = suite
+      .sets
+      .decide(mid);
     assert.equal(focusMid.action, "HOLD");
     assert.match((focusMid.reasons || []).join(" | "), /SAVE to 50/);
 
@@ -722,7 +1008,9 @@ describe("set19-hyperpop-reroll", () => {
       level: "5", gold: "58", stage: "3-5",
       stars: { ziggs: 2, kobuko: 2, lulu: 2, tristana: 1, seraphine: 1 }
     });
-    const focusRoll = suite.sets.decide(roll);
+    const focusRoll = suite
+      .sets
+      .decide(roll);
     assert.equal(focusRoll.action, "ROLL");
     assert.match((focusRoll.reasons || []).join(" | "), /until 50 gold/i);
 
@@ -731,7 +1019,9 @@ describe("set19-hyperpop-reroll", () => {
       level: "5", gold: "56", stage: "4-1", xp: "0",
       stars: { ziggs: 2, kobuko: 2, lulu: 2, tristana: 1, seraphine: 1 }
     });
-    const focusLate = suite.sets.decide(late);
+    const focusLate = suite
+      .sets
+      .decide(late);
     assert.equal(focusLate.action, "LEVEL");
     const lateBlob = (focusLate.reasons || []).join(" | ");
     assert.match(lateBlob, /Level 6 deadline|BUY XP to level 6/i);
@@ -741,8 +1031,13 @@ describe("set19-hyperpop-reroll", () => {
 
   it("ORDER steps are not truncated out of decide() reasons", () => {
     const s = suite.st({ level: "3", gold: "12", stage: "2-1", stars: { ziggs: 1 } });
-    const reasons = suite.sets.decide(s).reasons || [];
-    const n = reasons.filter((r) => /^ORDER:/i.test(r)).length;
+    const reasons = suite
+      .sets
+      .decide(s)
+      .reasons || [];
+    const n = reasons
+      .filter((r) => /^ORDER:/i.test(r))
+      .length;
     assert.ok(n >= 10, `expected full ORDER checklist, got ${n}`);
   });
   it("Set 19 emblems count in traits and Hyperpop Emblem routes to a non-Hyperpop holder", () => {
@@ -761,10 +1056,16 @@ describe("set19-hyperpop-reroll", () => {
         { id: "seraphine", pos: [3, 5], stars: 2 }
       ]
     });
-    const focus = suite.sets.decide(s);
-    const hyper = focus.traits.find((t) => t.name === "Hyperpop");
+    const focus = suite
+      .sets
+      .decide(s);
+    const hyper = focus
+      .traits
+      .find((t) => t.name === "Hyperpop");
     assert.ok(hyper && hyper.n === 5 && hyper.on, "Hyperpop Emblem on Seraphine completes Hyperpop 5");
-    const bg = focus.traits.find((t) => t.name === "Bodyguard");
+    const bg = focus
+      .traits
+      .find((t) => t.name === "Bodyguard");
     assert.ok(bg && bg.n === 1, "Bodyguard Emblem on Kobuko registers Bodyguard trait stack");
 
     // Loot Hyperpop Emblem → routes to non-Hyperpop unit (Seraphine), not Ziggs/Kobuko
@@ -784,7 +1085,9 @@ describe("set19-hyperpop-reroll", () => {
   });
 
   it("screenshot state (4-2, lv5, 11 HP): BiS-only MOVEs — never flip-flop Sunfire/GS/Red Buff/Kraken", () => {
-    const g = suite.state.emptyGear();
+    const g = suite
+      .state
+      .emptyGear();
     g.ziggs = [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, { kind: "comp", id: "tear" }];
     g.kobuko = [{ kind: "item", id: "kraken" }, { kind: "item", id: "sunfire" }, { kind: "item", id: "warmog" }];
     g.seraphine = [null, null, null];
@@ -802,7 +1105,9 @@ describe("set19-hyperpop-reroll", () => {
         { id: "lulu", pos: [3, 3], stars: 1 }
       ]
     });
-    const notes = suite.sets.itemNotes(s);
+    const notes = suite
+      .sets
+      .itemNotes(s);
     const texts = notes.map((n) => (typeof n === "string"
       ? n
       : n.text));
@@ -859,8 +1164,12 @@ describe("set19-hyperpop-reroll", () => {
     for (const base of scenarios) {
       // 1) Apply every suggestBuilds craft in sequence; none may trigger an immediate MOVE off that holder
       const st = JSON.parse(JSON.stringify(base));
-      const focus = suite.sets.decide(st);
-      const { builds } = suite.sets.suggestBuilds(st, focus.eclipse);
+      const focus = suite
+        .sets
+        .decide(st);
+      const { builds } = suite
+        .sets
+        .suggestBuilds(st, focus.eclipse);
       for (const b of builds) {
         if (!b.unit || !b.item || !(st.stars[b.unit] > 0))
           continue;
@@ -870,12 +1179,26 @@ describe("set19-hyperpop-reroll", () => {
         if (freeIdx < 0)
           continue;
 
-        slots[freeIdx] = { kind: "item", id: b.item.id };
+        slots[freeIdx] = { kind: "item", id: b
+          .item
+          .id };
         st.gear[b.unit] = slots;
-        const moves = suite.sets.itemNotes(st);
-        const movedBack = moves.find((n) => typeof n === "object" && n.move && n.move.kind === "item"
-          && n.move.from === b.unit && n.move.item === b.item.id);
-        assert.equal(movedBack, undefined, `suggestBuilds placed ${b.item.id} on ${b.unit}, then itemNotes immediately moved it: ${movedBack && typeof movedBack === "object"
+        const moves = suite
+          .sets
+          .itemNotes(st);
+        const movedBack = moves.find((n) => typeof n === "object" && n.move && n
+          .move
+          .kind === "item"
+          && n
+            .move
+            .from === b.unit && n
+            .move
+            .item === b
+            .item
+            .id);
+        assert.equal(movedBack, undefined, `suggestBuilds placed ${b
+          .item
+          .id} on ${b.unit}, then itemNotes immediately moved it: ${movedBack && typeof movedBack === "object"
           ? movedBack.text
           : ""}`);
       }
@@ -884,7 +1207,9 @@ describe("set19-hyperpop-reroll", () => {
       for (const itemId of ["rb", "jg", "shojin", "ie", "gs", "red", "kraken", "warmog", "gargoyle", "sunfire", "nashor", "blue"]) {
         const it = suite.ctx.ITEM[itemId];
         const stLoot = JSON.parse(JSON.stringify(base));
-        const dest = suite.sets.itemDest(it, null, stLoot, null, {});
+        const dest = suite
+          .sets
+          .itemDest(it, null, stLoot, null, {});
         if (!dest)
           continue;
 
@@ -895,9 +1220,17 @@ describe("set19-hyperpop-reroll", () => {
 
         slots[freeIdx] = { kind: "item", id: itemId };
         stLoot.gear[dest] = slots;
-        const moves = suite.sets.itemNotes(stLoot);
-        const movedOff = moves.find((n) => typeof n === "object" && n.move && n.move.kind === "item"
-          && n.move.from === dest && n.move.item === itemId);
+        const moves = suite
+          .sets
+          .itemNotes(stLoot);
+        const movedOff = moves.find((n) => typeof n === "object" && n.move && n
+          .move
+          .kind === "item"
+          && n
+            .move
+            .from === dest && n
+            .move
+            .item === itemId);
         assert.equal(movedOff, undefined, `itemDest placed ${itemId} on ${dest}, then itemNotes immediately moved it: ${movedOff && typeof movedOff === "object"
           ? movedOff.text
           : ""}`);
@@ -935,7 +1268,9 @@ describe("set19-hyperpop-reroll", () => {
     const messyBoards = [
       // 1) Screenshot board with extra wrong-role clutter
       (() => {
-        const g = suite.state.emptyGear();
+        const g = suite
+          .state
+          .emptyGear();
         g.ziggs = [{ kind: "item", id: "sunfire" }, { kind: "item", id: "ie" }, null];
         g.kobuko = [{ kind: "item", id: "kraken" }, { kind: "item", id: "gs" }, { kind: "item", id: "warmog" }];
         g.seraphine = [{ kind: "item", id: "gargoyle" }, null, null];
@@ -956,7 +1291,9 @@ describe("set19-hyperpop-reroll", () => {
       })(),
       // 2) Full carries + wrong-role swap board (tests explicit swap and no-free-slot guard)
       (() => {
-        const g = suite.state.emptyGear();
+        const g = suite
+          .state
+          .emptyGear();
         g.ziggs = [{ kind: "item", id: "warmog" }, { kind: "item", id: "gargoyle" }, null];
         g.kobuko = [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, { kind: "item", id: "flail" }];
         g.tristana = [{ kind: "item", id: "gs" }, { kind: "item", id: "red" }, { kind: "item", id: "kraken" }];
@@ -977,7 +1314,9 @@ describe("set19-hyperpop-reroll", () => {
       })(),
       // 3) Early 2★ Ziggs before Kobuko with 2 items (must keep at least 1 item on Ziggs)
       (() => {
-        const g = suite.state.emptyGear();
+        const g = suite
+          .state
+          .emptyGear();
         g.ziggs = [{ kind: "item", id: "shojin" }, { kind: "item", id: "morello" }, null];
         g.seraphine = [null, null, null];
         return suite.st({
@@ -997,7 +1336,9 @@ describe("set19-hyperpop-reroll", () => {
       const seenDirected = new Set<string>();
       let converged = false;
       for (let round = 0; round < 15; round++) {
-        const notes = suite.sets.itemNotes(st);
+        const notes = suite
+          .sets
+          .itemNotes(st);
         const moveNotes = notes.filter((n) => typeof n === "object" && n.move);
 
         if (moveNotes.length === 0) {
@@ -1025,11 +1366,15 @@ describe("set19-hyperpop-reroll", () => {
   });
 
   describe("holderScore: stars and ITEM_PRIO (no fielded-Teemo override)", () => {
-    const strat = suite.ctx.set19HyperpopRerollStrategy;
+    const strat = suite
+      .ctx
+      .set19HyperpopRerollStrategy;
     const holderScore = (uid: string, it: unknown, st: unknown, from: string | null): number =>
       (strat.holderScore as (...a: unknown[]) => number).call(strat, uid, it, st, from);
   function board(teemo: boolean, jgOn: "teemo" | "ziggs" | null) {
-      const g = suite.state.emptyGear();
+      const g = suite
+        .state
+        .emptyGear();
       g.ziggs = [{ kind: "item", id: "rb" }, jgOn === "ziggs"
         ? { kind: "item", id: "jg" }
         : null, null];
@@ -1058,20 +1403,31 @@ describe("set19-hyperpop-reroll", () => {
 
     it("Teemo unlocked: Jeweled Gauntlet prefers Teemo over Ziggs (handoff)", () => {
       const st = board(true, null);
-      const jg = suite.ctx.ITEM.jg;
+      const jg = suite
+        .ctx
+        .ITEM
+        .jg;
       assert.ok(holderScore("teemo", jg, st, null) < holderScore("ziggs", jg, st, null));
       assert.equal(suite.sets.itemDest(jg, null, st, null, {}), "teemo");
     });
 
     it("Teemo not owned: Jeweled Gauntlet still routes to Ziggs", () => {
       const st = board(false, null);
-      assert.equal(suite.sets.itemDest(suite.ctx.ITEM.jg, null, st, null, {}), "ziggs");
-      const jg = suite.ctx.ITEM.jg;
+      assert.equal(suite.sets.itemDest(suite
+        .ctx
+        .ITEM
+        .jg, null, st, null, {}), "ziggs");
+      const jg = suite
+        .ctx
+        .ITEM
+        .jg;
       assert.equal(holderScore("ziggs", jg, st, null), 100 + 1 - 3 * 35);
     });
 
     it("equal-ish stars: Teemo still wins Nashor's Tooth over Ziggs (Teemo-only BiS)", () => {
-      const g = suite.state.emptyGear();
+      const g = suite
+        .state
+        .emptyGear();
       const st = suite.st({
         stage: "5-1", level: "8",
         stars: { ziggs: 2, teemo: 2, kobuko: 2 },
@@ -1082,13 +1438,18 @@ describe("set19-hyperpop-reroll", () => {
         ],
         gear: g
       });
-      const nashor = suite.ctx.ITEM.nashor;
+      const nashor = suite
+        .ctx
+        .ITEM
+        .nashor;
       assert.ok(holderScore("teemo", nashor, st, null) < holderScore("ziggs", nashor, st, null));
       assert.equal(suite.sets.itemDest(nashor, null, st, null, {}), "teemo");
     });
 
     it("Kobuko unlock rule survives: 2★ Ziggs with no item still outranks Teemo for the first completed item", () => {
-      const g = suite.state.emptyGear();
+      const g = suite
+        .state
+        .emptyGear();
       const st = suite.st({
         stage: "3-5", level: "6", hp: "60", gold: "30",
         stars: { ziggs: 2, seraphine: 1, teemo: 1 },
@@ -1099,8 +1460,14 @@ describe("set19-hyperpop-reroll", () => {
           { id: "teemo", pos: [3, 1], stars: 1 }
         ]
       });
-      assert.equal(holderScore("ziggs", suite.ctx.ITEM.jg, st, null), 0);
-      assert.equal(suite.sets.itemDest(suite.ctx.ITEM.jg, null, st, null, {}), "ziggs");
+      assert.equal(holderScore("ziggs", suite
+        .ctx
+        .ITEM
+        .jg, st, null), 0);
+      assert.equal(suite.sets.itemDest(suite
+        .ctx
+        .ITEM
+        .jg, null, st, null, {}), "ziggs");
     });
 
     it("1★ Ziggs banks first craft for Kobuko unlock before random Swain (vest+tear)", () => {
@@ -1113,21 +1480,40 @@ describe("set19-hyperpop-reroll", () => {
           { id: "swain", pos: [0, 3], stars: 1 }
         ]
       });
-      const vow = suite.ctx.ITEM.vow || suite.ctx.ITEMS.find((it: ItemDef) => it.a === "vest" && it.b === "tear")
-        || suite.ctx.ITEMS.find((it: ItemDef) => it.a === "tear" && it.b === "vest");
+      const vow = suite
+        .ctx
+        .ITEM
+        .vow || suite
+        .ctx
+        .ITEMS
+        .find((it: ItemDef) => it.a === "vest" && it.b === "tear")
+        || suite
+          .ctx
+          .ITEMS
+          .find((it: ItemDef) => it.a === "tear" && it.b === "vest");
       assert.ok(vow, "vest+tear craft exists");
       assert.equal(holderScore("ziggs", vow, st, null), 0, "Ziggs unlock bank beats Swain");
       assert.ok(holderScore("ziggs", vow, st, null) < holderScore("swain", vow, st, null));
       assert.equal(suite.sets.itemDest(vow, null, st, null, {}), "ziggs");
-      const built = suite.sets.suggestBuilds(st, suite.state.eclOf(st));
-      assert.ok(built.builds.length, "suggests a craft");
+      const built = suite
+        .sets
+        .suggestBuilds(st, suite.state.eclOf(st));
+      assert.ok(built
+        .builds
+        .length, "suggests a craft");
       assert.equal(built.builds[0].unit, "ziggs", "first craft on Ziggs, not Swain");
       assert.match(String(built.builds[0].note || ""), /Kobuko unlock/i);
-      const focus = suite.sets.decide(st);
-      const actions = suite.sets.suggestedActions(
+      const focus = suite
+        .sets
+        .decide(st);
+      const actions = suite
+        .sets
+        .suggestedActions(
         st, focus, suite.sets.placementNotes(st.placed, st), suite.sets.itemNotes(st), built
       );
-      const craft = actions.map((a: { text: string }) => a.text).find((t: string) => /^COMBINE\b|^PLACE\b/i.test(t));
+      const craft = actions
+        .map((a: { text: string }) => a.text)
+        .find((t: string) => /^COMBINE\b|^PLACE\b/i.test(t));
       assert.ok(craft, "expected a COMBINE/PLACE action");
       assert.match(craft!, /Ziggs/i);
       assert.equal(/Swain/i.test(craft!), false, "first craft must not target Swain");
@@ -1139,8 +1525,14 @@ describe("set19-hyperpop-reroll", () => {
         const seen = new Set<string>();
         let converged = false;
         for (let round = 0; round < 15 && !converged; round++) {
-          const moves = suite.sets.itemNotes(st)
-            .filter((n: any) => typeof n === "object" && n.move && n.move.kind === "item" && n.move.to);
+          const moves = suite
+            .sets
+            .itemNotes(st)
+            .filter((n: any) => typeof n === "object" && n.move && n
+              .move
+              .kind === "item" && n
+              .move
+              .to);
 
           if (!moves.length) { converged = true; break; }
 
@@ -1161,8 +1553,14 @@ describe("set19-hyperpop-reroll", () => {
         if (jgOn === "ziggs") {
           // Teemo is on the board in board(true, …) — handoff moves JG to Teemo.
           assert.ok(
-            st.gear.teemo.some((e: any) => e && e.id === "jg")
-              || st.gear.ziggs.some((e: any) => e && e.id === "jg"),
+            st
+              .gear
+              .teemo
+              .some((e: any) => e && e.id === "jg")
+              || st
+                .gear
+                .ziggs
+                .some((e: any) => e && e.id === "jg"),
             "jg ends on Teemo (handoff) or stays only if Teemo cannot take it"
           );
         }
@@ -1184,9 +1582,20 @@ describe("set19-hyperpop-reroll", () => {
         { id: "kobuko", pos: [0, 3], stars: 2 }
       ]
     });
-    const built = suite.sets.suggestBuilds(s, suite.state.eclOf(s));
-    const gargs = built.builds.filter((b) => b.unit === "kobuko" && b.item.id === "gargoyle");
-    assert.ok(gargs.length >= 2, `expected 2 Gargoyle crafts on Kobuko, got ${gargs.length}: ${built.builds.map((b) => `${b.unit}:${b.item.id}`).join(",")}`);
+    const built = suite
+      .sets
+      .suggestBuilds(s, suite.state.eclOf(s));
+    const gargs = built
+      .builds
+      .filter((b) => b.unit === "kobuko" && b
+      .item
+      .id === "gargoyle");
+    assert.ok(gargs.length >= 2, `expected 2 Gargoyle crafts on Kobuko, got ${gargs.length}: ${built
+      .builds
+      .map((b) => `${b.unit}:${b
+      .item
+      .id}`)
+      .join(",")}`);
   });
 
   it("Teemo unlocked → Ziggs damage items MOVE to Teemo", () => {
@@ -1204,7 +1613,9 @@ describe("set19-hyperpop-reroll", () => {
         { id: "teemo", pos: [3, 1], stars: 1 }
       ]
     });
-    const notes = suite.sets.itemNotes(s);
+    const notes = suite
+      .sets
+      .itemNotes(s);
     const texts = notes.map((n) => (typeof n === "string"
       ? n
       : n.text));
@@ -1232,9 +1643,17 @@ describe("set19-hyperpop-reroll", () => {
         { id: "lulu", pos: [3, 3], stars: 2 }
       ]
     });
-    const built = suite.sets.suggestBuilds(s, suite.state.eclOf(s));
-    const leftover = built.builds.filter((b) => ["lulu", "swain", "garen"].indexOf(b.unit) >= 0);
-    assert.equal(leftover.length, 0, `leftovers too early: ${leftover.map((b) => `${b.unit}:${b.item.id}`).join(",")}`);
+    const built = suite
+      .sets
+      .suggestBuilds(s, suite.state.eclOf(s));
+    const leftover = built
+      .builds
+      .filter((b) => ["lulu", "swain", "garen"].indexOf(b.unit) >= 0);
+    assert.equal(leftover.length, 0, `leftovers too early: ${leftover
+      .map((b) => `${b.unit}:${b
+      .item
+      .id}`)
+      .join(",")}`);
   });
 
   it("no items on a locked (unowned) unit — Teemo not unlocked", () => {
@@ -1252,16 +1671,27 @@ describe("set19-hyperpop-reroll", () => {
         { id: "lulu", pos: [3, 3], stars: 2 }
       ]
     });
-    assert.equal(s.stars.teemo || 0, 0);
-    const built = suite.sets.suggestBuilds(s, suite.state.eclOf(s));
-    assert.ok(!built.builds.some((b) => b.unit === "teemo"), "must not craft onto locked Teemo");
+    assert.equal(s
+      .stars
+      .teemo || 0, 0);
+    const built = suite
+      .sets
+      .suggestBuilds(s, suite.state.eclOf(s));
+    assert.ok(!built
+      .builds
+      .some((b) => b.unit === "teemo"), "must not craft onto locked Teemo");
     // Nashor's parks on Lulu until Teemo unlocks — never onto phantom Teemo.
-    assert.equal(suite.sets.itemDest(suite.ctx.ITEM.nashor, null, s, null, {}), "lulu");
+    assert.equal(suite.sets.itemDest(suite
+      .ctx
+      .ITEM
+      .nashor, null, s, null, {}), "lulu");
   });
 
   it("other strategies' item output unchanged (ionic + eclipse snapshot)", () => {
     // Ionic: tank → Shyvana, Rageblade → Jinx (existing contract).
-    suite.sets.applyActiveFromState({ set: "set19", strategy: "ionic" });
+    suite
+      .sets
+      .applyActiveFromState({ set: "set19", strategy: "ionic" });
     const ionicTank = suite.st({
       set: "set19", strategy: "ionic",
       level: "8", stage: "4-5",
@@ -1278,33 +1708,65 @@ describe("set19-hyperpop-reroll", () => {
       set: "set19", strategy: "ionic", level: "8", stage: "4-5",
       stars: Object.assign(suite.state.emptyStars(), { shyvana: 2, jinx: 2, tibbers: 1 }),
       comps: Object.assign(suite.state.emptyComps(), { vest: 1, cloak: 1, belt: 1, bow: 1, rod: 1 }),
-      gear: suite.state.emptyGear(),
+      gear: suite
+        .state
+        .emptyGear(),
       placed: ionicTank.placed
     });
-    suite.sets.applyActiveFromState(ionicState);
-    const ionicBuilt = suite.sets.suggestBuilds(ionicState, true);
-    const ionicSnap = ionicBuilt.builds.map((b) => `${b.unit}:${b.item.id}`).sort();
+    suite
+      .sets
+      .applyActiveFromState(ionicState);
+    const ionicBuilt = suite
+      .sets
+      .suggestBuilds(ionicState, true);
+    const ionicSnap = ionicBuilt
+      .builds
+      .map((b) => `${b.unit}:${b
+      .item
+      .id}`)
+      .sort();
     assert.ok(ionicSnap.some((x) => /^shyvana:/.test(x)), `ionic tank craft present: ${ionicSnap.join(",")}`);
-    assert.equal(suite.sets.itemDest(suite.ctx.ITEM.rb, null, ionicState, true, {}), "jinx");
+    assert.equal(suite.sets.itemDest(suite
+      .ctx
+      .ITEM
+      .rb, null, ionicState, true, {}), "jinx");
 
     // Eclipse: Kayle still takes Rageblade.
-    suite.sets.applyActiveFromState({ set: "set18", strategy: "eclipse" });
+    suite
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "eclipse" });
     const eclipseState = Object.assign(suite.state.defaultState(), {
       set: "set18", strategy: "eclipse", level: "6", stage: "3-5",
       stars: Object.assign(suite.state.emptyStars(), { kayle: 2, leona: 2 }),
       comps: Object.assign(suite.state.emptyComps(), { bow: 1, rod: 1 }),
-      gear: suite.state.emptyGear(),
+      gear: suite
+        .state
+        .emptyGear(),
       placed: [
         { id: "kayle", pos: [3, 6], stars: 2 },
         { id: "leona", pos: [0, 3], stars: 2 }
       ]
     });
-    suite.sets.applyActiveFromState(eclipseState);
-    assert.equal(suite.sets.itemDest(suite.ctx.ITEM.rb, null, eclipseState, true, {}), "kayle");
-    const eclipseBuilt = suite.sets.suggestBuilds(eclipseState, true);
+    suite
+      .sets
+      .applyActiveFromState(eclipseState);
+    assert.equal(suite.sets.itemDest(suite
+      .ctx
+      .ITEM
+      .rb, null, eclipseState, true, {}), "kayle");
+    const eclipseBuilt = suite
+      .sets
+      .suggestBuilds(eclipseState, true);
     assert.ok(
-      eclipseBuilt.builds.some((b) => b.unit === "kayle" && b.item.id === "rb"),
-      `eclipse Kayle Rageblade craft, got: ${eclipseBuilt.builds.map((b) => `${b.unit}:${b.item.id}`).join(",")}`
+      eclipseBuilt.builds.some((b) => b.unit === "kayle" && b
+        .item
+        .id === "rb"),
+      `eclipse Kayle Rageblade craft, got: ${eclipseBuilt
+        .builds
+        .map((b) => `${b.unit}:${b
+        .item
+        .id}`)
+        .join(",")}`
     );
 
     suite.activate();
@@ -1312,16 +1774,23 @@ describe("set19-hyperpop-reroll", () => {
 
   it("BOARD_PRIO lists Seraphine before Kobuko (rankOrder / unit strip)", () => {
     const want = ["ziggs", "seraphine", "kobuko", "lulu", "tristana", "teemo", "swain", "garen"];
-    const strat = suite.ctx.set19HyperpopRerollStrategy;
+    const strat = suite
+      .ctx
+      .set19HyperpopRerollStrategy;
     assert.deepEqual(JSON.parse(JSON.stringify(strat.BOARD_PRIO)), want);
-    const reg = suite.sets.strategiesForSet("set19").find((s) => s.id === "hyperpop-reroll");
+    const reg = suite
+      .sets
+      .strategiesForSet("set19")
+      .find((s) => s.id === "hyperpop-reroll");
     assert.deepEqual(JSON.parse(JSON.stringify(reg!.rankOrder)), want);
   });
 
   it("MOVE worn vest Ziggs→Kobuko when reforger ≥ 1 (warmog already held)", () => {
     const bestHolder = (suite.strategy as StrategyDef & {
       bestHolder: (c: string, st: CoachState, e: null, slots: null) => string | null;
-    }).bestHolder.bind(suite.strategy);
+    })
+      .bestHolder
+      .bind(suite.strategy);
     function vestBoard(reforger: string): CoachState {
       return suite.st({
         level: "5",
@@ -1342,7 +1811,9 @@ describe("set19-hyperpop-reroll", () => {
     }
     const s0 = vestBoard("0");
     assert.equal(bestHolder("vest", s0, null, null), "kobuko");
-    const acts0 = suite.sets.suggestedActions(
+    const acts0 = suite
+      .sets
+      .suggestedActions(
       s0,
       suite.sets.decide(s0),
       { notes: [], bad: {} },
@@ -1351,11 +1822,15 @@ describe("set19-hyperpop-reroll", () => {
     );
     assert.ok(
       !acts0.some((a) => /Chain Vest/i.test(a.text || "") && (/PLACE|MOVE .+ off Ziggs/i.test(a.text || ""))),
-      `reforger 0: no vest relocate, got: ${acts0.map((a) => a.text).join(" | ")}`
+      `reforger 0: no vest relocate, got: ${acts0
+        .map((a) => a.text)
+        .join(" | ")}`
     );
 
     const s1 = vestBoard("1");
-    const acts1 = suite.sets.suggestedActions(
+    const acts1 = suite
+      .sets
+      .suggestedActions(
       s1,
       suite.sets.decide(s1),
       { notes: [], bad: {} },
@@ -1363,13 +1838,25 @@ describe("set19-hyperpop-reroll", () => {
       suite.sets.suggestBuilds(s1, null)
     );
     const mv = acts1.find((a) => /MOVE Chain Vest off Ziggs onto Kobuko/i.test(a.text || ""));
-    assert.ok(mv && mv.move && mv.move.kind === "item", mv?.text || acts1.map((a) => a.text).join(" | "));
-    if (!mv || !mv.move || mv.move.kind !== "item")
+    assert.ok(mv && mv.move && mv
+      .move
+      .kind === "item", mv?.text || acts1
+      .map((a) => a.text)
+      .join(" | "));
+    if (!mv || !mv.move || mv
+      .move
+      .kind !== "item")
       return;
 
-    assert.equal(mv.move.from, "ziggs");
-    assert.equal(mv.move.to, "kobuko");
-    assert.equal(mv.move.item, "vest");
+    assert.equal(mv
+      .move
+      .from, "ziggs");
+    assert.equal(mv
+      .move
+      .to, "kobuko");
+    assert.equal(mv
+      .move
+      .item, "vest");
   });
 
   it("vest parked on Ziggs for unlock does not immediately flip to Seraphine", () => {
@@ -1390,9 +1877,13 @@ describe("set19-hyperpop-reroll", () => {
     });
     const bestHolderUnlock = (suite.strategy as StrategyDef & {
       bestHolder: (c: string, st: CoachState, e: null, slots: null) => string | null;
-    }).bestHolder.bind(suite.strategy);
+    })
+      .bestHolder
+      .bind(suite.strategy);
     assert.equal(bestHolderUnlock("vest", s, null, null), "ziggs");
-    const built = suite.sets.suggestBuilds(s, suite.state.eclOf(s));
+    const built = suite
+      .sets
+      .suggestBuilds(s, suite.state.eclOf(s));
     assert.equal(
       (built.places || []).some((p) => p.comp === "vest" && p.unit !== "ziggs"),
       false,
@@ -1416,8 +1907,12 @@ describe("set19-hyperpop-reroll", () => {
       ],
       loot: [{ kind: "item", id: "tg" }]
     });
-    const focus = suite.sets.decide(s);
-    const acts = suite.sets.suggestedActions(s, focus, { notes: [], bad: {} }, [], { builds: [], places: [], pickLine: null });
+    const focus = suite
+      .sets
+      .decide(s);
+    const acts = suite
+      .sets
+      .suggestedActions(s, focus, { notes: [], bad: {} }, [], { builds: [], places: [], pickLine: null });
     const tgLine = acts.find((a) => /Thief.?s Gloves/i.test(a.text || ""));
     assert.ok(tgLine, acts.map((a) => a.text).join(" | "));
     assert.match(tgLine!.text || "", /^(PUT|PARK).+(3 empty slots|empty carry)/i);
@@ -1434,10 +1929,18 @@ describe("set19-hyperpop-reroll", () => {
         { id: "garen", pos: [0, 4], stars: 1 }
       ]
     });
-    const f1 = suite.sets.decide(onlyGaren);
-    const hyper1 = f1.traits.find((t) => t.name === "Hyperpop");
-    const front1 = f1.traits.find((t) => t.name === "Frontman");
-    const choreo1 = f1.traits.find((t) => t.name === "Choreographer");
+    const f1 = suite
+      .sets
+      .decide(onlyGaren);
+    const hyper1 = f1
+      .traits
+      .find((t) => t.name === "Hyperpop");
+    const front1 = f1
+      .traits
+      .find((t) => t.name === "Frontman");
+    const choreo1 = f1
+      .traits
+      .find((t) => t.name === "Choreographer");
     assert.equal(hyper1?.n, 1, "Garen must not count toward Hyperpop");
     assert.equal(front1?.n, 1, "Garen must not count toward Frontman");
     assert.equal(front1?.on, false);
@@ -1455,11 +1958,21 @@ describe("set19-hyperpop-reroll", () => {
         { id: "lulu", pos: [3, 3], stars: 3 }
       ]
     });
-    const f2 = suite.sets.decide(withSwain);
-    const hyper2 = f2.traits.find((t) => t.name === "Hyperpop");
-    const front2 = f2.traits.find((t) => t.name === "Frontman");
-    const choreo2 = f2.traits.find((t) => t.name === "Choreographer");
-    const arc2 = f2.traits.find((t) => t.name === "Arcanist");
+    const f2 = suite
+      .sets
+      .decide(withSwain);
+    const hyper2 = f2
+      .traits
+      .find((t) => t.name === "Hyperpop");
+    const front2 = f2
+      .traits
+      .find((t) => t.name === "Frontman");
+    const choreo2 = f2
+      .traits
+      .find((t) => t.name === "Choreographer");
+    const arc2 = f2
+      .traits
+      .find((t) => t.name === "Arcanist");
     assert.equal(hyper2?.n, 3, "Hyperpop is Ziggs+Kobuko+Lulu only (Garen excluded)");
     assert.equal(front2?.n, 2);
     assert.equal(front2?.on, true, "Kobuko + Swain activates Frontman 2");
@@ -1515,19 +2028,34 @@ describe("set19-hyperpop-reroll", () => {
       });
     }
     function actionsFor(s: CoachState): SuggestedAction[] {
-      const focus = suite.sets.decide(s);
-      const spots = suite.sets.placementNotes(s.placed, s);
-      const mistakes = suite.sets.itemNotes(s);
-      const built = suite.sets.suggestBuilds(s, focus.eclipse);
-      return suite.sets.suggestedActions(s, focus, spots, mistakes, built);
+      const focus = suite
+        .sets
+        .decide(s);
+      const spots = suite
+        .sets
+        .placementNotes(s.placed, s);
+      const mistakes = suite
+        .sets
+        .itemNotes(s);
+      const built = suite
+        .sets
+        .suggestBuilds(s, focus.eclipse);
+      return suite
+        .sets
+        .suggestedActions(s, focus, spots, mistakes, built);
     }
     function emblemActions(actions: SuggestedAction[], name: string): SuggestedAction[] {
       return actions.filter((a) => (a.text || "").indexOf(name) >= 0);
     }
     function emblemIds(): string[] {
-      const def = suite.sets.findSet("set19");
+      const def = suite
+        .sets
+        .findSet("set19");
       assert.ok(def);
-      return def.store.emblems.slice();
+      return def
+        .store
+        .emblems
+        .slice();
     }
 
     it("completed Bodyguard Emblem on the bench -> ACTION names a specific unit (not silent)", () => {
@@ -1555,7 +2083,9 @@ describe("set19-hyperpop-reroll", () => {
         assert.ok(a.place, `${it.name}: clickable PLACE with free slots`);
         const unitId = a.place!.unit;
         assert.ok(BOARD.some((p) => p.id === unitId), `${it.name}: ${unitId} is on the recommended board`);
-        assert.ok(suite.ctx.UNIT[unitId].traits.indexOf(it.trait!) < 0, `${it.name}: ${unitId} must not already have ${it.trait}`);
+        assert.ok(suite.ctx.UNIT[unitId]
+          .traits
+          .indexOf(it.trait!) < 0, `${it.name}: ${unitId} must not already have ${it.trait}`);
         assert.match(a.text, new RegExp(`on ${suite.ctx.UNIT[unitId].name}$`));
       }
     });
@@ -1594,9 +2124,15 @@ describe("set19-hyperpop-reroll", () => {
         assert.ok(free >= 0, `${unitId} has a free slot`);
         slots[free] = { kind: "item", id };
         const after: CoachState = Object.assign({}, s, { gear, loot: [] });
-        const notes = suite.sets.itemNotes(after);
-        const opposing = notes.filter((n) => typeof n === "object" && n.move && JSON.stringify(n.move).indexOf(`"item":"${id}"`) >= 0);
-        assert.equal(opposing.length, 0, `${it.name} on ${unitId} was moved again: ${opposing.map((n) => (n as { text: string }).text).join(" | ")}`);
+        const notes = suite
+          .sets
+          .itemNotes(after);
+        const opposing = notes.filter((n) => typeof n === "object" && n.move && JSON
+          .stringify(n.move)
+          .indexOf(`"item":"${id}"`) >= 0);
+        assert.equal(opposing.length, 0, `${it.name} on ${unitId} was moved again: ${opposing
+          .map((n) => (n as { text: string }).text)
+          .join(" | ")}`);
         const later = emblemActions(actionsFor(after), it.name);
         assert.equal(later.length, 0, `${it.name} must produce no further action once placed`);
       }
@@ -1607,7 +2143,9 @@ describe("set19-hyperpop-reroll", () => {
       const s = realistic("s19-arcanist", { ziggs: [{ kind: "item", id: "s19-arcanist" }, { kind: "item", id: "rb" }, null] });
       s.loot = [];
       s.reforger = "1";
-      const notes = suite.sets.itemNotes(s);
+      const notes = suite
+        .sets
+        .itemNotes(s);
       const mv = notes.find((n) => typeof n === "object" && /^MOVE Arcanist Emblem off Ziggs onto /.test(n.text));
       assert.ok(mv && typeof mv === "object");
       assert.equal((mv as { text: string }).text, "MOVE Arcanist Emblem off Ziggs onto Kobuko");
@@ -1616,7 +2154,12 @@ describe("set19-hyperpop-reroll", () => {
       gear.ziggs[0] = null;
       gear.kobuko[2] = { kind: "item", id: "s19-arcanist" };
       const after = Object.assign({}, s, { gear });
-      const again = suite.sets.itemNotes(after).filter((n) => typeof n === "object" && n.text.indexOf("Arcanist Emblem") >= 0);
+      const again = suite
+        .sets
+        .itemNotes(after)
+        .filter((n) => typeof n === "object" && n
+        .text
+        .indexOf("Arcanist Emblem") >= 0);
       assert.equal(again.length, 0);
     });
   });

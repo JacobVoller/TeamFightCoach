@@ -4,8 +4,3 @@ interface DecideResult {
   eclipse: EclipsePlan;
   traits: TraitCountRow[];
 }
-
-interface PlacementNotes {
-  notes: string[];
-  bad: Record<string, boolean>;
-}

@@ -37,7 +37,9 @@ class HexBoard {
   }
 
   placeUnit(placed: PlacedUnit[], id: string, pos: PosCoord, stars: number): PlacedUnit[] {
-    const next = placed.filter(p => p.id !== id && p.pos.join(",") !== pos.join(","));
+    const next = placed.filter(p => p.id !== id && p
+      .pos
+      .join(",") !== pos.join(","));
     const s = stars === 0
       ? 1
       : stars;
@@ -55,13 +57,11 @@ class HexBoard {
 
     const b = placed.find(p => p.pos[0] === to[0] && p.pos[1] === to[1]);
     return placed.map(p => {
-      if (p.id === a.id)
-        return Object.assign({}, p, { pos: to });
-
-      if (b && p.id === b.id)
-        return Object.assign({}, p, { pos: from });
-
-      return p;
+      return (p.id === a.id)
+        ? Object.assign({}, p, { pos: to })
+        : (b && p.id === b.id)
+        ? Object.assign({}, p, { pos: from })
+        : p;
     });
   }
 
@@ -86,7 +86,9 @@ class HexBoard {
   }
 
   sortByStars(ids: string[], byId: Record<string, PlacedUnit | undefined>, preferred: string[]): string[] {
-    return ids.slice().sort((a, b) => {
+    return ids
+      .slice()
+      .sort((a, b) => {
       let pa = preferred.indexOf(a);
       let pb = preferred.indexOf(b);
       if (pa < 0)
@@ -107,13 +109,14 @@ class HexBoard {
   colsCenterFirst(n: number): number[] {
     const cols = colsCentered(n);
     const mid = (BOARD_COLS - 1) / 2;
-    return cols.slice().sort((a, b) => {
+    return cols
+      .slice()
+      .sort((a, b) => {
       const da = Math.abs(a - mid);
       const db = Math.abs(b - mid);
-      if (da !== db)
-        return da - db;
-
-      return a - b;
+      return (da !== db)
+        ? da - db
+        : a - b;
     });
   }
 
@@ -134,7 +137,9 @@ class HexBoard {
       const s = p.stars || (st.stars && st.stars[p.id]) || 1;
       byId[p.id] = Object.assign({ id: p.id, pos: [0, 0] as PosCoord }, byId[p.id] || {}, p, { stars: s });
     });
-    return Object.keys(byId).map(id => byId[id]);
+    return Object
+      .keys(byId)
+      .map(id => byId[id]);
   }
 
   autoPlace(placed: PlacedUnit[], id: string, stars: number, st: CoachState | null | undefined): PlacedUnit[] {
@@ -162,10 +167,9 @@ class HexBoard {
   fillEmptyFromSuggest(placed: PlacedUnit[], st: CoachState): PlacedUnit[] {
     const cur = (placed || []).slice();
     const cap = boardCap(st);
-    if (cur.length >= cap)
-      return cur;
-
-    return suggestPositions(cur, st);
+    return (cur.length >= cap)
+      ? cur
+      : suggestPositions(cur, st);
   }
 
   migratePlaced(stars: StarMap, eclipse: EclipsePlan, st: Partial<CoachState> | null | undefined): PlacedUnit[] {

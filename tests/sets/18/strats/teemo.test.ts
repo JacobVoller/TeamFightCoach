@@ -13,28 +13,44 @@ class TeemoFixtures {
 
   constructor(ctx: CoachVm) {
     this.ctx = ctx;
-    this.state = ctx.coach.state;
-    this.sets = ctx.coach.sets;
-    this.board = ctx.coach.board;
+    this.state = ctx
+      .coach
+      .state;
+    this.sets = ctx
+      .coach
+      .sets;
+    this.board = ctx
+      .coach
+      .board;
     this.data = ctx.gameData;
   }
 
   st(over?: Partial<CoachState>): CoachState {
-    this.state.defaultState();
-    this.sets.applyActiveFromState({ set: "set18", strategy: "teemo" });
+    this
+      .state
+      .defaultState();
+    this
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "teemo" });
     const next = Object.assign({}, this.state.defaultState(), {
       set: "set18", strategy: "teemo"
     }, over);
-    this.sets.applyActiveFromState({ set: "set18", strategy: "teemo" });
+    this
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "teemo" });
     if (over && over.stars)
       next.stars = Object.assign(this.state.emptyStars(), over.stars);
     else
-      next.stars = this.state.emptyStars();
+      next.stars = this
+        .state
+        .emptyStars();
 
     if (over && over.extras)
       next.extras = Object.assign(this.state.emptyExtras(), over.extras);
     else
-      next.extras = this.state.emptyExtras();
+      next.extras = this
+        .state
+        .emptyExtras();
 
     if (over && over.comps)
       next.comps = Object.assign(this.state.emptyComps(), over.comps);
@@ -42,7 +58,9 @@ class TeemoFixtures {
     if (over && over.gear)
       next.gear = Object.assign(this.state.emptyGear(), over.gear);
     else
-      next.gear = this.state.emptyGear();
+      next.gear = this
+        .state
+        .emptyGear();
 
     return next;
   }
@@ -64,31 +82,74 @@ class TeemoFixtures {
 const fx = new TeemoFixtures(c);
 
 describe("set18-teemo", () => {
-  const strat = () => c.coach.sets.activeStrategy();
+  const strat = () => c
+    .coach
+    .sets
+    .activeStrategy();
 
   it("registers Teemo after Eclipse; Eclipse stays default", () => {
-    const ids = c.coach.sets.strategiesForSet("set18").map((s) => s.id);
+    const ids = c
+      .coach
+      .sets
+      .strategiesForSet("set18")
+      .map((s) => s.id);
     assert.deepEqual(JSON.parse(JSON.stringify(ids)), ["eclipse", "teemo"]);
-    const resolved = c.coach.sets.resolveSetAndStrategy("set18", "");
+    const resolved = c
+      .coach
+      .sets
+      .resolveSetAndStrategy("set18", "");
     assert.equal(resolved.strategy, "eclipse");
-    c.coach.sets.applyActiveFromState({ set: "set18", strategy: "teemo" });
-    assert.equal(c.coach.sets.activeStrategy().name, "Teemo Reroll");
+    c
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "teemo" });
+    assert.equal(c
+      .coach
+      .sets
+      .activeStrategy()
+      .name, "Teemo Reroll");
   });
 
   it("Set 18 Teemo/Alistar data; Set 19 teemo/kobuko unchanged; no shared roster ids", () => {
-    c.coach.sets.applyActiveFromState({ set: "set18", strategy: "teemo" });
-    assert.equal(c.UNIT.teemo18.cost, 2);
-    assert.deepEqual(JSON.parse(JSON.stringify(c.UNIT.teemo18.traits)), ["Sprykin", "Invoker"]);
-    assert.equal(c.UNIT.alistar.cost, 2);
+    c
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "teemo" });
+    assert.equal(c
+      .UNIT
+      .teemo18
+      .cost, 2);
+    assert.deepEqual(JSON.parse(JSON.stringify(c
+      .UNIT
+      .teemo18
+      .traits)), ["Sprykin", "Invoker"]);
+    assert.equal(c
+      .UNIT
+      .alistar
+      .cost, 2);
     assert.ok(c.UNIT.alistar.traits.includes("Elderwood"));
     assert.ok(c.UNIT.alistar.traits.includes("Brawler"));
-    assert.equal(c.UNIT.teemo.cost, 5);
+    assert.equal(c
+      .UNIT
+      .teemo
+      .cost, 5);
     assert.ok(c.UNIT.teemo.traits.includes("Hyperpop"));
-    assert.ok(c.UNIT.kobuko);
-    assert.equal(c.UNIT.kobuko18.name, "Kobuko");
+    assert.ok(c
+      .UNIT
+      .kobuko);
+    assert.equal(c
+      .UNIT
+      .kobuko18
+      .name, "Kobuko");
 
-    const set18 = c.coach.sets.findSet("set18");
-    const set19 = c.coach.sets.findSet("set19");
+    const set18 = c
+      .coach
+      .sets
+      .findSet("set18");
+    const set19 = c
+      .coach
+      .sets
+      .findSet("set19");
     const ids18 = new Set((set18.units || []).map((u: UnitDef) => u.id));
     const ids19 = new Set((set19.units || []).map((u: UnitDef) => u.id));
     for (const id of ids18) {
@@ -116,7 +177,10 @@ describe("set18-teemo", () => {
 
   it("level 5 at 3-2 with 40 gold → LEVEL to 6", () => {
     const s = fx.st({ level: "5", gold: "40", stage: "3-2", hp: "80", stars: { teemo18: 1 } });
-    const focus = c.coach.sets.decide(s);
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
     assert.equal(focus.action, "LEVEL");
     assert.match((focus.reasons || [])[0] || "", /^BUY XP to level 6/);
   });
@@ -126,7 +190,10 @@ describe("set18-teemo", () => {
       level: "6", gold: "62", hp: "80", stage: "3-5",
       stars: { teemo18: 2, alistar: 1 }
     });
-    const focus = c.coach.sets.decide(s);
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
     assert.equal(focus.action, "ROLL");
     const blob = (focus.reasons || []).join(" | ");
     assert.match(blob, /ROLL for Teemo 3 until 50 gold/);
@@ -138,7 +205,10 @@ describe("set18-teemo", () => {
       level: "6", gold: "45", hp: "80", stage: "3-5",
       stars: { teemo18: 2, alistar: 1 }
     });
-    const focus = c.coach.sets.decide(s);
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
     assert.equal(focus.action, "HOLD");
     assert.match((focus.reasons || []).join(" "), /SAVE to 50 gold/);
   });
@@ -148,7 +218,10 @@ describe("set18-teemo", () => {
       level: "6", gold: "40", hp: "55", stage: "4-1",
       stars: { teemo18: 3, alistar: 2 }
     });
-    const f1 = c.coach.sets.decide(deep);
+    const f1 = c
+      .coach
+      .sets
+      .decide(deep);
     assert.equal(f1.action, "ROLL");
     assert.match((f1.reasons || []).join(" "), /ROLL for Alistar 3 until 20 gold/);
 
@@ -156,7 +229,10 @@ describe("set18-teemo", () => {
       level: "6", gold: "40", hp: "25", stage: "4-1",
       stars: { teemo18: 3, alistar: 2 }
     });
-    const f2 = c.coach.sets.decide(allInHp);
+    const f2 = c
+      .coach
+      .sets
+      .decide(allInHp);
     assert.equal(f2.action, "ROLL");
     assert.match((f2.reasons || []).join(" "), /Spend all gold/);
   });
@@ -166,7 +242,10 @@ describe("set18-teemo", () => {
       level: "6", gold: "60", hp: "80", stage: "4-2",
       stars: { teemo18: 3, alistar: 3 }
     });
-    const focus = c.coach.sets.decide(s);
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
     assert.equal(focus.action, "LEVEL");
     assert.match((focus.reasons || [])[0] || "", /^BUY XP to level 7/);
   });
@@ -176,15 +255,24 @@ describe("set18-teemo", () => {
       level: "7", gold: "40", hp: "80", stage: "4-5",
       stars: { teemo18: 3, alistar: 3, leblanc: 2 }
     };
-    const r20 = c.coach.sets.decide(fx.st(Object.assign({}, base, { extras: { leblanc: 5 } })));
+    const r20 = c
+      .coach
+      .sets
+      .decide(fx.st(Object.assign({}, base, { extras: { leblanc: 5 } })));
     assert.equal(r20.action, "ROLL");
     assert.match((r20.reasons || []).join(" "), /ROLL for LeBlanc 3 until 20 gold/);
 
-    const r30 = c.coach.sets.decide(fx.st(Object.assign({}, base, { extras: { leblanc: 4 } })));
+    const r30 = c
+      .coach
+      .sets
+      .decide(fx.st(Object.assign({}, base, { extras: { leblanc: 4 } })));
     assert.equal(r30.action, "ROLL");
     assert.match((r30.reasons || []).join(" "), /ROLL for LeBlanc 3 until 30 gold/);
 
-    const to8 = c.coach.sets.decide(fx.st(Object.assign({}, base, { gold: "80", extras: { leblanc: 1 } })));
+    const to8 = c
+      .coach
+      .sets
+      .decide(fx.st(Object.assign({}, base, { gold: "80", extras: { leblanc: 1 } })));
     assert.equal(to8.action, "LEVEL");
     assert.match((to8.reasons || []).join(" "), /BUY XP to level 8/);
   });
@@ -194,7 +282,10 @@ describe("set18-teemo", () => {
       level: "8", gold: "80", hp: "80", stage: "5-2",
       stars: { teemo18: 3, alistar: 3, leblanc: 3 }
     });
-    const focus = c.coach.sets.decide(s);
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
     assert.equal(focus.action, "LEVEL");
     const blob = (focus.reasons || []).join(" ");
     assert.match(blob, /BUY XP to level 9/);
@@ -207,7 +298,10 @@ describe("set18-teemo", () => {
     assert.equal(s.eclipsePlan([], 0, 0, "4-1", false), false);
     assert.equal(s.eclipsePlan(["alistar"], 0, 0, "4-1", false), true);
     const dead = fx.st({ level: "7", gold: "40", stage: "4-1", stars: {} });
-    const focus = c.coach.sets.decide(dead);
+    const focus = c
+      .coach
+      .sets
+      .decide(dead);
     assert.equal(focus.action, "PIVOT");
     assert.match((focus.reasons || []).join(" "), /^PIVOT back to Eclipse/);
   });
@@ -225,17 +319,35 @@ describe("set18-teemo", () => {
         { id: "leblanc", pos: [3, 5], stars: 1 }
       ]
     });
-    const built = c.coach.sets.suggestBuilds(s, true);
-    const jg = built.builds.filter((b) => b.item && b.item.id === "jg");
+    const built = c
+      .coach
+      .sets
+      .suggestBuilds(s, true);
+    const jg = built
+      .builds
+      .filter((b) => b.item && b
+      .item
+      .id === "jg");
     assert.ok(jg.length, "expected JG craft");
     assert.equal(jg[0].unit, "teemo18");
-    assert.ok(!built.builds.some((b) => b.item && b.item.id === "jg" && ["alistar", "kobuko18", "sentinel"].includes(b.unit)));
+    assert.ok(!built
+      .builds
+      .some((b) => b.item && b
+      .item
+      .id === "jg" && ["alistar", "kobuko18", "sentinel"].includes(b.unit)));
 
-    const garg = built.builds.filter((b) => b.item && b.item.id === "gargoyle");
+    const garg = built
+      .builds
+      .filter((b) => b.item && b
+      .item
+      .id === "gargoyle");
     assert.ok(garg.length, "expected Gargoyle");
     assert.equal(garg[0].unit, "alistar");
 
-    const gear = c.coach.state.emptyGear();
+    const gear = c
+      .coach
+      .state
+      .emptyGear();
     gear.alistar = [{ kind: "item", id: "gargoyle" }, { kind: "item", id: "warmog" }, { kind: "item", id: "visage" }];
     const fullAli = fx.st({
       level: "8", stage: "4-2",
@@ -249,8 +361,14 @@ describe("set18-teemo", () => {
         { id: "sentinel", pos: [0, 5], stars: 1 }
       ]
     });
-    assert.equal(c.coach.sets.itemDest(c.gameData.ITEM.gargoyle, null, fullAli, true, {}), "kobuko18");
-    const gear2 = c.coach.state.emptyGear();
+    assert.equal(c.coach.sets.itemDest(c
+      .gameData
+      .ITEM
+      .gargoyle, null, fullAli, true, {}), "kobuko18");
+    const gear2 = c
+      .coach
+      .state
+      .emptyGear();
     gear2.alistar = [{ kind: "item", id: "gargoyle" }, { kind: "item", id: "warmog" }, { kind: "item", id: "visage" }];
     gear2.kobuko18 = [{ kind: "item", id: "warmog" }, { kind: "item", id: "gargoyle" }, { kind: "item", id: "visage" }];
     const fullBoth = fx.st({
@@ -264,11 +382,17 @@ describe("set18-teemo", () => {
         { id: "sentinel", pos: [0, 5], stars: 1 }
       ]
     });
-    assert.equal(c.coach.sets.itemDest(c.gameData.ITEM.gargoyle, null, fullBoth, true, {}), "sentinel");
+    assert.equal(c.coach.sets.itemDest(c
+      .gameData
+      .ITEM
+      .gargoyle, null, fullBoth, true, {}), "sentinel");
   });
 
   it("Morgana only gets AP after Teemo, Alistar, and LeBlanc are full", () => {
-    const gear = c.coach.state.emptyGear();
+    const gear = c
+      .coach
+      .state
+      .emptyGear();
     gear.teemo18 = [{ kind: "item", id: "jg" }, { kind: "item", id: "shojin" }, { kind: "item", id: "flail" }];
     gear.leblanc = [{ kind: "item", id: "blue" }, null, null];
     gear.alistar = [{ kind: "item", id: "gargoyle" }, { kind: "item", id: "warmog" }, { kind: "item", id: "visage" }];
@@ -284,7 +408,10 @@ describe("set18-teemo", () => {
         { id: "morgana", pos: [3, 4], stars: 1 }
       ]
     });
-    assert.equal(c.coach.sets.itemDest(c.gameData.ITEM.dcap, null, early, true, {}), "leblanc");
+    assert.equal(c.coach.sets.itemDest(c
+      .gameData
+      .ITEM
+      .dcap, null, early, true, {}), "leblanc");
 
     gear.leblanc = [{ kind: "item", id: "blue" }, { kind: "item", id: "dcap" }, { kind: "item", id: "shojin" }];
     const ready = fx.st({
@@ -299,7 +426,10 @@ describe("set18-teemo", () => {
         { id: "morgana", pos: [3, 4], stars: 1 }
       ]
     });
-    assert.equal(c.coach.sets.itemDest(c.gameData.ITEM.void, null, ready, true, {}), "morgana");
+    assert.equal(c.coach.sets.itemDest(c
+      .gameData
+      .ITEM
+      .void, null, ready, true, {}), "morgana");
   });
 
   it("never PLACE CARRY on tanks or TANK on carries; no PLACE↔REMOVE bounce", () => {
@@ -314,7 +444,10 @@ describe("set18-teemo", () => {
       { id: "morgana", pos: [3, 4], stars: 1 }
     ];
     const stars = { teemo18: 3, leblanc: 2, alistar: 2, kobuko18: 2, hecarim: 1, sentinel: 1, morgana: 1 };
-    const gear = c.coach.state.emptyGear();
+    const gear = c
+      .coach
+      .state
+      .emptyGear();
     gear.teemo18 = [{ kind: "item", id: "jg" }, { kind: "item", id: "shojin" }, { kind: "item", id: "flail" }];
     gear.leblanc = [{ kind: "item", id: "blue" }, { kind: "item", id: "dcap" }, { kind: "item", id: "void" }];
     const s = fx.st({
@@ -324,11 +457,26 @@ describe("set18-teemo", () => {
       placed
     });
     function actionsFor(st: CoachState): SuggestedAction[] {
-      const focus = c.coach.sets.decide(st);
-      const built = c.coach.sets.suggestBuilds(st, focus.eclipse);
-      const spots = c.coach.sets.placementNotes(st.placed, st);
-      const mistakes = c.coach.sets.itemNotes(st);
-      return c.coach.sets.suggestedActions(st, focus, spots, mistakes, built);
+      const focus = c
+        .coach
+        .sets
+        .decide(st);
+      const built = c
+        .coach
+        .sets
+        .suggestBuilds(st, focus.eclipse);
+      const spots = c
+        .coach
+        .sets
+        .placementNotes(st.placed, st);
+      const mistakes = c
+        .coach
+        .sets
+        .itemNotes(st);
+      return c
+        .coach
+        .sets
+        .suggestedActions(st, focus, spots, mistakes, built);
     }
     const lines = fx.texts(actionsFor(s));
     for (const t of lines) {
@@ -351,7 +499,10 @@ describe("set18-teemo", () => {
   });
 
   it("craft at 4-1 names Jeweled Gauntlet", () => {
-    const gear = c.coach.state.emptyGear();
+    const gear = c
+      .coach
+      .state
+      .emptyGear();
     gear.teemo18 = [{ kind: "comp", id: "rod" }, null, null];
     const s = fx.st({
       level: "6", gold: "40", stage: "4-1",
@@ -363,12 +514,29 @@ describe("set18-teemo", () => {
         { id: "alistar", pos: [0, 3], stars: 2 }
       ]
     });
-    const focus = c.coach.sets.decide(s);
-    const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
-    const spots = c.coach.sets.placementNotes(s.placed, s);
-    const mistakes = c.coach.sets.itemNotes(s);
-    const actions = c.coach.sets.suggestedActions(s, focus, spots, mistakes, built);
-    const blob = fx.texts(actions).join(" | ");
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
+    const built = c
+      .coach
+      .sets
+      .suggestBuilds(s, focus.eclipse);
+    const spots = c
+      .coach
+      .sets
+      .placementNotes(s.placed, s);
+    const mistakes = c
+      .coach
+      .sets
+      .itemNotes(s);
+    const actions = c
+      .coach
+      .sets
+      .suggestedActions(s, focus, spots, mistakes, built);
+    const blob = fx
+      .texts(actions)
+      .join(" | ");
     assert.match(blob, /Jeweled Gauntlet/i);
   });
 
@@ -381,7 +549,10 @@ describe("set18-teemo", () => {
         hecarim: 1, morgana: 1
       }
     });
-    const placed = c.coach.sets.suggestPositions([], s);
+    const placed = c
+      .coach
+      .sets
+      .suggestPositions([], s);
     assert.deepEqual(fx.posOf(placed, "teemo18"), [3, 6]);
     assert.deepEqual(fx.posOf(placed, "leblanc"), [3, 5]);
     assert.deepEqual(fx.posOf(placed, "alistar"), [0, 3]);
@@ -415,10 +586,18 @@ describe("set18-teemo", () => {
       placed,
     });
     const nextLv = Object.assign({}, s5, { level: "6", xp: "0" });
-    const ideal = c.coach.sets.suggestPositions(placed, nextLv);
-    const synced = c.coach.state.syncBoard(nextLv, c.coach.board.fillEmptyFromSuggest(placed, nextLv));
+    const ideal = c
+      .coach
+      .sets
+      .suggestPositions(placed, nextLv);
+    const synced = c
+      .coach
+      .state
+      .syncBoard(nextLv, c.coach.board.fillEmptyFromSuggest(placed, nextLv));
     assert.ok(synced.placed.some((p) => p.id === "hecarim"), "Hecarim must appear after level-up");
-    assert.equal(synced.placed.length, 6);
+    assert.equal(synced
+      .placed
+      .length, 6);
     assert.deepEqual(fx.posOf(synced.placed, "hecarim"), fx.posOf(ideal, "hecarim"));
     for (const p of ideal) {
       assert.deepEqual(fx.posOf(synced.placed, p.id), [p.pos[0], p.pos[1]], `${p.id} hex`);
@@ -430,14 +609,21 @@ describe("set18-teemo", () => {
     assert.deepEqual(fx.posOf(c.coach.sets.suggestPositions([], solo), "alistar"), [0, 3]);
 
     const duo = fx.st({ level: "4", stage: "2-3", stars: { alistar: 1, kobuko18: 1, teemo18: 1 } });
-    const placed = c.coach.sets.suggestPositions([], duo);
+    const placed = c
+      .coach
+      .sets
+      .suggestPositions([], duo);
     assert.deepEqual(fx.posOf(placed, "kobuko18"), [0, 2]);
     assert.deepEqual(fx.posOf(placed, "alistar"), [0, 3]);
     const kobuko = placed.find((p) => p.id === "kobuko18");
     assert.equal(kobuko.pos[0], 0);
 
     const onlyK = fx.st({ level: "3", stage: "2-1", stars: { kobuko18: 1 } });
-    const kPos = c.coach.sets.suggestPositions([], onlyK).find((p) => p.id === "kobuko18");
+    const kPos = c
+      .coach
+      .sets
+      .suggestPositions([], onlyK)
+      .find((p) => p.id === "kobuko18");
     assert.ok(kPos);
     assert.equal(kPos.pos[0], 0);
     assert.notEqual(kPos.pos[0], 1);
@@ -448,7 +634,10 @@ describe("set18-teemo", () => {
       level: "5", stage: "2-5",
       stars: { leblanc: 2, veigar: 1, alistar: 1 }
     });
-    const placed = c.coach.sets.suggestPositions([], s);
+    const placed = c
+      .coach
+      .sets
+      .suggestPositions([], s);
     for (const id of ["leblanc", "veigar"]) {
       const p = placed.find((x) => x.id === id);
       assert.ok(p, id);
@@ -458,7 +647,10 @@ describe("set18-teemo", () => {
   });
 
   it("Recommended Actions order is HP, board, items, craft, econ, later", () => {
-    const gear = c.coach.state.emptyGear();
+    const gear = c
+      .coach
+      .state
+      .emptyGear();
     gear.alistar = [{ kind: "item", id: "jg" }, null, null];
     const s = fx.st({
       level: "7", gold: "20", hp: "20", stage: "4-1",
@@ -472,11 +664,26 @@ describe("set18-teemo", () => {
         { id: "kobuko18", pos: [0, 2], stars: 1 }
       ]
     });
-    const focus = c.coach.sets.decide(s);
-    const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
-    const spots = c.coach.sets.placementNotes(s.placed, s);
-    const mistakes = c.coach.sets.itemNotes(s);
-    const actions = c.coach.sets.suggestedActions(s, focus, spots, mistakes, built);
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
+    const built = c
+      .coach
+      .sets
+      .suggestBuilds(s, focus.eclipse);
+    const spots = c
+      .coach
+      .sets
+      .placementNotes(s.placed, s);
+    const mistakes = c
+      .coach
+      .sets
+      .itemNotes(s);
+    const actions = c
+      .coach
+      .sets
+      .suggestedActions(s, focus, spots, mistakes, built);
     const lines = fx.texts(actions);
     function firstIndex(re: RegExp): number {
       return lines.findIndex((t) => re.test(t));
@@ -491,7 +698,10 @@ describe("set18-teemo", () => {
   });
 
   it("BUILD Teemo BiS lines classify as STRATEGY", () => {
-    const gear = c.coach.state.emptyGear();
+    const gear = c
+      .coach
+      .state
+      .emptyGear();
     gear.teemo18 = [{ kind: "comp", id: "rod" }, null, null];
     const s = fx.st({
       level: "8", gold: "50", stage: "4-2",
@@ -503,14 +713,28 @@ describe("set18-teemo", () => {
         { id: "leblanc", pos: [3, 5], stars: 1 }
       ]
     });
-    const mistakes = c.coach.sets.itemNotes(s);
+    const mistakes = c
+      .coach
+      .sets
+      .itemNotes(s);
     assert.match(mistakes.map((n) => (typeof n === "string"
       ? n
       : n.text || "")).join(" | "), /BUILD .+ for Teemo/);
-    const focus = c.coach.sets.decide(s);
-    const built = c.coach.sets.suggestBuilds(s, focus.eclipse);
-    const actions = c.coach.sets.suggestedActions(s, focus, c.coach.sets.placementNotes(s.placed, s), mistakes, built);
-    const buildLines = fx.texts(actions).filter((t) => /^BUILD\b/.test(t));
+    const focus = c
+      .coach
+      .sets
+      .decide(s);
+    const built = c
+      .coach
+      .sets
+      .suggestBuilds(s, focus.eclipse);
+    const actions = c
+      .coach
+      .sets
+      .suggestedActions(s, focus, c.coach.sets.placementNotes(s.placed, s), mistakes, built);
+    const buildLines = fx
+      .texts(actions)
+      .filter((t) => /^BUILD\b/.test(t));
     assert.ok(buildLines.length);
     for (const t of buildLines) {
       assert.equal(c.coachView.actionSection(t), "strategy");

@@ -42,10 +42,14 @@ class ItemCraft {
   needPairLine(heldIds: string[], pickIds: string[]): string {
     const held = (heldIds || []).filter(Boolean);
     const picks = (pickIds || []).filter(Boolean);
-    let line = `Need Complete: ${  held.map(compFull).join(" + ")}`;
+    let line = `Need Complete: ${  held
+      .map(compFull)
+      .join(" + ")}`;
 
     if (picks.length) {
-      line += `; Pick: ${  picks.map(compFull).join(" \u2192 ")}`;
+      line += `; Pick: ${  picks
+        .map(compFull)
+        .join(" \u2192 ")}`;
     }
 
     return line;
@@ -78,8 +82,7 @@ class ItemCraft {
         if (!it || it.emblem || it.role === "SPECIAL")
           continue;
 
-        const alreadyWorn = worn(st, uid).some((e) => e.kind === "item" && e.id === it.id);
-        if (alreadyWorn)
+        if (!wantsBisItem(st, uid, it.id))
           continue;
 
         const rec = recipeOf(it) || { a: it.a, b: it.b };
@@ -89,19 +92,26 @@ class ItemCraft {
         considered += 1;
         const itemW = 4 - considered;
         const bump = unitW * itemW;
-        if (Object.prototype.hasOwnProperty.call(scores, rec.a))
+        if (Object
+          .prototype
+          .hasOwnProperty
+          .call(scores, rec.a))
           scores[rec.a] += bump;
 
-        if (Object.prototype.hasOwnProperty.call(scores, rec.b))
+        if (Object
+          .prototype
+          .hasOwnProperty
+          .call(scores, rec.b))
           scores[rec.b] += bump;
       }
     });
-    const rankedComps = COMP8.slice().sort((a, b) => {
+    const rankedComps = COMP8
+      .slice()
+      .sort((a, b) => {
       const d = scores[b] - scores[a];
-      if (d)
-        return d;
-
-      return COMP8.indexOf(a) - COMP8.indexOf(b);
+      return (d)
+        ? d
+        : COMP8.indexOf(a) - COMP8.indexOf(b);
     });
     const positive = rankedComps.filter((c) => scores[c] > 0);
     if (positive.length >= n)
@@ -127,17 +137,15 @@ class ItemCraft {
    */
   preferredComponentsLine(st: CoachState, strat: StrategyDef | null | undefined): string | null {
     const ids = this.preferredComponentIds(st, strat, 5);
-    if (!ids.length)
-      return null;
-
-    return `Preferred components: ${ids.join(" \u2192 ")}`;
+    return (!ids.length)
+      ? null
+      : `Preferred components: ${ids.join(" \u2192 ")}`;
   }
 
   canMake(pool: CompBag, a: string | null | undefined, b: string | null | undefined): boolean {
-    if (a === b)
-      return pool[a as string] >= 2;
-
-    return pool[a as string] >= 1 && pool[b as string] >= 1;
+    return (a === b)
+      ? pool[a as string] >= 2
+      : pool[a as string] >= 1 && pool[b as string] >= 1;
   }
 
   take(pool: CompBag, a: string, b: string): void {
@@ -285,7 +293,11 @@ class ItemCraft {
       if (c.full && c.full !== c.name)
         dict.push({ kind: "comp", id: c.id, label: c.name });
     });
-    dict.sort((a, b) => b.label.length - a.label.length);
+    dict.sort((a, b) => b
+      .label
+      .length - a
+      .label
+      .length);
     const out: LexToken[] = [];
     let i = 0;
     while (i < text.length) {
@@ -298,7 +310,9 @@ class ItemCraft {
         const before = i === 0
           ? ""
           : text[i - 1];
-        const after = text[i + dict[d].label.length];
+        const after = text[i + dict[d]
+          .label
+          .length];
         if (isWordChar(before) || isWordChar(after))
           continue;
 
@@ -308,7 +322,9 @@ class ItemCraft {
 
       if (found) {
         out.push({ kind: found.kind, id: found.id, label: found.label });
-        i += found.label.length;
+        i += found
+          .label
+          .length;
       } else {
         const last = out[out.length - 1];
         if (last && last.kind === "text")
@@ -384,10 +400,9 @@ class ItemCraft {
 
       if (sameOrder || swapped) {
         const base = ITEM[r.result];
-        if (!base)
-          return undefined;
-
-        return Object.assign({}, base, { a: r.a, b: r.b });
+        return (!base)
+          ? undefined
+          : Object.assign({}, base, { a: r.a, b: r.b });
       }
 
     }
@@ -422,8 +437,9 @@ class ItemCraft {
       if (!item)
         continue;
 
-      const alreadyHas = slots.some(x => x && x.kind === "item" && x.id === item.id);
-      if (alreadyHas)
+      // Block duplicate completed items unless BiS plan still wants another copy (e.g. 2× Gargoyle).
+      const alreadyHas = slots.some((x) => x && x.kind === "item" && x.id === item.id);
+      if (alreadyHas && !wantsBisItem(st, unitId, item.id))
         continue;
 
       const rank = ranked.indexOf(item.id);
@@ -454,17 +470,25 @@ class ItemCraft {
       return null;
 
     const othersBusy = slots.some((e, i) => e && i !== pick.slotIndex);
-    if (pick.item.id === "tg" && othersBusy)
+    if (pick
+      .item
+      .id === "tg" && othersBusy)
       return null;
 
-    if (pick.item.id === "tg") {
-      slots[0] = { kind: "item", id: pick.item.id };
+    if (pick
+      .item
+      .id === "tg") {
+      slots[0] = { kind: "item", id: pick
+        .item
+        .id };
       slots[1] = null;
       slots[2] = null;
       return { gear: gear, item: pick.item, slotIndex: 0 };
     }
 
-    slots[pick.slotIndex] = { kind: "item", id: pick.item.id };
+    slots[pick.slotIndex] = { kind: "item", id: pick
+      .item
+      .id };
     return { gear: gear, item: pick.item, slotIndex: pick.slotIndex };
   }
 }

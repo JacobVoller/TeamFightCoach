@@ -18,7 +18,9 @@ class SetRegistry {
       seen[u.id] = true;
       out.push(u);
     }
-    this.SETS.forEach((s) => {
+    this
+      .SETS
+      .forEach((s) => {
       (s.units || []).forEach(add);
     });
     return out;
@@ -27,25 +29,25 @@ class SetRegistry {
   /** Active set's roster; empty when no set is active. */
   activeUnits(): UnitDef[] {
     const setDef = activeSet();
-    if (!setDef)
-      return [];
-
-    return (setDef.units || []).slice();
+    return (!setDef)
+      ? []
+      : (setDef.units || []).slice();
   }
 
   /** Active set trait catalog; empty when no set is active. */
   activeTraits(): SetTraitDef[] {
     const setDef = activeSet();
-    if (!setDef)
-      return [];
-
-    return (setDef.traits || []).slice();
+    return (!setDef)
+      ? []
+      : (setDef.traits || []).slice();
   }
 
   /** Name → color map for the active set's traits. */
   activeTraitColors(): Record<string, string> {
     const out: Record<string, string> = {};
-    this.activeTraits().forEach((t) => {
+    this
+      .activeTraits()
+      .forEach((t) => {
       if (t && t.name && t.color)
         out[t.name] = t.color;
     });
@@ -57,7 +59,9 @@ class SetRegistry {
     const want = String(name || "");
     const row = this.activeTraits().filter((t) => t.name === want)[0];
     return row
-      ? row.ids.slice()
+      ? row
+        .ids
+        .slice()
       : [];
   }
 
@@ -114,19 +118,19 @@ class SetRegistry {
   /** Crafting recipes owned by a given set id; empty when unknown. */
   recipesForSet(setId: string): ItemRecipe[] {
     const setDef = findSet(setId);
-    if (!setDef || !Array.isArray(setDef.recipes))
-      return [];
-
-    return setDef.recipes.map((r) => ({ a: r.a, b: r.b, result: r.result }));
+    return (!setDef || !Array.isArray(setDef.recipes))
+      ? []
+      : setDef
+        .recipes
+        .map((r) => ({ a: r.a, b: r.b, result: r.result }));
   }
 
   /** Active set's crafting recipes; empty when no set is active. */
   activeRecipes(): ItemRecipe[] {
     const setDef = activeSet();
-    if (!setDef)
-      return [];
-
-    return this.recipesForSet(setDef.id);
+    return (!setDef)
+      ? []
+      : this.recipesForSet(setDef.id);
   }
 
   /** True when itemId belongs to the given set's store or recipe catalog. */
@@ -148,11 +152,12 @@ class SetRegistry {
 
     }
 
-    const inRecipes = Array.isArray(setDef.recipes) && setDef.recipes.some((r) => r.result === itemId);
-    if (inRecipes)
-      return true;
-
-    return false;
+    const inRecipes = Array.isArray(setDef.recipes) && setDef
+      .recipes
+      .some((r) => r.result === itemId);
+    return (inRecipes)
+      ? true
+      : false;
   }
 
   /** Active set's completed items & emblems (with `a`/`b` populated from active set recipes). */
@@ -194,7 +199,9 @@ class SetRegistry {
   }
 
   findSet(id: string): SetDef | null {
-    for (let i = 0; i < this.SETS.length; i++) {
+    for (let i = 0; i < this
+      .SETS
+      .length; i++) {
       if (this.SETS[i].id === id)
         return this.SETS[i];
 
@@ -203,11 +210,15 @@ class SetRegistry {
   }
 
   latestSet(): SetDef | null {
-    if (!this.SETS.length)
+    if (!this
+      .SETS
+      .length)
       return null;
 
     let best = this.SETS[0];
-    for (let i = 1; i < this.SETS.length; i++) {
+    for (let i = 1; i < this
+      .SETS
+      .length; i++) {
       if (this.SETS[i].number > best.number)
         best = this.SETS[i];
     }
@@ -217,12 +228,16 @@ class SetRegistry {
   strategiesForSet(setId: string): StrategyDef[] {
     const s = findSet(setId);
     return s
-      ? s.strategies.slice()
+      ? s
+        .strategies
+        .slice()
       : [];
   }
 
   allSets(): SetDef[] {
-    return this.SETS.slice();
+    return this
+      .SETS
+      .slice();
   }
 
   /** Migrate legacy combined ids like "set18-eclipse" → { set: "set18", strategy: "eclipse" }. */
@@ -232,10 +247,9 @@ class SetRegistry {
       return null;
 
     const m = /^set(\d+)-(.+)$/.exec(id);
-    if (!m)
-      return null;
-
-    return { set: `set${  m[1]}`, strategy: m[2] };
+    return (!m)
+      ? null
+      : { set: `set${  m[1]}`, strategy: m[2] };
   }
 
   resolveSetAndStrategy(setId: string, strategyId: string): { set: string; strategy: string } {
@@ -291,10 +305,9 @@ class SetRegistry {
 
     const r = resolveSetAndStrategy(st.set, st.strategy);
     const setDef = findSet(r.set);
-    if (!setDef)
-      return null;
-
-    return setDef.strategies.filter((s) => s.id === r.strategy)[0] || setDef.strategies[0] || null;
+    return (!setDef)
+      ? null
+      : setDef.strategies.filter((s) => s.id === r.strategy)[0] || setDef.strategies[0] || null;
   }
 
   applyActiveFromState(st: Pick<CoachState, "set" | "strategy">): void {
@@ -314,10 +327,14 @@ class SetRegistry {
       return;
 
     const units = Array.isArray(def.units)
-      ? def.units.slice()
+      ? def
+        .units
+        .slice()
       : undefined;
     const traits = Array.isArray(def.traits)
-      ? def.traits.map((t) => ({
+      ? def
+        .traits
+        .map((t) => ({
       name: t.name,
       ids: (t.ids || []).slice(),
       color: t.color
@@ -325,11 +342,21 @@ class SetRegistry {
       : undefined;
     const store = def.store
       ? {
-      items: (def.store.items || []).slice(),
-      comps: (def.store.comps || []).slice(),
-      specialComps: (def.store.specialComps || []).slice(),
-      specialItems: (def.store.specialItems || []).slice(),
-      emblems: (def.store.emblems || []).slice()
+      items: (def
+        .store
+        .items || []).slice(),
+      comps: (def
+        .store
+        .comps || []).slice(),
+      specialComps: (def
+        .store
+        .specialComps || []).slice(),
+      specialItems: (def
+        .store
+        .specialItems || []).slice(),
+      emblems: (def
+        .store
+        .emblems || []).slice()
     }
       : undefined;
     const recipes = Array.isArray(def.recipes)
@@ -374,11 +401,17 @@ class SetRegistry {
       store: store || this.emptyStoreOrders(),
       recipes: recipes || [],
       strategies: Array.isArray(def.strategies)
-        ? def.strategies.slice()
+        ? def
+          .strategies
+          .slice()
         : []
     };
-    this.SETS.push(row);
-    this.SETS.sort((a, b) => a.number - b.number);
+    this
+      .SETS
+      .push(row);
+    this
+      .SETS
+      .sort((a, b) => a.number - b.number);
   }
 
   registerStrategy(setId: string, def: StrategyDef): void {
@@ -393,7 +426,9 @@ class SetRegistry {
         id: setId,
         number: m
           ? Number(m[1])
-          : this.SETS.length + 1,
+          : this
+            .SETS
+            .length + 1,
         name: setId,
         units: [],
         traits: [],
@@ -405,7 +440,9 @@ class SetRegistry {
     if (!setDef)
       return;
 
-    for (let i = 0; i < setDef.strategies.length; i++) {
+    for (let i = 0; i < setDef
+      .strategies
+      .length; i++) {
 
       if (setDef.strategies[i].id === def.id) {
         setDef.strategies[i] = def;
@@ -413,7 +450,9 @@ class SetRegistry {
       }
 
     }
-    setDef.strategies.push(def);
+    setDef
+      .strategies
+      .push(def);
   }
 
   setActiveSet(id: string): SetDef | null {
@@ -443,7 +482,9 @@ class SetRegistry {
     if (!setDef)
       return null;
 
-    for (let i = 0; i < setDef.strategies.length; i++) {
+    for (let i = 0; i < setDef
+      .strategies
+      .length; i++) {
 
       if (setDef.strategies[i].id === id) { this.activeStrategyId = id; return setDef.strategies[i]; }
 
@@ -460,7 +501,9 @@ class SetRegistry {
     if (!setDef)
       return null;
 
-    for (let i = 0; i < setDef.strategies.length; i++) {
+    for (let i = 0; i < setDef
+      .strategies
+      .length; i++) {
       if (setDef.strategies[i].id === this.activeStrategyId)
         return setDef.strategies[i];
 

@@ -15,7 +15,10 @@ describe("StrategyBase defaults", () => {
     assert.equal(def.name, "Noop");
     assert.deepEqual(JSON.parse(JSON.stringify(def.rankOrder)), ["a"]);
 
-    const st = ctx.coach.state.defaultState();
+    const st = ctx
+      .coach
+      .state
+      .defaultState();
     assert.deepEqual(JSON.parse(JSON.stringify(def.decide(st))), {
       action: "",
       reasons: [],
@@ -41,10 +44,16 @@ describe("StrategyBase defaults", () => {
       JSON.parse(JSON.stringify(def.suggestPositions(placed, st))),
       JSON.parse(JSON.stringify(placed))
     );
-    assert.equal(def.suggestPositions(null as unknown as PlacedUnit[], st).length, 0);
+    assert.equal(def
+      .suggestPositions(null as unknown as PlacedUnit[], st)
+      .length, 0);
     assert.equal(def.eclipsePlan([], 0, 0, "2-1", false), null);
     assert.equal(def.hasLunarEmblem(st), false);
-    assert.equal(def.relocateDest(st, ctx.ITEM.rb, null, null, {}), null);
-    assert.equal(def.itemDest(ctx.ITEM.rb, null, st, null, {}), null);
+    assert.equal(def.relocateDest(st, ctx
+      .ITEM
+      .rb, null, null, {}), null);
+    assert.equal(def.itemDest(ctx
+      .ITEM
+      .rb, null, st, null, {}), null);
   });
 });

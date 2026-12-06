@@ -21,16 +21,17 @@ class GameData {
 
   STAGES: string[] = (() => {
     const o = ["1-2", "1-3", "1-4"];
-    for (let s = 2; s <= 7; s++) {
-      for (let r = 1; r <= 7; r++) o.push(`${s}-${r}`);
+    for (let s = STAGE_MIN; s <= STAGE_MAX; s++) {
+      for (let r = ROUND_MIN; r <= ROUND_MAX; r++)
+        o.push(`${s}-${r}`);
     }
     return o;
   })();
 
   LEVELS = ["3", "4", "5", "6", "7", "8", "9", "10"];
 
-  /* XP required at this level to reach the next (TFT). Level 10 is max. */
-  XP_TO_NEXT: { [level: number]: number | undefined } = { 1: 2, 2: 2, 3: 6, 4: 10, 5: 20, 6: 36, 7: 48, 8: 76, 9: 84 };
+  /* XP required at this level to reach the next (TFT Set 19 / patch 19.1). Level 10 is max. */
+  XP_TO_NEXT: { [level: number]: number | undefined } = { 1: 2, 2: 2, 3: 6, 4: 10, 5: 20, 6: 36, 7: 60, 8: 68, 9: 68 };
 
   PLAYERS = ["2", "3", "4", "5", "6", "7", "8"];
 
@@ -55,11 +56,15 @@ class GameData {
 
     this.COMPS = GAME_DATA_COMPS;
     this.ITEMS = GAME_DATA_ITEMS;
-    this.ITEMS.forEach(it => {
+    this
+      .ITEMS
+      .forEach(it => {
       this.ITEM[it.id] = it;
 
       if (!it.emblem && it.a && it.b) {
-        this.BASE_RECIPES.push({ a: it.a, b: it.b, result: it.id });
+        this
+          .BASE_RECIPES
+          .push({ a: it.a, b: it.b, result: it.id });
       }
 
     });
@@ -67,7 +72,9 @@ class GameData {
 
   /** Shallow copy of the shared non-emblem base recipe table for set catalogs to extend/override. */
   baseRecipes(): ItemRecipe[] {
-    return this.BASE_RECIPES.map(r => ({ a: r.a, b: r.b, result: r.result }));
+    return this
+      .BASE_RECIPES
+      .map(r => ({ a: r.a, b: r.b, result: r.result }));
   }
 }
 const gameData = new GameData();

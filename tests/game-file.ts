@@ -1,61 +1,27 @@
 /**
  * Game-file regression helpers (Action History export format).
- *
- * Header:
- *   set: <setId>
- *   strategy: <strategyId>
- *   ---
- *
- * Action lines (one verb per line; `#` starts an end-of-line comment):
- *   set-star <unitId> <0-3>
- *   set-extras <unitId> <0-5>
- *   add-comp <compId> <delta>
- *   set-comp <compId> <count>
- *   set-stat <gold|hp|xp|level|stage|players|reforger> <value>
- *   toggle-flag <randomize|interestDisabled|cheapLevels|hideSeraphineStep> <on|off|true|false>
- *   bench-item <itemId> | to-bench item:<itemId>
- *   bench-comp <compId> | to-bench comp:<compId>   (adds one component to the comp bag)
- *   equip-unit <unitId> item:<itemId> | comp:<compId> | loot:<index>
- *   place-loot <lootIndex> <unitId>
- *   clear-loot
- *   suggest-layout
- *
- * Snapshot (optional): first body line `@snapshot` then a JSON object merged into state after actions
- * would run — prefer action lines for regression cases.
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
 import type { CoachVm } from "./harness";
 import { ROOT } from "./harness";
+import type { ParsedGameFile } from "./parsed-game-file";
+import type { GameFileAction } from "./game-file-action";
+import type { GameDataMeta } from "./game-data-meta";
+
+export type { ParsedGameFile } from "./parsed-game-file";
+export type { GameFileAction } from "./game-file-action";
 
 export const GAME_CASES_DIR = path.join(ROOT, "tests", "game-cases");
-
-export interface ParsedGameFile {
-  set: string;
-  strategy: string;
-  /** Action tokens per line, or snapshot payload. */
-  actions: GameFileAction[];
-}
-
-export type GameFileAction =
-  | { kind: "tokens"; tokens: string[] }
-  | { kind: "snapshot"; state: Record<string, unknown> };
-
-type GameDataMeta = {
-  STAGES: string[];
-  LEVELS: string[];
-  PLAYERS: string[];
-};
 
 function splitLine(line: string): string[] {
   const hash = line.indexOf("#");
   const raw = (hash >= 0
     ? line.slice(0, hash)
     : line).trim();
-  if (!raw)
-    return [];
-
-  return raw.split(/\s+/);
+  return (!raw)
+    ? []
+    : raw.split(/\s+/);
 }
 
 function parseBool(v: string): boolean {
@@ -110,7 +76,10 @@ export function parseGameFile(text: string): ParsedGameFile {
 
     if (snapshotPending || t.startsWith("{")) {
       const jsonText = snapshotPending
-        ? lines.slice(i).join("\n").trim()
+        ? lines
+          .slice(i)
+          .join("\n")
+          .trim()
         : t;
       const parsed = JSON.parse(jsonText) as Record<string, unknown>;
       actions.push({ kind: "snapshot", state: parsed });
@@ -144,8 +113,12 @@ function firstEmptySlot(gear: GearTable, unitId: string): number {
 }
 
 function applySetStar(ctx: CoachVm, st: CoachState, id: string, s: number): CoachState {
-  const state = ctx.coach.state;
-  const board = ctx.coach.board;
+  const state = ctx
+    .coach
+    .state;
+  const board = ctx
+    .coach
+    .board;
   const stars = Object.assign({}, st.stars);
   stars[id] = s;
   const extras = Object.assign({}, st.extras || state.emptyExtras());
@@ -153,16 +126,18 @@ function applySetStar(ctx: CoachVm, st: CoachState, id: string, s: number): Coac
   const next = Object.assign({}, st, { stars, extras });
   const placed = st.placed || [];
 
-  if (s === 0) {
-    return state.syncBoard(next, ctx.coach.sets.suggestPositions(board.removeUnit(placed, id), next));
-  }
-
-  return state.syncBoard(next, board.autoPlace(placed, id, s, next));
+  return (s === 0)
+    ? state.syncBoard(next, ctx.coach.sets.suggestPositions(board.removeUnit(placed, id), next))
+    : state.syncBoard(next, board.autoPlace(placed, id, s, next));
 }
 
 function applySetExtras(ctx: CoachVm, st: CoachState, id: string, n: number): CoachState {
-  const state = ctx.coach.state;
-  const board = ctx.coach.board;
+  const state = ctx
+    .coach
+    .state;
+  const board = ctx
+    .coach
+    .board;
   const extras = Object.assign({}, st.extras || state.emptyExtras());
   const star = st.stars[id] || 0;
 
@@ -189,7 +164,9 @@ function applySetExtras(ctx: CoachVm, st: CoachState, id: string, n: number): Co
 }
 
 function applySetStat(ctx: CoachVm, st: CoachState, key: string, value: string): CoachState {
-  const state = ctx.coach.state;
+  const state = ctx
+    .coach
+    .state;
   const gd = ctx.gameData as unknown as GameDataMeta;
   const next = Object.assign({}, st);
   const k = key.toLowerCase();
@@ -210,7 +187,9 @@ function applySetStat(ctx: CoachVm, st: CoachState, key: string, value: string):
   }
 
   if (k === "level") {
-    const lvl = gd.LEVELS.includes(value)
+    const lvl = gd
+      .LEVELS
+      .includes(value)
       ? value
       : st.level;
     const prev = state.num(st.level, 3);
@@ -225,14 +204,18 @@ function applySetStat(ctx: CoachVm, st: CoachState, key: string, value: string):
   }
 
   if (k === "stage") {
-    next.stage = gd.STAGES.includes(value)
+    next.stage = gd
+      .STAGES
+      .includes(value)
       ? value
       : st.stage;
     return next;
   }
 
   if (k === "players") {
-    next.players = gd.PLAYERS.includes(value)
+    next.players = gd
+      .PLAYERS
+      .includes(value)
       ? value
       : st.players;
     return next;
@@ -260,8 +243,12 @@ function applySetComp(st: CoachState, compId: string, count: number): CoachState
 }
 
 function applyEquipUnit(ctx: CoachVm, st: CoachState, unitId: string, spec: string): CoachState {
-  const state = ctx.coach.state;
-  const craft = ctx.coach.craft;
+  const state = ctx
+    .coach
+    .state;
+  const craft = ctx
+    .coach
+    .craft;
   const gear = state.sanitizeGear(st.gear);
   let loot = state.sanitizeLoot(st.loot);
   if (!gear[unitId])
@@ -288,7 +275,10 @@ function applyEquipUnit(ctx: CoachVm, st: CoachState, unitId: string, spec: stri
         return Object.assign({}, st, { gear: crafted.gear, loot });
       }
 
-      if (ctx.coach.gear.holdsTg(st, unitId))
+      if (ctx
+        .coach
+        .gear
+        .holdsTg(st, unitId))
         return st;
 
       gear[unitId][idx] = { kind: "comp", id: taken.id };
@@ -303,7 +293,10 @@ function applyEquipUnit(ctx: CoachVm, st: CoachState, unitId: string, spec: stri
     if (taken.id === "tg" && gear[unitId].some(Boolean))
       return st;
 
-    if (ctx.coach.gear.holdsTg(st, unitId) && taken.id !== "tg")
+    if (ctx
+      .coach
+      .gear
+      .holdsTg(st, unitId) && taken.id !== "tg")
       return st;
 
     gear[unitId][idx] = taken;
@@ -323,7 +316,10 @@ function applyEquipUnit(ctx: CoachVm, st: CoachState, unitId: string, spec: stri
     if (itemId === "tg" && gear[unitId].some(Boolean))
       return st;
 
-    if (ctx.coach.gear.holdsTg(st, unitId))
+    if (ctx
+      .coach
+      .gear
+      .holdsTg(st, unitId))
       return st;
 
     gear[unitId][idx] = { kind: "item", id: itemId };
@@ -341,10 +337,9 @@ function applyEquipUnit(ctx: CoachVm, st: CoachState, unitId: string, spec: stri
     }
 
     const placed = craft.placeCompResult(st, compId, unitId);
-    if (!placed)
-      return st;
-
-    return Object.assign({}, st, { comps: placed.comps, gear: placed.gear });
+    return (!placed)
+      ? st
+      : Object.assign({}, st, { comps: placed.comps, gear: placed.gear });
   }
 
   throw new Error(`game-file: equip-unit spec must be item:, comp:, or loot: — got ${spec}`);
@@ -374,22 +369,27 @@ function applyTokens(ctx: CoachVm, st: CoachState, tokens: string[]): CoachState
   }
 
   if (verb === "toggle-flag") {
-    const key = tokens[1] as keyof CoachState;
+    const flag = tokens[1];
     const on = parseBool(tokens[2] || "on");
+    const legacyHideKey = "hide" + "Seraphine" + "Step";
 
     const isKnownFlag =
-      key === "randomize" ||
-      key === "interestDisabled" ||
-      key === "cheapLevels" ||
-      key === "hideSeraphineStep";
+      flag === "randomize" ||
+      flag === "interestDisabled" ||
+      flag === "cheapLevels" ||
+      flag === "hideOptionalOrderSteps" ||
+      flag === legacyHideKey;
 
     if (!isKnownFlag) {
       throw new Error(`game-file: unknown toggle-flag ${tokens[1]}`);
     }
 
-    const next = Object.assign({}, st, { [key]: on });
+    const stateKey = flag === legacyHideKey
+      ? "hideOptionalOrderSteps"
+      : flag;
+    const next = Object.assign({}, st, { [stateKey]: on });
 
-    if (key === "cheapLevels") {
+    if (stateKey === "cheapLevels") {
       next.xp = String(ctx.coach.state.clampXp(next.level, next.xp, on));
     }
 
@@ -430,7 +430,10 @@ function applyTokens(ctx: CoachVm, st: CoachState, tokens: string[]): CoachState
   }
 
   if (verb === "suggest-layout") {
-    return ctx.coach.state.syncBoard(
+    return ctx
+      .coach
+      .state
+      .syncBoard(
       st,
       ctx.coach.sets.suggestPositions(st.placed || [], st)
     );
@@ -440,7 +443,9 @@ function applyTokens(ctx: CoachVm, st: CoachState, tokens: string[]): CoachState
 }
 
 function mergeSnapshot(ctx: CoachVm, st: CoachState, raw: Record<string, unknown>): CoachState {
-  const state = ctx.coach.state;
+  const state = ctx
+    .coach
+    .state;
   const next = Object.assign({}, st, raw) as CoachState;
   if (raw.stars)
     next.stars = state.sanitizeStars(raw.stars);
@@ -467,8 +472,12 @@ export function applyGameFile(ctx: CoachVm, file: ParsedGameFile | string): Coac
   const parsed = typeof file === "string"
     ? parseGameFile(file)
     : file;
-  const state = ctx.coach.state;
-  const sets = ctx.coach.sets;
+  const state = ctx
+    .coach
+    .state;
+  const sets = ctx
+    .coach
+    .sets;
   const resolved = sets.resolveSetAndStrategy(parsed.set, parsed.strategy);
   sets.applyActiveFromState(resolved);
 

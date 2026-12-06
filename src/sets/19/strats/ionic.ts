@@ -19,7 +19,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
     const setDef = findSet("set19");
     const row = setDef && (setDef.traits || []).filter((t) => t.name === name)[0];
     return row
-      ? row.ids.slice()
+      ? row
+        .ids
+        .slice()
       : [];
   }
   IONIC: string[] = this.traitIds("Ionic Spark");
@@ -43,10 +45,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
 
   saveLine(gold: number, floor: number): string | null {
     const target = Math.min(GOLD_INTEREST, Math.max(0, num(floor, 0)));
-    if (!(target > 0) || gold >= target)
-      return null;
-
-    return `SAVE to ${  target  } gold.`;
+    return (!(target > 0) || gold >= target)
+      ? null
+      : `SAVE to ${  target  } gold.`;
   }
   buyXpLine(st: CoachState, target: number, opts?: BuyXpOpts): string | null {
     opts = opts || {};
@@ -59,33 +60,27 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
     const rem = xpToReach(level, st.xp, goal, !!st.cheapLevels);
     const cost = goldToBuyXp(rem);
     const noRoll = opts.noRoll !== false;
-    if (rem <= 0)
-      return `LEVEL up to ${  goal  }${noRoll
+    return (rem <= 0)
+      ? `LEVEL up to ${  goal  }${noRoll
         ? ". Do not roll"
-        : ""}`;
-
-    if (gold >= cost || opts.spendAll)
-      return `BUY XP to level ${  goal  } (${  cost  } gold)${  noRoll
+        : ""}`
+      : (gold >= cost || opts.spendAll)
+      ? `BUY XP to level ${  goal  } (${  cost  } gold)${  noRoll
         ? ". Do not roll"
-        : ""}`;
-
-    if (st.interestDisabled)
-      return `BUY XP to level ${  goal  } (${  cost  } gold)${  noRoll
+        : ""}`
+      : (st.interestDisabled)
+      ? `BUY XP to level ${  goal  } (${  cost  } gold)${  noRoll
         ? ". Do not roll"
-        : ""}`;
-
-    return set19IonicStrategy.saveLine(gold, cost);
+        : ""}`
+      : set19IonicStrategy.saveLine(gold, cost);
   }
   rollUntilLine(unitName: string, floor: number, gold: number): string | null {
 
-    if (gold > floor) {
-      if (!(floor > 0))
-        return `ROLL for ${  unitName  }. Spend all gold`;
-
-      return `ROLL for ${  unitName  } until ${  floor  } gold`;
-    }
-
-    return set19IonicStrategy.saveLine(gold, floor);
+    return (gold > floor)
+      ? (!(floor > 0))
+        ? `ROLL for ${  unitName  }. Spend all gold`
+        : `ROLL for ${  unitName  } until ${  floor  } gold`
+      : set19IonicStrategy.saveLine(gold, floor);
   }
 
   onBoard(st: CoachState, id: string): boolean {
@@ -96,7 +91,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
   }
 
   tankItemsOnIonicOrHitmaker(st: CoachState): number {
-    const ionicHit = set19IonicStrategy.IONIC.concat(set19IonicStrategy.HITMAKER);
+    const ionicHit = set19IonicStrategy
+      .IONIC
+      .concat(set19IonicStrategy.HITMAKER);
     let n = 0;
     ionicHit.forEach((id) => {
       if (!(st.stars[id] > 0))
@@ -112,23 +109,21 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
 
   /** true once Ionic is on / committed; false when dead at/after 4-1. */
   eclipsePlan(owned: string[], _spat: number, _tear: number, stage: string, _emblemWorn: boolean): EclipsePlan {
-    const ionicN = set19IonicStrategy.IONIC.filter((id) => owned.indexOf(id) >= 0).length;
+    const ionicN = set19IonicStrategy
+      .IONIC
+      .filter((id) => owned.indexOf(id) >= 0)
+      .length;
     const hasShyvana = owned.indexOf("shyvana") >= 0;
     const annie2 = false; // stars checked via owned only here; decide uses full state for tips
-    if (ionicN >= 2 || hasShyvana)
-      return true;
-
-    // Annie 2★ / 3 tank items need full state — treat Annie owned as weak commit before 4-1
-    if (owned.indexOf("annie") >= 0 && stageGe(stage, "3-2"))
-      return true;
-
-    if (!stageGe(stage, "4-1"))
-      return null;
-
-    if (ionicN >= 1 || hasShyvana || annie2)
-      return true;
-
-    return false;
+    return (ionicN >= 2 || hasShyvana)
+      ? true
+      : (owned.indexOf("annie") >= 0 && stageGe(stage, "3-2"))
+      ? true
+      : (!stageGe(stage, "4-1"))
+      ? null
+      : (ionicN >= 1 || hasShyvana || annie2)
+      ? true
+      : false;
   }
 
   /** Commit with full state (tank-item slam / Annie 2★). */
@@ -137,29 +132,40 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
     const stage = STAGES.indexOf(st.stage) >= 0
       ? st.stage
       : "2-1";
-    const ionicN = set19IonicStrategy.IONIC.filter((id) => owned.indexOf(id) >= 0).length;
-    if (ionicN >= 2 || owned.indexOf("shyvana") >= 0 || (st.stars.annie || 0) >= 2)
-      return true;
-
-    if (set19IonicStrategy.tankItemsOnIonicOrHitmaker(st) >= 3)
-      return true;
-
-    if (!stageGe(stage, "4-1"))
-      return null;
-
-    if (ionicN >= 1 || set19IonicStrategy.tankItemsOnIonicOrHitmaker(st) > 0)
-      return true;
-
-    return false;
+    const ionicN = set19IonicStrategy
+      .IONIC
+      .filter((id) => owned.indexOf(id) >= 0)
+      .length;
+    return (ionicN >= 2 || owned.indexOf("shyvana") >= 0 || (st
+      .stars
+      .annie || 0) >= 2)
+      ? true
+      : (set19IonicStrategy.tankItemsOnIonicOrHitmaker(st) >= 3)
+      ? true
+      : (!stageGe(stage, "4-1"))
+      ? null
+      : (ionicN >= 1 || set19IonicStrategy.tankItemsOnIonicOrHitmaker(st) > 0)
+      ? true
+      : false;
   }
 
   hyperpopOpener(st: CoachState): boolean {
-    return (st.stars.ziggs || 0) >= 2 || (st.stars.kobuko || 0) > 0;
+    return (st
+      .stars
+      .ziggs || 0) >= 2 || (st
+      .stars
+      .kobuko || 0) > 0;
   }
   jhinOpener(st: CoachState): boolean {
     const classical = set19IonicStrategy.traitIds("Classical");
-    const n = classical.filter((id) => (st.stars[id] || 0) > 0).length;
-    return n >= 2 || (st.stars.jhin || 0) > 0 || (st.stars.thresh || 0) > 0;
+    const n = classical
+      .filter((id) => (st.stars[id] || 0) > 0)
+      .length;
+    return n >= 2 || (st
+      .stars
+      .jhin || 0) > 0 || (st
+      .stars
+      .thresh || 0) > 0;
   }
 
   /** STRATEGY pivot when Ionic is dead — board / stage state only. */
@@ -170,23 +176,23 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
     const stage = STAGES.indexOf(st.stage) >= 0
       ? st.stage
       : "2-1";
-    if (!stageGe(stage, "3-2"))
-      return null;
-
-    if (set19IonicStrategy.hyperpopOpener(st)) {
-      return "PIVOT to Hyperpop Reroll: Ionic Spark opener is dead (switch STRATEGY to Hyperpop Reroll)";
-    }
-
-    if (set19IonicStrategy.jhinOpener(st)) {
-      return "PIVOT to Classical Jhin: Ionic Spark opener is dead (switch STRATEGY to Classical Jhin)";
-    }
-
-    return null;
+    return (!stageGe(stage, "3-2"))
+      ? null
+      : (set19IonicStrategy.hyperpopOpener(st))
+      ? "PIVOT to Hyperpop Reroll: Ionic Spark opener is dead (switch STRATEGY to Hyperpop Reroll)"
+      : (set19IonicStrategy.jhinOpener(st))
+      ? "PIVOT to Classical Jhin: Ionic Spark opener is dead (switch STRATEGY to Classical Jhin)"
+      : null;
   }
 
   traitCounts(owned: string[]): TraitCountRow[] {
-    return set19IonicStrategy.TARGET_TRAITS.map((r) => {
-      const n = r.ids.filter((id) => owned.indexOf(id) >= 0).length;
+    return set19IonicStrategy
+      .TARGET_TRAITS
+      .map((r) => {
+      const n = r
+        .ids
+        .filter((id) => owned.indexOf(id) >= 0)
+        .length;
       return { name: r.name, n: n, need: r.need, on: n >= r.need };
     });
   }
@@ -195,7 +201,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
     const byId: Record<string, PlacedUnit | undefined> = {};
     pool.forEach((p) => { byId[p.id] = p; });
     const ids = sortByStars(pool.map((p) => p.id), byId, prefer || set19IonicStrategy.BOARD_PRIO);
-    return ids.slice(0, Math.max(0, cap)).map((id) => byId[id]);
+    return ids
+      .slice(0, Math.max(0, cap))
+      .map((id) => byId[id]);
   }
   suggestedBoardIds(st: CoachState | null | undefined): Record<string, boolean> {
     const out: Record<string, boolean> = {};
@@ -203,15 +211,18 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       return out;
 
     const pool = ownedPlacedPool(st, st.placed || []);
-    set19IonicStrategy.selectForBoard(pool, boardCap(st), set19IonicStrategy.BOARD_PRIO).forEach((p) => { out[p.id] = true; });
+    set19IonicStrategy
+      .selectForBoard(pool, boardCap(st), set19IonicStrategy.BOARD_PRIO)
+      .forEach((p) => { out[p.id] = true; });
     return out;
   }
   onSuggestedBoard(st: CoachState, id: string): boolean {
     const board = set19IonicStrategy.suggestedBoardIds(st);
-    if (!Object.keys(board).length)
-      return (st.stars[id] || 0) > 0;
-
-    return !!board[id];
+    return (!Object
+      .keys(board)
+      .length)
+      ? (st.stars[id] || 0) > 0
+      : !!board[id];
   }
 
   suggestPositions(placed: PlacedUnit[], st: CoachState | null | undefined): PlacedUnit[] {
@@ -234,7 +245,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
     }
     // Annie dies first — place just in front of Tibbers (row 1 same col, else adjacent on row 0)
     const hasTibbers = selected.some((p) => p.id === "tibbers");
-    const frontSelected = selected.filter((p) => set19IonicStrategy.FRONT.indexOf(p.id) >= 0 && p.id !== "annie");
+    const frontSelected = selected.filter((p) => set19IonicStrategy
+      .FRONT
+      .indexOf(p.id) >= 0 && p.id !== "annie");
     frontSelected.sort((a, b) => {
       const ca = (set19IonicStrategy.POS_FRONT[a.id] && set19IonicStrategy.POS_FRONT[a.id][1]) || 3;
       const cb = (set19IonicStrategy.POS_FRONT[b.id] && set19IonicStrategy.POS_FRONT[b.id][1]) || 3;
@@ -243,12 +256,18 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
     const frontCols = colsCentered(frontSelected.length);
     const frontColById: Record<string, number> = {};
     frontSelected.forEach((p, i) => { frontColById[p.id] = frontCols[i]; });
-    const order = selected.slice().sort((a, b) => {
-      let pa = set19IonicStrategy.BOARD_PRIO.indexOf(a.id);
+    const order = selected
+      .slice()
+      .sort((a, b) => {
+      let pa = set19IonicStrategy
+        .BOARD_PRIO
+        .indexOf(a.id);
       if (pa < 0)
         pa = BOARD_PRIO_NONE;
 
-      let pb = set19IonicStrategy.BOARD_PRIO.indexOf(b.id);
+      let pb = set19IonicStrategy
+        .BOARD_PRIO
+        .indexOf(b.id);
       if (pb < 0)
         pb = BOARD_PRIO_NONE;
 
@@ -272,7 +291,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
 
       const ideal = layout[p.id];
 
-      if (set19IonicStrategy.FRONT.indexOf(p.id) >= 0 && p.id !== "annie" && frontColById[p.id] !== undefined) {
+      if (set19IonicStrategy
+        .FRONT
+        .indexOf(p.id) >= 0 && p.id !== "annie" && frontColById[p.id] !== undefined) {
         if (placeAt(p, [0, frontColById[p.id]]))
           return;
       }
@@ -280,16 +301,24 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       if (ideal && placeAt(p, ideal))
         return;
 
-      let row = set19IonicStrategy.FRONT.indexOf(p.id) >= 0
+      let row = set19IonicStrategy
+        .FRONT
+        .indexOf(p.id) >= 0
         ? 0
         : 3;
       if (ideal)
         row = ideal[0];
 
-      if (set19IonicStrategy.FRONT.indexOf(p.id) >= 0 && p.id !== "annie")
+      if (set19IonicStrategy
+        .FRONT
+        .indexOf(p.id) >= 0 && p.id !== "annie")
         row = 0;
 
-      if (set19IonicStrategy.CARRY_IDS.indexOf(p.id) >= 0 || set19IonicStrategy.EARLY_CARRY.indexOf(p.id) >= 0) {
+      if (set19IonicStrategy
+        .CARRY_IDS
+        .indexOf(p.id) >= 0 || set19IonicStrategy
+        .EARLY_CARRY
+        .indexOf(p.id) >= 0) {
         if (row === 0)
           row = 3;
       }
@@ -298,13 +327,19 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
 
       if (empty) {
 
-        if (set19IonicStrategy.FRONT.indexOf(p.id) >= 0 && p.id !== "annie" && empty[0] !== 0) {
+        if (set19IonicStrategy
+          .FRONT
+          .indexOf(p.id) >= 0 && p.id !== "annie" && empty[0] !== 0) {
           empty = firstEmpty(out, [0, ideal
             ? ideal[1]
             : 3]) || empty;
         }
 
-        if ((set19IonicStrategy.CARRY_IDS.indexOf(p.id) >= 0 || set19IonicStrategy.EARLY_CARRY.indexOf(p.id) >= 0) && empty[0] === 0) {
+        if ((set19IonicStrategy
+          .CARRY_IDS
+          .indexOf(p.id) >= 0 || set19IonicStrategy
+          .EARLY_CARRY
+          .indexOf(p.id) >= 0) && empty[0] === 0) {
           empty = firstEmpty(out, [3, ideal
             ? ideal[1]
             : 3]) || empty;
@@ -327,7 +362,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
     const idealById: Record<string, PlacedUnit | undefined> = {};
 
     if (typeof st === "object" && st) {
-      set19IonicStrategy.suggestPositions(placed, st).forEach((p) => { idealById[p.id] = p; });
+      set19IonicStrategy
+        .suggestPositions(placed, st)
+        .forEach((p) => { idealById[p.id] = p; });
     }
 
     const drop = placed.filter((p) => !idealById[p.id]);
@@ -344,7 +381,10 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
         : " units"}. Board only has ${cap} slots`);
     }
 
-    set19IonicStrategy.CARRY_IDS.concat(set19IonicStrategy.EARLY_CARRY, ["aurora", "missfortune"]).forEach((id) => {
+    set19IonicStrategy
+      .CARRY_IDS
+      .concat(set19IonicStrategy.EARLY_CARRY, ["aurora", "missfortune"])
+      .forEach((id) => {
       const p = byId[id];
 
       if (p && p.pos[0] === 0) {
@@ -353,7 +393,10 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       }
 
     });
-    set19IonicStrategy.FRONT.filter((id) => id !== "annie").forEach((id) => {
+    set19IonicStrategy
+      .FRONT
+      .filter((id) => id !== "annie")
+      .forEach((id) => {
       const p = byId[id];
 
       if (p && p.pos[0] !== 0 && !bad[id]) {
@@ -374,7 +417,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       bad.annie = true;
     }
 
-    Object.keys(idealById).forEach((id) => {
+    Object
+      .keys(idealById)
+      .forEach((id) => {
       const cur = byId[id];
       const want = idealById[id];
       if (!cur || !want || bad[id])
@@ -416,10 +461,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       if (r > worstRank) { worstRank = r; worst = iid; }
 
     }
-    if (!worst || inRank >= worstRank)
-      return null;
-
-    return worst;
+    return (!worst || inRank >= worstRank)
+      ? null
+      : worst;
   }
 
   itemDest(it: ItemDef | null | undefined, fromId: string | null, st: CoachState, _eclipse: EclipsePlan, claimed: ClaimMap): string | null {
@@ -429,37 +473,55 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
 
     // Never put carry loot on tanks or tank loot on carries
 
-    if (set19IonicStrategy.CARRY_ITEMS.indexOf(it.id) >= 0) {
-      const want = st.stars.jinx > 0
+    if (set19IonicStrategy
+      .CARRY_ITEMS
+      .indexOf(it.id) >= 0) {
+      const want = st
+        .stars
+        .jinx > 0
         ? set19IonicStrategy.CARRY_IDS
-        : set19IonicStrategy.CARRY_IDS.concat(set19IonicStrategy.EARLY_CARRY);
+        : set19IonicStrategy
+          .CARRY_IDS
+          .concat(set19IonicStrategy.EARLY_CARRY);
       const ok = function(id: string): boolean {
         if (id === fromId || !(st.stars[id] > 0) || !set19IonicStrategy.onSuggestedBoard(st, id) || claimed[id])
           return false;
 
-        if (set19IonicStrategy.TANK_IDS.indexOf(id) >= 0)
+        if (set19IonicStrategy
+          .TANK_IDS
+          .indexOf(id) >= 0)
           return false;
 
         if (holdsTg(st, id))
           return false;
 
         const _cb39 = worn(st, id).some((e) => e.kind === "item" && e.id === it.id);
-        if (_cb39)
-          return false;
-
-        return freeSlots(st, id) > 0;
+        return (_cb39)
+          ? false
+          : freeSlots(st, id) > 0;
       };
-      if ((st.stars.jinx || 0) > 0 && ok("jinx") && UNIT.jinx.ranked.indexOf(it.id) >= 0)
+      if ((st
+        .stars
+        .jinx || 0) > 0 && ok("jinx") && UNIT
+        .jinx
+        .ranked
+        .indexOf(it.id) >= 0)
         return "jinx";
 
-      if ((st.stars.gwen || 0) > 0 && ok("gwen") && UNIT.gwen.ranked.indexOf(it.id) >= 0)
+      if ((st
+        .stars
+        .gwen || 0) > 0 && ok("gwen") && UNIT
+        .gwen
+        .ranked
+        .indexOf(it.id) >= 0)
         return "gwen";
 
-      const ranked = want.filter((id) => ok(id) && UNIT[id].ranked.indexOf(it.id) >= 0)[0];
-      if (ranked)
-        return ranked;
-
-      return want.filter(ok)[0] || null;
+      const ranked = want.filter((id) => ok(id) && UNIT[id]
+        .ranked
+        .indexOf(it.id) >= 0)[0];
+      return (ranked)
+        ? ranked
+        : want.filter(ok)[0] || null;
     }
 
     const want = it.id === "tg"
@@ -468,18 +530,26 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
         ? set19IonicStrategy.ITEM_PRIO
         : it.role === "TANK"
           ? set19IonicStrategy.TANK_IDS
-          : set19IonicStrategy.CARRY_IDS.concat(set19IonicStrategy.EARLY_CARRY);
+          : set19IonicStrategy
+            .CARRY_IDS
+            .concat(set19IonicStrategy.EARLY_CARRY);
     function ok(id: string): boolean {
       if (id === fromId || !(st.stars[id] > 0) || !set19IonicStrategy.onSuggestedBoard(st, id) || claimed[id])
         return false;
 
-      if (want.indexOf(id) < 0 && set19IonicStrategy.ITEM_PRIO.indexOf(id) < 0)
+      if (want.indexOf(id) < 0 && set19IonicStrategy
+        .ITEM_PRIO
+        .indexOf(id) < 0)
         return false;
 
-      if (it.role === "TANK" && set19IonicStrategy.CARRY_IDS.indexOf(id) >= 0)
+      if (it.role === "TANK" && set19IonicStrategy
+        .CARRY_IDS
+        .indexOf(id) >= 0)
         return false;
 
-      if (it.role === "CARRY" && set19IonicStrategy.TANK_IDS.indexOf(id) >= 0)
+      if (it.role === "CARRY" && set19IonicStrategy
+        .TANK_IDS
+        .indexOf(id) >= 0)
         return false;
 
       if (holdsTg(st, id))
@@ -489,20 +559,20 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
         return freeSlots(st, id) >= 3;
 
       const _cb40 = worn(st, id).some((e) => e.kind === "item" && e.id === it.id);
-      if (_cb40)
-        return false;
-
-      return freeSlots(st, id) > 0;
+      return (_cb40)
+        ? false
+        : freeSlots(st, id) > 0;
     }
-    const ranked = set19IonicStrategy.ITEM_PRIO.filter((id) => ok(id) && UNIT[id].ranked.indexOf(it.id) >= 0)[0];
+    const ranked = set19IonicStrategy.ITEM_PRIO.filter((id) => ok(id) && UNIT[id]
+      .ranked
+      .indexOf(it.id) >= 0)[0];
     if (ranked)
       return ranked;
 
     const roleHit = want.filter(ok)[0];
-    if (roleHit)
-      return roleHit;
-
-    return set19IonicStrategy.ITEM_PRIO.filter(ok)[0] || null;
+    return (roleHit)
+      ? roleHit
+      : set19IonicStrategy.ITEM_PRIO.filter(ok)[0] || null;
   }
   relocateDest(st: CoachState, it: ItemDef | null | undefined, fromId: string | null, eclipse: EclipsePlan, claimed: ClaimMap): string | null {
     claimed = claimed || {};
@@ -516,7 +586,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
     if (it.emblem)
       return null;
 
-    for (let i = 0; i < set19IonicStrategy.ITEM_PRIO.length; i++) {
+    for (let i = 0; i < set19IonicStrategy
+      .ITEM_PRIO
+      .length; i++) {
       const id = set19IonicStrategy.ITEM_PRIO[i];
       if (id === fromId)
         continue;
@@ -546,25 +618,22 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
     }
     const keepParked = (st.comps[compId] || 0) <= 0;
     function open(uid: string): boolean {
-      if (!(st.stars[uid] > 0))
-        return false;
-
-      if (!set19IonicStrategy.onSuggestedBoard(st, uid))
-        return false;
-
-      if (holdsTg(st, uid))
-        return false;
-
-      if (holdsComp(uid))
-        return false;
-
-      if (slots)
-        return (slots[uid] || 0) > 0;
-
-      return freeSlots(st, uid) > 0;
+      return (!(st.stars[uid] > 0))
+        ? false
+        : (!set19IonicStrategy.onSuggestedBoard(st, uid))
+        ? false
+        : (holdsTg(st, uid))
+        ? false
+        : (holdsComp(uid))
+        ? false
+        : (slots)
+        ? (slots[uid] || 0) > 0
+        : freeSlots(st, uid) > 0;
     }
     const matches: RankMatch[] = [];
-    set19IonicStrategy.ITEM_PRIO.forEach((uid) => {
+    set19IonicStrategy
+      .ITEM_PRIO
+      .forEach((uid) => {
       const ranked = UNIT[uid].ranked;
       for (let j = 0; j < ranked.length; j++) {
         const it = ITEM[ranked[j]];
@@ -593,9 +662,13 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
     if (!matches.length) {
       const carryish: Record<string, number> = { sword: 1, bow: 1, rod: 1, gloves: 1, tear: 1 };
       const prefer = carryish[compId]
-        ? (st.stars.jinx > 0
+        ? (st
+          .stars
+          .jinx > 0
           ? set19IonicStrategy.CARRY_IDS
-          : set19IonicStrategy.CARRY_IDS.concat(set19IonicStrategy.EARLY_CARRY))
+          : set19IonicStrategy
+            .CARRY_IDS
+            .concat(set19IonicStrategy.EARLY_CARRY))
         : set19IonicStrategy.TANK_IDS;
       return prefer.filter((id) => open(id))[0] || set19IonicStrategy.ITEM_PRIO.filter(open)[0] || null;
     }
@@ -605,10 +678,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       return ownedOpen.uid;
 
     const anyOpen = matches.filter((m) => open(m.uid))[0];
-    if (anyOpen)
-      return anyOpen.uid;
-
-    return set19IonicStrategy.ITEM_PRIO.filter(open)[0] || null;
+    return (anyOpen)
+      ? anyOpen.uid
+      : set19IonicStrategy.ITEM_PRIO.filter(open)[0] || null;
   }
 
   decide(st: CoachState): DecideResult {
@@ -635,19 +707,16 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       ? `${players} players left. Spend all gold`
       : null;
     function hpPressure(): string | null {
-      if (!bleed)
-        return null;
-
-      if (hp < HP_CRITICAL)
-        return `Under ${hp} HP — spend everything to stabilize`;
-
-      return `Under ${hp} HP — spend to stabilize`;
+      return (!bleed)
+        ? null
+        : (hp < HP_CRITICAL)
+        ? `Under ${hp} HP — spend everything to stabilize`
+        : `Under ${hp} HP — spend to stabilize`;
     }
     function interestSave(amount: number): string | null {
-      if (noInterest)
-        return null;
-
-      return set19IonicStrategy.saveLine(amount, nextInterest(amount) || GOLD_INTEREST);
+      return (noInterest)
+        ? null
+        : set19IonicStrategy.saveLine(amount, nextInterest(amount) || GOLD_INTEREST);
     }
     function pack(action: string, list: Array<string | null | undefined>): DecideResult {
       let body = (list || []).filter(Boolean);
@@ -784,7 +853,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
 
     if (level >= 7) {
       const tankN = set19IonicStrategy.tankItemsOnIonicOrHitmaker(st);
-      const shyItems = worn(st, "shyvana").filter((e) => e.kind === "item").length;
+      const shyItems = worn(st, "shyvana")
+        .filter((e) => e.kind === "item")
+        .length;
 
       if (tankN >= 3 || shyItems >= 3) {
         reasons.push("STRATEGY: Jinx quest ready — level 7 with 3 items on an Ionic Spark or Hitmaker champion");
@@ -821,8 +892,12 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
     // Level 8: stabilize / roll to ~10g if weak, else BUY XP to 9
 
     if (level === 8) {
-      const has2Tank = set19IonicStrategy.TANK_IDS.some((id) => (st.stars[id] || 0) >= 2);
-      const has2Carry = set19IonicStrategy.CARRY_IDS.some((id) => (st.stars[id] || 0) >= 2);
+      const has2Tank = set19IonicStrategy
+        .TANK_IDS
+        .some((id) => (st.stars[id] || 0) >= 2);
+      const has2Carry = set19IonicStrategy
+        .CARRY_IDS
+        .some((id) => (st.stars[id] || 0) >= 2);
       const unstable = !has2Tank || !has2Carry;
       const cost9 = goldToBuyXp(xpToReach(level, st.xp, 9, !!st.cheapLevels));
 
@@ -933,10 +1008,14 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       if (item.emblem)
         return false;
 
-      if (item.role === "CARRY" && set19IonicStrategy.TANK_IDS.indexOf(uid) >= 0)
+      if (item.role === "CARRY" && set19IonicStrategy
+        .TANK_IDS
+        .indexOf(uid) >= 0)
         return false;
 
-      if (item.role === "TANK" && set19IonicStrategy.CARRY_IDS.indexOf(uid) >= 0)
+      if (item.role === "TANK" && set19IonicStrategy
+        .CARRY_IDS
+        .indexOf(uid) >= 0)
         return false;
 
       if (!canMake(pool, item.a, item.b))
@@ -1019,11 +1098,15 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
         give(uid, ITEM[top], `${UNIT[uid].name} #1`);
     });
     prio.forEach((uid) => {
-      UNIT[uid].ranked.forEach((iid) => {
+      UNIT[uid]
+        .ranked
+        .forEach((iid) => {
         if (!ITEM[iid] || ITEM[iid].emblem)
           return;
 
-        give(uid, ITEM[iid], `${UNIT[uid].name} #${UNIT[uid].ranked.indexOf(iid) + 1}`);
+        give(uid, ITEM[iid], `${UNIT[uid].name} #${UNIT[uid]
+          .ranked
+          .indexOf(iid) + 1}`);
       });
     });
     let progressed = true;
@@ -1034,7 +1117,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
         if (!(st.stars[uid] > 0) || (slots[uid] || 0) <= 0)
           continue;
 
-        for (let j = 0; j < UNIT[uid].ranked.length; j++) {
+        for (let j = 0; j < UNIT[uid]
+          .ranked
+          .length; j++) {
           const rid = UNIT[uid].ranked[j];
           if (!ITEM[rid] || ITEM[rid].emblem)
             continue;
@@ -1048,8 +1133,14 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       if (progressed)
         continue;
 
-      const preferTank = prio.find((id) => holdsOpen(id) && set19IonicStrategy.TANK_IDS.indexOf(id) >= 0);
-      const preferCarry = prio.find((id) => holdsOpen(id) && (set19IonicStrategy.CARRY_IDS.indexOf(id) >= 0 || set19IonicStrategy.EARLY_CARRY.indexOf(id) >= 0));
+      const preferTank = prio.find((id) => holdsOpen(id) && set19IonicStrategy
+        .TANK_IDS
+        .indexOf(id) >= 0);
+      const preferCarry = prio.find((id) => holdsOpen(id) && (set19IonicStrategy
+        .CARRY_IDS
+        .indexOf(id) >= 0 || set19IonicStrategy
+        .EARLY_CARRY
+        .indexOf(id) >= 0));
       const order = ITEMS.filter((it) => !it.emblem && it.role !== "SPECIAL");
       for (let k = 0; k < order.length; k++) {
         const dest2 = order[k].role === "TANK"
@@ -1088,7 +1179,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       places.push(row);
       slots[unitId] = (slots[unitId] || 0) - 1;
     }
-    COMP8.concat(["spatula", "pan"]).forEach((c) => {
+    COMP8
+      .concat(["spatula", "pan"])
+      .forEach((c) => {
       if (!(pool[c] > 0))
         return;
 
@@ -1112,7 +1205,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
         picks.push(id);
       };
       prio.forEach((uid) => {
-        UNIT[uid].ranked.forEach((iid) => {
+        UNIT[uid]
+          .ranked
+          .forEach((iid) => {
           if (picks.length >= 3)
             return;
 
@@ -1150,13 +1245,11 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
 
   rankedWhy(uid: string, iid: string): string {
     const r = set19IonicStrategy.itemRank(uid, iid);
-    if (r >= ITEM_RANK_NONE || !UNIT[uid])
-      return "";
-
-    if (r === 0)
-      return `BiS for ${UNIT[uid].name}`;
-
-    return `${UNIT[uid].name} #${r + 1}`;
+    return (r >= ITEM_RANK_NONE || !UNIT[uid])
+      ? ""
+      : (r === 0)
+      ? `BiS for ${UNIT[uid].name}`
+      : `${UNIT[uid].name} #${r + 1}`;
   }
   placeCompWhy(compId: string, unitId: string, hint: string, st: CoachState): string {
     const h = String(hint || "").trim();
@@ -1180,10 +1273,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
         continue;
 
       const label = it.short || it.name;
-      if (i === 0)
-        return `for BiS ${label}`;
-
-      return `for ${label}`;
+      return (i === 0)
+        ? `for BiS ${label}`
+        : `for ${label}`;
     }
     return "park until pair";
   }
@@ -1220,22 +1312,21 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       return "";
 
     const ranked = set19IonicStrategy.rankedWhy(dest, it.id);
-    if (ranked)
-      return ranked;
-
-    if (it.id === "tg")
-      return "empty carry for TG";
-
-    if (it.role === "SPECIAL")
-      return "+1 board slot";
-
-    if (it.role === "TANK" && set19IonicStrategy.TANK_IDS.indexOf(dest) >= 0)
-      return "primary tank";
-
-    if (it.role === "CARRY" && set19IonicStrategy.CARRY_IDS.indexOf(dest) >= 0)
-      return "free carry slot";
-
-    return "free slot";
+    return (ranked)
+      ? ranked
+      : (it.id === "tg")
+      ? "empty carry for TG"
+      : (it.role === "SPECIAL")
+      ? "+1 board slot"
+      : (it.role === "TANK" && set19IonicStrategy
+      .TANK_IDS
+      .indexOf(dest) >= 0)
+      ? "primary tank"
+      : (it.role === "CARRY" && set19IonicStrategy
+        .CARRY_IDS
+        .indexOf(dest) >= 0)
+      ? "free carry slot"
+      : "free slot";
   }
   moveItemWhy(it: ItemDef, fromId: string, destId: string | null): string {
     if (!it)
@@ -1245,16 +1336,17 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       return "wrong holder";
 
     const ranked = set19IonicStrategy.rankedWhy(destId, it.id);
-    if (ranked)
-      return ranked;
-
-    if (it.role === "TANK" && set19IonicStrategy.CARRY_IDS.indexOf(fromId) >= 0)
-      return "tank item off carry";
-
-    if (it.role === "CARRY" && set19IonicStrategy.TANK_IDS.indexOf(fromId) >= 0)
-      return "carry item off tank";
-
-    return "better holder";
+    return (ranked)
+      ? ranked
+      : (it.role === "TANK" && set19IonicStrategy
+      .CARRY_IDS
+      .indexOf(fromId) >= 0)
+      ? "tank item off carry"
+      : (it.role === "CARRY" && set19IonicStrategy
+        .TANK_IDS
+        .indexOf(fromId) >= 0)
+      ? "carry item off tank"
+      : "better holder";
   }
   swapOffClause(st: CoachState, uid: string, offId: string, eclipse: EclipsePlan): string {
     const it = ITEM[offId];
@@ -1262,10 +1354,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       ? it.name
       : offId;
     const dest = set19IonicStrategy.relocateDest(st, it, uid, eclipse, {});
-    if (dest)
-      return `SWAP ${name} off ${UNIT[uid].name} onto ${UNIT[dest].name}`;
-
-    return `SWAP ${name} off ${UNIT[uid].name} to the bench`;
+    return (dest)
+      ? `SWAP ${name} off ${UNIT[uid].name} onto ${UNIT[dest].name}`
+      : `SWAP ${name} off ${UNIT[uid].name} to the bench`;
   }
 
   itemNotes(st: CoachState): CoachNote[] {
@@ -1292,16 +1383,24 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
         if (!dest || dest === u.id)
           return;
 
-        const destWrongRole = (it.role === "CARRY" && set19IonicStrategy.TANK_IDS.indexOf(dest) >= 0)
-          || (it.role === "TANK" && set19IonicStrategy.CARRY_IDS.indexOf(dest) >= 0);
+        const destWrongRole = (it.role === "CARRY" && set19IonicStrategy
+          .TANK_IDS
+          .indexOf(dest) >= 0)
+          || (it.role === "TANK" && set19IonicStrategy
+            .CARRY_IDS
+            .indexOf(dest) >= 0);
         if (destWrongRole)
           return;
 
         const destRank = set19IonicStrategy.itemRank(dest, it.id);
         const curRank = set19IonicStrategy.itemRank(u.id, it.id);
         const betterRank = destRank < curRank;
-        const wrongRole = (it.role === "CARRY" && set19IonicStrategy.TANK_IDS.indexOf(u.id) >= 0)
-          || (it.role === "TANK" && set19IonicStrategy.CARRY_IDS.indexOf(u.id) >= 0);
+        const wrongRole = (it.role === "CARRY" && set19IonicStrategy
+          .TANK_IDS
+          .indexOf(u.id) >= 0)
+          || (it.role === "TANK" && set19IonicStrategy
+            .CARRY_IDS
+            .indexOf(u.id) >= 0);
         const prioOrder = set19IonicStrategy.ITEM_PRIO;
         const betterPrio = destRank === curRank && prioOrder.indexOf(dest) >= 0
           && (prioOrder.indexOf(u.id) < 0 || prioOrder.indexOf(dest) < prioOrder.indexOf(u.id));
@@ -1347,10 +1446,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
     const buckets: Record<string, SuggestedAction[]> = { hp: [], board: [], items: [], craft: [], econ: [], later: [] };
     const seen: Record<string, boolean> = {};
     function noteText(raw: CoachNote | null | undefined): string {
-      if (raw && typeof raw === "object")
-        return String(raw.text || "");
-
-      return String(raw || "");
+      return (raw && typeof raw === "object")
+        ? String(raw.text || "")
+        : String(raw || "");
     }
     function noteMove(raw: CoachNote | null | undefined): MoveAction | null {
       return raw && typeof raw === "object" && raw.move
@@ -1364,30 +1462,27 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
     }
     function classify(text: string, craft: number | null | undefined, place: PlaceAction | null | undefined): string {
       const t = String(text || "").replace(/^\s+/, "");
-      if (/Under \d+ HP|spend everything|spend to stabilize/i.test(t))
-        return "hp";
-
-      if (/^BENCH\b/.test(t) || /^MOVE .+ to (the )?(front|back) row/.test(t)
+      return (/Under \d+ HP|spend everything|spend to stabilize/i.test(t))
+        ? "hp"
+        : (/^BENCH\b/.test(t) || /^MOVE .+ to (the )?(front|back) row/.test(t)
         || /^MOVE .+ to row \d/.test(t) || /^MOVE Annie/i.test(t))
-        return "board";
-
-      if (/^MOVE .+ off .+ onto /.test(t) || /^MOVE .+ off .+ to the bench/.test(t)
+        ? "board"
+        : (/^MOVE .+ off .+ onto /.test(t) || /^MOVE .+ off .+ to the bench/.test(t)
         || /^SWAP .+ off /.test(t) || /^REMOVE /.test(t))
-        return "items";
-
-      if (craft != null || place || /^COMBINE\b/.test(t) || /^PLACE\b/.test(t))
-        return "craft";
-
-      if (/^BUILD\b/.test(t) || /^STRATEGY:/i.test(t) || /^PIVOT to /i.test(t) || /^PLAY Miss/i.test(t))
-        return "later";
-
-      if (/^(ROLL|BUY XP|LEVEL|SAVE|HOLD)\b/.test(t) || /^Play the board/i.test(t))
-        return "econ";
-
-      return "later";
+        ? "items"
+        : (craft != null || place || /^COMBINE\b/.test(t) || /^PLACE\b/.test(t))
+        ? "craft"
+        : (/^BUILD\b/.test(t) || /^STRATEGY:/i.test(t) || /^PIVOT to /i.test(t) || /^PLAY Miss/i.test(t))
+        ? "later"
+        : (/^(ROLL|BUY XP|LEVEL|SAVE|HOLD)\b/.test(t) || /^Play the board/i.test(t))
+        ? "econ"
+        : "later";
     }
     function add(text: string | null | undefined, craft?: number | null, place?: PlaceAction | null, move?: MoveAction | null, why?: string | null): void {
-      const k = String(text || "").trim().replace(/\s+/g, " ").toLowerCase();
+      const k = String(text || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLowerCase();
       if (!k || seen[k])
         return;
 
@@ -1425,7 +1520,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
 
       add(craftText(b), i, null, null, set19IonicStrategy.combineWhy(b.note, b.item, b.unit));
       if (!b.off && b.item)
-        reserveSlot(b.unit, { kind: "item", id: b.item.id });
+        reserveSlot(b.unit, { kind: "item", id: b
+          .item
+          .id });
     });
     (built.places || []).forEach((p) => {
       if (!p.unit)
@@ -1489,7 +1586,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
     (mistakes || []).forEach((raw) => { add(noteText(raw), null, null, noteMove(raw), noteWhy(raw)); });
     ((spots && spots.notes) || []).forEach((line) => { add(line, null); });
     (focus.reasons || []).forEach((line) => { add(line, null); });
-    return buckets.hp.concat(buckets.board, buckets.items, buckets.craft, buckets.econ, buckets.later);
+    return buckets
+      .hp
+      .concat(buckets.board, buckets.items, buckets.craft, buckets.econ, buckets.later);
   }
 }
 const set19IonicStrategy = new Set19IonicStrategy();

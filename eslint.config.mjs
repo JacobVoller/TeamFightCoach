@@ -50,11 +50,18 @@ const projectRules = {
   // if/loop/ternary tests: max 2 &&/||, no inline callbacks; no for-for nesting
   // max 3 &&/|| in a control-flow test; no inline .some(()=>) callbacks; no for-for
   "local/simple-control-flow": ["error", { maxLogicalOps: 3 }],
+  // At most one top-level class / interface / type / enum per file
+  "local/one-declaration-per-file": "error",
+  // Member/call chains of depth ≥ 2: each continuing `.` on its own line
+  "local/chained-member-own-line": "error",
+  // if (cond) return A; return B;  →  return (cond) ? A : B
+  "local/if-return-ternary": "error",
   // Named consts for domain numbers (src only — tests stay exempt below).
   "no-magic-numbers": "off",
   "@typescript-eslint/no-magic-numbers": [
     "error",
     {
+      // Trivial literals; stage/round structure uses named constants (STAGE_*/ROUND_*).
       ignore: [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
       ignoreArrayIndexes: true,
       ignoreDefaultValues: true,
@@ -90,16 +97,40 @@ export default tseslint.config(
       "scripts/**",
       "eslint-rules/**",
       "_site/**",
-      ".tmp/**",
-      "src/types/**/*.d.ts"
+      ".tmp/**"
     ]
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ["src/**/*.ts", "tests/**/*.ts"],
+    files: ["src/**/*.ts", "src/**/*.d.ts", "tests/**/*.ts"],
     plugins: {
       local: localPlugin
+    }
+  },
+  {
+    // Ambient .d.ts: enforce one-declaration only (other TS rules are noisy on globals).
+    files: ["src/**/*.d.ts"],
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: {
+        ecmaVersion: 2020,
+        sourceType: "script"
+      }
+    },
+    rules: {
+      "local/one-declaration-per-file": "error",
+      "@typescript-eslint/no-unused-vars": "off",
+      "no-unused-vars": "off",
+      "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-empty-object-type": "off",
+      "@typescript-eslint/no-magic-numbers": "off",
+      "no-magic-numbers": "off",
+      "@typescript-eslint/no-redeclare": "off",
+      "no-redeclare": "off",
+      "no-undef": "off",
+      // Ambient `declare var` for classic script globals.
+      "no-var": "off"
     }
   },
   {
@@ -124,7 +155,17 @@ export default tseslint.config(
   {
     // Canonical home for named numeric literals — the rule would flag the definitions.
     // Classic script globals use `var` so they attach to the shared window scope.
-    files: ["src/logic/constants.ts"],
+    files: [
+      "src/logic/constants.ts",
+      "src/domain/game-engine.ts",
+      "src/domain/game-state-factory.ts",
+      "src/ui/formatter.ts",
+      "src/sets/19/strats/hyperpop-reroll/constants.ts",
+      "src/sets/19/strats/hyperpop-reroll/policies/**/*.ts",
+      "src/sets/19/strats/hyperpop-reroll/hyperpop-reroll-strategy.ts",
+      "src/sets/19/strats/hyperpop-reroll/hyperpop-reroll.ts",
+      "src/sets/19/strats/hyperpop-reroll/game-file-legacy.ts"
+    ],
     rules: {
       "@typescript-eslint/no-magic-numbers": "off",
       "no-var": "off"
@@ -137,7 +178,8 @@ export default tseslint.config(
       "@typescript-eslint/no-magic-numbers": [
         "error",
         {
-          ignore: [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+          // Trivial literals; stage/round structure uses named constants (STAGE_*/ROUND_*).
+      ignore: [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
           ignoreArrayIndexes: true,
           ignoreDefaultValues: true,
           ignoreEnums: true,

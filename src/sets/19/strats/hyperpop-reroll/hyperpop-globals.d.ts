@@ -1,0 +1,1 @@
+declare var HOLDER_SCORE_TEEMO_PARK: number;

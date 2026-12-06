@@ -31,7 +31,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     const setDef = findSet("set18");
     const row = setDef && (setDef.traits || []).filter((t) => t.name === name)[0];
     return row
-      ? row.ids.slice()
+      ? row
+        .ids
+        .slice()
       : [];
   }
 
@@ -46,10 +48,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
 
   saveLine(gold: number, floor: number): string | null {
     const target = Math.min(GOLD_INTEREST, Math.max(0, num(floor, 0)));
-    if (!(target > 0) || gold >= target)
-      return null;
-
-    return `SAVE to ${  target  } gold.`;
+    return (!(target > 0) || gold >= target)
+      ? null
+      : `SAVE to ${  target  } gold.`;
   }
 
   buyXpLine(st: CoachState, target: number, opts?: BuyXpOpts): string | null {
@@ -63,34 +64,28 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     const rem = xpToReach(level, st.xp, goal, !!st.cheapLevels);
     const cost = goldToBuyXp(rem);
     const noRoll = opts.noRoll !== false;
-    if (rem <= 0)
-      return `LEVEL up to ${  goal  }${noRoll
+    return (rem <= 0)
+      ? `LEVEL up to ${  goal  }${noRoll
         ? ". Do not roll"
-        : ""}`;
-
-    if (gold >= cost || opts.spendAll)
-      return `BUY XP to level ${  goal  } (${  cost  } gold)${  noRoll
+        : ""}`
+      : (gold >= cost || opts.spendAll)
+      ? `BUY XP to level ${  goal  } (${  cost  } gold)${  noRoll
         ? ". Do not roll"
-        : ""}`;
-
-    if (st.interestDisabled)
-      return `BUY XP to level ${  goal  } (${  cost  } gold)${  noRoll
+        : ""}`
+      : (st.interestDisabled)
+      ? `BUY XP to level ${  goal  } (${  cost  } gold)${  noRoll
         ? ". Do not roll"
-        : ""}`;
-
-    return teemoStrategy.saveLine(gold, cost);
+        : ""}`
+      : teemoStrategy.saveLine(gold, cost);
   }
 
   rollUntilLine(unitName: string, floor: number, gold: number): string | null {
 
-    if (gold > floor) {
-      if (!(floor > 0))
-        return `ROLL for ${  unitName  }. Spend all gold`;
-
-      return `ROLL for ${  unitName  } until ${  floor  } gold`;
-    }
-
-    return teemoStrategy.saveLine(gold, floor);
+    return (gold > floor)
+      ? (!(floor > 0))
+        ? `ROLL for ${  unitName  }. Spend all gold`
+        : `ROLL for ${  unitName  } until ${  floor  } gold`
+      : teemoStrategy.saveLine(gold, floor);
   }
 
   extrasOf(st: CoachState, id: string): number {
@@ -119,7 +114,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
           return;
 
         const trait = ITEM[e.id].trait;
-        if (u.traits.indexOf(trait) >= 0)
+        if (u
+          .traits
+          .indexOf(trait) >= 0)
           return;
 
         extra[trait] = (extra[trait] || 0) + 1;
@@ -130,24 +127,29 @@ class TeemoStrategy extends StrategyBase implements Strategy {
 
   /** Commit flag: true with Teemo/Alistar; null before 4-1 without them; false at/after 4-1 without. */
   eclipsePlan(owned: string[], _spat: number, _tear: number, stage: string, _emblemWorn: boolean): EclipsePlan {
-    if (owned.indexOf("teemo18") >= 0 || owned.indexOf("alistar") >= 0)
-      return true;
-
-    if (!stageGe(stage, "4-1"))
-      return null;
-
-    return false;
+    return (owned.indexOf("teemo18") >= 0 || owned.indexOf("alistar") >= 0)
+      ? true
+      : (!stageGe(stage, "4-1"))
+      ? null
+      : false;
   }
 
   traitCounts(owned: string[], extra?: TraitBonus | null | undefined): TraitCountRow[] {
     extra = extra || {};
     const known: Record<string, boolean> = {};
-    const out = teemoStrategy.TARGET_TRAITS.map((r) => {
+    const out = teemoStrategy
+      .TARGET_TRAITS
+      .map((r) => {
       known[r.name] = true;
-      const n = r.ids.filter((id) => owned.indexOf(id) >= 0).length + (extra[r.name] || 0);
+      const n = r
+        .ids
+        .filter((id) => owned.indexOf(id) >= 0)
+        .length + (extra[r.name] || 0);
       return { name: r.name, n: n, need: r.need, on: n >= r.need };
     });
-    Object.keys(extra).forEach((name) => {
+    Object
+      .keys(extra)
+      .forEach((name) => {
       if (known[name] || !extra[name])
         return;
 
@@ -160,7 +162,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     const byId: Record<string, PlacedUnit | undefined> = {};
     pool.forEach((p) => { byId[p.id] = p; });
     const ids = sortByStars(pool.map((p) => p.id), byId, prefer || teemoStrategy.BOARD_PRIO);
-    return ids.slice(0, Math.max(0, cap)).map((id) => byId[id]);
+    return ids
+      .slice(0, Math.max(0, cap))
+      .map((id) => byId[id]);
   }
 
   suggestedBoardIds(st: CoachState | null | undefined): Record<string, boolean> {
@@ -169,16 +173,19 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       return out;
 
     const pool = ownedPlacedPool(st, st.placed || []);
-    teemoStrategy.selectForBoard(pool, boardCap(st), teemoStrategy.BOARD_PRIO).forEach((p) => { out[p.id] = true; });
+    teemoStrategy
+      .selectForBoard(pool, boardCap(st), teemoStrategy.BOARD_PRIO)
+      .forEach((p) => { out[p.id] = true; });
     return out;
   }
 
   onSuggestedBoard(st: CoachState, id: string): boolean {
     const board = teemoStrategy.suggestedBoardIds(st);
-    if (!Object.keys(board).length)
-      return (st.stars[id] || 0) > 0;
-
-    return !!board[id];
+    return (!Object
+      .keys(board)
+      .length)
+      ? (st.stars[id] || 0) > 0
+      : !!board[id];
   }
 
   suggestPositions(placed: PlacedUnit[], st: CoachState | null | undefined): PlacedUnit[] {
@@ -200,7 +207,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       return true;
     };
     const hasTeemo = selected.some((p) => p.id === "teemo18");
-    const frontSelected = selected.filter((p) => teemoStrategy.FRONT.indexOf(p.id) >= 0);
+    const frontSelected = selected.filter((p) => teemoStrategy
+      .FRONT
+      .indexOf(p.id) >= 0);
     frontSelected.sort((a, b) => {
       const ca = (teemoStrategy.POS_FRONT[a.id] && teemoStrategy.POS_FRONT[a.id][1]) || 3;
       const cb = (teemoStrategy.POS_FRONT[b.id] && teemoStrategy.POS_FRONT[b.id][1]) || 3;
@@ -212,7 +221,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     const backColById: Record<string, number> = {};
 
     if (!hasTeemo) {
-      const backSelected = selected.filter((p) => teemoStrategy.FRONT.indexOf(p.id) < 0);
+      const backSelected = selected.filter((p) => teemoStrategy
+        .FRONT
+        .indexOf(p.id) < 0);
       backSelected.sort((a, b) => {
         let ca = (layout[a.id] && layout[a.id][1]);
         let cb = (layout[b.id] && layout[b.id][1]);
@@ -228,12 +239,18 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       backSelected.forEach((p, i) => { backColById[p.id] = backCols[i]; });
     }
 
-    const order = selected.slice().sort((a, b) => {
-      let pa = teemoStrategy.BOARD_PRIO.indexOf(a.id);
+    const order = selected
+      .slice()
+      .sort((a, b) => {
+      let pa = teemoStrategy
+        .BOARD_PRIO
+        .indexOf(a.id);
       if (pa < 0)
         pa = BOARD_PRIO_NONE;
 
-      let pb = teemoStrategy.BOARD_PRIO.indexOf(b.id);
+      let pb = teemoStrategy
+        .BOARD_PRIO
+        .indexOf(b.id);
       if (pb < 0)
         pb = BOARD_PRIO_NONE;
 
@@ -242,7 +259,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     order.forEach((p) => {
       const ideal = layout[p.id];
 
-      if (teemoStrategy.FRONT.indexOf(p.id) >= 0 && frontColById[p.id] !== undefined) {
+      if (teemoStrategy
+        .FRONT
+        .indexOf(p.id) >= 0 && frontColById[p.id] !== undefined) {
         if (placeAt(p, [0, frontColById[p.id]]))
           return;
       }
@@ -255,29 +274,39 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       if (hasTeemo && ideal && placeAt(p, ideal))
         return;
 
-      let row = teemoStrategy.FRONT.indexOf(p.id) >= 0
+      let row = teemoStrategy
+        .FRONT
+        .indexOf(p.id) >= 0
         ? 0
         : 3;
       if (ideal)
         row = ideal[0];
 
-      if (teemoStrategy.FRONT.indexOf(p.id) >= 0)
+      if (teemoStrategy
+        .FRONT
+        .indexOf(p.id) >= 0)
         row = 0;
 
-      if (teemoStrategy.BACK_IDS.indexOf(p.id) >= 0 && row === 0)
+      if (teemoStrategy
+        .BACK_IDS
+        .indexOf(p.id) >= 0 && row === 0)
         row = 3;
 
       let empty = firstEmpty(out, ideal || [row, 3]);
 
       if (empty) {
 
-        if (teemoStrategy.FRONT.indexOf(p.id) >= 0 && empty[0] !== 0) {
+        if (teemoStrategy
+          .FRONT
+          .indexOf(p.id) >= 0 && empty[0] !== 0) {
           empty = firstEmpty(out, [0, ideal
             ? ideal[1]
             : 3]) || empty;
         }
 
-        if (teemoStrategy.BACK_IDS.indexOf(p.id) >= 0 && empty[0] === 0) {
+        if (teemoStrategy
+          .BACK_IDS
+          .indexOf(p.id) >= 0 && empty[0] === 0) {
           empty = firstEmpty(out, [3, ideal
             ? ideal[1]
             : 3]) || empty;
@@ -301,7 +330,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     const ideals: PlacedUnit[] = [];
 
     if (typeof st === "object" && st) {
-      teemoStrategy.suggestPositions(placed, st).forEach((p) => {
+      teemoStrategy
+        .suggestPositions(placed, st)
+        .forEach((p) => {
         idealById[p.id] = p;
         ideals.push(p);
       });
@@ -328,7 +359,10 @@ class TeemoStrategy extends StrategyBase implements Strategy {
 
       notes.push(`ADD ${  UNIT[want.id].name  } to row ${  want.pos[0] + 1  }, column ${  want.pos[1] + 1}`);
     });
-    teemoStrategy.CARRY_IDS.concat(teemoStrategy.UTILITY_IDS, teemoStrategy.EARLY_AP, ["kogmaw"]).forEach((id) => {
+    teemoStrategy
+      .CARRY_IDS
+      .concat(teemoStrategy.UTILITY_IDS, teemoStrategy.EARLY_AP, ["kogmaw"])
+      .forEach((id) => {
       const p = byId[id];
 
       if (p && p.pos[0] === 0) {
@@ -337,7 +371,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       }
 
     });
-    teemoStrategy.FRONT.forEach((id) => {
+    teemoStrategy
+      .FRONT
+      .forEach((id) => {
       const p = byId[id];
 
       if (p && p.pos[0] !== 0 && !bad[id]) {
@@ -358,7 +394,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
 
     }
 
-    Object.keys(idealById).forEach((id) => {
+    Object
+      .keys(idealById)
+      .forEach((id) => {
       const cur = byId[id];
       const want = idealById[id];
       if (!cur || !want || bad[id])
@@ -404,24 +442,26 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       }
 
     }
-    if (!worst || inRank >= worstRank)
-      return null;
-
-    return worst;
+    return (!worst || inRank >= worstRank)
+      ? null
+      : worst;
   }
 
   /** Teemo, Alistar, and LeBlanc each hold 3 completed items. */
   coreTrioFull(st: CoachState): boolean {
     return ["teemo18", "alistar", "leblanc"].every((id) => {
-      if (!(st.stars[id] > 0))
-        return false;
-
-      return worn(st, id).filter((e) => e.kind === "item").length >= 3;
+      return (!(st.stars[id] > 0))
+        ? false
+        : worn(st, id)
+          .filter((e) => e.kind === "item")
+          .length >= 3;
     });
   }
 
   itemFilled(st: CoachState, id: string): boolean {
-    return worn(st, id).filter((e) => e.kind === "item").length >= 3 || holdsTg(st, id);
+    return worn(st, id)
+      .filter((e) => e.kind === "item")
+      .length >= 3 || holdsTg(st, id);
   }
 
   itemDest(it: ItemDef | null | undefined, fromId: string | null, st: CoachState, _eclipse: EclipsePlan, claimed: ClaimMap): string | null {
@@ -433,9 +473,15 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       return null;
 
  // data gap — no sourced emblem holder
-    const hasTeemo = (st.stars.teemo18 || 0) > 0;
-    const hasLb = (st.stars.leblanc || 0) > 0;
-    const hasAli = (st.stars.alistar || 0) > 0;
+    const hasTeemo = (st
+      .stars
+      .teemo18 || 0) > 0;
+    const hasLb = (st
+      .stars
+      .leblanc || 0) > 0;
+    const hasAli = (st
+      .stars
+      .alistar || 0) > 0;
     const ok = function(id: string): boolean {
       if (id === fromId || !(st.stars[id] > 0) || !teemoStrategy.onSuggestedBoard(st, id) || claimed[id])
         return false;
@@ -453,62 +499,44 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       // Alistar BiS allows Gargoyle ×2
 
       if (it.id === "gargoyle" && id === "alistar") {
-        const n = worn(st, id).filter((e) => e.kind === "item" && e.id === "gargoyle").length;
-        if (n >= 2)
-          return false;
-
-        return freeSlots(st, id) > 0;
+        const n = worn(st, id)
+          .filter((e) => e.kind === "item" && e.id === "gargoyle")
+          .length;
+        return (n >= 2)
+          ? false
+          : freeSlots(st, id) > 0;
       }
 
       return freeSlots(st, id) > 0;
     };
 
-    if (it.id === "tg") {
-      return teemoStrategy.CARRY_IDS.filter(ok)[0] || null;
-    }
-
-    if (it.role === "SPECIAL") {
-      return teemoStrategy.ITEM_PRIO.filter(ok)[0] || null;
-    }
-
-    if (it.role === "CARRY") {
-      // Never put AP/carry on a tank
-      if (hasTeemo && ok("teemo18"))
-        return "teemo18";
-
-      if (hasLb && ok("leblanc"))
-        return "leblanc";
-
-      if (teemoStrategy.coreTrioFull(st) && ok("morgana"))
-        return "morgana";
-
-      if (!hasTeemo && !hasLb && ok("veigar"))
-        return "veigar";
-
-      // No valid holder — leave on bench (anti-bounce)
-      return null;
-    }
-
-    if (it.role === "TANK") {
-      if (hasAli && ok("alistar"))
-        return "alistar";
-
-      if (ok("kobuko18"))
-        return "kobuko18";
-
-      if (ok("sentinel"))
-        return "sentinel";
-
-      if (ok("hecarim"))
-        return "hecarim";
-
-      if (ok("rammus"))
-        return "rammus";
-
-      return null;
-    }
-
-    return teemoStrategy.ITEM_PRIO.filter(ok)[0] || null;
+    return (it.id === "tg")
+      ? teemoStrategy.CARRY_IDS.filter(ok)[0] || null
+      : (it.role === "SPECIAL")
+      ? teemoStrategy.ITEM_PRIO.filter(ok)[0] || null
+      : (it.role === "CARRY")
+      ? (hasTeemo && ok("teemo18"))
+        ? "teemo18"
+        : (hasLb && ok("leblanc"))
+        ? "leblanc"
+        : (teemoStrategy.coreTrioFull(st) && ok("morgana"))
+        ? "morgana"
+        : (!hasTeemo && !hasLb && ok("veigar"))
+        ? "veigar"
+        : null
+      : (it.role === "TANK")
+      ? (hasAli && ok("alistar"))
+        ? "alistar"
+        : (ok("kobuko18"))
+        ? "kobuko18"
+        : (ok("sentinel"))
+        ? "sentinel"
+        : (ok("hecarim"))
+        ? "hecarim"
+        : (ok("rammus"))
+        ? "rammus"
+        : null
+      : teemoStrategy.ITEM_PRIO.filter(ok)[0] || null;
   }
 
   relocateDest(st: CoachState, it: ItemDef | null | undefined, fromId: string | null, eclipse: EclipsePlan, claimed: ClaimMap): string | null {
@@ -517,14 +545,11 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       return null;
 
     const dest = teemoStrategy.itemDest(it, fromId, st, eclipse, claimed);
-    if (dest && dest !== fromId && freeSlots(st, dest) > 0 && !holdsTg(st, dest))
-      return dest;
-
-    if (it.emblem)
-      return null;
-
-    // No any-slot fallback — prevents PLACE↔REMOVE bounce onto wrong roles
-    return null;
+    return (dest && dest !== fromId && freeSlots(st, dest) > 0 && !holdsTg(st, dest))
+      ? dest
+      : (it.emblem)
+      ? null
+      : null;
   }
 
   bestHolder(compId: string, st: CoachState, eclipse: EclipsePlan, slots: SlotMap | null | undefined): string | null {
@@ -533,25 +558,22 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     };
     const keepParked = (st.comps[compId] || 0) <= 0;
     const open = function(uid: string): boolean {
-      if (!(st.stars[uid] > 0))
-        return false;
-
-      if (!teemoStrategy.onSuggestedBoard(st, uid))
-        return false;
-
-      if (holdsTg(st, uid))
-        return false;
-
-      if (holdsComp(uid))
-        return false;
-
-      if (slots)
-        return (slots[uid] || 0) > 0;
-
-      return freeSlots(st, uid) > 0;
+      return (!(st.stars[uid] > 0))
+        ? false
+        : (!teemoStrategy.onSuggestedBoard(st, uid))
+        ? false
+        : (holdsTg(st, uid))
+        ? false
+        : (holdsComp(uid))
+        ? false
+        : (slots)
+        ? (slots[uid] || 0) > 0
+        : freeSlots(st, uid) > 0;
     };
     const matches: RankMatch[] = [];
-    teemoStrategy.ITEM_PRIO.forEach((uid) => {
+    teemoStrategy
+      .ITEM_PRIO
+      .forEach((uid) => {
       // Morgana only parks AP comps after trio is full
       if (uid === "morgana" && !teemoStrategy.coreTrioFull(st))
         return;
@@ -584,8 +606,14 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     if (!matches.length) {
       const carryish: Record<string, number> = { sword: 1, bow: 1, rod: 1, gloves: 1, tear: 1 };
       const prefer = carryish[compId]
-        ? teemoStrategy.CARRY_IDS.concat(
-          (st.stars.teemo18 || 0) > 0 || (st.stars.leblanc || 0) > 0
+        ? teemoStrategy
+          .CARRY_IDS
+          .concat(
+          (st
+            .stars
+            .teemo18 || 0) > 0 || (st
+            .stars
+            .leblanc || 0) > 0
             ? []
             : teemoStrategy.EARLY_AP
         )
@@ -606,21 +634,18 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       return ownedOpen.uid;
 
     const anyOpen = matches.filter((m) => open(m.uid))[0];
-    if (anyOpen)
-      return anyOpen.uid;
-
-    return teemoStrategy.ITEM_PRIO.filter(open)[0] || null;
+    return (anyOpen)
+      ? anyOpen.uid
+      : teemoStrategy.ITEM_PRIO.filter(open)[0] || null;
   }
 
   rankedWhy(uid: string, iid: string): string {
     const r = teemoStrategy.itemRank(uid, iid);
-    if (r >= ITEM_RANK_NONE || !UNIT[uid])
-      return "";
-
-    if (r === 0)
-      return `BiS for ${  UNIT[uid].name}`;
-
-    return `${UNIT[uid].name  } #${  r + 1}`;
+    return (r >= ITEM_RANK_NONE || !UNIT[uid])
+      ? ""
+      : (r === 0)
+      ? `BiS for ${  UNIT[uid].name}`
+      : `${UNIT[uid].name  } #${  r + 1}`;
   }
 
   placeItemWhy(it: ItemDef, dest: string | null, _st: CoachState, _eclipse: EclipsePlan): string {
@@ -628,34 +653,34 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       return "";
 
     const ranked = teemoStrategy.rankedWhy(dest, it.id);
-    if (ranked)
-      return ranked;
-
-    if (it.id === "tg")
-      return "empty carry for TG";
-
-    if (it.role === "SPECIAL")
-      return "+1 board slot";
-
-    if (it.role === "TANK" && teemoStrategy.TANK_IDS.indexOf(dest) >= 0)
-      return "primary tank";
-
-    if (it.role === "CARRY" && teemoStrategy.CARRY_IDS.indexOf(dest) >= 0)
-      return "free carry slot";
-
-    if (dest === "morgana")
-      return "utility after cores full";
-
-    if (dest === "veigar")
-      return "early AP park";
-
-    return "free slot";
+    return (ranked)
+      ? ranked
+      : (it.id === "tg")
+      ? "empty carry for TG"
+      : (it.role === "SPECIAL")
+      ? "+1 board slot"
+      : (it.role === "TANK" && teemoStrategy
+      .TANK_IDS
+      .indexOf(dest) >= 0)
+      ? "primary tank"
+      : (it.role === "CARRY" && teemoStrategy
+      .CARRY_IDS
+      .indexOf(dest) >= 0)
+      ? "free carry slot"
+      : (dest === "morgana")
+      ? "utility after cores full"
+      : (dest === "veigar")
+      ? "early AP park"
+      : "free slot";
   }
 
   placeCompWhy(compId: string, unitId: string, hint: string, st: CoachState): string {
     const h = String(hint || "").trim();
     if (h)
-      return h.replace(/^\(+/, "").replace(/\)+$/, "").trim();
+      return h
+        .replace(/^\(+/, "")
+        .replace(/\)+$/, "")
+        .trim();
 
     if (!unitId || !UNIT[unitId])
       return "park until pair";
@@ -674,10 +699,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
         continue;
 
       const label = it.short || it.name;
-      if (i === 0)
-        return `for BiS ${  label}`;
-
-      return `for ${  label}`;
+      return (i === 0)
+        ? `for BiS ${  label}`
+        : `for ${  label}`;
     }
     return "park until pair";
   }
@@ -690,16 +714,17 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       return "wrong holder";
 
     const ranked = teemoStrategy.rankedWhy(destId, it.id);
-    if (ranked)
-      return ranked;
-
-    if (it.role === "TANK" && teemoStrategy.CARRY_IDS.indexOf(fromId) >= 0)
-      return "tank item off carry";
-
-    if (it.role === "CARRY" && teemoStrategy.TANK_IDS.indexOf(fromId) >= 0)
-      return "carry item off tank";
-
-    return "better holder";
+    return (ranked)
+      ? ranked
+      : (it.role === "TANK" && teemoStrategy
+      .CARRY_IDS
+      .indexOf(fromId) >= 0)
+      ? "tank item off carry"
+      : (it.role === "CARRY" && teemoStrategy
+        .TANK_IDS
+        .indexOf(fromId) >= 0)
+      ? "carry item off tank"
+      : "better holder";
   }
 
   swapOffClause(st: CoachState, uid: string, offId: string, eclipse: EclipsePlan): string {
@@ -708,10 +733,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       ? it.name
       : offId;
     const dest = teemoStrategy.relocateDest(st, it, uid, eclipse, {});
-    if (dest)
-      return `SWAP ${  name  } off ${  UNIT[uid].name  } onto ${  UNIT[dest].name}`;
-
-    return `SWAP ${  name  } off ${  UNIT[uid].name  } to the bench`;
+    return (dest)
+      ? `SWAP ${  name  } off ${  UNIT[uid].name  } onto ${  UNIT[dest].name}`
+      : `SWAP ${  name  } off ${  UNIT[uid].name  } to the bench`;
   }
 
   combineWhy(note: string | null | undefined, item: ItemDef | null | undefined, unitId: string | null | undefined): string {
@@ -760,7 +784,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
         return true;
     }
 
-    for (let i = 0; i < teemoStrategy.ITEM_PRIO.length; i++) {
+    for (let i = 0; i < teemoStrategy
+      .ITEM_PRIO
+      .length; i++) {
       const uid = teemoStrategy.ITEM_PRIO[i];
       if (!(st.stars[uid] > 0))
         continue;
@@ -793,24 +819,32 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       return true;
 
     if (UNIT[unitId] && (UNIT[unitId].ranked || []).indexOf(itemId) >= 0) {
-      if (teemoStrategy.TANK_IDS.indexOf(unitId) >= 0 && it.role === "CARRY")
-        return false;
-
-      if (teemoStrategy.CARRY_IDS.indexOf(unitId) >= 0 && it.role === "TANK")
-        return false;
-
-      return true;
+      return (teemoStrategy
+        .TANK_IDS
+        .indexOf(unitId) >= 0 && it.role === "CARRY")
+        ? false
+        : (teemoStrategy
+          .CARRY_IDS
+          .indexOf(unitId) >= 0 && it.role === "TANK")
+        ? false
+        : true;
     }
 
-    for (let i = 0; i < teemoStrategy.ITEM_PRIO.length; i++) {
+    for (let i = 0; i < teemoStrategy
+      .ITEM_PRIO
+      .length; i++) {
       if (!(st.stars[teemoStrategy.ITEM_PRIO[i]] > 0))
         continue;
 
       if ((UNIT[teemoStrategy.ITEM_PRIO[i]].ranked || []).indexOf(itemId) >= 0)
         return true;
     }
-    return (it.role === "TANK" && teemoStrategy.TANK_IDS.indexOf(unitId) >= 0)
-      || (it.role === "CARRY" && teemoStrategy.CARRY_IDS.indexOf(unitId) >= 0);
+    return (it.role === "TANK" && teemoStrategy
+      .TANK_IDS
+      .indexOf(unitId) >= 0)
+      || (it.role === "CARRY" && teemoStrategy
+        .CARRY_IDS
+        .indexOf(unitId) >= 0);
   }
 
   decide(st: CoachState): DecideResult {
@@ -824,7 +858,11 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     const allIn = players <= 3;
     const late = players === 4;
     const owned = ownedIds(st.stars);
-    const plan = teemoStrategy.eclipsePlan(owned, st.comps.spatula, st.comps.tear, stage, false);
+    const plan = teemoStrategy.eclipsePlan(owned, st
+      .comps
+      .spatula, st
+      .comps
+      .tear, stage, false);
     const traits = teemoStrategy.traitCounts(owned, teemoStrategy.emblemBonus(st));
     const hpCut = allIn
       ? HP_ALLIN_CUT
@@ -837,19 +875,16 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       ? `${players  } players left. Spend all gold`
       : null;
     const hpPressure = function(): string | null {
-      if (!bleed)
-        return null;
-
-      if (hp < HP_CRITICAL)
-        return `Under ${  hp  } HP — spend everything to stabilize`;
-
-      return `Under ${  hp  } HP — spend to stabilize`;
+      return (!bleed)
+        ? null
+        : (hp < HP_CRITICAL)
+        ? `Under ${  hp  } HP — spend everything to stabilize`
+        : `Under ${  hp  } HP — spend to stabilize`;
     };
     const interestSave = function(amount: number): string | null {
-      if (noInterest)
-        return null;
-
-      return teemoStrategy.saveLine(amount, nextInterest(amount) || GOLD_INTEREST);
+      return (noInterest)
+        ? null
+        : teemoStrategy.saveLine(amount, nextInterest(amount) || GOLD_INTEREST);
     };
     const pack = function(action: string, list: Array<string | null | undefined>): DecideResult {
       let body = (list || []).filter(Boolean);
@@ -882,7 +917,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     reasons.push("PLAY Morgana as the utility holder only after Teemo, Alistar and LeBlanc have 3 items");
 
     if (stage === "2-1" || stage === "3-2" || stage === "4-2") {
-      teemoStrategy.augmentNotes.forEach((n) => reasons.push(n));
+      teemoStrategy
+        .augmentNotes
+        .forEach((n) => reasons.push(n));
     }
 
     // Early levels: 4 @ 2-1, 5 @ 2-5, 6 @ 3-2
@@ -995,7 +1032,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     }
 
     // Level 7–8: LeBlanc dig rule before leveling further
-    const lbStars = st.stars.leblanc || 0;
+    const lbStars = st
+      .stars
+      .leblanc || 0;
 
     if ((level === 7 || level === 8) && lbStars < 3 && lbStars === 2) {
       const x = teemoStrategy.extrasOf(st, "leblanc");
@@ -1087,10 +1126,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       return (pool[compId] || 0) - wornN;
     };
     const looseCan = function(a: string | null | undefined, b: string | null | undefined): boolean {
-      if (a === b)
-        return looseCount(a) >= 2;
-
-      return looseCount(a) >= 1 && looseCount(b) >= 1;
+      return (a === b)
+        ? looseCount(a) >= 2
+        : looseCount(a) >= 1 && looseCount(b) >= 1;
     };
     const takeOne = function(compId: string, prefer: string | null, benchOnly?: boolean): string | null | false {
       const preferHasComp = !!(prefer && wornPool[prefer] && (wornPool[prefer][compId] || 0) > 0);
@@ -1131,8 +1169,14 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       if (!(st.stars[uid] > 0) || !teemoStrategy.onSuggestedBoard(st, uid))
         return false;
 
-      const gargN = worn(st, uid).filter((e) => e.kind === "item" && e.id === "gargoyle").length
-        + builds.filter((b) => b.unit === uid && b.item.id === "gargoyle").length;
+      const gargN = worn(st, uid)
+        .filter((e) => e.kind === "item" && e.id === "gargoyle")
+        .length
+        + builds
+          .filter((b) => b.unit === uid && b
+          .item
+          .id === "gargoyle")
+          .length;
       const alistarGargOk = item.id === "gargoyle" && uid === "alistar" && gargN < 2;
 
       if (already(uid, item.id) && !alistarGargOk) {
@@ -1150,16 +1194,26 @@ class TeemoStrategy extends StrategyBase implements Strategy {
 
  // data gap
       // Role guards
-      if (item.role === "CARRY" && teemoStrategy.TANK_IDS.indexOf(uid) >= 0)
+      if (item.role === "CARRY" && teemoStrategy
+        .TANK_IDS
+        .indexOf(uid) >= 0)
         return false;
 
-      if (item.role === "TANK" && (teemoStrategy.CARRY_IDS.indexOf(uid) >= 0 || teemoStrategy.UTILITY_IDS.indexOf(uid) >= 0))
+      if (item.role === "TANK" && (teemoStrategy
+        .CARRY_IDS
+        .indexOf(uid) >= 0 || teemoStrategy
+        .UTILITY_IDS
+        .indexOf(uid) >= 0))
         return false;
 
       if (uid === "morgana" && item.role === "CARRY" && !teemoStrategy.coreTrioFull(st))
         return false;
 
-      const hasCoreCarry = (st.stars.teemo18 || 0) > 0 || (st.stars.leblanc || 0) > 0;
+      const hasCoreCarry = (st
+        .stars
+        .teemo18 || 0) > 0 || (st
+        .stars
+        .leblanc || 0) > 0;
       if (uid === "veigar" && item.role === "CARRY" && hasCoreCarry)
         return false;
 
@@ -1269,9 +1323,17 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     });
     // Alistar double Gargoyle
 
-    if ((st.stars.alistar || 0) > 0 && holdsOpen("alistar")) {
-      const gargHeld = worn(st, "alistar").filter((e) => e.kind === "item" && e.id === "gargoyle").length;
-      const gargBuilt = builds.filter((b) => b.unit === "alistar" && b.item.id === "gargoyle").length;
+    if ((st
+      .stars
+      .alistar || 0) > 0 && holdsOpen("alistar")) {
+      const gargHeld = worn(st, "alistar")
+        .filter((e) => e.kind === "item" && e.id === "gargoyle")
+        .length;
+      const gargBuilt = builds
+        .filter((b) => b.unit === "alistar" && b
+        .item
+        .id === "gargoyle")
+        .length;
 
       if (gargHeld + gargBuilt < 2 && canMake(pool, "vest", "cloak")) {
         give("alistar", ITEM.gargoyle, "Alistar double Gargoyle");
@@ -1304,8 +1366,12 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       if (progressed)
         continue;
 
-      const preferTank = prio.find((id) => holdsOpen(id) && teemoStrategy.TANK_IDS.indexOf(id) >= 0);
-      const preferCarry = prio.find((id) => holdsOpen(id) && teemoStrategy.CARRY_IDS.indexOf(id) >= 0);
+      const preferTank = prio.find((id) => holdsOpen(id) && teemoStrategy
+        .TANK_IDS
+        .indexOf(id) >= 0);
+      const preferCarry = prio.find((id) => holdsOpen(id) && teemoStrategy
+        .CARRY_IDS
+        .indexOf(id) >= 0);
       const order = ITEMS.filter((it) => !it.emblem && it.role !== "SPECIAL");
       for (let k = 0; k < order.length; k++) {
         const it = order[k];
@@ -1314,7 +1380,11 @@ class TeemoStrategy extends StrategyBase implements Strategy {
           dest2 = preferTank;
         else if (it.role === "CARRY")
           dest2 = preferCarry || (
-          !(st.stars.teemo18 > 0) && !(st.stars.leblanc > 0) && holdsOpen("veigar")
+          !(st
+            .stars
+            .teemo18 > 0) && !(st
+            .stars
+            .leblanc > 0) && holdsOpen("veigar")
             ? "veigar"
             : null
         );
@@ -1354,7 +1424,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       places.push(row);
       slots[unitId] = (slots[unitId] || 0) - 1;
     };
-    COMP8.concat(["spatula", "pan"]).forEach((c) => {
+    COMP8
+      .concat(["spatula", "pan"])
+      .forEach((c) => {
       if (!(pool[c] > 0))
         return;
 
@@ -1378,7 +1450,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
         picks.push(id);
       };
       // Prefer Codex hold order
-      teemoStrategy.PICK_ORDER.forEach((cid) => {
+      teemoStrategy
+        .PICK_ORDER
+        .forEach((cid) => {
         if (leftoverIds.indexOf(cid) < 0)
           return;
 
@@ -1460,13 +1534,13 @@ class TeemoStrategy extends StrategyBase implements Strategy {
         claimed[id] = true;
     };
     const nameList = function(names: string[]): string {
-      if (names.length <= 1)
-        return names[0] || "";
-
-      if (names.length === 2)
-        return `${names[0]  } and ${  names[1]}`;
-
-      return `${names.slice(0, -1).join(", ")  }, and ${  names[names.length - 1]}`;
+      return (names.length <= 1)
+        ? names[0] || ""
+        : (names.length === 2)
+        ? `${names[0]  } and ${  names[1]}`
+        : `${names
+          .slice(0, -1)
+          .join(", ")  }, and ${  names[names.length - 1]}`;
     };
     const moveOnto = function(it: ItemDef, fromId: string, fromName: string, dest: string | null): void {
       const why = teemoStrategy.moveItemWhy(it, fromId, dest, st, eclipse);
@@ -1521,8 +1595,14 @@ class TeemoStrategy extends StrategyBase implements Strategy {
         if (it.emblem || it.role === "SPECIAL")
           return;
 
-        const wrongRole = (it.role === "CARRY" && teemoStrategy.TANK_IDS.indexOf(u.id) >= 0)
-          || (it.role === "TANK" && (teemoStrategy.CARRY_IDS.indexOf(u.id) >= 0 || teemoStrategy.UTILITY_IDS.indexOf(u.id) >= 0));
+        const wrongRole = (it.role === "CARRY" && teemoStrategy
+          .TANK_IDS
+          .indexOf(u.id) >= 0)
+          || (it.role === "TANK" && (teemoStrategy
+            .CARRY_IDS
+            .indexOf(u.id) >= 0 || teemoStrategy
+            .UTILITY_IDS
+            .indexOf(u.id) >= 0));
         const dest = teemoStrategy.itemDest(it, u.id, st, eclipse, claimed);
 
         if (!dest || dest === u.id) {
@@ -1539,7 +1619,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     });
     // Teemo core BUILD (JG + Shojin + Flail/Deathcap/Blue) from Teemo's own slots
 
-    if ((st.stars.teemo18 || 0) > 0) {
+    if ((st
+      .stars
+      .teemo18 || 0) > 0) {
       const got: Record<string, boolean> = {};
       worn(st, "teemo18").forEach((e) => {
         if (e.kind === "item")
@@ -1548,10 +1630,14 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       const hasThird = got.flail || got.dcap || got.blue;
       const missing: string[] = [];
       if (!got.jg && ITEM.jg)
-        missing.push(ITEM.jg.name);
+        missing.push(ITEM
+          .jg
+          .name);
 
       if (!got.shojin && ITEM.shojin)
-        missing.push(ITEM.shojin.name);
+        missing.push(ITEM
+          .shojin
+          .name);
 
       if (!hasThird) {
         const third = ITEM.flail || ITEM.dcap || ITEM.blue;
@@ -1559,7 +1645,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
           missing.push(third.name);
       }
 
-      if (missing.length && (worn(st, "teemo18").length > 0 || (st.stars.teemo18 || 0) >= 2)) {
+      if (missing.length && (worn(st, "teemo18").length > 0 || (st
+        .stars
+        .teemo18 || 0) >= 2)) {
         notes.push(`BUILD ${  nameList(missing)  } for Teemo`);
       }
 
@@ -1596,8 +1684,12 @@ class TeemoStrategy extends StrategyBase implements Strategy {
             const ranked = UNIT[u.id].ranked || [];
             const rank = ranked.indexOf(it.id);
             const useful = rank >= 0
-              || (it.role === "CARRY" && teemoStrategy.CARRY_IDS.indexOf(u.id) >= 0)
-              || (it.role === "TANK" && teemoStrategy.TANK_IDS.indexOf(u.id) >= 0);
+              || (it.role === "CARRY" && teemoStrategy
+                .CARRY_IDS
+                .indexOf(u.id) >= 0)
+              || (it.role === "TANK" && teemoStrategy
+                .TANK_IDS
+                .indexOf(u.id) >= 0);
             if (!useful)
               return;
 
@@ -1617,7 +1709,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
 
             consider(e2.id, pairItem(e.id, e2.id));
           });
-          COMP8.concat(["spatula", "pan"]).forEach((cid) => {
+          COMP8
+            .concat(["spatula", "pan"])
+            .forEach((cid) => {
             const heldHasComp = held.some((x) => x.kind === "comp" && x.id === cid && x !== e);
             if (!((st.comps[cid] || 0) > 0) && !heldHasComp)
               return;
@@ -1649,10 +1743,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     const buckets: Record<string, SuggestedAction[]> = { hp: [], board: [], items: [], craft: [], econ: [], later: [] };
     const seen: Record<string, boolean> = {};
     const noteText = function(raw: CoachNote | null | undefined): string {
-      if (raw && typeof raw === "object")
-        return String(raw.text || "");
-
-      return String(raw || "");
+      return (raw && typeof raw === "object")
+        ? String(raw.text || "")
+        : String(raw || "");
     };
     const noteMove = function(raw: CoachNote | null | undefined): MoveAction | null {
       return raw && typeof raw === "object" && raw.move
@@ -1661,64 +1754,49 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     };
     const classify = function(text: string, craft: number | null | undefined, place: PlaceAction | null | undefined): string {
       const t = String(text || "").replace(/^\s+/, "");
-      if (/Under \d+ HP|spend everything|spend to stabilize/i.test(t))
-        return "hp";
-
-      if (/^BENCH\b/.test(t))
-        return "board";
-
-      if (/^ADD\b/.test(t))
-        return "board";
-
-      if (/^MOVE .+ to (the )?(front|back) row/.test(t))
-        return "board";
-
-      if (/^MOVE .+ to row \d/.test(t))
-        return "board";
-
-      if (/^MOVE Teemo to a back-row corner/.test(t))
-        return "board";
-
-      if (/^Raw /i.test(t))
-        return "items";
-
-      if (/^MOVE .+ off .+ onto /.test(t))
-        return "items";
-
-      if (/^MOVE .+ off .+ to the bench/.test(t))
-        return "items";
-
-      if (/^SWAP .+ off /.test(t))
-        return "items";
-
-      if (/^REMOVE /.test(t))
-        return "items";
-
-      if (craft != null)
-        return "craft";
-
-      if (place)
-        return "craft";
-
-      if (/^COMBINE\b/.test(t))
-        return "craft";
-
-      if (/^PLACE\b/.test(t))
-        return "craft";
-
-      if (/^Craft\b/i.test(t))
-        return "craft";
-
-      if (/^BUILD\b/.test(t))
-        return "later";
-
-      if (/^(ROLL|BUY XP|LEVEL|SAVE|HOLD)\b/.test(t) || /^STAY\b/.test(t))
-        return "econ";
-
-      return "later";
+      return (/Under \d+ HP|spend everything|spend to stabilize/i.test(t))
+        ? "hp"
+        : (/^BENCH\b/.test(t))
+        ? "board"
+        : (/^ADD\b/.test(t))
+        ? "board"
+        : (/^MOVE .+ to (the )?(front|back) row/.test(t))
+        ? "board"
+        : (/^MOVE .+ to row \d/.test(t))
+        ? "board"
+        : (/^MOVE Teemo to a back-row corner/.test(t))
+        ? "board"
+        : (/^Raw /i.test(t))
+        ? "items"
+        : (/^MOVE .+ off .+ onto /.test(t))
+        ? "items"
+        : (/^MOVE .+ off .+ to the bench/.test(t))
+        ? "items"
+        : (/^SWAP .+ off /.test(t))
+        ? "items"
+        : (/^REMOVE /.test(t))
+        ? "items"
+        : (craft != null)
+        ? "craft"
+        : (place)
+        ? "craft"
+        : (/^COMBINE\b/.test(t))
+        ? "craft"
+        : (/^PLACE\b/.test(t))
+        ? "craft"
+        : (/^Craft\b/i.test(t))
+        ? "craft"
+        : (/^BUILD\b/.test(t))
+        ? "later"
+        : (/^(ROLL|BUY XP|LEVEL|SAVE|HOLD)\b/.test(t) || /^STAY\b/.test(t))
+        ? "econ"
+        : "later";
     };
     const add = function(text: string | null | undefined, craft?: number | null, place?: PlaceAction | null, move?: MoveAction | null, why?: string | null): void {
-      const k = String(text || "").trim().replace(/\s+/g, " ").toLowerCase();
+      const k = String(text || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLowerCase();
       if (!k || seen[k])
         return;
 
@@ -1763,7 +1841,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
 
       add(craftText(b), i, null, null, teemoStrategy.combineWhy(b.note, b.item, b.unit));
       if (!b.off && b.item)
-        reserveSlot(b.unit, { kind: "item", id: b.item.id });
+        reserveSlot(b.unit, { kind: "item", id: b
+          .item
+          .id });
     });
     (built.places || []).forEach((p) => {
       if (!p.unit)
@@ -1830,7 +1910,9 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     });
     ((spots && spots.notes) || []).forEach((line) => { add(line, null); });
     (focus.reasons || []).forEach((line) => { add(line, null); });
-    return buckets.hp.concat(buckets.board, buckets.items, buckets.craft, buckets.econ, buckets.later);
+    return buckets
+      .hp
+      .concat(buckets.board, buckets.items, buckets.craft, buckets.econ, buckets.later);
   }
 }
 const teemoStrategy = new TeemoStrategy();

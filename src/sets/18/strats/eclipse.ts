@@ -57,10 +57,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     // Interest cap is 50 — never advise banking past that (XP costs etc. must not become SAVE-to-72)
     const target = Math.min(GOLD_INTEREST, Math.max(0, num(floor, 0)));
     // Omit when target is 0 or gold is already at/above the floor (SAVE to 0 is never valid)
-    if (!(target > 0) || gold >= target)
-      return null;
-
-    return `SAVE to ${  target  } gold.`;
+    return (!(target > 0) || gold >= target)
+      ? null
+      : `SAVE to ${  target  } gold.`;
   }
 
   buyXpLine(st: CoachState, target: number, opts?: BuyXpOpts): string | null {
@@ -74,36 +73,28 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     const rem = xpToReach(level, st.xp, goal, !!st.cheapLevels);
     const cost = goldToBuyXp(rem);
     const noRoll = opts.noRoll !== false;
-    if (rem <= 0)
-      return `LEVEL up to ${  goal  }${noRoll
+    return (rem <= 0)
+      ? `LEVEL up to ${  goal  }${noRoll
         ? ". Do not roll"
-        : ""}`;
-
-    // spendAll: never fall back to SAVE (go-for-broke / low HP)
-    if (gold >= cost || opts.spendAll)
-      return `BUY XP to level ${  goal  } (${  cost  } gold)${  noRoll
+        : ""}`
+      : (gold >= cost || opts.spendAll)
+      ? `BUY XP to level ${  goal  } (${  cost  } gold)${  noRoll
         ? ". Do not roll"
-        : ""}`;
-
-    // Interest disabled: no point banking — state the buy goal instead of SAVE-to-N
-    if (st.interestDisabled)
-      return `BUY XP to level ${  goal  } (${  cost  } gold)${  noRoll
+        : ""}`
+      : (st.interestDisabled)
+      ? `BUY XP to level ${  goal  } (${  cost  } gold)${  noRoll
         ? ". Do not roll"
-        : ""}`;
-
-    return eclipseStrategy.saveLine(gold, cost);
+        : ""}`
+      : eclipseStrategy.saveLine(gold, cost);
   }
 
   rollUntilLine(unitName: string, floor: number, gold: number): string | null {
 
-    if (gold > floor) {
-      if (!(floor > 0))
-        return `ROLL for ${  unitName  }. Spend all gold`;
-
-      return `ROLL for ${  unitName  } until ${  floor  } gold`;
-    }
-
-    return eclipseStrategy.saveLine(gold, floor);
+    return (gold > floor)
+      ? (!(floor > 0))
+        ? `ROLL for ${  unitName  }. Spend all gold`
+        : `ROLL for ${  unitName  } until ${  floor  } gold`
+      : eclipseStrategy.saveLine(gold, floor);
   }
 
   /** Bench fodder count for a unit (extra 1★ copies beyond star level), clamped 0–5. */
@@ -126,7 +117,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
    */
   star3HuntTarget(st: CoachState): string | null {
     const stars = st.stars || {};
-    const notDone = eclipseStrategy.STAR3.filter((id) => (stars[id] || 0) < 3);
+    const notDone = eclipseStrategy
+      .STAR3
+      .filter((id) => (stars[id] || 0) < 3);
     if (!notDone.length)
       return null;
 
@@ -153,10 +146,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       }
 
     }
-    if (best)
-      return best;
-
-    return missing3(stars, eclipseStrategy.STAR3);
+    return (best)
+      ? best
+      : missing3(stars, eclipseStrategy.STAR3);
   }
 
   /** ROLL label for a STAR3 unit; appends "(1 away)" when 2★ + 5 extras. */
@@ -172,7 +164,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     const setDef = findSet("set18");
     const row = setDef && (setDef.traits || []).filter((t) => t.name === name)[0];
     return row
-      ? row.ids.slice()
+      ? row
+        .ids
+        .slice()
       : [];
   }
   TARGET_TRAITS: TargetTrait[] = [
@@ -188,13 +182,15 @@ class EclipseStrategy extends StrategyBase implements Strategy {
 
   /** Dead Eclipse with Teemo/Alistar → recommend Teemo Reroll (never auto-switches strategy). */
   teemoPivotReason(st: CoachState, ecl: EclipsePlan): string | null {
-    const hasTeemoCore = (st.stars.teemo18 || 0) >= 2 || (st.stars.alistar || 0) >= 2;
+    const hasTeemoCore = (st
+      .stars
+      .teemo18 || 0) >= 2 || (st
+      .stars
+      .alistar || 0) >= 2;
 
-    if (ecl === false && hasTeemoCore) {
-      return "PIVOT to Teemo Reroll: Eclipse is dead and you hold Teemo/Alistar (switch STRATEGY to Teemo Reroll)";
-    }
-
-    return null;
+    return (ecl === false && hasTeemoCore)
+      ? "PIVOT to Teemo Reroll: Eclipse is dead and you hold Teemo/Alistar (switch STRATEGY to Teemo Reroll)"
+      : null;
   }
 
   onBoard(st: CoachState, id: string): boolean {
@@ -204,10 +200,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
   hasLunarEmblem(st: CoachState): boolean {
     // Emblem only counts toward Eclipse when worn by a unit on the board (not bench).
     return activeUnits().some((u) => {
-      if (!eclipseStrategy.onBoard(st, u.id))
-        return false;
-
-      return worn(st, u.id).some((e) => e.kind === "item" && e.id === "lunar");
+      return (!eclipseStrategy.onBoard(st, u.id))
+        ? false
+        : worn(st, u.id).some((e) => e.kind === "item" && e.id === "lunar");
     });
   }
 
@@ -216,11 +211,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
 
     const _cb0 = activeUnits().some((u) => worn(st, u.id).some((e) => e.kind === "item" && e.id === "lunar"));
 
-    if (_cb0) {
-      return true;
-    }
-
-    return sanitizeLoot(st.loot).some((e) => e && e.kind === "item" && e.id === "lunar");
+    return (_cb0)
+      ? true
+      : sanitizeLoot(st.loot).some((e) => e && e.kind === "item" && e.id === "lunar");
   }
 
   emblemBonus(st: CoachState): TraitBonus {
@@ -235,7 +228,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
 
         const trait = ITEM[e.id].trait;
         // Emblem on a unit that already has the trait does not add another stack.
-        if (u.traits.indexOf(trait) >= 0)
+        if (u
+          .traits
+          .indexOf(trait) >= 0)
           return;
 
         extra[trait] = (extra[trait] || 0) + 1;
@@ -248,19 +243,15 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     const ids: Record<string, boolean> = {};
     (selected || []).forEach((p) => { ids[p.id] = true; });
     // Both Lunars: Aphelios beside Kayle, Alune on the other Kayle-touch hex (POS_DBL).
-    if (ids.aphelios && ids.alune)
-      return eclipseStrategy.POS_DBL;
-
-    // Alune without Aphelios: take Aphelios's Kayle-adjacent hex so we do not leave a ghost
-    // gap at [3,5] that parks Alune at [3,4] away from Kayle/Varus.
-
-    if (ids.alune && !ids.aphelios) {
-      return Object.assign({}, eclipseStrategy.POS_STD, {
-        alune: eclipseStrategy.POS_STD.aphelios,
-      });
-    }
-
-    return eclipseStrategy.POS_STD;
+    return (ids.aphelios && ids.alune)
+      ? eclipseStrategy.POS_DBL
+      : (ids.alune && !ids.aphelios)
+      ? Object.assign({}, eclipseStrategy.POS_STD, {
+        alune: eclipseStrategy
+          .POS_STD
+          .aphelios,
+      })
+      : eclipseStrategy.POS_STD;
   }
 
   /** At most `cap` units: higher ★ first, then the Eclipse board order. */
@@ -268,7 +259,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     const byId: Record<string, PlacedUnit | undefined> = {};
     pool.forEach((p) => { byId[p.id] = p; });
     const ids = sortByStars(pool.map((p) => p.id), byId, prefer || eclipseStrategy.ECLIPSE_PRIO);
-    return ids.slice(0, Math.max(0, cap)).map((id) => byId[id]);
+    return ids
+      .slice(0, Math.max(0, cap))
+      .map((id) => byId[id]);
   }
 
   /**
@@ -278,13 +271,11 @@ class EclipseStrategy extends StrategyBase implements Strategy {
   canFieldEclipse(st: CoachState, owned: string[], worn: boolean, haveSpatTear: boolean): boolean {
     const n = eclipseStrategy.lunarCount(owned);
     const cap = boardCap(st);
-    if (n >= 3)
-      return cap >= 7;
-
-    if (n >= 2 && (worn || haveSpatTear))
-      return cap >= 6;
-
-    return false;
+    return (n >= 3)
+      ? cap >= 7
+      : (n >= 2 && (worn || haveSpatTear))
+      ? cap >= 6
+      : false;
   }
 
   /** Board inclusion order for the current state (pivot / hunt / activate Eclipse). */
@@ -295,20 +286,28 @@ class EclipseStrategy extends StrategyBase implements Strategy {
 
     const owned = ownedIds(st.stars);
     const worn = eclipseStrategy.hasLunarEmblem(st);
-    const haveSpatTear = (st.comps.spatula || 0) >= 1 && (st.comps.tear || 0) >= 1;
+    const haveSpatTear = (st
+      .comps
+      .spatula || 0) >= 1 && (st
+      .comps
+      .tear || 0) >= 1;
 
-    if (eclipseStrategy.canFieldEclipse(st, owned, worn, haveSpatTear)) {
-      return eclipseStrategy.ECLIPSE_ACTIVATE_PRIO;
-    }
-
-    return eclipseStrategy.ECLIPSE_PRIO;
+    return (eclipseStrategy.canFieldEclipse(st, owned, worn, haveSpatTear))
+      ? eclipseStrategy.ECLIPSE_ACTIVATE_PRIO
+      : eclipseStrategy.ECLIPSE_PRIO;
   }
 
   /** Solar 3 + Lunar 3 among currently placed units (worn Lunar Emblem counts). */
   eclipseActiveOnBoard(st: CoachState): boolean {
     const ids = (st.placed || []).map((p) => p.id);
-    const solar = eclipseStrategy.traitIds("Solar").filter((id) => ids.indexOf(id) >= 0).length;
-    let lunar = eclipseStrategy.traitIds("Lunar").filter((id) => ids.indexOf(id) >= 0).length;
+    const solar = eclipseStrategy
+      .traitIds("Solar")
+      .filter((id) => ids.indexOf(id) >= 0)
+      .length;
+    let lunar = eclipseStrategy
+      .traitIds("Lunar")
+      .filter((id) => ids.indexOf(id) >= 0)
+      .length;
     const extra = eclipseStrategy.emblemBonus(st);
     lunar += extra.Lunar || 0;
     return solar >= 3 && lunar >= 3;
@@ -316,25 +315,19 @@ class EclipseStrategy extends StrategyBase implements Strategy {
 
   /** STRATEGY tip when pieces are ready but Eclipse is not yet fielded. */
   eclipseActivateReason(st: CoachState, ecl: EclipsePlan, owned: string[], worn: boolean, haveSpatTear: boolean, nLunar: number): string | null {
-    if (ecl !== true)
-      return null;
-
-    if (!eclipseStrategy.canFieldEclipse(st, owned, worn, haveSpatTear))
-      return null;
-
-    if (eclipseStrategy.eclipseActiveOnBoard(st))
-      return null;
-
-    if (nLunar >= 3)
-      return "PLAY Aphelios and Alune — activates Eclipse";
-
-    if (haveSpatTear && !worn)
-      return "PLAY Aphelios with Lunar Emblem — activates Eclipse";
-
-    if (worn)
-      return "PLAY Aphelios — Lunar Emblem activates Eclipse";
-
-    return null;
+    return (ecl !== true)
+      ? null
+      : (!eclipseStrategy.canFieldEclipse(st, owned, worn, haveSpatTear))
+      ? null
+      : (eclipseStrategy.eclipseActiveOnBoard(st))
+      ? null
+      : (nLunar >= 3)
+      ? "PLAY Aphelios and Alune — activates Eclipse"
+      : (haveSpatTear && !worn)
+      ? "PLAY Aphelios with Lunar Emblem — activates Eclipse"
+      : (worn)
+      ? "PLAY Aphelios — Lunar Emblem activates Eclipse"
+      : null;
   }
 
   /** Unit ids the current board plan keeps in play (not benched for a higher-prio / higher-★ unit). */
@@ -345,16 +338,19 @@ class EclipseStrategy extends StrategyBase implements Strategy {
 
     const prefer = eclipseStrategy.boardPrefer(st);
     const pool = ownedPlacedPool(st, st.placed || []);
-    eclipseStrategy.selectForBoard(pool, boardCap(st), prefer).forEach((p) => { out[p.id] = true; });
+    eclipseStrategy
+      .selectForBoard(pool, boardCap(st), prefer)
+      .forEach((p) => { out[p.id] = true; });
     return out;
   }
 
   onSuggestedBoard(st: CoachState, id: string): boolean {
     const board = eclipseStrategy.suggestedBoardIds(st);
-    if (!Object.keys(board).length)
-      return (st.stars[id] || 0) > 0;
-
-    return !!board[id];
+    return (!Object
+      .keys(board)
+      .length)
+      ? (st.stars[id] || 0) > 0
+      : !!board[id];
   }
 
   suggestPositions(placed: PlacedUnit[], st: CoachState | null | undefined): PlacedUnit[] {
@@ -381,7 +377,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     const hasKayle = selected.some((p) => p.id === "kayle");
     // Frontliners: pack adjacent on row 0 via colsCentered (no POS_FRONT holes between tanks).
     // Left-to-right order follows POS_FRONT; with Kayle, backline Kayle-corner ideals stay on layoutMap.
-    const frontSelected = selected.filter((p) => eclipseStrategy.FRONT.indexOf(p.id) >= 0);
+    const frontSelected = selected.filter((p) => eclipseStrategy
+      .FRONT
+      .indexOf(p.id) >= 0);
     frontSelected.sort((a, b) => {
       const ca = (eclipseStrategy.POS_FRONT[a.id] && eclipseStrategy.POS_FRONT[a.id][1]) || 3;
       const cb = (eclipseStrategy.POS_FRONT[b.id] && eclipseStrategy.POS_FRONT[b.id][1]) || 3;
@@ -394,7 +392,11 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     const backColById: Record<string, number> = {};
 
     if (!hasKayle) {
-      const backSelected = selected.filter((p) => eclipseStrategy.CARRY_IDS.indexOf(p.id) >= 0 || eclipseStrategy.BACK_LUNAR.indexOf(p.id) >= 0);
+      const backSelected = selected.filter((p) => eclipseStrategy
+        .CARRY_IDS
+        .indexOf(p.id) >= 0 || eclipseStrategy
+        .BACK_LUNAR
+        .indexOf(p.id) >= 0);
       backSelected.sort((a, b) => {
         let ca = (layout[a.id] && layout[a.id][1]);
         let cb = (layout[b.id] && layout[b.id][1]);
@@ -410,7 +412,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       backSelected.forEach((p, i) => { backColById[p.id] = backCols[i]; });
     }
 
-    const order = selected.slice().sort((a, b) => {
+    const order = selected
+      .slice()
+      .sort((a, b) => {
       let pa = prefer.indexOf(a.id);
       if (pa < 0)
         pa = BOARD_PRIO_NONE;
@@ -424,7 +428,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     order.forEach((p) => {
       const ideal = layout[p.id];
 
-      if (eclipseStrategy.FRONT.indexOf(p.id) >= 0 && frontColById[p.id] !== undefined) {
+      if (eclipseStrategy
+        .FRONT
+        .indexOf(p.id) >= 0 && frontColById[p.id] !== undefined) {
         if (placeAt(p, [0, frontColById[p.id]]))
           return;
       }
@@ -437,19 +443,31 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       if (ideal && placeAt(p, ideal))
         return;
 
-      let row = eclipseStrategy.FRONT.indexOf(p.id) >= 0
+      let row = eclipseStrategy
+        .FRONT
+        .indexOf(p.id) >= 0
         ? 0
-        : eclipseStrategy.CARRY_IDS.indexOf(p.id) >= 0 || eclipseStrategy.BACK_LUNAR.indexOf(p.id) >= 0
+        : eclipseStrategy
+          .CARRY_IDS
+          .indexOf(p.id) >= 0 || eclipseStrategy
+          .BACK_LUNAR
+          .indexOf(p.id) >= 0
           ? 3
           : 2;
       if (ideal)
         row = ideal[0];
 
       // Frontliners never leave row 0; carries / Lunar backliners never sit on the front row.
-      if (eclipseStrategy.FRONT.indexOf(p.id) >= 0)
+      if (eclipseStrategy
+        .FRONT
+        .indexOf(p.id) >= 0)
         row = 0;
 
-      if (eclipseStrategy.CARRY_IDS.indexOf(p.id) >= 0 || eclipseStrategy.BACK_LUNAR.indexOf(p.id) >= 0) {
+      if (eclipseStrategy
+        .CARRY_IDS
+        .indexOf(p.id) >= 0 || eclipseStrategy
+        .BACK_LUNAR
+        .indexOf(p.id) >= 0) {
         if (row === 0)
           row = 3;
       }
@@ -458,13 +476,19 @@ class EclipseStrategy extends StrategyBase implements Strategy {
 
       if (empty) {
 
-        if (eclipseStrategy.FRONT.indexOf(p.id) >= 0 && empty[0] !== 0) {
+        if (eclipseStrategy
+          .FRONT
+          .indexOf(p.id) >= 0 && empty[0] !== 0) {
           empty = firstEmpty(out, [0, ideal
             ? ideal[1]
             : 3]) || empty;
         }
 
-        if ((eclipseStrategy.CARRY_IDS.indexOf(p.id) >= 0 || eclipseStrategy.BACK_LUNAR.indexOf(p.id) >= 0) && empty[0] === 0) {
+        if ((eclipseStrategy
+          .CARRY_IDS
+          .indexOf(p.id) >= 0 || eclipseStrategy
+          .BACK_LUNAR
+          .indexOf(p.id) >= 0) && empty[0] === 0) {
           empty = firstEmpty(out, [3, ideal
             ? ideal[1]
             : 3]) || empty;
@@ -490,7 +514,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     const ideals: PlacedUnit[] = [];
 
     if (typeof st === "object" && st) {
-      eclipseStrategy.suggestPositions(placed, st).forEach((p) => {
+      eclipseStrategy
+        .suggestPositions(placed, st)
+        .forEach((p) => {
         idealById[p.id] = p;
         ideals.push(p);
       });
@@ -518,7 +544,10 @@ class EclipseStrategy extends StrategyBase implements Strategy {
 
       notes.push(`ADD ${  UNIT[want.id].name  } to row ${  want.pos[0] + 1  }, column ${  want.pos[1] + 1}`);
     });
-    eclipseStrategy.CARRY_IDS.concat(eclipseStrategy.BACK_LUNAR).forEach((id) => {
+    eclipseStrategy
+      .CARRY_IDS
+      .concat(eclipseStrategy.BACK_LUNAR)
+      .forEach((id) => {
       const p = byId[id];
 
       if (p && p.pos[0] === 0) {
@@ -527,7 +556,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       }
 
     });
-    eclipseStrategy.FRONT.forEach((id) => {
+    eclipseStrategy
+      .FRONT
+      .forEach((id) => {
       const p = byId[id];
 
       if (p && p.pos[0] !== 0 && !bad[id]) {
@@ -536,7 +567,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       }
 
     });
-    Object.keys(idealById).forEach((id) => {
+    Object
+      .keys(idealById)
+      .forEach((id) => {
       const cur = byId[id];
       const want = idealById[id];
       if (!cur || !want || bad[id])
@@ -554,16 +587,22 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     if (kayle && idealById.kayle && !bad.kayle && (st
       ? eclOf(st as CoachState)
       : null) !== false) {
-      const lunarNear = eclipseStrategy.traitIds("Lunar").some((lid) => {
+      const lunarNear = eclipseStrategy
+        .traitIds("Lunar")
+        .some((lid) => {
         const lp = byId[lid];
         return lp && areAdj(kayle.pos, lp.pos);
       });
 
-      const hasLunarUnit = eclipseStrategy.traitIds("Lunar").some((lid) => byId[lid]);
+      const hasLunarUnit = eclipseStrategy
+        .traitIds("Lunar")
+        .some((lid) => byId[lid]);
 
       if (!lunarNear && hasLunarUnit) {
         const wantKayle = idealById.kayle;
-        const idealNear = wantKayle && eclipseStrategy.traitIds("Lunar").some((lid) => {
+        const idealNear = wantKayle && eclipseStrategy
+          .traitIds("Lunar")
+          .some((lid) => {
           const iw = idealById[lid];
           return iw && areAdj(wantKayle.pos, iw.pos);
         });
@@ -587,24 +626,17 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     // Keep a parked leftover where it is, unless the bench still has a spare to place elsewhere.
     const keepParked = (st.comps[compId] || 0) <= 0;
     const open = function(uid: string): boolean {
-      if (!(st.stars[uid] > 0))
-        return false;
-
-      if (!eclipseStrategy.onSuggestedBoard(st, uid))
-        return false;
-
-      if (holdsTg(st, uid))
-        return false;
-
-      // Never park a second copy of the same component on a unit (useless duplicate).
-      // Same-component crafts (e.g. Deathblade) are handled by suggestBuilds, not places.
-      if (holdsComp(uid))
-        return false;
-
-      if (slots)
-        return (slots[uid] || 0) > 0;
-
-      return freeSlots(st, uid) > 0;
+      return (!(st.stars[uid] > 0))
+        ? false
+        : (!eclipseStrategy.onSuggestedBoard(st, uid))
+        ? false
+        : (holdsTg(st, uid))
+        ? false
+        : (holdsComp(uid))
+        ? false
+        : (slots)
+        ? (slots[uid] || 0) > 0
+        : freeSlots(st, uid) > 0;
     }
 
     if (compId === "spatula") {
@@ -705,10 +737,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       return ownedOpen.uid;
 
     const anyOpen = matches.filter((m) => open(m.uid))[0];
-    if (anyOpen)
-      return anyOpen.uid;
-
-    return prio.filter(open)[0] || null;
+    return (anyOpen)
+      ? anyOpen.uid
+      : prio.filter(open)[0] || null;
   }
 
   itemRank(uid: string, iid: string): number {
@@ -747,18 +778,18 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       }
 
     }
-    if (!worst || inRank >= worstRank)
-      return null;
-
-    return worst;
+    return (!worst || inRank >= worstRank)
+      ? null
+      : worst;
   }
 
   /** Emblem on a unit that already has ITEM[id].trait does not stack — never recommend that dest. */
   canHoldEmblemTrait(uid: string, it: ItemDef | null | undefined): boolean {
-    if (!it || !it.emblem || !it.trait)
-      return true;
-
-    return UNIT[uid] && UNIT[uid].traits.indexOf(it.trait) < 0;
+    return (!it || !it.emblem || !it.trait)
+      ? true
+      : UNIT[uid] && UNIT[uid]
+        .traits
+        .indexOf(it.trait) < 0;
   }
 
   /**
@@ -784,31 +815,26 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         return false;
 
       const _cb2 = worn(st, id).some((e) => e.kind === "item" && e.id === it.id);
-      if (_cb2)
-        return false;
-
-      return freeSlots(st, id) > 0;
+      return (_cb2)
+        ? false
+        : freeSlots(st, id) > 0;
     }
     const fromRank = fromId
       ? holders.indexOf(fromId)
       : -1;
     // Placement: first eligible. Relocation: only a strictly better rank than fromId.
     const ranked = holders.filter((id) => {
-      if (!ok(id))
-        return false;
-
-      if (fromId == null || fromRank < 0)
-        return true;
-
-      return holders.indexOf(id) < fromRank;
+      return (!ok(id))
+        ? false
+        : (fromId == null || fromRank < 0)
+        ? true
+        : holders.indexOf(id) < fromRank;
     });
-    if (ranked[0])
-      return ranked[0];
-
-    if (fromId == null || fromRank < 0)
-      return fallback.filter(ok)[0] || null;
-
-    return null;
+    return (ranked[0])
+      ? ranked[0]
+      : (fromId == null || fromRank < 0)
+      ? fallback.filter(ok)[0] || null
+      : null;
   }
 
   /** Where a removed item should go: another unit with free slots, else null (bench). */
@@ -861,10 +887,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       ? it.name
       : offId;
     const dest = eclipseStrategy.relocateDest(st, it, uid, eclipse, {});
-    if (dest)
-      return `SWAP ${  name  } off ${  UNIT[uid].name  } onto ${  UNIT[dest].name}`;
-
-    return `SWAP ${  name  } off ${  UNIT[uid].name  } to the bench`;
+    return (dest)
+      ? `SWAP ${  name  } off ${  UNIT[uid].name  } onto ${  UNIT[dest].name}`
+      : `SWAP ${  name  } off ${  UNIT[uid].name  } to the bench`;
   }
 
   itemDest(it: ItemDef, fromId: string | null, st: CoachState, eclipse: EclipsePlan, claimed: ClaimMap): string | null {
@@ -881,7 +906,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     const want = it.id === "tg"
       ? eclipseStrategy.CARRY_IDS
       : it.role === "SPECIAL"
-        ? eclipseStrategy.ITEM_PRIO.concat(eclipseStrategy.PIVOT_PRIO)
+        ? eclipseStrategy
+          .ITEM_PRIO
+          .concat(eclipseStrategy.PIVOT_PRIO)
         : it.role === "TANK"
           ? eclipseStrategy.TANK_IDS
           : eclipseStrategy.CARRY_IDS;
@@ -904,12 +931,13 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         return freeSlots(st, id) >= 3;
 
       const _cb3 = worn(st, id).some((e) => e.kind === "item" && e.id === it.id);
-      if (_cb3)
-        return false;
-
-      return freeSlots(st, id) > 0;
+      return (_cb3)
+        ? false
+        : freeSlots(st, id) > 0;
     }
-    const ranked = prio.filter((id) => ok(id, false) && UNIT[id].ranked.indexOf(it.id) >= 0)[0];
+    const ranked = prio.filter((id) => ok(id, false) && UNIT[id]
+      .ranked
+      .indexOf(it.id) >= 0)[0];
     if (ranked)
       return ranked;
 
@@ -920,7 +948,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     // Lunar overflow: Alune for ranked Shojin/Void before a generic Aphelios park.
     // Stability — never Alune↔Aphelios ping-pong: relocating off a BACK_LUNAR body only goes to a
     // strictly better holder (better ranked match, or earlier park slot when neither is ranked).
-    const rankedOverflow = overflow.filter((id) => ok(id, true) && UNIT[id].ranked.indexOf(it.id) >= 0)[0];
+    const rankedOverflow = overflow.filter((id) => ok(id, true) && UNIT[id]
+      .ranked
+      .indexOf(it.id) >= 0)[0];
 
     if (rankedOverflow) {
       if (fromId == null || overflow.indexOf(fromId) < 0)
@@ -939,10 +969,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
 
       // Unranked park: allow a one-way climb toward Aphelios (earlier in BACK_LUNAR), never reverse.
       const park = "aphelios";
-      if (overflow.indexOf(fromId) > overflow.indexOf(park) && ok(park, true))
-        return park;
-
-      return null;
+      return (overflow.indexOf(fromId) > overflow.indexOf(park) && ok(park, true))
+        ? park
+        : null;
     }
 
     return overflow.filter((id) => id === "aphelios" && ok(id, true))[0] || null;
@@ -953,29 +982,30 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     const prio = eclipse === false
       ? eclipseStrategy.PIVOT_PRIO
       : eclipseStrategy.ITEM_PRIO;
-    return prio.filter((id) => eclipseStrategy.TANK_IDS.indexOf(id) >= 0 && (st.stars[id] || 0) > 0 && eclipseStrategy.onSuggestedBoard(st, id))[0] || null;
+    return prio.filter((id) => eclipseStrategy
+      .TANK_IDS
+      .indexOf(id) >= 0 && (st.stars[id] || 0) > 0 && eclipseStrategy.onSuggestedBoard(st, id))[0] || null;
   }
 
   carriesFull(st: CoachState, eclipse: EclipsePlan): boolean {
     const prio = eclipse === false
       ? eclipseStrategy.PIVOT_PRIO
       : eclipseStrategy.ITEM_PRIO;
-    const carries = prio.filter((id) => eclipseStrategy.CARRY_IDS.indexOf(id) >= 0 && (st.stars[id] || 0) > 0 && eclipseStrategy.onSuggestedBoard(st, id));
-    if (!carries.length)
-      return false;
-
-    return carries.every((id) => freeSlots(st, id) <= 0 || holdsTg(st, id));
+    const carries = prio.filter((id) => eclipseStrategy
+      .CARRY_IDS
+      .indexOf(id) >= 0 && (st.stars[id] || 0) > 0 && eclipseStrategy.onSuggestedBoard(st, id));
+    return (!carries.length)
+      ? false
+      : carries.every((id) => freeSlots(st, id) <= 0 || holdsTg(st, id));
   }
 
   rankedWhy(uid: string, iid: string): string {
     const r = eclipseStrategy.itemRank(uid, iid);
-    if (r >= ITEM_RANK_NONE || !UNIT[uid])
-      return "";
-
-    if (r === 0)
-      return `BiS for ${  UNIT[uid].name}`;
-
-    return `${UNIT[uid].name  } #${  r + 1}`;
+    return (r >= ITEM_RANK_NONE || !UNIT[uid])
+      ? ""
+      : (r === 0)
+      ? `BiS for ${  UNIT[uid].name}`
+      : `${UNIT[uid].name  } #${  r + 1}`;
   }
 
   placeItemWhy(it: ItemDef, dest: string | null, st: CoachState, eclipse: EclipsePlan): string {
@@ -997,41 +1027,46 @@ class EclipseStrategy extends StrategyBase implements Strategy {
 
     const fullCarries = eclipseStrategy.carriesFull(st, eclipse);
 
-    if (it.role === "TANK" && eclipseStrategy.TANK_IDS.indexOf(dest) >= 0) {
+    if (it.role === "TANK" && eclipseStrategy
+      .TANK_IDS
+      .indexOf(dest) >= 0) {
       const pt = eclipseStrategy.primaryTankId(st, eclipse);
 
-      if (pt === dest) {
-        return fullCarries
+      return (pt === dest)
+        ? fullCarries
           ? "primary tank; carries full"
-          : "primary tank";
-      }
-
-      return fullCarries
+          : "primary tank"
+        : fullCarries
         ? "free tank slot; carries full"
         : "free tank slot";
     }
 
     // Carry item parked on a tank when carries have no room.
 
-    if (it.role === "CARRY" && eclipseStrategy.TANK_IDS.indexOf(dest) >= 0) {
-      return fullCarries
+    return (it.role === "CARRY" && eclipseStrategy
+      .TANK_IDS
+      .indexOf(dest) >= 0)
+      ? fullCarries
         ? "free tank slot; carries full"
-        : "free tank slot";
-    }
-
-    if (it.role === "CARRY" && eclipseStrategy.CARRY_IDS.indexOf(dest) >= 0)
-      return "free carry slot";
-
-    if (it.role === "TANK" && eclipseStrategy.CARRY_IDS.indexOf(dest) >= 0)
-      return "free carry slot";
-
-    return "free slot";
+        : "free tank slot"
+      : (it.role === "CARRY" && eclipseStrategy
+      .CARRY_IDS
+      .indexOf(dest) >= 0)
+      ? "free carry slot"
+      : (it.role === "TANK" && eclipseStrategy
+        .CARRY_IDS
+        .indexOf(dest) >= 0)
+      ? "free carry slot"
+      : "free slot";
   }
 
   placeCompWhy(compId: string, unitId: string, hint: string, st: CoachState): string {
     const h = String(hint || "").trim();
     if (h)
-      return h.replace(/^\(+/, "").replace(/\)+$/, "").trim();
+      return h
+        .replace(/^\(+/, "")
+        .replace(/\)+$/, "")
+        .trim();
 
     if (!unitId || !UNIT[unitId])
       return "park until pair";
@@ -1050,10 +1085,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         continue;
 
       const label = it.short || it.name;
-      if (i === 0)
-        return `for BiS ${  label}`;
-
-      return `for ${  label}`;
+      return (i === 0)
+        ? `for BiS ${  label}`
+        : `for ${  label}`;
     }
     return "park until pair";
   }
@@ -1063,10 +1097,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       return "";
 
     if (!destId) {
-      if (it.id === "lunar")
-        return "holder full at 3★";
-
-      return "wrong holder";
+      return (it.id === "lunar")
+        ? "holder full at 3★"
+        : "wrong holder";
     }
 
     const ranked = eclipseStrategy.rankedWhy(destId, it.id);
@@ -1080,20 +1113,21 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       return "TG wants empty carry";
 
     const pt = eclipseStrategy.primaryTankId(st, eclipse);
-    if (it.role === "TANK" && destId === pt)
-      return `${UNIT[destId].name  } is primary tank`;
-
-    if (it.role === "TANK" && eclipseStrategy.CARRY_IDS.indexOf(fromId) >= 0)
-      return "tank item off carry";
-
-    if (it.role === "CARRY" && eclipseStrategy.TANK_IDS.indexOf(fromId) >= 0)
-      return "carry item off tank";
-
-    if (it.role === "TANK" && eclipseStrategy.TANK_IDS.indexOf(destId) >= 0) {
-      return `${UNIT[destId].name  } is primary tank`;
-    }
-
-    return "better holder";
+    return (it.role === "TANK" && destId === pt)
+      ? `${UNIT[destId].name  } is primary tank`
+      : (it.role === "TANK" && eclipseStrategy
+      .CARRY_IDS
+      .indexOf(fromId) >= 0)
+      ? "tank item off carry"
+      : (it.role === "CARRY" && eclipseStrategy
+      .TANK_IDS
+      .indexOf(fromId) >= 0)
+      ? "carry item off tank"
+      : (it.role === "TANK" && eclipseStrategy
+        .TANK_IDS
+        .indexOf(destId) >= 0)
+      ? `${UNIT[destId].name  } is primary tank`
+      : "better holder";
   }
 
   combineWhy(note: string | null | undefined, item: ItemDef | null | undefined, unitId: string | null | undefined): string {
@@ -1149,25 +1183,21 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       ? eclipseStrategy.PIVOT_PRIO
       : eclipseStrategy.ITEM_PRIO;
     return prio.filter((id) => {
-      if (id === fromId)
-        return false;
-
-      if (eclipseStrategy.CARRY_IDS.indexOf(id) < 0)
-        return false;
-
-      if (!(st.stars[id] > 0))
-        return false;
-
-      if (!eclipseStrategy.onSuggestedBoard(st, id))
-        return false;
-
-      if (claimed[id])
-        return false;
-
-      if (holdsTg(st, id))
-        return false;
-
-      return needEmpty
+      return (id === fromId)
+        ? false
+        : (eclipseStrategy
+        .CARRY_IDS
+        .indexOf(id) < 0)
+        ? false
+        : (!(st.stars[id] > 0))
+        ? false
+        : (!eclipseStrategy.onSuggestedBoard(st, id))
+        ? false
+        : (claimed[id])
+        ? false
+        : (holdsTg(st, id))
+        ? false
+        : needEmpty
         ? freeSlots(st, id) >= 3
         : freeSlots(st, id) > 0;
     })[0] || null;
@@ -1190,16 +1220,18 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         claimed[id] = "tg";
     }
     const tankItemCount = function(id: string): number {
-      return worn(st, id).filter((e) => e.kind === "item" && ITEM[e.id] && ITEM[e.id].role === "TANK").length;
+      return worn(st, id)
+        .filter((e) => e.kind === "item" && ITEM[e.id] && ITEM[e.id].role === "TANK")
+        .length;
     }
     const nameList = function(names: string[]): string {
-      if (names.length <= 1)
-        return names[0] || "";
-
-      if (names.length === 2)
-        return `${names[0]  } and ${  names[1]}`;
-
-      return `${names.slice(0, -1).join(", ")  }, and ${  names[names.length - 1]}`;
+      return (names.length <= 1)
+        ? names[0] || ""
+        : (names.length === 2)
+        ? `${names[0]  } and ${  names[1]}`
+        : `${names
+          .slice(0, -1)
+          .join(", ")  }, and ${  names[names.length - 1]}`;
     }
     const moveOnto = function(it: ItemDef, fromId: string, fromName: string, dest: string | null): void {
       const why = eclipseStrategy.moveItemWhy(it, fromId, dest, st, eclipse);
@@ -1265,7 +1297,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       if (!hasTg)
         return;
 
-      held.filter((e) => e.kind === "item" && e.id !== "tg").forEach((e) => {
+      held
+        .filter((e) => e.kind === "item" && e.id !== "tg")
+        .forEach((e) => {
         const it = ITEM[e.id];
         if (!it)
           return;
@@ -1273,7 +1307,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         moveOnto(it, u.id, u.name, eclipseStrategy.itemDest(it, u.id, st, eclipse, claimed));
       });
 
-      if (eclipseStrategy.TANK_IDS.indexOf(u.id) >= 0 && late) {
+      if (eclipseStrategy
+        .TANK_IDS
+        .indexOf(u.id) >= 0 && late) {
         const tgDest = eclipseStrategy.carryWithSpace(st, u.id, eclipse, claimed, true);
 
         if (tgDest) {
@@ -1299,7 +1335,10 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       if (holdsTg(st, u.id))
         return;
 
-      const completed = held.filter((e) => e.kind === "item").map((e) => ITEM[e.id]).filter(Boolean);
+      const completed = held
+        .filter((e) => e.kind === "item")
+        .map((e) => ITEM[e.id])
+        .filter(Boolean);
       const counts: Record<string, number> = {};
       completed.forEach((it) => {
         counts[it.id] = (counts[it.id] || 0) + 1;
@@ -1309,7 +1348,11 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         // Carry items off tanks and Lunar bodies (Diana / Aphelios / Alune) onto Kayle → Varus
         // (or Alune for ranked Shojin). No better holder → leave parked; never strip to a silent bench.
 
-        if ((eclipseStrategy.TANK_IDS.indexOf(u.id) >= 0 || eclipseStrategy.LUNAR_BODIES.indexOf(u.id) >= 0) && it.role === "CARRY") {
+        if ((eclipseStrategy
+          .TANK_IDS
+          .indexOf(u.id) >= 0 || eclipseStrategy
+          .LUNAR_BODIES
+          .indexOf(u.id) >= 0) && it.role === "CARRY") {
           const carryHome = eclipseStrategy.itemDest(it, u.id, st, eclipse, claimed);
           if (carryHome)
             moveOnto(it, u.id, u.name, carryHome);
@@ -1317,7 +1360,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
           // so PLACE does not leave Deathcap/Shojin stranded with no destination.
         }
 
-        if (eclipseStrategy.CARRY_IDS.indexOf(u.id) >= 0 && it.role === "TANK") {
+        if (eclipseStrategy
+          .CARRY_IDS
+          .indexOf(u.id) >= 0 && it.role === "TANK") {
           const tankHome = eclipseStrategy.itemDest(it, u.id, st, eclipse, claimed);
           // Only MOVE onto a real tank; do not bench when every tank is full (PLACE would
           // park the same item back via relocateDest's any-slot fallback).
@@ -1326,7 +1371,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         }
 
       });
-      Object.keys(counts).forEach((iid) => {
+      Object
+        .keys(counts)
+        .forEach((iid) => {
         const extra = counts[iid] - 1;
         if (extra < 1)
           return;
@@ -1352,7 +1399,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         }
         const grouped: Record<string, number> = {};
         placedOn.forEach((nm) => { grouped[nm] = (grouped[nm] || 0) + 1; });
-        Object.keys(grouped).forEach((nm) => {
+        Object
+          .keys(grouped)
+          .forEach((nm) => {
           const n = grouped[nm];
           let destId: string | null = null;
           activeUnits().forEach((uu) => {
@@ -1403,21 +1452,29 @@ class EclipseStrategy extends StrategyBase implements Strategy {
 
     });
 
-    if ((st.stars.kayle || 0) > 0) {
+    if ((st
+      .stars
+      .kayle || 0) > 0) {
       // Kayle core must be on Kayle herself — an item on Aphelios does not count.
       // Artifacts consume a top BiS slot (remainingBisNeed), so artifact + 2 of top 3 ⇒ done.
       const missing = remainingBisNeed(st, "kayle", 3).map((id) => ITEM[id].name);
 
-      if (missing.length && (worn(st, "kayle").length > 0 || st.stars.kayle >= 2)) {
+      if (missing.length && (worn(st, "kayle").length > 0 || st
+        .stars
+        .kayle >= 2)) {
         notes.push(`BUILD ${  nameList(missing)  } for Kayle`);
       }
 
     }
 
-    if ((st.stars.sejuani || 0) > 0 && freeSlots(st, "sejuani") > 0 && !holdsTg(st, "sejuani")) {
+    if ((st
+      .stars
+      .sejuani || 0) > 0 && freeSlots(st, "sejuani") > 0 && !holdsTg(st, "sejuani")) {
       const sejN = tankItemCount("sejuani");
       let rival: string | undefined;
-      eclipseStrategy.TANK_IDS.forEach((id) => {
+      eclipseStrategy
+        .TANK_IDS
+        .forEach((id) => {
         if (id === "sejuani" || !(st.stars[id] > 0) || holdsTg(st, id))
           return;
 
@@ -1470,8 +1527,12 @@ class EclipseStrategy extends StrategyBase implements Strategy {
             const ranked = UNIT[u.id].ranked || [];
             const rank = ranked.indexOf(it.id);
             const useful = rank >= 0
-              || (it.role === "CARRY" && eclipseStrategy.CARRY_IDS.indexOf(u.id) >= 0)
-              || (it.role === "TANK" && eclipseStrategy.TANK_IDS.indexOf(u.id) >= 0);
+              || (it.role === "CARRY" && eclipseStrategy
+                .CARRY_IDS
+                .indexOf(u.id) >= 0)
+              || (it.role === "TANK" && eclipseStrategy
+                .TANK_IDS
+                .indexOf(u.id) >= 0);
             if (!useful)
               return;
 
@@ -1492,7 +1553,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
 
             consider(e2.id, pairItem(e.id, e2.id));
           });
-          COMP8.concat(["spatula", "pan"]).forEach((cid) => {
+          COMP8
+            .concat(["spatula", "pan"])
+            .forEach((cid) => {
             const heldHasComp = held.some((x) => x.kind === "comp" && x.id === cid && x !== e);
             if (!((st.comps[cid] || 0) > 0) && !heldHasComp)
               return;
@@ -1515,7 +1578,10 @@ class EclipseStrategy extends StrategyBase implements Strategy {
   }
 
   lunarCount(owned: string[]): number {
-    return eclipseStrategy.traitIds("Lunar").filter((id) => owned.indexOf(id) >= 0).length;
+    return eclipseStrategy
+      .traitIds("Lunar")
+      .filter((id) => owned.indexOf(id) >= 0)
+      .length;
   }
 
   /* true = play Eclipse, false = pivot, null = still looking (before 4-1).
@@ -1525,28 +1591,31 @@ class EclipseStrategy extends StrategyBase implements Strategy {
   eclipsePlan(owned: string[], spat: number, tear: number, stage: string, emblemWorn: boolean): EclipsePlan {
     const n = eclipseStrategy.lunarCount(owned);
     const emblem = !!emblemWorn || (spat >= 1 && tear >= 1);
-    if (n >= 3 || (n >= 2 && emblem))
-      return true;
-
-    if (!stageGe(stage, "4-1"))
-      return null;
-
-    if (n >= 2)
-      return true;
-
- // still hunting Alune / level 8
-    return false;
+    return (n >= 3 || (n >= 2 && emblem))
+      ? true
+      : (!stageGe(stage, "4-1"))
+      ? null
+      : (n >= 2)
+      ? true
+      : false;
   }
 
   traitCounts(owned: string[], extra: TraitBonus | null | undefined): TraitCountRow[] {
     extra = extra || {};
     const known: Record<string, boolean> = {};
-    const out = eclipseStrategy.TARGET_TRAITS.map((r) => {
+    const out = eclipseStrategy
+      .TARGET_TRAITS
+      .map((r) => {
       known[r.name] = true;
-      const n = r.ids.filter((id) => owned.indexOf(id) >= 0).length + (extra[r.name] || 0);
+      const n = r
+        .ids
+        .filter((id) => owned.indexOf(id) >= 0)
+        .length + (extra[r.name] || 0);
       return { name: r.name, n: n, need: r.need, on: n >= r.need };
     });
-    Object.keys(extra).forEach((name) => {
+    Object
+      .keys(extra)
+      .forEach((name) => {
       if (known[name] || !extra[name])
         return;
 
@@ -1578,9 +1647,17 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     const late = players === 4;
     const owned = ownedIds(st.stars);
     const worn = eclipseStrategy.hasLunarEmblem(st);
-    const haveSpatTear = (st.comps.spatula || 0) >= 1 && (st.comps.tear || 0) >= 1;
+    const haveSpatTear = (st
+      .comps
+      .spatula || 0) >= 1 && (st
+      .comps
+      .tear || 0) >= 1;
     const nLunar = eclipseStrategy.lunarCount(owned);
-    let ecl = eclipseStrategy.eclipsePlan(owned, st.comps.spatula, st.comps.tear, stage, worn);
+    let ecl = eclipseStrategy.eclipsePlan(owned, st
+      .comps
+      .spatula, st
+      .comps
+      .tear, stage, worn);
     // At/after 4-1: 2 Lunar, no worn emblem, no spat+tear, already 8+ without Alune → pivot (path dead).
 
     const eclPathDead = ecl === true && stageGe(stage, "4-1") && nLunar === 2 && !worn;
@@ -1604,19 +1681,16 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       ? `${players  } players left. Spend all gold`
       : null;
     const hpPressure = function(): string | null {
-      if (!bleed)
-        return null;
-
-      if (hp < HP_CRITICAL)
-        return "Under 30 HP — spend everything to stabilize";
-
-      return `Under ${hpCut} HP — spend to stabilize`;
+      return (!bleed)
+        ? null
+        : (hp < HP_CRITICAL)
+        ? "Under 30 HP — spend everything to stabilize"
+        : `Under ${hpCut} HP — spend to stabilize`;
     }
     const interestSave = function(amount: number): string | null {
-      if (noInterest)
-        return null;
-
-      return eclipseStrategy.saveLine(amount, nextInterest(amount) || GOLD_INTEREST);
+      return (noInterest)
+        ? null
+        : eclipseStrategy.saveLine(amount, nextInterest(amount) || GOLD_INTEREST);
     }
     const pack = function(action: string, list: Array<string | null | undefined>): DecideResult {
       let body = (list || []).filter(Boolean);
@@ -1912,10 +1986,11 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     // Worn now, or already planned in this suggestBuilds pass — never COMBINE a duplicate onto them.
     const already = function(uid: string, iid: string): boolean {
       const _cb7 = worn(st, uid).some((e) => e.kind === "item" && e.id === iid);
-      if (_cb7)
-        return true;
-
-      return builds.some((b) => b.unit === uid && b.item && b.item.id === iid);
+      return (_cb7)
+        ? true
+        : builds.some((b) => b.unit === uid && b.item && b
+          .item
+          .id === iid);
     }
     const looseCount = function(compId: string): number {
       let wornN = 0;
@@ -1923,10 +1998,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       return (pool[compId] || 0) - wornN;
     }
     const looseCan = function(a: string | null | undefined, b: string | null | undefined): boolean {
-      if (a === b)
-        return looseCount(a) >= 2;
-
-      return looseCount(a) >= 1 && looseCount(b) >= 1;
+      return (a === b)
+        ? looseCount(a) >= 2
+        : looseCount(a) >= 1 && looseCount(b) >= 1;
     }
     const takeOne = function(compId: string, prefer: string | null, benchOnly?: boolean): string | null | false {
       const preferHasComp = !!(prefer && wornPool[prefer] && (wornPool[prefer][compId] || 0) > 0);
@@ -1969,7 +2043,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         return false;
 
       // Never put carry items on Diana / Aphelios / Alune even if ranked lists show them for display.
-      if (item.role === "CARRY" && eclipseStrategy.LUNAR_BODIES.indexOf(uid) >= 0)
+      if (item.role === "CARRY" && eclipseStrategy
+        .LUNAR_BODIES
+        .indexOf(uid) >= 0)
         return false;
 
       const rec = recipeOf(item, "set18");
@@ -2108,7 +2184,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     });
     prio.forEach((uid) => {
       const need = remainingBisNeed(st, uid, 3);
-      UNIT[uid].ranked.forEach((iid, idx) => {
+      UNIT[uid]
+        .ranked
+        .forEach((iid, idx) => {
         if (!ITEM[iid] || ITEM[iid].emblem)
           return;
 
@@ -2128,7 +2206,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
           continue;
 
         const need = remainingBisNeed(st, uid, 3);
-        for (let j = 0; j < UNIT[uid].ranked.length; j++) {
+        for (let j = 0; j < UNIT[uid]
+          .ranked
+          .length; j++) {
           const rid = UNIT[uid].ranked[j];
           if (!ITEM[rid] || ITEM[rid].emblem)
             continue;
@@ -2145,8 +2225,12 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       if (progressed)
         continue;
 
-      const preferTank = prio.find((id) => holdsOpen(id) && eclipseStrategy.TANK_IDS.indexOf(id) >= 0);
-      const preferCarry = prio.find((id) => holdsOpen(id) && eclipseStrategy.CARRY_IDS.indexOf(id) >= 0);
+      const preferTank = prio.find((id) => holdsOpen(id) && eclipseStrategy
+        .TANK_IDS
+        .indexOf(id) >= 0);
+      const preferCarry = prio.find((id) => holdsOpen(id) && eclipseStrategy
+        .CARRY_IDS
+        .indexOf(id) >= 0);
       const order = ITEMS.filter((it) => !it.emblem && it.role !== "SPECIAL");
       const destFor = function(it: ItemDef): string | null | undefined { return it.role === "TANK"
         ? preferTank || preferCarry
@@ -2198,7 +2282,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       addPlace("tear", park, "for Lunar Emblem");
     }
 
-    COMP8.concat(["spatula", "pan"]).forEach((c) => {
+    COMP8
+      .concat(["spatula", "pan"])
+      .forEach((c) => {
       if (!(pool[c] > 0))
         return;
 
@@ -2236,7 +2322,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       }
       prio.forEach((uid) => {
         const need = remainingBisNeed(st, uid, 3);
-        UNIT[uid].ranked.forEach((iid, idx) => {
+        UNIT[uid]
+          .ranked
+          .forEach((iid, idx) => {
           if (picks.length >= 3)
             return;
 
@@ -2327,17 +2415,27 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       ? eclipseStrategy.PIVOT_PRIO
       : eclipseStrategy.ITEM_PRIO;
     // Ranked on Aphelios/Alune is display-only — do not treat carry items there as useful.
-    if (UNIT[unitId] && UNIT[unitId].ranked.indexOf(itemId) >= 0 && eclipseStrategy.LUNAR_BODIES.indexOf(unitId) < 0)
+    if (UNIT[unitId] && UNIT[unitId]
+      .ranked
+      .indexOf(itemId) >= 0 && eclipseStrategy
+      .LUNAR_BODIES
+      .indexOf(unitId) < 0)
       return true;
 
     for (let i = 0; i < prio.length; i++) {
       if (!(st.stars[prio[i]] > 0))
         continue;
 
-      if (UNIT[prio[i]].ranked.indexOf(itemId) >= 0)
+      if (UNIT[prio[i]]
+        .ranked
+        .indexOf(itemId) >= 0)
         return true;
     }
-    const roleOk = (it.role === "TANK" && eclipseStrategy.TANK_IDS.indexOf(unitId) >= 0) || (it.role === "CARRY" && eclipseStrategy.CARRY_IDS.indexOf(unitId) >= 0);
+    const roleOk = (it.role === "TANK" && eclipseStrategy
+      .TANK_IDS
+      .indexOf(unitId) >= 0) || (it.role === "CARRY" && eclipseStrategy
+      .CARRY_IDS
+      .indexOf(unitId) >= 0);
     return roleOk;
   }
 
@@ -2411,7 +2509,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     const seen: Record<string, boolean> = {};
     const onAnyRanked = function(iid: string): boolean {
       for (let i = 0; i < prio.length; i++) {
-        if (UNIT[prio[i]] && UNIT[prio[i]].ranked.indexOf(iid) >= 0)
+        if (UNIT[prio[i]] && UNIT[prio[i]]
+          .ranked
+          .indexOf(iid) >= 0)
           return true;
       }
       return false;
@@ -2438,13 +2538,11 @@ class EclipseStrategy extends StrategyBase implements Strategy {
           hope.push(`${ITEM[iid].name  } for ${  UNIT[uid].name}`);
         }
       });
-      if (!hope.length)
-        return "";
-
-      if (hope.length === 1)
-        return ` (prefer ${  hope[0]  })`;
-
-      return ` (prefer ${  hope[0]  } / ${  hope[1]  })`;
+      return (!hope.length)
+        ? ""
+        : (hope.length === 1)
+        ? ` (prefer ${  hope[0]  })`
+        : ` (prefer ${  hope[0]  } / ${  hope[1]  })`;
     }
     const addCand = function(score: number, label: string, unitId: string, unitName: string, eq: Equip | null, reason: string): void {
       const key = `${label  }|${  unitName}`;
@@ -2497,8 +2595,12 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         if (eclipseStrategy.itemDest(it, u.id, st, eclipse, {}))
           return;
 
-        const wrongRole = (it.role === "CARRY" && eclipseStrategy.TANK_IDS.indexOf(u.id) >= 0) ||
-          (it.role === "TANK" && eclipseStrategy.CARRY_IDS.indexOf(u.id) >= 0);
+        const wrongRole = (it.role === "CARRY" && eclipseStrategy
+          .TANK_IDS
+          .indexOf(u.id) >= 0) ||
+          (it.role === "TANK" && eclipseStrategy
+            .CARRY_IDS
+            .indexOf(u.id) >= 0);
         const planned = onAnyRanked(e.id);
         const usefulHere = eclipseStrategy.isItemUseful(e.id, u.id, st, eclipse);
         // Off-plan junk, wrong role, or stuck plan item on the wrong unit.
@@ -2517,7 +2619,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         }
 
       });
-      Object.keys(counts).forEach((iid) => {
+      Object
+        .keys(counts)
+        .forEach((iid) => {
         if (counts[iid] < 2)
           return;
 
@@ -2535,10 +2639,15 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     const prefer = preferClause();
     // preferClause returns " (prefer X)" — use as why only (don't bake into text twice).
     const preferWhy = prefer
-      ? prefer.replace(/^\s*\(/, "").replace(/\)$/, "").trim()
+      ? prefer
+        .replace(/^\s*\(/, "")
+        .replace(/\)$/, "")
+        .trim()
       : "";
     const cap = Math.min(qty, 3);
-    return candidates.slice(0, cap).map((c) => ({
+    return candidates
+      .slice(0, cap)
+      .map((c) => ({
         text: `REFORGE Take ${  c.label  } off ${  c.unitName}`,
         why: preferWhy || c.reason,
         move: c.eq
@@ -2552,10 +2661,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     const buckets: Record<string, SuggestedAction[]> = { hp: [], board: [], items: [], craft: [], econ: [], later: [] };
     const seen: Record<string, boolean> = {};
     const noteText = function(raw: CoachNote | null | undefined): string {
-      if (raw && typeof raw === "object")
-        return String(raw.text || "");
-
-      return String(raw || "");
+      return (raw && typeof raw === "object")
+        ? String(raw.text || "")
+        : String(raw || "");
     }
     const noteMove = function(raw: CoachNote | null | undefined): MoveAction | null {
       return raw && typeof raw === "object" && raw.move
@@ -2564,68 +2672,51 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     }
     const classify = function(text: string, craft: number | null | undefined, place: PlaceAction | null | undefined): string {
       const t = String(text || "").replace(/^\s+/, "");
-      if (/Under \d+ HP|spend everything|spend to stabilize/i.test(t))
-        return "hp";
-
-      if (/^BENCH\b/.test(t))
-        return "board";
-
-      if (/^ADD\b/.test(t))
-        return "board";
-
-      if (/^MOVE .+ to (the )?(front|back) row/.test(t))
-        return "board";
-
-      if (/^MOVE .+ to row \d/.test(t))
-        return "board";
-
-      if (/^MOVE Kayle next to/.test(t))
-        return "board";
-
-      if (/^Raw /i.test(t))
-        return "items";
-
-      if (/^MOVE .+ off .+ onto /.test(t))
-        return "items";
-
-      if (/^MOVE .+ off .+ to the bench/.test(t))
-        return "items";
-
-      if (/^SWAP .+ off /.test(t))
-        return "items";
-
-      if (/^REMOVE /.test(t))
-        return "items";
-
-      if (/^MOVE tank items/.test(t))
-        return "items";
-
-      if (craft != null)
-        return "craft";
-
-      if (place)
-        return "craft";
-
-      if (/^COMBINE\b/.test(t))
-        return "craft";
-
-      if (/^PLACE\b/.test(t))
-        return "craft";
-
-      if (/^Craft\b/i.test(t))
-        return "craft";
-
-      // BiS / item-goal summaries (BUILD …) are longer-term strategy, not ASAP craft.
-      if (/^BUILD\b/.test(t))
-        return "later";
-
-      if (/^(ROLL|BUY XP|LEVEL|SAVE|HOLD)\b/.test(t) || /^STAY\b/.test(t))
-        return "econ";
-
-      return "later";
+      return (/Under \d+ HP|spend everything|spend to stabilize/i.test(t))
+        ? "hp"
+        : (/^BENCH\b/.test(t))
+        ? "board"
+        : (/^ADD\b/.test(t))
+        ? "board"
+        : (/^MOVE .+ to (the )?(front|back) row/.test(t))
+        ? "board"
+        : (/^MOVE .+ to row \d/.test(t))
+        ? "board"
+        : (/^MOVE Kayle next to/.test(t))
+        ? "board"
+        : (/^Raw /i.test(t))
+        ? "items"
+        : (/^MOVE .+ off .+ onto /.test(t))
+        ? "items"
+        : (/^MOVE .+ off .+ to the bench/.test(t))
+        ? "items"
+        : (/^SWAP .+ off /.test(t))
+        ? "items"
+        : (/^REMOVE /.test(t))
+        ? "items"
+        : (/^MOVE tank items/.test(t))
+        ? "items"
+        : (craft != null)
+        ? "craft"
+        : (place)
+        ? "craft"
+        : (/^COMBINE\b/.test(t))
+        ? "craft"
+        : (/^PLACE\b/.test(t))
+        ? "craft"
+        : (/^Craft\b/i.test(t))
+        ? "craft"
+        : (/^BUILD\b/.test(t))
+        ? "later"
+        : (/^(ROLL|BUY XP|LEVEL|SAVE|HOLD)\b/.test(t) || /^STAY\b/.test(t))
+        ? "econ"
+        : "later";
     }
     const add = function(text: string | null | undefined, craft?: number | null, place?: PlaceAction | null, move?: MoveAction | null, why?: string | null): void {
-      const k = String(text || "").trim().replace(/\s+/g, " ").toLowerCase();
+      const k = String(text || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLowerCase();
       if (!k || seen[k])
         return;
 
@@ -2682,14 +2773,18 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         return;
 
       // Defense: never emit COMBINE for an item the target already wears (e.g. second Spirit Visage).
-      const alreadyWorn = !!(b.item && worn(st, b.unit).some((e) => e.kind === "item" && e.id === b.item.id));
+      const alreadyWorn = !!(b.item && worn(st, b.unit).some((e) => e.kind === "item" && e.id === b
+        .item
+        .id));
       if (alreadyWorn)
         return;
 
       add(craftText(b), i, null, null, eclipseStrategy.combineWhy(b.note, b.item, b.unit));
       // Crafts that need a free slot claim it so completed loot does not pile onto the same unit.
       if (!b.off && b.item)
-        reserveSlot(b.unit, { kind: "item", id: b.item.id });
+        reserveSlot(b.unit, { kind: "item", id: b
+          .item
+          .id });
     });
     (built.places || []).forEach((p) => {
       // Never MOVE/PLACE onto a full unit (or Thief's Gloves holder).
@@ -2777,14 +2872,20 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       return s;
     }
     const allActions = function(): SuggestedAction[] {
-      return buckets.hp.concat(buckets.board, buckets.items, buckets.craft, buckets.econ, buckets.later);
+      return buckets
+        .hp
+        .concat(buckets.board, buckets.items, buckets.craft, buckets.econ, buckets.later);
     }
     const actionCoversComp = function(compId: string): boolean {
       return allActions().some((a) => {
-        if (a.place && a.place.comp === compId)
+        if (a.place && a
+          .place
+          .comp === compId)
           return true;
 
-        if (a.place && a.place.loot != null) {
+        if (a.place && a
+          .place
+          .loot != null) {
           const eq = sanitizeLoot(st.loot)[a.place.loot];
           if (eq && eq.kind === "comp" && eq.id === compId)
             return true;
@@ -2803,7 +2904,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       });
     }
     // Safety net: never leave a loose bench/loot component silent when a free holder exists.
-    COMP8.concat(["spatula", "pan"]).forEach((c) => {
+    COMP8
+      .concat(["spatula", "pan"])
+      .forEach((c) => {
       if (!((st.comps[c] || 0) > 0) || actionCoversComp(c))
         return;
 
@@ -2821,13 +2924,21 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       let spatWhy = "";
       if (c === "spatula" && focus.eclipse !== false && !eclipseStrategy.ownsLunarEmblem(st))
         spatWhy = "for Lunar Emblem";
-      else if (c === "spatula" && (st.comps.spatula || 0) >= 2)
+      else if (c === "spatula" && (st
+        .comps
+        .spatula || 0) >= 2)
         spatWhy = "for Tactician's Crown";
-      else if (c === "spatula" && (st.comps.pan || 0) >= 1)
+      else if (c === "spatula" && (st
+        .comps
+        .pan || 0) >= 1)
         spatWhy = "for Tactician's Cape";
-      else if (c === "pan" && (st.comps.pan || 0) >= 2)
+      else if (c === "pan" && (st
+        .comps
+        .pan || 0) >= 2)
         spatWhy = "for Tactician's Shield";
-      else if (c === "pan" && (st.comps.spatula || 0) >= 1)
+      else if (c === "pan" && (st
+        .comps
+        .spatula || 0) >= 1)
         spatWhy = "for Tactician's Cape";
 
       add(`PLACE ${  compFull(c)  } on ${  UNIT[dest].name}`, null, { comp: c, unit: dest }, null,
@@ -2889,13 +3000,13 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       add(built.pickLine, null);
 
     const listNames = function(names: string[]): string {
-      if (names.length <= 1)
-        return names[0] || "";
-
-      if (names.length === 2)
-        return `${names[0]  } and ${  names[1]}`;
-
-      return `${names.slice(0, -1).join(", ")  }, and ${  names[names.length - 1]}`;
+      return (names.length <= 1)
+        ? names[0] || ""
+        : (names.length === 2)
+        ? `${names[0]  } and ${  names[1]}`
+        : `${names
+          .slice(0, -1)
+          .join(", ")  }, and ${  names[names.length - 1]}`;
     }
     const randLines = eclipseStrategy.randomizeNotes(st);
     const randItem: Record<string, boolean> = {};
@@ -2941,7 +3052,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
 };
 (mistakes || []).forEach((raw) => {
       const line = noteText(raw);
-      Object.keys(randItem).forEach((name) => {
+      Object
+        .keys(randItem)
+        .forEach((name) => {
         if (itemOffKind(line, name) === "equip")
           preferEquip[name] = true;
       });
@@ -2969,7 +3082,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
             made[b.item.name] = true;
         });
         const body = line.slice(6, line.length - " for Kayle".length);
-        const parts = body.split(", ").map((s) => s.indexOf("and ") === 0
+        const parts = body
+          .split(", ")
+          .map((s) => s.indexOf("and ") === 0
           ? s.slice(4)
           : s);
         const left = parts.filter((n) => n && !made[n]);
@@ -2984,7 +3099,9 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       }
 
       // Drop simple MOVE/SWAP-to-bench when RANDOMIZE owns that item (keep compound equip lines).
-      const dropBench = text.indexOf(". ") < 0 && Object.keys(randItem).some((name) => !preferEquip[name] && itemOffKind(text, name) === "bench");
+      const dropBench = text.indexOf(". ") < 0 && Object
+        .keys(randItem)
+        .some((name) => !preferEquip[name] && itemOffKind(text, name) === "bench");
       if (dropBench)
         return;
 

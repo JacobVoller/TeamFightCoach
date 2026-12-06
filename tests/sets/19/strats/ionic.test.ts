@@ -9,23 +9,33 @@ class IonicSuite {
 
   constructor(ctx: CoachVm) {
     this.ctx = ctx;
-    this.sets = ctx.coach.sets;
-    this.state = ctx.coach.state;
+    this.sets = ctx
+      .coach
+      .sets;
+    this.state = ctx
+      .coach
+      .state;
   }
 
   activate(): void {
-    this.sets.applyActiveFromState({ set: "set19", strategy: "ionic" });
+    this
+      .sets
+      .applyActiveFromState({ set: "set19", strategy: "ionic" });
   }
 
   st(over?: Partial<CoachState>): CoachState {
-    this.state.defaultState();
+    this
+      .state
+      .defaultState();
     this.activate();
     const next = Object.assign({}, this.state.defaultState(), { set: "set19", strategy: "ionic" }, over);
     this.activate();
     if (over && over.stars)
       next.stars = Object.assign(this.state.emptyStars(), over.stars);
     else
-      next.stars = this.state.emptyStars();
+      next.stars = this
+        .state
+        .emptyStars();
 
     if (over && over.comps)
       next.comps = Object.assign(this.state.emptyComps(), over.comps);
@@ -33,7 +43,9 @@ class IonicSuite {
     if (over && over.gear)
       next.gear = Object.assign(this.state.emptyGear(), over.gear);
     else
-      next.gear = this.state.emptyGear();
+      next.gear = this
+        .state
+        .emptyGear();
 
     return next;
   }
@@ -50,42 +62,80 @@ const suite = new IonicSuite(loadCoach());
 
 describe("set19-ionic", () => {
   it("registers Ionic Spark strategy", () => {
-    suite.sets.applyActiveFromState({ set: "set19", strategy: "ionic" });
-    assert.equal(suite.sets.activeStrategy().name, "Ionic Spark");
-    assert.equal(suite.sets.activeStrategy().id, "ionic");
+    suite
+      .sets
+      .applyActiveFromState({ set: "set19", strategy: "ionic" });
+    assert.equal(suite
+      .sets
+      .activeStrategy()
+      .name, "Ionic Spark");
+    assert.equal(suite
+      .sets
+      .activeStrategy()
+      .id, "ionic");
   });
 
   it("set data: Jinx / Gwen / Tibbers / Leona19 costs and traits", () => {
     suite.activate();
-    assert.equal(suite.ctx.UNIT.jinx.cost, 4);
+    assert.equal(suite
+      .ctx
+      .UNIT
+      .jinx
+      .cost, 4);
     assert.ok(suite.ctx.UNIT.jinx.traits.includes("Ionic Spark"));
     assert.ok(suite.ctx.UNIT.jinx.traits.includes("Hitmaker"));
-    assert.equal(suite.ctx.UNIT.gwen.cost, 5);
-    assert.equal(suite.ctx.UNIT.tibbers.cost, 3);
-    assert.equal(suite.ctx.UNIT.leona19.cost, 4);
+    assert.equal(suite
+      .ctx
+      .UNIT
+      .gwen
+      .cost, 5);
+    assert.equal(suite
+      .ctx
+      .UNIT
+      .tibbers
+      .cost, 3);
+    assert.equal(suite
+      .ctx
+      .UNIT
+      .leona19
+      .cost, 4);
   });
 
   it("Fast 9 leveling checkpoints: 4@2-1, 5@2-5, 6@3-2, 7@3-6, 8@4-2, then toward 9", () => {
-    const l4 = suite.sets.decide(suite.st({ level: "3", gold: "40", stage: "2-1", xp: "0", stars: { elise: 1, annie: 1 } }));
+    const l4 = suite
+      .sets
+      .decide(suite.st({ level: "3", gold: "40", stage: "2-1", xp: "0", stars: { elise: 1, annie: 1 } }));
     assert.equal(l4.action, "LEVEL");
     assert.match((l4.reasons || []).join(" "), /level 4|BUY XP/i);
 
-    const hold5 = suite.sets.decide(suite.st({ level: "4", gold: "40", stage: "2-4", xp: "0", stars: { elise: 1, annie: 1 } }));
+    const hold5 = suite
+      .sets
+      .decide(suite.st({ level: "4", gold: "40", stage: "2-4", xp: "0", stars: { elise: 1, annie: 1 } }));
     assert.equal(hold5.action, "HOLD");
 
-    const l5 = suite.sets.decide(suite.st({ level: "4", gold: "40", stage: "2-5", xp: "0", stars: { elise: 1, annie: 1 } }));
+    const l5 = suite
+      .sets
+      .decide(suite.st({ level: "4", gold: "40", stage: "2-5", xp: "0", stars: { elise: 1, annie: 1 } }));
     assert.equal(l5.action, "LEVEL");
 
-    const l6 = suite.sets.decide(suite.st({ level: "5", gold: "40", stage: "3-2", xp: "0", stars: { elise: 1, annie: 2, shyvana: 1 } }));
+    const l6 = suite
+      .sets
+      .decide(suite.st({ level: "5", gold: "40", stage: "3-2", xp: "0", stars: { elise: 1, annie: 2, shyvana: 1 } }));
     assert.equal(l6.action, "LEVEL");
 
-    const l7 = suite.sets.decide(suite.st({ level: "6", gold: "48", stage: "3-6", xp: "0", stars: { elise: 1, annie: 2, shyvana: 1 } }));
+    const l7 = suite
+      .sets
+      .decide(suite.st({ level: "6", gold: "48", stage: "3-6", xp: "0", stars: { elise: 1, annie: 2, shyvana: 1 } }));
     assert.equal(l7.action, "LEVEL");
 
-    const l8 = suite.sets.decide(suite.st({ level: "7", gold: "56", stage: "4-2", xp: "0", stars: { elise: 1, annie: 2, shyvana: 1, jinx: 1 } }));
+    const l8 = suite
+      .sets
+      .decide(suite.st({ level: "7", gold: "60", stage: "4-2", xp: "0", stars: { elise: 1, annie: 2, shyvana: 1, jinx: 1 } }));
     assert.equal(l8.action, "LEVEL");
 
-    const to9 = suite.sets.decide(suite.st({
+    const to9 = suite
+      .sets
+      .decide(suite.st({
       level: "8", gold: "80", stage: "4-5", xp: "0",
       stars: { shyvana: 2, jinx: 2, annie: 2, tibbers: 1, gwen: 1 }
     }));
@@ -94,7 +144,9 @@ describe("set19-ionic", () => {
   });
 
   it("level 5 with 56 gold does not slow roll for Annie 3", () => {
-    const focus = suite.sets.decide(suite.st({
+    const focus = suite
+      .sets
+      .decide(suite.st({
       level: "5", gold: "56", stage: "3-2",
       stars: { annie: 2, elise: 2, yunara: 1 }
     }));
@@ -113,7 +165,9 @@ describe("set19-ionic", () => {
         { id: "gwen", pos: [3, 5], stars: 1 }
       ]
     });
-    const placed = suite.sets.suggestPositions(s.placed, s);
+    const placed = suite
+      .sets
+      .suggestPositions(s.placed, s);
     const shy = suite.posOf(placed, "shyvana");
     const jinx = suite.posOf(placed, "jinx");
     const annie = suite.posOf(placed, "annie");
@@ -124,7 +178,9 @@ describe("set19-ionic", () => {
     assert.ok(tib);
     assert.ok(annie[0] <= 1 || Math.abs(annie[1] - tib[1]) <= 1);
 
-    const notes = suite.sets.placementNotes([
+    const notes = suite
+      .sets
+      .placementNotes([
       { id: "jinx", pos: [0, 3], stars: 2 },
       { id: "shyvana", pos: [3, 3], stars: 2 }
     ], s);
@@ -143,8 +199,16 @@ describe("set19-ionic", () => {
         { id: "elise", pos: [0, 2], stars: 1 }
       ]
     });
-    const builtTank = suite.sets.suggestBuilds(tank, true);
-    assert.ok(builtTank.builds.some((b) => b.unit === "shyvana" && (b.item.id === "gargoyle" || b.item.id === "warmog" || b.item.id === "visage")));
+    const builtTank = suite
+      .sets
+      .suggestBuilds(tank, true);
+    assert.ok(builtTank.builds.some((b) => b.unit === "shyvana" && (b
+      .item
+      .id === "gargoyle" || b
+      .item
+      .id === "warmog" || b
+      .item
+      .id === "visage")));
 
     const carry = suite.st({
       level: "7",
@@ -155,11 +219,29 @@ describe("set19-ionic", () => {
         { id: "jinx", pos: [3, 6], stars: 1 }
       ]
     });
-    const builtCarry = suite.sets.suggestBuilds(carry, true);
-    const jinxIds = builtCarry.builds.filter((b) => b.unit === "jinx").map((b) => b.item.id);
+    const builtCarry = suite
+      .sets
+      .suggestBuilds(carry, true);
+    const jinxIds = builtCarry
+      .builds
+      .filter((b) => b.unit === "jinx")
+      .map((b) => b
+      .item
+      .id);
     assert.ok(jinxIds.includes("rb") || jinxIds.includes("ie") || jinxIds.includes("lw"));
-    assert.ok(!builtCarry.builds.some((b) => b.unit === "shyvana" && (b.item.id === "rb" || b.item.id === "ie" || b.item.id === "lw")));
-    assert.equal(suite.sets.itemDest(suite.ctx.ITEM.rb, null, carry, true, {}), "jinx");
+    assert.ok(!builtCarry
+      .builds
+      .some((b) => b.unit === "shyvana" && (b
+      .item
+      .id === "rb" || b
+      .item
+      .id === "ie" || b
+      .item
+      .id === "lw")));
+    assert.equal(suite.sets.itemDest(suite
+      .ctx
+      .ITEM
+      .rb, null, carry, true, {}), "jinx");
   });
 
   it("STRATEGY mentions Jinx 3-item / level-7 unlock when Shyvana holds 3 items", () => {
@@ -174,7 +256,9 @@ describe("set19-ionic", () => {
         { id: "annie", pos: [1, 4], stars: 2 }
       ]
     });
-    const focus = suite.sets.decide(s);
+    const focus = suite
+      .sets
+      .decide(s);
     assert.match((focus.reasons || []).join(" | "), /Jinx quest|3 items/i);
   });
 
@@ -183,7 +267,9 @@ describe("set19-ionic", () => {
       level: "5", stage: "4-2", gold: "20",
       stars: { ziggs: 2, kobuko: 0 }
     });
-    const focus = suite.sets.decide(s);
+    const focus = suite
+      .sets
+      .decide(s);
     assert.equal(focus.eclipse, false);
     assert.match((focus.reasons || []).join(" | "), /PIVOT to Hyperpop Reroll/);
   });

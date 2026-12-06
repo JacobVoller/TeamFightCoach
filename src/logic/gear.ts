@@ -10,10 +10,9 @@ class Gear {
       return true;
 
     const isKnownComp = COMPS.some(c => c.id === rec.id);
-    if (rec.kind === "comp" && typeof rec.id === "string" && isKnownComp)
-      return true;
-
-    return false;
+    return (rec.kind === "comp" && typeof rec.id === "string" && isKnownComp)
+      ? true
+      : false;
   }
 
   /** Generic artifact store item — completed special, not a component recipe. */
@@ -36,7 +35,9 @@ class Gear {
     if (!UNIT[uid] || !UNIT[uid].ranked)
       return ITEM_RANK_NONE;
 
-    const i = UNIT[uid].ranked.indexOf(iid);
+    const i = UNIT[uid]
+      .ranked
+      .indexOf(iid);
     return i < 0
       ? ITEM_RANK_NONE
       : i;
@@ -44,7 +45,9 @@ class Gear {
 
   /** How many BiS-quality slots worn artifacts fill on this unit. */
   artifactBisCredit(st: HasGear | null | undefined, id: string): number {
-    return worn(st, id).filter((e) => e.kind === "item" && isArtifactItem(e.id)).length;
+    return worn(st, id)
+      .filter((e) => e.kind === "item" && isArtifactItem(e.id))
+      .length;
   }
 
   /**
@@ -93,7 +96,9 @@ class Gear {
     const items = Array.isArray(p.items)
       ? p.items
       : [];
-    return items.filter(isEquip).slice(0, 3);
+    return items
+      .filter(isEquip)
+      .slice(0, 3);
   }
 
   gearSlots(st: HasGear | null | undefined, id: string): (Equip | null)[] {
@@ -120,9 +125,18 @@ class Gear {
   }
 
   freeSlots(st: HasGear | null | undefined, id: string): number {
-    if (holdsTg(st, id))
-      return 0;
+    return (holdsTg(st, id))
+      ? 0
+      : Math.max(0, 3 - worn(st, id).length);
+  }
 
-    return Math.max(0, 3 - worn(st, id).length);
+  /**
+   * True when this unit's top BiS plan still wants another copy of `itemId`
+   * (supports duplicate BiS like Kobuko 2× Gargoyle Stoneplate).
+   */
+  wantsBisItem(st: HasGear | null | undefined, unitId: string, itemId: string): boolean {
+    return (!unitId || !itemId)
+      ? false
+      : remainingBisNeed(st, unitId).indexOf(itemId) >= 0;
   }
 }

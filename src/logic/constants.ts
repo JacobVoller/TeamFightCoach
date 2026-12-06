@@ -6,11 +6,10 @@ var ITEM_RANK_NONE = 999;
 /** Unit missing from BOARD_PRIO sort — sort last. */
 var BOARD_PRIO_NONE = 99;
 
-/** Holder-score tiers (lower is better). See Hyperpop holderScore. */
+/** Holder-score tiers (lower is better). */
 var HOLDER_SCORE_RANKED_BASE = 100;
 var HOLDER_SCORE_PRIO_STEP = 20;
 var HOLDER_SCORE_STAR_STEP = 35;
-var HOLDER_SCORE_TEEMO_PARK = 500;
 var HOLDER_SCORE_UNRANKED = 1000;
 var HOLDER_SCORE_NEUTRAL = 1500;
 var HOLDER_SCORE_WRONG_ROLE = 2000;
@@ -65,3 +64,30 @@ var BOARD_SLOT_MISSING = 999;
 var DEST_RANK_SCORE_WEIGHT = 10000;
 var DEST_RANK_TIE_WEIGHT = 100;
 var DEST_RANK_TIE_FALLBACK = 99;
+
+/** Stage / round structure (carousel + special rounds are skipped). */
+var STAGE_MIN = 2;
+var STAGE_MAX = 7;
+var ROUND_MIN = 1;
+var ROUND_MAX = 7;
+/** Carousel round — skipped / normalized to the next playable round. */
+var ROUND_CAROUSEL = 4;
+/** Special / treasure round — skipped; at STAGE_MAX maps to last playable round. */
+var ROUND_SPECIAL = 7;
+/** Last playable round index within a stage (after skipping carousel/special). */
+var ROUND_LAST_PLAYABLE = 6;
+/** Interest: 1 gold per INTEREST_GOLD_PER held, capped at INTEREST_GOLD_MAX. */
+var INTEREST_GOLD_PER = 10;
+var INTEREST_GOLD_MAX = 5;
+/** Guard when scanning forward for the next playable stage id. */
+var STAGE_BUMP_GUARD = 20;
+/** Player level bounds. */
+var LEVEL_MIN = 1;
+var LEVEL_MAX = 10;
+/** Lobby player count bounds. */
+var PLAYERS_MIN = 2;
+var PLAYERS_MAX = 8;
+/** Finished-item / component gear slot indexes (0..GEAR_SLOT_MAX). */
+var GEAR_SLOT_MAX = 2;
+/** parseInt radix for stage/round tokens. */
+var PARSE_INT_RADIX = 10;

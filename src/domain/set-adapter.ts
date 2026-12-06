@@ -1,0 +1,27 @@
+/**
+ * ISet adapter over legacy SetDef registration.
+ */
+class SetAdapter implements ISet {
+
+  id: SetId;
+  name: string;
+  number: number;
+  units: UnitDef[];
+  traits: SetTraitDef[];
+
+  constructor(def: SetDef) {
+    this.id = def.id;
+    this.name = def.name;
+    this.number = def.number;
+    this.units = (def.units || []).slice();
+    this.traits = (def.traits || []).slice();
+  }
+}
+
+/** Look up an ISet by id. */
+function findSetAdapter(setId: SetId): ISet | null {
+  const def = allSets().filter((s) => s.id === setId)[0];
+  return def
+    ? new SetAdapter(def)
+    : null;
+}

@@ -1,6 +1,6 @@
 /* TFT Set 19 — Prismatic Tour.
    Champions, traits, store strip, and meta live under this set.
-   Strategies register against "set19" (see strats/hyperpop-reroll.ts, ionic.ts, jhin.ts, ionic-jazz.ts).
+   Strategies register against "set19" (see strats/hyperpop-reroll/, ionic.ts, jhin.ts, ionic-jazz.ts).
 
    SET19_UNLOCK (text only; req/set19-strategy.md, tft.ninja build 19.1.0.6056524, Dec 2 2026).
    These units are NOT in the shop until their quest completes; once done they appear in the next

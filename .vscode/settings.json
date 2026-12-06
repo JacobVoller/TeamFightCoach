@@ -4,5 +4,11 @@
   "nodejs-testing.include": ["./out-tests"],
   "nodejs-testing.exclude": ["**/node_modules/**"],
   // Harness loads compiled scripts from /out; mirror `npm test`'s build steps.
-  "nodejs-testing.pretest": ["npm", "run", "prepare:test"]
+  "nodejs-testing.pretest": [
+    "npm",
+    "run",
+    "prepare:test"
+  ],
+  "git.pullBeforeCheckout": true,
+  "git.fetchOnPull": true
 }

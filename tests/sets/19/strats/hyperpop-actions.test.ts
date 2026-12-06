@@ -16,7 +16,9 @@ function caseABoard(suite: {
   state: CoachVm["coach"]["state"];
   st: (over?: Partial<CoachState>) => CoachState;
 }, reforger: string): CoachState {
-  const g = suite.state.emptyGear();
+  const g = suite
+    .state
+    .emptyGear();
   g.ziggs = [
     { kind: "item", id: "jg" },
     { kind: "item", id: "rb" },
@@ -124,7 +126,9 @@ describe("set19-hyperpop-actions", () => {
 
   function actionTexts(actions: SuggestedAction[]): string[] {
     return actions
-      .map((a) => String(ctx.coachView.actionLabel(a) || a.text || "").trim())
+      .map((a) => String(ctx
+        .coachView
+        .actionLabel(a) || a.text || "").trim())
       .filter(Boolean);
   }
 
@@ -135,11 +139,17 @@ describe("set19-hyperpop-actions", () => {
   function sectioned(actions: SuggestedAction[]): { actions: string[]; strategy: string[] } {
     const out = { actions: [] as string[], strategy: [] as string[] };
     actionTexts(actions).forEach((t) => {
-      const sec = ctx.coachView.actionSection(t);
+      const sec = ctx
+        .coachView
+        .actionSection(t);
       if (sec === "strategy")
-        out.strategy.push(t);
+        out
+          .strategy
+          .push(t);
       else if (sec === "actions")
-        out.actions.push(t);
+        out
+          .actions
+          .push(t);
     });
     return out;
   }
@@ -149,7 +159,9 @@ describe("set19-hyperpop-actions", () => {
     const holdComps = new Set<string>();
     const placeComps = new Set<string>();
     texts.forEach((t) => {
-      const sec = ctx.coachView.actionSection(t);
+      const sec = ctx
+        .coachView
+        .actionSection(t);
       const hold = /^HOLD (.+) on bench/i.exec(t);
       const place = /^PLACE (.+) on /i.exec(t);
       if (sec === "strategy" && hold)
@@ -209,8 +221,11 @@ describe("set19-hyperpop-actions", () => {
     const spots = sets.placementNotes(s.placed, s);
     const mistakes = sets.itemNotes(s);
     const built = sets.suggestBuilds(s, focus.eclipse);
-    return sets.suggestedActions(s, focus, spots, mistakes, built)
-      .map((a) => String(ctx.coachView.actionLabel(a) || a.text || "").trim())
+    return sets
+      .suggestedActions(s, focus, spots, mistakes, built)
+      .map((a) => String(ctx
+        .coachView
+        .actionLabel(a) || a.text || "").trim())
       .filter(Boolean);
   }
 
@@ -223,7 +238,7 @@ describe("set19-hyperpop-actions", () => {
         "MOVE Annie to row 1, column 5",
         "COMBINE Chain Vest and Negatron Cloak to make Gargoyle Stoneplate, place it on Shyvana (BiS for Shyvana)",
         "PLACE Tear of the Goddess on Shyvana (for Spirit Visage)",
-        "SAVE to 48 gold.",
+        "SAVE to 50 gold.",
         "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Sparring Gloves",
         "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
@@ -259,10 +274,16 @@ describe("set19-hyperpop-actions", () => {
 
   before(() => {
     ctx = loadCoach();
-    sets = ctx.coach.sets;
-    state = ctx.coach.state;
+    sets = ctx
+      .coach
+      .sets;
+    state = ctx
+      .coach
+      .state;
     activate();
-    assert.equal(sets.activeStrategy().id, "hyperpop-reroll");
+    assert.equal(sets
+      .activeStrategy()
+      .id, "hyperpop-reroll");
   });
 
   it("A. Screenshot regression — Reforger 0: no MOVE, PLACE sword, HOLD cloak, level do not roll", () => {
@@ -281,8 +302,8 @@ describe("set19-hyperpop-actions", () => {
     );
     assert.ok(!/PLACE .+ on Swain/i.test(all), `no PLACE on Swain: ${all}`);
     assert.ok(
-      texts.some((t) => /LEVEL to 8 now \(24 gold\), do not roll/i.test(t)),
-      `expected level to 8 now (24 gold), do not roll, got: ${all}`
+      texts.some((t) => /LEVEL to 8 now \(36 gold\), do not roll/i.test(t)),
+      `expected level to 8 now (36 gold), do not roll, got: ${all}`
     );
     assert.ok(!/spend (everything )?to stabilize/i.test(all), `no spend to stabilize: ${all}`);
   });
@@ -571,9 +592,13 @@ describe("set19-hyperpop-actions", () => {
       sec.actions.some((t) => /PLACE Chain Vest on Kobuko \(for Gargoyle Stoneplate\)/i.test(t)),
       `expected PLACE Chain Vest on Kobuko (for Gargoyle Stoneplate), got: ${all}`
     );
-    assert.ok(!sec.strategy.some((t) => /HOLD Chain Vest/i.test(t)), `no HOLD Chain Vest: ${all}`);
+    assert.ok(!sec
+      .strategy
+      .some((t) => /HOLD Chain Vest/i.test(t)), `no HOLD Chain Vest: ${all}`);
     assert.ok(!/No immediate actions/i.test(all), `ACTIONS not empty: ${all}`);
-    assert.ok(sec.actions.length > 0, `ACTIONS section non-empty: ${all}`);
+    assert.ok(sec
+      .actions
+      .length > 0, `ACTIONS section non-empty: ${all}`);
   });
 
   it("M. Negatron Cloak → PLACE on Kobuko for Gargoyle Stoneplate", () => {
@@ -861,10 +886,16 @@ describe("set19-hyperpop-actions", () => {
 
   function firstPlaceOrMove(actions: SuggestedAction[]): SuggestedAction | null {
     return actions.find((a) => {
-      if (a.place && (a.place.comp || a.place.loot != null))
+      if (a.place && (a
+        .place
+        .comp || a
+        .place
+        .loot != null))
         return true;
 
-      if (a.move && a.move.kind === "item")
+      if (a.move && a
+        .move
+        .kind === "item")
         return true;
 
       const t = String(a.text || "");
@@ -928,7 +959,9 @@ describe("set19-hyperpop-actions", () => {
       return next;
     }
 
-    if (a.move && a.move.kind === "item") {
+    if (a.move && a
+      .move
+      .kind === "item") {
       const { from, to, item } = a.move;
       const src = next.gear[from] || [null, null, null];
       const si = src.findIndex((e) => e && e.id === item);
@@ -956,13 +989,21 @@ describe("set19-hyperpop-actions", () => {
   }
 
   function boardFingerprint(s: CoachState): string {
-    const gear = Object.keys(s.gear || {}).sort().map((id) => {
-      const row = (s.gear[id] || []).map((e) => (e
+    const gear = Object
+      .keys(s.gear || {})
+      .sort()
+      .map((id) => {
+      const row = (s.gear[id] || [])
+        .map((e) => (e
         ? `${e.kind}:${e.id}`
-        : "-")).join(",");
+        : "-"))
+        .join(",");
       return `${id}=[${row}]`;
     });
-    const comps = Object.keys(s.comps || {}).sort().map((c) => `${c}:${s.comps[c] || 0}`);
+    const comps = Object
+      .keys(s.comps || {})
+      .sort()
+      .map((c) => `${c}:${s.comps[c] || 0}`);
     return `${gear.join(";")  }|${  comps.join(",")}`;
   }
 
@@ -1106,7 +1147,9 @@ describe("set19-hyperpop-actions", () => {
     for (let i = 0; i < 20; i++) {
       const s = JSON.parse(JSON.stringify(base)) as CoachState;
       // Fisher–Yates shuffle of placed array (iteration order must not affect output).
-      for (let j = s.placed.length - 1; j > 0; j--) {
+      for (let j = s
+        .placed
+        .length - 1; j > 0; j--) {
         const k = (i * 17 + j * 3) % (j + 1);
         const tmp = s.placed[j];
         s.placed[j] = s.placed[k];

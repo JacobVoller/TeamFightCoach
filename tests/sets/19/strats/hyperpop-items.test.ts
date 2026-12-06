@@ -41,7 +41,10 @@ describe("set19-hyperpop-items (assignItems)", () => {
 
   before(() => {
     ctx = loadCoach();
-    ctx.coach.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
+    ctx
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
     strat = ctx.set19HyperpopRerollStrategy as unknown as Strat;
     assert.equal(strat.id, "hyperpop-reroll");
   });
@@ -251,8 +254,12 @@ describe("set19-hyperpop-items (assignItems)", () => {
   });
 
   it("14. Other strategies are untouched (pre-change snapshot)", () => {
-    const sets = ctx.coach.sets;
-    const state = ctx.coach.state;
+    const sets = ctx
+      .coach
+      .sets;
+    const state = ctx
+      .coach
+      .state;
     function snap(setId: string, stratId: string, over: Partial<CoachState> & {
       stars: StarMap;
       comps: CompBag;
@@ -270,7 +277,11 @@ describe("set19-hyperpop-items (assignItems)", () => {
         const it = ctx.ITEM[id];
         return `${id}:${sets.itemDest(it, null, st, true, {}) || "null"}`;
       });
-      return { builds: built.builds.map((b) => `${b.unit}:${b.item.id}`), dests };
+      return { builds: built
+        .builds
+        .map((b) => `${b.unit}:${b
+        .item
+        .id}`), dests };
     }
 
     const ionicTank = snap("set19", "ionic", {
@@ -324,6 +335,9 @@ describe("set19-hyperpop-items (assignItems)", () => {
     assert.deepEqual(j(eclipse.builds), j(OTHER_STRATEGY_SNAPSHOT[3].builds));
     assert.deepEqual(j(eclipse.dests), j(OTHER_STRATEGY_SNAPSHOT[3].dests));
 
-    ctx.coach.sets.applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
+    ctx
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
   });
 });

@@ -1,0 +1,5075 @@
+{
+  "eclipse-store-snap__set18__eclipse": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → rod → cloak → vest → bow",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → rod → cloak → vest → bow",
+        "why": ""
+      },
+      {
+        "craft": 0,
+        "label": "COMBINE Recurve Bow and Needlessly Large Rod to make Guinsoo's Rageblade, place it on Kayle (BiS for Kayle)",
+        "move": null,
+        "place": null,
+        "text": "COMBINE Recurve Bow and Needlessly Large Rod to make Guinsoo's Rageblade, place it on Kayle",
+        "why": "BiS for Kayle"
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 50 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 50 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STAY at level 6. Hold XP until 3-stars are done",
+        "move": null,
+        "place": null,
+        "text": "STAY at level 6. Hold XP until 3-stars are done",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD Spatula + Tear of the Goddess → Lunar Emblem",
+        "move": null,
+        "place": null,
+        "text": "HOLD Spatula + Tear of the Goddess → Lunar Emblem",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUILD Jeweled Gauntlet and Rabadon's Deathcap for Kayle",
+        "move": null,
+        "place": null,
+        "text": "BUILD Jeweled Gauntlet and Rabadon's Deathcap for Kayle",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "KEEP Diana, Aphelios, and Alune",
+        "move": null,
+        "place": null,
+        "text": "KEEP Diana, Aphelios, and Alune",
+        "why": ""
+      }
+    ],
+    "builds": [
+      {
+        "have": true,
+        "itemId": "rb",
+        "note": "Kayle #1",
+        "off": null,
+        "unit": "kayle"
+      }
+    ],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 50 gold.",
+        "STAY at level 6. Hold XP until 3-stars are done",
+        "KEEP Diana, Aphelios, and Alune",
+        "HOLD Spatula + Tear of the Goddess → Lunar Emblem"
+      ],
+      "traits": [
+        {
+          "n": 3,
+          "name": "Eclipse",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Solar",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Lunar",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Inferno",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Rapidfire",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Defender",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Elderwood",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Fae",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [
+      {
+        "move": null,
+        "text": "BUILD Guinsoo's Rageblade, Jeweled Gauntlet, and Rabadon's Deathcap for Kayle",
+        "why": ""
+      }
+    ],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
+  "eclipse-store-snap__set18__teemo": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: tear → belt → cloak → rod → vest",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: tear → belt → cloak → rod → vest",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kayle to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kayle to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Leona to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Leona to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Aphelios to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Aphelios to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 50 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 50 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STAY at level 6. Slow roll above 50 until Teemo and Alistar are 3-star",
+        "move": null,
+        "place": null,
+        "text": "STAY at level 6. Slow roll above 50 until Teemo and Alistar are 3-star",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → Needlessly Large Rod → B.F. Sword",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → Needlessly Large Rod → B.F. Sword",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "KEEP collecting Teemo's mushrooms: red = 1 reroll, green = 1 HP, yellow = 2 XP",
+        "move": null,
+        "place": null,
+        "text": "KEEP collecting Teemo's mushrooms: red = 1 reroll, green = 1 HP, yellow = 2 XP",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY Morgana as the utility holder only after Teemo, Alistar and LeBlanc have 3 items",
+        "move": null,
+        "place": null,
+        "text": "PLAY Morgana as the utility holder only after Teemo, Alistar and LeBlanc have 3 items",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 50 gold.",
+        "STAY at level 6. Slow roll above 50 until Teemo and Alistar are 3-star",
+        "KEEP collecting Teemo's mushrooms: red = 1 reroll, green = 1 HP, yellow = 2 XP",
+        "PLAY Morgana as the utility holder only after Teemo, Alistar and LeBlanc have 3 items"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Sprykin",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Invoker",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Elderwood",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Brawler",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Spellweaver",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Vanguard",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → Needlessly Large Rod → B.F. Sword",
+    "placementBad": [
+      "aphelios",
+      "kayle",
+      "leona"
+    ],
+    "placementNotes": [
+      "MOVE Kayle to row 4, column 3",
+      "MOVE Leona to row 4, column 4",
+      "MOVE Aphelios to row 4, column 5"
+    ],
+    "places": []
+  },
+  "game-case:hyperpop-1star-ziggs-before-swain__set19__hyperpop-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → rod → gloves → bow → vest",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → rod → gloves → bow → vest",
+        "why": ""
+      },
+      {
+        "craft": 0,
+        "label": "COMBINE Chain Vest and Tear of the Goddess to make Protector's Vow, place it on Ziggs (Bank item on Ziggs — Kobuko unlock)",
+        "move": null,
+        "place": null,
+        "text": "COMBINE Chain Vest and Tear of the Goddess to make Protector's Vow, place it on Ziggs",
+        "why": "Bank item on Ziggs — Kobuko unlock"
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 10 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 10 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "2-star Ziggs + one item unlocks Kobuko",
+        "move": null,
+        "place": null,
+        "text": "2-star Ziggs + one item unlocks Kobuko",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Do 4 rerolls before the Stage 2 carousel to unlock Seraphine (not unlocked yet — not in the shop until then)",
+        "move": null,
+        "place": null,
+        "text": "Do 4 rerolls before the Stage 2 carousel to unlock Seraphine (not unlocked yet — not in the shop until then)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 4 at 2-3 (20+ gold)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 4 at 2-3 (20+ gold)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Seraphine — 4 rerolls before the 2-4 carousel",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Seraphine — 4 rerolls before the 2-4 carousel",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 5 at 3-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 5 at 3-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Teemo — 900 Hype",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Teemo — 900 Hype",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Items\n- Ziggs — first completed item; Ability Power items first\n- Seraphine — Ability Power items after Ziggs\n- Tristana — Attack Damage items\n- Kobuko — tank items only\n- Lulu — hold Teemo's items until he arrives",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Items\n- Ziggs — first completed item; Ability Power items first\n- Seraphine — Ability Power items after Ziggs\n- Tristana — Attack Damage items\n- Kobuko — tank items only\n- Lulu — hold Teemo's items until he arrives",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 7 at 4-5",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 7 at 4-5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 8 at 5-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 8 at 5-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 9 at 6-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 9 at 6-2",
+        "why": ""
+      }
+    ],
+    "builds": [
+      {
+        "have": true,
+        "itemId": "vow",
+        "note": "Bank item on Ziggs — Kobuko unlock",
+        "off": null,
+        "unit": "ziggs"
+      }
+    ],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 10 gold.",
+        "2-star Ziggs + one item unlocks Kobuko",
+        "Do 4 rerolls before the Stage 2 carousel to unlock Seraphine (not unlocked yet — not in the shop until then)",
+        "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "ORDER: Level 4 at 2-3 (20+ gold)",
+        "ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs",
+        "ORDER: Unlock Seraphine — 4 rerolls before the 2-4 carousel",
+        "ORDER: Level 5 at 3-2",
+        "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "ORDER: Unlock Teemo — 900 Hype",
+        "ORDER: Items\n- Ziggs — first completed item; Ability Power items first\n- Seraphine — Ability Power items after Ziggs\n- Tristana — Attack Damage items\n- Kobuko — tank items only\n- Lulu — hold Teemo's items until he arrives",
+        "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "ORDER: Level 7 at 4-5",
+        "ORDER: Level 8 at 5-2",
+        "ORDER: Level 9 at 6-2"
+      ],
+      "traits": [
+        {
+          "n": 1,
+          "name": "Hyperpop",
+          "need": 5,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Choreographer",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Arcanist",
+          "need": 2,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
+  "game-case:hyperpop-1star-ziggs-before-swain__set19__ionic": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Swain to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Swain to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 8 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 8 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Tear of the Goddess + Chain Vest; Pick: Negatron Cloak → Giant's Belt → B.F. Sword",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Tear of the Goddess + Chain Vest; Pick: Negatron Cloak → Giant's Belt → B.F. Sword",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 8 gold.",
+        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Ionic Spark",
+          "need": 7,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Hitmaker",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Tear of the Goddess + Chain Vest; Pick: Negatron Cloak → Giant's Belt → B.F. Sword",
+    "placementBad": [
+      "swain",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Ziggs to row 4, column 4",
+      "MOVE Swain to row 4, column 1"
+    ],
+    "places": []
+  },
+  "game-case:hyperpop-1star-ziggs-before-swain__set19__jhin": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: tear → vest → belt → rod → gloves",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: tear → vest → belt → rod → gloves",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Swain to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Swain to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 8 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 8 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Tear of the Goddess + Chain Vest; Pick: Needlessly Large Rod → Negatron Cloak → Giant's Belt",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Tear of the Goddess + Chain Vest; Pick: Needlessly Large Rod → Negatron Cloak → Giant's Belt",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 8 gold.",
+        "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Classical",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Encore",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Tear of the Goddess + Chain Vest; Pick: Needlessly Large Rod → Negatron Cloak → Giant's Belt",
+    "placementBad": [
+      "swain",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Ziggs to row 4, column 4",
+      "MOVE Swain to row 4, column 1"
+    ],
+    "places": []
+  },
+  "game-case:hyperpop-tg-bench__set19__hyperpop-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → rod → gloves → bow → sword",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → rod → gloves → bow → sword",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLACE B.F. Sword on Ziggs (Kobuko unlock craft)",
+        "move": null,
+        "place": {
+          "comp": "sword",
+          "unit": "ziggs"
+        },
+        "text": "PLACE B.F. Sword on Ziggs",
+        "why": "Kobuko unlock craft"
+      },
+      {
+        "craft": null,
+        "label": "PARK Thief's Gloves on the bench — no empty carry on board for Thief's Gloves (needs a carry with 3 open slots)",
+        "move": null,
+        "place": null,
+        "text": "PARK Thief's Gloves on the bench — no empty carry on board for Thief's Gloves",
+        "why": "needs a carry with 3 open slots"
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 50 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 50 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STAY at level 5. Hold XP until Ziggs, Kobuko, and Lulu are 3-star",
+        "move": null,
+        "place": null,
+        "text": "STAY at level 5. Hold XP until Ziggs, Kobuko, and Lulu are 3-star",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: B.F. Sword; Pick: Tear of the Goddess → Sparring Gloves → Giant's Belt",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: B.F. Sword; Pick: Tear of the Goddess → Sparring Gloves → Giant's Belt",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Slam a finished item on 2★ Ziggs — that unlocks Kobuko",
+        "move": null,
+        "place": null,
+        "text": "Slam a finished item on 2★ Ziggs — that unlocks Kobuko",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Scout: if two or more boards show Ziggs/Kobuko/Lulu, consider Ionic Spark Jazz Jinx.",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Scout: if two or more boards show Ziggs/Kobuko/Lulu, consider Ionic Spark Jazz Jinx.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Stage 3 at level 5 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Stage 3 at level 5 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Low health — fine to drop below 50 to stabilize, then rebuild to 50",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Low health — fine to drop below 50 to stabilize, then rebuild to 50",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Teemo — 900 Hype",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Teemo — 900 Hype",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 7 at 4-5",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 7 at 4-5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 8 at 5-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 8 at 5-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 9 at 6-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 9 at 6-2",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": true,
+      "reasons": [
+        "SAVE to 50 gold.",
+        "STAY at level 5. Hold XP until Ziggs, Kobuko, and Lulu are 3-star",
+        "Slam a finished item on 2★ Ziggs — that unlocks Kobuko",
+        "STRATEGY: Scout: if two or more boards show Ziggs/Kobuko/Lulu, consider Ionic Spark Jazz Jinx.",
+        "ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs",
+        "ORDER: Stage 3 at level 5 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "ORDER: Low health — fine to drop below 50 to stabilize, then rebuild to 50",
+        "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "ORDER: Unlock Teemo — 900 Hype",
+        "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "ORDER: Level 7 at 4-5",
+        "ORDER: Level 8 at 5-2",
+        "ORDER: Level 9 at 6-2"
+      ],
+      "traits": [
+        {
+          "n": 1,
+          "name": "Hyperpop",
+          "need": 5,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Choreographer",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: B.F. Sword; Pick: Tear of the Goddess → Sparring Gloves → Giant's Belt",
+    "placementBad": [],
+    "placementNotes": [],
+    "places": [
+      {
+        "comp": "sword",
+        "unit": "ziggs",
+        "why": ""
+      }
+    ]
+  },
+  "game-case:hyperpop-tg-bench__set19__ionic": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 6 (20 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 6 (20 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: B.F. Sword; Pick: Sparring Gloves → Chain Vest → Recurve Bow",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: B.F. Sword; Pick: Sparring Gloves → Chain Vest → Recurve Bow",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": null,
+      "reasons": [
+        "BUY XP to level 6 (20 gold). Do not roll",
+        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Ionic Spark",
+          "need": 7,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Hitmaker",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: B.F. Sword; Pick: Sparring Gloves → Chain Vest → Recurve Bow",
+    "placementBad": [
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Ziggs to row 4, column 4"
+    ],
+    "places": []
+  },
+  "game-case:hyperpop-tg-bench__set19__jhin": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: tear → vest → belt → rod → gloves",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: tear → vest → belt → rod → gloves",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 6 (20 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 6 (20 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: B.F. Sword; Pick: Sparring Gloves → B.F. Sword → Recurve Bow",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: B.F. Sword; Pick: Sparring Gloves → B.F. Sword → Recurve Bow",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer LW / IE / DB",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer LW / IE / DB",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": null,
+      "reasons": [
+        "BUY XP to level 6 (20 gold). Do not roll",
+        "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
+        "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
+        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer LW / IE / DB"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Classical",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Encore",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: B.F. Sword; Pick: Sparring Gloves → B.F. Sword → Recurve Bow",
+    "placementBad": [
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Ziggs to row 4, column 4"
+    ],
+    "places": []
+  },
+  "game-case:hyperpop-vest-ziggs-seraphine-flip__set19__hyperpop-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → gloves → sword → vest → cloak",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → gloves → sword → vest → cloak",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "LEVEL to 6 now (20 gold), do not roll",
+        "move": null,
+        "place": null,
+        "text": "LEVEL to 6 now (20 gold), do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Chain Vest; Pick: Negatron Cloak → Chain Vest → Giant's Belt",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Chain Vest; Pick: Negatron Cloak → Chain Vest → Giant's Belt",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Level 6 deadline — do not burn gold finishing 3★ units",
+        "move": null,
+        "place": null,
+        "text": "Level 6 deadline — do not burn gold finishing 3★ units",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5) — unlock him with 900 Hype",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5) — unlock him with 900 Hype",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Teemo — 900 Hype",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Teemo — 900 Hype",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Stage 4+ gold — hit level deadlines (6 by 4-1, 7 by 4-5, 8 by 5-2); do not burn gold finishing 3★ units",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Stage 4+ gold — hit level deadlines (6 by 4-1, 7 by 4-5, 8 by 5-2); do not burn gold finishing 3★ units",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 6 by 4-1 — level deadline beats unfinished 3★ units",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 6 by 4-1 — level deadline beats unfinished 3★ units",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 7 at 4-5",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 7 at 4-5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 8 at 5-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 8 at 5-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 9 at 6-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 9 at 6-2",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": true,
+      "reasons": [
+        "LEVEL to 6 now (20 gold), do not roll",
+        "Level 6 deadline — do not burn gold finishing 3★ units",
+        "STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later",
+        "STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5) — unlock him with 900 Hype",
+        "ORDER: Unlock Teemo — 900 Hype",
+        "ORDER: Stage 4+ gold — hit level deadlines (6 by 4-1, 7 by 4-5, 8 by 5-2); do not burn gold finishing 3★ units",
+        "ORDER: Level 6 by 4-1 — level deadline beats unfinished 3★ units",
+        "ORDER: Level 7 at 4-5",
+        "ORDER: Level 8 at 5-2",
+        "ORDER: Level 9 at 6-2"
+      ],
+      "traits": [
+        {
+          "n": 4,
+          "name": "Hyperpop",
+          "need": 5,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Frontman",
+          "need": 2,
+          "on": true
+        },
+        {
+          "n": 1,
+          "name": "Choreographer",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Arcanist",
+          "need": 2,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Chain Vest; Pick: Negatron Cloak → Chain Vest → Giant's Belt",
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
+  "game-case:hyperpop-vest-ziggs-seraphine-flip__set19__ionic": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Tristana to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Tristana to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 6 (20 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 6 (20 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Chain Vest; Pick: Negatron Cloak → B.F. Sword → Needlessly Large Rod",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Chain Vest; Pick: Negatron Cloak → B.F. Sword → Needlessly Large Rod",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Hyperpop Reroll: Ionic Spark opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Hyperpop Reroll: Ionic Spark opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": false,
+      "reasons": [
+        "BUY XP to level 6 (20 gold). Do not roll",
+        "PIVOT to Hyperpop Reroll: Ionic Spark opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Ionic Spark",
+          "need": 7,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Hitmaker",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Chain Vest; Pick: Negatron Cloak → B.F. Sword → Needlessly Large Rod",
+    "placementBad": [
+      "kobuko",
+      "lulu",
+      "seraphine",
+      "tristana"
+    ],
+    "placementNotes": [
+      "MOVE Kobuko to row 4, column 4",
+      "MOVE Tristana to row 4, column 2",
+      "MOVE Seraphine to row 4, column 3",
+      "MOVE Lulu to row 4, column 5"
+    ],
+    "places": []
+  },
+  "game-case:hyperpop-vest-ziggs-seraphine-flip__set19__jhin": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: tear → vest → belt → rod → gloves",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: tear → vest → belt → rod → gloves",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Tristana to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Tristana to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 6 (20 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 6 (20 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Chain Vest; Pick: Needlessly Large Rod → Negatron Cloak → Sparring Gloves",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Chain Vest; Pick: Needlessly Large Rod → Negatron Cloak → Sparring Gloves",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Hyperpop Reroll: Classical Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Hyperpop Reroll: Classical Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": false,
+      "reasons": [
+        "BUY XP to level 6 (20 gold). Do not roll",
+        "PIVOT to Hyperpop Reroll: Classical Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Classical",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Encore",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Frontman",
+          "need": 2,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Chain Vest; Pick: Needlessly Large Rod → Negatron Cloak → Sparring Gloves",
+    "placementBad": [
+      "kobuko",
+      "lulu",
+      "seraphine",
+      "tristana"
+    ],
+    "placementNotes": [
+      "MOVE Kobuko to row 4, column 4",
+      "MOVE Tristana to row 4, column 2",
+      "MOVE Seraphine to row 4, column 3",
+      "MOVE Lulu to row 4, column 5"
+    ],
+    "places": []
+  },
+  "game-case:hyperpop-ziggs-sera-item-flip__set19__hyperpop-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → rod → gloves → bow → sword",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → rod → gloves → bow → sword",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 10 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 10 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "2-star Ziggs + one item unlocks Kobuko",
+        "move": null,
+        "place": null,
+        "text": "2-star Ziggs + one item unlocks Kobuko",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Giant's Belt → Needlessly Large Rod",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Giant's Belt → Needlessly Large Rod",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 4 at 2-3 (20+ gold)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 4 at 2-3 (20+ gold)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 5 at 3-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 5 at 3-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Teemo — 900 Hype",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Teemo — 900 Hype",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Items\n- Ziggs — first completed item; Ability Power items first\n- Seraphine — Ability Power items after Ziggs\n- Tristana — Attack Damage items\n- Kobuko — tank items only\n- Lulu — hold Teemo's items until he arrives",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Items\n- Ziggs — first completed item; Ability Power items first\n- Seraphine — Ability Power items after Ziggs\n- Tristana — Attack Damage items\n- Kobuko — tank items only\n- Lulu — hold Teemo's items until he arrives",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 7 at 4-5",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 7 at 4-5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 8 at 5-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 8 at 5-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 9 at 6-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 9 at 6-2",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 10 gold.",
+        "2-star Ziggs + one item unlocks Kobuko",
+        "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "ORDER: Level 4 at 2-3 (20+ gold)",
+        "ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs",
+        "ORDER: Level 5 at 3-2",
+        "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "ORDER: Unlock Teemo — 900 Hype",
+        "ORDER: Items\n- Ziggs — first completed item; Ability Power items first\n- Seraphine — Ability Power items after Ziggs\n- Tristana — Attack Damage items\n- Kobuko — tank items only\n- Lulu — hold Teemo's items until he arrives",
+        "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "ORDER: Level 7 at 4-5",
+        "ORDER: Level 8 at 5-2",
+        "ORDER: Level 9 at 6-2"
+      ],
+      "traits": [
+        {
+          "n": 1,
+          "name": "Hyperpop",
+          "need": 5,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Choreographer",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Giant's Belt → Needlessly Large Rod",
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
+  "game-case:hyperpop-ziggs-sera-item-flip__set19__ionic": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 8 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 8 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Giant's Belt; Pick: Tear of the Goddess → Giant's Belt → Sparring Gloves",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Giant's Belt; Pick: Tear of the Goddess → Giant's Belt → Sparring Gloves",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 8 gold.",
+        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Ionic Spark",
+          "need": 7,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Hitmaker",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Giant's Belt; Pick: Tear of the Goddess → Giant's Belt → Sparring Gloves",
+    "placementBad": [
+      "seraphine",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Ziggs to row 4, column 4",
+      "MOVE Seraphine to row 4, column 1"
+    ],
+    "places": []
+  },
+  "game-case:hyperpop-ziggs-sera-item-flip__set19__jhin": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: tear → vest → belt → rod → gloves",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: tear → vest → belt → rod → gloves",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 8 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 8 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Tear of the Goddess → Giant's Belt",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Tear of the Goddess → Giant's Belt",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 8 gold.",
+        "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Classical",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Encore",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Tear of the Goddess → Giant's Belt",
+    "placementBad": [
+      "seraphine",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Ziggs to row 4, column 4",
+      "MOVE Seraphine to row 4, column 1"
+    ],
+    "places": []
+  },
+  "game-case:hyperpop-ziggs-trist-rb-flip__set19__hyperpop-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → rod → bow → gloves → tear",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → rod → bow → gloves → tear",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 50 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 50 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STAY at level 5. Hold XP until Ziggs, Kobuko, and Lulu are 3-star",
+        "move": null,
+        "place": null,
+        "text": "STAY at level 5. Hold XP until Ziggs, Kobuko, and Lulu are 3-star",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Scout: if two or more boards show Ziggs/Kobuko/Lulu, consider Ionic Spark Jazz Jinx.",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Scout: if two or more boards show Ziggs/Kobuko/Lulu, consider Ionic Spark Jazz Jinx.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Stage 3 at level 5 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Stage 3 at level 5 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Low health — fine to drop below 50 to stabilize, then rebuild to 50",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Low health — fine to drop below 50 to stabilize, then rebuild to 50",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Teemo — 900 Hype",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Teemo — 900 Hype",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 7 at 4-5",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 7 at 4-5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 8 at 5-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 8 at 5-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 9 at 6-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 9 at 6-2",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": true,
+      "reasons": [
+        "SAVE to 50 gold.",
+        "STAY at level 5. Hold XP until Ziggs, Kobuko, and Lulu are 3-star",
+        "STRATEGY: Scout: if two or more boards show Ziggs/Kobuko/Lulu, consider Ionic Spark Jazz Jinx.",
+        "ORDER: Stage 3 at level 5 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "ORDER: Low health — fine to drop below 50 to stabilize, then rebuild to 50",
+        "ORDER: Unlock Teemo — 900 Hype",
+        "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "ORDER: Level 7 at 4-5",
+        "ORDER: Level 8 at 5-2",
+        "ORDER: Level 9 at 6-2"
+      ],
+      "traits": [
+        {
+          "n": 4,
+          "name": "Hyperpop",
+          "need": 5,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Frontman",
+          "need": 2,
+          "on": true
+        },
+        {
+          "n": 1,
+          "name": "Choreographer",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Arcanist",
+          "need": 2,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
+  "game-case:hyperpop-ziggs-trist-rb-flip__set19__ionic": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Tristana to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Tristana to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 6 (16 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 6 (16 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": null,
+      "reasons": [
+        "BUY XP to level 6 (16 gold). Do not roll",
+        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Ionic Spark",
+          "need": 7,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Hitmaker",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "kobuko",
+      "lulu",
+      "seraphine",
+      "tristana",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Ziggs to row 4, column 4",
+      "MOVE Kobuko to row 4, column 1",
+      "MOVE Lulu to row 4, column 2",
+      "MOVE Tristana to row 4, column 3",
+      "MOVE Seraphine to row 4, column 5"
+    ],
+    "places": []
+  },
+  "game-case:hyperpop-ziggs-trist-rb-flip__set19__jhin": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: tear → vest → belt → rod → gloves",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: tear → vest → belt → rod → gloves",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Tristana to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Tristana to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 6 (16 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 6 (16 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer LW / IE / DB",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer LW / IE / DB",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": null,
+      "reasons": [
+        "BUY XP to level 6 (16 gold). Do not roll",
+        "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
+        "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
+        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer LW / IE / DB"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Classical",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Encore",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Frontman",
+          "need": 2,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "kobuko",
+      "lulu",
+      "seraphine",
+      "tristana",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Ziggs to row 4, column 4",
+      "MOVE Kobuko to row 4, column 1",
+      "MOVE Lulu to row 4, column 2",
+      "MOVE Tristana to row 4, column 3",
+      "MOVE Seraphine to row 4, column 5"
+    ],
+    "places": []
+  },
+  "hyperpop-caseA-reforger0__set19__hyperpop-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → bow → gloves → tear → sword",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → bow → gloves → tear → sword",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BENCH Garen",
+        "move": null,
+        "place": null,
+        "text": "BENCH Garen",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 1, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 1, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Tristana to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Tristana to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Teemo to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Teemo to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Swain to row 1, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Swain to row 1, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLACE B.F. Sword on Tristana (for Infinity Edge)",
+        "move": null,
+        "place": {
+          "comp": "sword",
+          "unit": "tristana"
+        },
+        "text": "PLACE B.F. Sword on Tristana",
+        "why": "for Infinity Edge"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Negatron Cloak on bench",
+        "move": null,
+        "place": null,
+        "text": "HOLD Negatron Cloak on bench",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "LEVEL to 8 now (36 gold), do not roll",
+        "move": null,
+        "place": null,
+        "text": "LEVEL to 8 now (36 gold), do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Negatron Cloak → Sparring Gloves → Chain Vest",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Negatron Cloak → Sparring Gloves → Chain Vest",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Level 8 deadline — do not burn gold finishing 3★ units",
+        "move": null,
+        "place": null,
+        "text": "Level 8 deadline — do not burn gold finishing 3★ units",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Stage 4+ gold — hit level deadlines (6 by 4-1, 7 by 4-5, 8 by 5-2); do not burn gold finishing 3★ units",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Stage 4+ gold — hit level deadlines (6 by 4-1, 7 by 4-5, 8 by 5-2); do not burn gold finishing 3★ units",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 8 at 5-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 8 at 5-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 9 at 6-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 9 at 6-2",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": true,
+      "reasons": [
+        "LEVEL to 8 now (36 gold), do not roll",
+        "Level 8 deadline — do not burn gold finishing 3★ units",
+        "STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later",
+        "ORDER: Stage 4+ gold — hit level deadlines (6 by 4-1, 7 by 4-5, 8 by 5-2); do not burn gold finishing 3★ units",
+        "ORDER: Level 8 at 5-2",
+        "ORDER: Level 9 at 6-2"
+      ],
+      "traits": [
+        {
+          "n": 5,
+          "name": "Hyperpop",
+          "need": 5,
+          "on": true
+        },
+        {
+          "n": 2,
+          "name": "Frontman",
+          "need": 2,
+          "on": true
+        },
+        {
+          "n": 2,
+          "name": "Choreographer",
+          "need": 2,
+          "on": true
+        },
+        {
+          "n": 2,
+          "name": "Arcanist",
+          "need": 2,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Negatron Cloak → Sparring Gloves → Chain Vest",
+    "placementBad": [
+      "garen",
+      "kobuko",
+      "lulu",
+      "swain",
+      "teemo",
+      "tristana"
+    ],
+    "placementNotes": [
+      "BENCH Garen",
+      "MOVE Kobuko to row 1, column 3",
+      "MOVE Lulu to row 4, column 3",
+      "MOVE Tristana to row 4, column 5",
+      "MOVE Teemo to row 4, column 6",
+      "MOVE Swain to row 1, column 4"
+    ],
+    "places": [
+      {
+        "comp": "sword",
+        "unit": "tristana",
+        "why": "for Infinity Edge"
+      },
+      {
+        "comp": "cloak",
+        "unit": "",
+        "why": "HOLD on bench"
+      }
+    ]
+  },
+  "hyperpop-caseA-reforger0__set19__ionic": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BENCH Garen",
+        "move": null,
+        "place": null,
+        "text": "BENCH Garen",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Tristana to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Tristana to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Teemo to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Teemo to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Swain to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Swain to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Chain Vest → Sparring Gloves → Recurve Bow",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Chain Vest → Sparring Gloves → Recurve Bow",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Hyperpop Reroll: Ionic Spark opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Hyperpop Reroll: Ionic Spark opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "PIVOT",
+      "eclipse": false,
+      "reasons": [
+        "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "PIVOT to Hyperpop Reroll: Ionic Spark opener is dead (switch STRATEGY to Hyperpop Reroll)"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Ionic Spark",
+          "need": 7,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Hitmaker",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Chain Vest → Sparring Gloves → Recurve Bow",
+    "placementBad": [
+      "garen",
+      "kobuko",
+      "lulu",
+      "seraphine",
+      "swain",
+      "teemo",
+      "tristana",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "BENCH Garen",
+      "MOVE Ziggs to row 4, column 4",
+      "MOVE Kobuko to row 4, column 1",
+      "MOVE Lulu to row 4, column 2",
+      "MOVE Tristana to row 4, column 3",
+      "MOVE Seraphine to row 4, column 5",
+      "MOVE Teemo to row 4, column 6",
+      "MOVE Swain to row 4, column 7"
+    ],
+    "places": []
+  },
+  "hyperpop-caseA-reforger0__set19__jhin": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: tear → vest → belt → rod → gloves",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: tear → vest → belt → rod → gloves",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BENCH Garen",
+        "move": null,
+        "place": null,
+        "text": "BENCH Garen",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Tristana to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Tristana to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Teemo to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Teemo to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Swain to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Swain to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Sparring Gloves → B.F. Sword → Recurve Bow",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Sparring Gloves → B.F. Sword → Recurve Bow",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Hyperpop Reroll: Classical Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Hyperpop Reroll: Classical Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "PIVOT",
+      "eclipse": false,
+      "reasons": [
+        "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "PIVOT to Hyperpop Reroll: Classical Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Classical",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Encore",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Frontman",
+          "need": 2,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Sparring Gloves → B.F. Sword → Recurve Bow",
+    "placementBad": [
+      "garen",
+      "kobuko",
+      "lulu",
+      "seraphine",
+      "swain",
+      "teemo",
+      "tristana",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "BENCH Garen",
+      "MOVE Ziggs to row 4, column 4",
+      "MOVE Kobuko to row 4, column 1",
+      "MOVE Lulu to row 4, column 2",
+      "MOVE Tristana to row 4, column 3",
+      "MOVE Seraphine to row 4, column 5",
+      "MOVE Teemo to row 4, column 6",
+      "MOVE Swain to row 4, column 7"
+    ],
+    "places": []
+  },
+  "hyperpop-midgame__set19__hyperpop-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → rod → gloves → bow → vest",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → rod → gloves → bow → vest",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": 0,
+        "label": "COMBINE Recurve Bow and Needlessly Large Rod to make Guinsoo's Rageblade, place it on Ziggs (Ziggs BiS)",
+        "move": null,
+        "place": null,
+        "text": "COMBINE Recurve Bow and Needlessly Large Rod to make Guinsoo's Rageblade, place it on Ziggs",
+        "why": "Ziggs BiS"
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 50 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 50 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Still finishing Ziggs 3★ — only spend gold above 50; level deadlines come first",
+        "move": null,
+        "place": null,
+        "text": "Still finishing Ziggs 3★ — only spend gold above 50; level deadlines come first",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5) — unlock him with 900 Hype",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5) — unlock him with 900 Hype",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Teemo — 900 Hype",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Teemo — 900 Hype",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Stage 4+ gold — hit level deadlines (6 by 4-1, 7 by 4-5, 8 by 5-2); do not burn gold finishing 3★ units",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Stage 4+ gold — hit level deadlines (6 by 4-1, 7 by 4-5, 8 by 5-2); do not burn gold finishing 3★ units",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 8 at 5-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 8 at 5-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 9 at 6-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 9 at 6-2",
+        "why": ""
+      }
+    ],
+    "builds": [
+      {
+        "have": true,
+        "itemId": "rb",
+        "note": "Ziggs BiS",
+        "off": null,
+        "unit": "ziggs"
+      }
+    ],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": true,
+      "reasons": [
+        "SAVE to 50 gold.",
+        "Still finishing Ziggs 3★ — only spend gold above 50; level deadlines come first",
+        "STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later",
+        "STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5) — unlock him with 900 Hype",
+        "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "ORDER: Unlock Teemo — 900 Hype",
+        "ORDER: Stage 4+ gold — hit level deadlines (6 by 4-1, 7 by 4-5, 8 by 5-2); do not burn gold finishing 3★ units",
+        "ORDER: Level 8 at 5-2",
+        "ORDER: Level 9 at 6-2"
+      ],
+      "traits": [
+        {
+          "n": 3,
+          "name": "Hyperpop",
+          "need": 5,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Choreographer",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "lulu"
+    ],
+    "placementNotes": [
+      "MOVE Lulu to row 4, column 3"
+    ],
+    "places": []
+  },
+  "hyperpop-midgame__set19__ionic": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → B.F. Sword → Chain Vest",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → B.F. Sword → Chain Vest",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Hyperpop Reroll: Ionic Spark opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Hyperpop Reroll: Ionic Spark opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "PIVOT",
+      "eclipse": false,
+      "reasons": [
+        "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "PIVOT to Hyperpop Reroll: Ionic Spark opener is dead (switch STRATEGY to Hyperpop Reroll)"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Ionic Spark",
+          "need": 7,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Hitmaker",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → B.F. Sword → Chain Vest",
+    "placementBad": [
+      "kobuko",
+      "lulu",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Ziggs to row 4, column 4",
+      "MOVE Kobuko to row 4, column 1",
+      "MOVE Lulu to row 4, column 2"
+    ],
+    "places": []
+  },
+  "hyperpop-midgame__set19__jhin": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: tear → vest → belt → rod → gloves",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: tear → vest → belt → rod → gloves",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → B.F. Sword → Chain Vest",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → B.F. Sword → Chain Vest",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Hyperpop Reroll: Classical Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Hyperpop Reroll: Classical Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "PIVOT",
+      "eclipse": false,
+      "reasons": [
+        "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "PIVOT to Hyperpop Reroll: Classical Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Classical",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Encore",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → B.F. Sword → Chain Vest",
+    "placementBad": [
+      "kobuko",
+      "lulu",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Ziggs to row 4, column 4",
+      "MOVE Kobuko to row 4, column 1",
+      "MOVE Lulu to row 4, column 2"
+    ],
+    "places": []
+  },
+  "hyperpop-tear-seraphine-bench__set19__hyperpop-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: gloves → belt → bow → vest → cloak",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: gloves → belt → bow → vest → cloak",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Tristana to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Tristana to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLACE Tear of the Goddess on Seraphine (for Void Staff)",
+        "move": null,
+        "place": {
+          "comp": "tear",
+          "unit": "seraphine"
+        },
+        "text": "PLACE Tear of the Goddess on Seraphine",
+        "why": "for Void Staff"
+      },
+      {
+        "craft": null,
+        "label": "ROLL for Ziggs 3 until 50 gold",
+        "move": null,
+        "place": null,
+        "text": "ROLL for Ziggs 3 until 50 gold",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STAY at level 5. Hold XP until Ziggs, Kobuko, and Lulu are 3-star",
+        "move": null,
+        "place": null,
+        "text": "STAY at level 5. Hold XP until Ziggs, Kobuko, and Lulu are 3-star",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Tear of the Goddess; Pick: Recurve Bow → B.F. Sword → Giant's Belt",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Tear of the Goddess; Pick: Recurve Bow → B.F. Sword → Giant's Belt",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Scout: if two or more boards show Ziggs/Kobuko/Lulu, consider Ionic Spark Jazz Jinx.",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Scout: if two or more boards show Ziggs/Kobuko/Lulu, consider Ionic Spark Jazz Jinx.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Stage 3 at level 5 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Stage 3 at level 5 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Low health — fine to drop below 50 to stabilize, then rebuild to 50",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Low health — fine to drop below 50 to stabilize, then rebuild to 50",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Teemo — 900 Hype",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Teemo — 900 Hype",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 7 at 4-5",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 7 at 4-5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 8 at 5-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 8 at 5-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 9 at 6-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 9 at 6-2",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "ROLL",
+      "eclipse": true,
+      "reasons": [
+        "ROLL for Ziggs 3 until 50 gold",
+        "STAY at level 5. Hold XP until Ziggs, Kobuko, and Lulu are 3-star",
+        "STRATEGY: Scout: if two or more boards show Ziggs/Kobuko/Lulu, consider Ionic Spark Jazz Jinx.",
+        "ORDER: Stage 3 at level 5 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "ORDER: Low health — fine to drop below 50 to stabilize, then rebuild to 50",
+        "ORDER: Unlock Teemo — 900 Hype",
+        "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "ORDER: Level 7 at 4-5",
+        "ORDER: Level 8 at 5-2",
+        "ORDER: Level 9 at 6-2"
+      ],
+      "traits": [
+        {
+          "n": 4,
+          "name": "Hyperpop",
+          "need": 5,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Choreographer",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Tear of the Goddess; Pick: Recurve Bow → B.F. Sword → Giant's Belt",
+    "placementBad": [
+      "lulu",
+      "tristana"
+    ],
+    "placementNotes": [
+      "MOVE Lulu to row 4, column 3",
+      "MOVE Tristana to row 4, column 5"
+    ],
+    "places": [
+      {
+        "comp": "tear",
+        "unit": "seraphine",
+        "why": "for Void Staff"
+      }
+    ]
+  },
+  "hyperpop-tear-seraphine-bench__set19__ionic": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Tristana to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Tristana to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 6 (20 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 6 (20 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Sparring Gloves",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Sparring Gloves",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": null,
+      "reasons": [
+        "BUY XP to level 6 (20 gold). Do not roll",
+        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Ionic Spark",
+          "need": 7,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Hitmaker",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Sparring Gloves",
+    "placementBad": [
+      "kobuko",
+      "lulu",
+      "seraphine",
+      "tristana",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Ziggs to row 4, column 4",
+      "MOVE Kobuko to row 4, column 1",
+      "MOVE Tristana to row 4, column 2",
+      "MOVE Seraphine to row 4, column 3",
+      "MOVE Lulu to row 4, column 5"
+    ],
+    "places": []
+  },
+  "hyperpop-tear-seraphine-bench__set19__jhin": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: tear → vest → belt → rod → gloves",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: tear → vest → belt → rod → gloves",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Tristana to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Tristana to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 6 (20 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 6 (20 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Tear of the Goddess → Recurve Bow",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Tear of the Goddess → Recurve Bow",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer LW / IE / DB",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer LW / IE / DB",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": null,
+      "reasons": [
+        "BUY XP to level 6 (20 gold). Do not roll",
+        "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
+        "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
+        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer LW / IE / DB"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Classical",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Encore",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Tear of the Goddess → Recurve Bow",
+    "placementBad": [
+      "kobuko",
+      "lulu",
+      "seraphine",
+      "tristana",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Ziggs to row 4, column 4",
+      "MOVE Kobuko to row 4, column 1",
+      "MOVE Tristana to row 4, column 2",
+      "MOVE Seraphine to row 4, column 3",
+      "MOVE Lulu to row 4, column 5"
+    ],
+    "places": []
+  },
+  "hyperpop-vest-kobuko-empty__set19__hyperpop-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → gloves → rod → bow → vest",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → gloves → rod → bow → vest",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLACE Chain Vest on Kobuko (for Gargoyle Stoneplate)",
+        "move": null,
+        "place": {
+          "comp": "vest",
+          "unit": "kobuko"
+        },
+        "text": "PLACE Chain Vest on Kobuko",
+        "why": "for Gargoyle Stoneplate"
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 10 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 10 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Chain Vest; Pick: Negatron Cloak → Chain Vest → Giant's Belt",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Chain Vest; Pick: Negatron Cloak → Chain Vest → Giant's Belt",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 4 at 2-3 (20+ gold)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 4 at 2-3 (20+ gold)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 5 at 3-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 5 at 3-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Teemo — 900 Hype",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Teemo — 900 Hype",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Items\n- Ziggs — first completed item; Ability Power items first\n- Seraphine — Ability Power items after Ziggs\n- Tristana — Attack Damage items\n- Kobuko — tank items only\n- Lulu — hold Teemo's items until he arrives",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Items\n- Ziggs — first completed item; Ability Power items first\n- Seraphine — Ability Power items after Ziggs\n- Tristana — Attack Damage items\n- Kobuko — tank items only\n- Lulu — hold Teemo's items until he arrives",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 7 at 4-5",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 7 at 4-5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 8 at 5-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 8 at 5-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 9 at 6-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 9 at 6-2",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": true,
+      "reasons": [
+        "SAVE to 10 gold.",
+        "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "ORDER: Level 4 at 2-3 (20+ gold)",
+        "ORDER: Level 5 at 3-2",
+        "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "ORDER: Unlock Teemo — 900 Hype",
+        "ORDER: Items\n- Ziggs — first completed item; Ability Power items first\n- Seraphine — Ability Power items after Ziggs\n- Tristana — Attack Damage items\n- Kobuko — tank items only\n- Lulu — hold Teemo's items until he arrives",
+        "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "ORDER: Level 7 at 4-5",
+        "ORDER: Level 8 at 5-2",
+        "ORDER: Level 9 at 6-2"
+      ],
+      "traits": [
+        {
+          "n": 2,
+          "name": "Hyperpop",
+          "need": 5,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Choreographer",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Chain Vest; Pick: Negatron Cloak → Chain Vest → Giant's Belt",
+    "placementBad": [],
+    "placementNotes": [],
+    "places": [
+      {
+        "comp": "vest",
+        "unit": "kobuko",
+        "why": "for Gargoyle Stoneplate"
+      }
+    ]
+  },
+  "hyperpop-vest-kobuko-empty__set19__ionic": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 8 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 8 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Chain Vest; Pick: Negatron Cloak → B.F. Sword → Needlessly Large Rod",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Chain Vest; Pick: Negatron Cloak → B.F. Sword → Needlessly Large Rod",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 8 gold.",
+        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Ionic Spark",
+          "need": 7,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Hitmaker",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Chain Vest; Pick: Negatron Cloak → B.F. Sword → Needlessly Large Rod",
+    "placementBad": [
+      "kobuko",
+      "seraphine",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Ziggs to row 4, column 4",
+      "MOVE Kobuko to row 4, column 1",
+      "MOVE Seraphine to row 4, column 2"
+    ],
+    "places": []
+  },
+  "hyperpop-vest-kobuko-empty__set19__jhin": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: tear → vest → belt → rod → gloves",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: tear → vest → belt → rod → gloves",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 8 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 8 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Chain Vest; Pick: Needlessly Large Rod → Negatron Cloak → Sparring Gloves",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Chain Vest; Pick: Needlessly Large Rod → Negatron Cloak → Sparring Gloves",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 8 gold.",
+        "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Classical",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Encore",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Chain Vest; Pick: Needlessly Large Rod → Negatron Cloak → Sparring Gloves",
+    "placementBad": [
+      "kobuko",
+      "seraphine",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Ziggs to row 4, column 4",
+      "MOVE Kobuko to row 4, column 1",
+      "MOVE Seraphine to row 4, column 2"
+    ],
+    "places": []
+  },
+  "ionic-store-snap__set19__hyperpop-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → gloves → rod → bow → sword",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → gloves → rod → bow → sword",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Annie to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Annie to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Shyvana to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Shyvana to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Jinx to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Jinx to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD Tear of the Goddess on bench",
+        "move": null,
+        "place": null,
+        "text": "HOLD Tear of the Goddess on bench",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD Chain Vest on bench",
+        "move": null,
+        "place": null,
+        "text": "HOLD Chain Vest on bench",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD Negatron Cloak on bench",
+        "move": null,
+        "place": null,
+        "text": "HOLD Negatron Cloak on bench",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Tear of the Goddess + Chain Vest + Negatron Cloak; Pick: Chain Vest → Negatron Cloak → B.F. Sword",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Tear of the Goddess + Chain Vest + Negatron Cloak; Pick: Chain Vest → Negatron Cloak → B.F. Sword",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Ionic Spark: Hyperpop opener is dead (switch STRATEGY to Ionic Spark)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Ionic Spark: Hyperpop opener is dead (switch STRATEGY to Ionic Spark)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Lock a Fast 9 plan by 4-1; do not sit a dead Hyperpop opener",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Lock a Fast 9 plan by 4-1; do not sit a dead Hyperpop opener",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "PIVOT",
+      "eclipse": false,
+      "reasons": [
+        "PIVOT to Ionic Spark: Hyperpop opener is dead (switch STRATEGY to Ionic Spark)",
+        "STRATEGY: Lock a Fast 9 plan by 4-1; do not sit a dead Hyperpop opener"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Hyperpop",
+          "need": 5,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Choreographer",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Tear of the Goddess + Chain Vest + Negatron Cloak; Pick: Chain Vest → Negatron Cloak → B.F. Sword",
+    "placementBad": [
+      "annie",
+      "jinx",
+      "shyvana"
+    ],
+    "placementNotes": [
+      "MOVE Annie to row 4, column 4",
+      "MOVE Shyvana to row 4, column 1",
+      "MOVE Jinx to row 4, column 2"
+    ],
+    "places": [
+      {
+        "comp": "tear",
+        "unit": "",
+        "why": "HOLD on bench"
+      },
+      {
+        "comp": "vest",
+        "unit": "",
+        "why": "HOLD on bench"
+      },
+      {
+        "comp": "cloak",
+        "unit": "",
+        "why": "HOLD on bench"
+      }
+    ]
+  },
+  "ionic-store-snap__set19__ionic": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → vest → cloak → gloves → bow",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → vest → cloak → gloves → bow",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Annie to row 1, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Annie to row 1, column 5",
+        "why": ""
+      },
+      {
+        "craft": 0,
+        "label": "COMBINE Chain Vest and Negatron Cloak to make Gargoyle Stoneplate, place it on Shyvana (BiS for Shyvana)",
+        "move": null,
+        "place": null,
+        "text": "COMBINE Chain Vest and Negatron Cloak to make Gargoyle Stoneplate, place it on Shyvana",
+        "why": "BiS for Shyvana"
+      },
+      {
+        "craft": null,
+        "label": "PLACE Tear of the Goddess on Shyvana (for Spirit Visage)",
+        "move": null,
+        "place": {
+          "comp": "tear",
+          "unit": "shyvana"
+        },
+        "text": "PLACE Tear of the Goddess on Shyvana",
+        "why": "for Spirit Visage"
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 50 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 50 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Sparring Gloves",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Sparring Gloves",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7",
+        "why": ""
+      }
+    ],
+    "builds": [
+      {
+        "have": true,
+        "itemId": "gargoyle",
+        "note": "Shyvana #1",
+        "off": null,
+        "unit": "shyvana"
+      }
+    ],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": true,
+      "reasons": [
+        "SAVE to 50 gold.",
+        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7"
+      ],
+      "traits": [
+        {
+          "n": 3,
+          "name": "Ionic Spark",
+          "need": 7,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Hitmaker",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Sparring Gloves",
+    "placementBad": [
+      "annie"
+    ],
+    "placementNotes": [
+      "MOVE Annie to row 1, column 5"
+    ],
+    "places": [
+      {
+        "comp": "tear",
+        "unit": "shyvana",
+        "why": ""
+      }
+    ]
+  },
+  "ionic-store-snap__set19__jhin": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: tear → vest → belt → rod → gloves",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: tear → vest → belt → rod → gloves",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Annie to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Annie to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Shyvana to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Shyvana to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Jinx to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Jinx to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Tear of the Goddess + Chain Vest + Negatron Cloak; Pick: Needlessly Large Rod → Giant's Belt → Sparring Gloves",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Tear of the Goddess + Chain Vest + Negatron Cloak; Pick: Needlessly Large Rod → Giant's Belt → Sparring Gloves",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Ionic Spark: Classical Jhin opener is dead (switch STRATEGY to Ionic Spark)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Ionic Spark: Classical Jhin opener is dead (switch STRATEGY to Ionic Spark)",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "PIVOT",
+      "eclipse": false,
+      "reasons": [
+        "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "PIVOT to Ionic Spark: Classical Jhin opener is dead (switch STRATEGY to Ionic Spark)"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Classical",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Encore",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Tear of the Goddess + Chain Vest + Negatron Cloak; Pick: Needlessly Large Rod → Giant's Belt → Sparring Gloves",
+    "placementBad": [
+      "annie",
+      "jinx",
+      "shyvana"
+    ],
+    "placementNotes": [
+      "MOVE Annie to row 4, column 4",
+      "MOVE Shyvana to row 4, column 1",
+      "MOVE Jinx to row 4, column 2"
+    ],
+    "places": []
+  },
+  "jhin-store-snap__set19__hyperpop-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → gloves → rod → bow → sword",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → gloves → rod → bow → sword",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Jhin to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Jhin to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Thresh to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Thresh to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Mel to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Mel to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD Recurve Bow on bench",
+        "move": null,
+        "place": null,
+        "text": "HOLD Recurve Bow on bench",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD Sparring Gloves on bench",
+        "move": null,
+        "place": null,
+        "text": "HOLD Sparring Gloves on bench",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Recurve Bow + Sparring Gloves; Pick: Needlessly Large Rod → Giant's Belt → Tear of the Goddess",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Recurve Bow + Sparring Gloves; Pick: Needlessly Large Rod → Giant's Belt → Tear of the Goddess",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Classical Jhin: Hyperpop opener is dead (switch STRATEGY to Classical Jhin)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Classical Jhin: Hyperpop opener is dead (switch STRATEGY to Classical Jhin)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Lock a Fast 9 plan by 4-1; do not sit a dead Hyperpop opener",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Lock a Fast 9 plan by 4-1; do not sit a dead Hyperpop opener",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "PIVOT",
+      "eclipse": false,
+      "reasons": [
+        "PIVOT to Classical Jhin: Hyperpop opener is dead (switch STRATEGY to Classical Jhin)",
+        "STRATEGY: Lock a Fast 9 plan by 4-1; do not sit a dead Hyperpop opener"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Hyperpop",
+          "need": 5,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Choreographer",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Recurve Bow + Sparring Gloves; Pick: Needlessly Large Rod → Giant's Belt → Tear of the Goddess",
+    "placementBad": [
+      "jhin",
+      "mel",
+      "thresh"
+    ],
+    "placementNotes": [
+      "MOVE Jhin to row 4, column 4",
+      "MOVE Thresh to row 4, column 1",
+      "MOVE Mel to row 4, column 2"
+    ],
+    "places": [
+      {
+        "comp": "bow",
+        "unit": "",
+        "why": "HOLD on bench"
+      },
+      {
+        "comp": "gloves",
+        "unit": "",
+        "why": "HOLD on bench"
+      }
+    ]
+  },
+  "jhin-store-snap__set19__ionic": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Jhin to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Jhin to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Thresh to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Thresh to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Mel to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Mel to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Recurve Bow + Sparring Gloves; Pick: Needlessly Large Rod → B.F. Sword → Tear of the Goddess",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Recurve Bow + Sparring Gloves; Pick: Needlessly Large Rod → B.F. Sword → Tear of the Goddess",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Classical Jhin: Ionic Spark opener is dead (switch STRATEGY to Classical Jhin)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Classical Jhin: Ionic Spark opener is dead (switch STRATEGY to Classical Jhin)",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "PIVOT",
+      "eclipse": false,
+      "reasons": [
+        "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "PIVOT to Classical Jhin: Ionic Spark opener is dead (switch STRATEGY to Classical Jhin)"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Ionic Spark",
+          "need": 7,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Hitmaker",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Recurve Bow + Sparring Gloves; Pick: Needlessly Large Rod → B.F. Sword → Tear of the Goddess",
+    "placementBad": [
+      "jhin",
+      "mel",
+      "thresh"
+    ],
+    "placementNotes": [
+      "MOVE Jhin to row 4, column 4",
+      "MOVE Thresh to row 4, column 1",
+      "MOVE Mel to row 4, column 2"
+    ],
+    "places": []
+  },
+  "jhin-store-snap__set19__jhin": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: tear → vest → gloves → rod → belt",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: tear → vest → gloves → rod → belt",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Vladimir unlock: only 1 champion in the two front rows this combat — restore the full front wall after",
+        "move": null,
+        "place": null,
+        "text": "Vladimir unlock: only 1 champion in the two front rows this combat — restore the full front wall after",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Mel to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Mel to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": 0,
+        "label": "COMBINE Recurve Bow and Sparring Gloves to make Last Whisper, place it on Jhin (BiS for Jhin)",
+        "move": null,
+        "place": null,
+        "text": "COMBINE Recurve Bow and Sparring Gloves to make Last Whisper, place it on Jhin",
+        "why": "BiS for Jhin"
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 50 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 50 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Unlock reminders — Renata (items on Classical/Choreographer; in-game text wins); Galio at 7 (Bodyguard/Juggernaut/Frontman quest; in-game text wins)",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Unlock reminders — Renata (items on Classical/Choreographer; in-game text wins); Galio at 7 (Bodyguard/Juggernaut/Frontman quest; in-game text wins)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Vladimir unlock — one unit in the front two rows for one combat you can lose, then restore the wall",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Vladimir unlock — one unit in the front two rows for one combat you can lose, then restore the wall",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
+        "why": ""
+      }
+    ],
+    "builds": [
+      {
+        "have": true,
+        "itemId": "lw",
+        "note": "Jhin #1",
+        "off": null,
+        "unit": "jhin"
+      }
+    ],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": true,
+      "reasons": [
+        "SAVE to 50 gold.",
+        "STRATEGY: Unlock reminders — Renata (items on Classical/Choreographer; in-game text wins); Galio at 7 (Bodyguard/Juggernaut/Frontman quest; in-game text wins)",
+        "STRATEGY: Vladimir unlock — one unit in the front two rows for one combat you can lose, then restore the wall",
+        "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions"
+      ],
+      "traits": [
+        {
+          "n": 2,
+          "name": "Classical",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Encore",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "mel"
+    ],
+    "placementNotes": [
+      "Vladimir unlock: only 1 champion in the two front rows this combat — restore the full front wall after",
+      "MOVE Mel to row 4, column 6"
+    ],
+    "places": []
+  },
+  "teemo-basic__set18__eclipse": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → cloak → rod → vest → sword",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → cloak → rod → vest → sword",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Teemo to row 3, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Teemo to row 3, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Alistar to row 3, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Alistar to row 3, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 3, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 3, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 50 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 50 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STAY at level 6. Hold XP until 3-stars are done",
+        "move": null,
+        "place": null,
+        "text": "STAY at level 6. Hold XP until 3-stars are done",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD Spatula + Tear of the Goddess → Lunar Emblem",
+        "move": null,
+        "place": null,
+        "text": "HOLD Spatula + Tear of the Goddess → Lunar Emblem",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → Needlessly Large Rod → B.F. Sword",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → Needlessly Large Rod → B.F. Sword",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "KEEP Diana, Aphelios, and Alune",
+        "move": null,
+        "place": null,
+        "text": "KEEP Diana, Aphelios, and Alune",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 50 gold.",
+        "STAY at level 6. Hold XP until 3-stars are done",
+        "KEEP Diana, Aphelios, and Alune",
+        "HOLD Spatula + Tear of the Goddess → Lunar Emblem"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Eclipse",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Solar",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Lunar",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Inferno",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Rapidfire",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Defender",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Elderwood",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Fae",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → Needlessly Large Rod → B.F. Sword",
+    "placementBad": [
+      "alistar",
+      "kobuko18",
+      "teemo18"
+    ],
+    "placementNotes": [
+      "MOVE Teemo to row 3, column 4",
+      "MOVE Alistar to row 3, column 1",
+      "MOVE Kobuko to row 3, column 2"
+    ],
+    "places": []
+  },
+  "teemo-basic__set18__teemo": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → tear → cloak → vest → rod",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → tear → cloak → vest → rod",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 1, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 1, column 3",
+        "why": ""
+      },
+      {
+        "craft": 0,
+        "label": "COMBINE Recurve Bow and Needlessly Large Rod to make Guinsoo's Rageblade, place it on Teemo (craft ready)",
+        "move": null,
+        "place": null,
+        "text": "COMBINE Recurve Bow and Needlessly Large Rod to make Guinsoo's Rageblade, place it on Teemo",
+        "why": "craft ready"
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 50 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 50 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STAY at level 6. Slow roll above 50 until Teemo and Alistar are 3-star",
+        "move": null,
+        "place": null,
+        "text": "STAY at level 6. Slow roll above 50 until Teemo and Alistar are 3-star",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUILD Jeweled Gauntlet, Spear of Shojin, and Striker's Flail for Teemo",
+        "move": null,
+        "place": null,
+        "text": "BUILD Jeweled Gauntlet, Spear of Shojin, and Striker's Flail for Teemo",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "KEEP collecting Teemo's mushrooms: red = 1 reroll, green = 1 HP, yellow = 2 XP",
+        "move": null,
+        "place": null,
+        "text": "KEEP collecting Teemo's mushrooms: red = 1 reroll, green = 1 HP, yellow = 2 XP",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY Morgana as the utility holder only after Teemo, Alistar and LeBlanc have 3 items",
+        "move": null,
+        "place": null,
+        "text": "PLAY Morgana as the utility holder only after Teemo, Alistar and LeBlanc have 3 items",
+        "why": ""
+      }
+    ],
+    "builds": [
+      {
+        "have": true,
+        "itemId": "rb",
+        "note": "Pair leftover components — Rageblade on Teemo",
+        "off": null,
+        "unit": "teemo18"
+      }
+    ],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": true,
+      "reasons": [
+        "SAVE to 50 gold.",
+        "STAY at level 6. Slow roll above 50 until Teemo and Alistar are 3-star",
+        "KEEP collecting Teemo's mushrooms: red = 1 reroll, green = 1 HP, yellow = 2 XP",
+        "PLAY Morgana as the utility holder only after Teemo, Alistar and LeBlanc have 3 items"
+      ],
+      "traits": [
+        {
+          "n": 2,
+          "name": "Sprykin",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Invoker",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Elderwood",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Brawler",
+          "need": 2,
+          "on": true
+        },
+        {
+          "n": 0,
+          "name": "Spellweaver",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Vanguard",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [
+      {
+        "move": null,
+        "text": "BUILD Jeweled Gauntlet, Spear of Shojin, and Striker's Flail for Teemo",
+        "why": ""
+      }
+    ],
+    "pickLine": null,
+    "placementBad": [
+      "kobuko18"
+    ],
+    "placementNotes": [
+      "MOVE Kobuko to row 1, column 3"
+    ],
+    "places": []
+  }
+}

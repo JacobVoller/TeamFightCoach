@@ -1,0 +1,18 @@
+---
+description: >-
+  When the user says shipit / ship it: push straight to origin master/main.
+  Never create ship/ branches, PRs, compare links, or use gh.
+alwaysApply: true
+---
+
+# shipit overrides everything else
+
+When the user says **shipit**, **ship it**, or asks to ship/sync to origin:
+
+1. **Read and follow** the personal `shipit` skill end-to-end before any git branching.
+2. Commit and **`git push origin <default-branch>`** only (`master` or `main`).
+3. **Never** create `ship/…` or other feature branches for shipit.
+4. **Never** run `gh`, open/print compare or `/pull/new/` URLs, or draft a PR.
+5. This overrides the generic “creating-pull-requests” user rule for that request.
+
+Correct end state: local default branch == `origin/<default-branch>`, working tree clean of shipped work, no side branch left behind from the ship.
