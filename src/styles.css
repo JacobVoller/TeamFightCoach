@@ -568,7 +568,7 @@ button { color: inherit; }
   text-overflow: clip;
 }
 /* Hyperpop item-priority #: left of the three equipped slots; fill matches Store group.
-   Keep compact so badge + 3 slots stay on one row inside the chip. */
+   Keep nowrap so badge + 3 slots stay on one row inside the chip. */
 .unit-grid .chip .slot-row {
   flex-wrap: nowrap;
   gap: 2px;
@@ -580,25 +580,29 @@ button { color: inherit; }
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
-  margin: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0 3px 0 0;
   padding: 0;
   border-radius: 50%;
   box-sizing: border-box;
   background: var(--prio-bg, var(--fill-secondary));
   color: var(--prio-fg, var(--text-primary));
   font-weight: 800;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
   letter-spacing: 0;
   user-select: none;
   pointer-events: none;
 }
+/* Breathing room between the # and the first equipped slot. */
+.unit-grid .chip .slot-row > .item-prio + .slot {
+  margin-left: 3px;
+}
 .unit-grid .chip .slot {
   flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   padding: 2px;
 }
 .unit-grid .chip .star {

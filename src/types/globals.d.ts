@@ -192,6 +192,7 @@ declare function proseReasonCodeForText(text: string): string | null;
 declare function formatProseCopy(code: string): string;
 
 declare var coachFormatter: CoachFormatter;
+declare var hyperpopComponentPicksPolicy: HyperpopComponentPicksPolicy;
 
 declare var gameStateFactory: GameStateFactory;
 declare var gameEngine: GameEngine;

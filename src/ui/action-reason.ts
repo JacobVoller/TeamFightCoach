@@ -143,7 +143,9 @@ function formatWhy(rec: RecommendedAction): string | undefined {
 }
 
 function isPreferredComponentsTip(text: string): boolean {
-  return /^Preferred components\b/i.test(String(text || ""));
+  const t = String(text || "");
+  return /^Preferred components\b/i.test(t)
+    || /^Any component — builds are covered$/i.test(t);
 }
 
 function inferReasonFromSuggested(a: SuggestedAction, kind: RecommendedActionKind): {
@@ -158,6 +160,14 @@ function inferReasonFromSuggested(a: SuggestedAction, kind: RecommendedActionKin
   const whyFields = inferWhy(a.why);
 
   if (isPreferredComponentsTip(text)) {
+
+    if (/^Any component — builds are covered$/i.test(text)) {
+      return Object.assign({
+        reasonCode: "preferred.components.covered",
+        params: {}
+      }, whyFields);
+    }
+
     const m = /^Preferred components:\s*(.+)$/i.exec(text);
     const raw = m
       ? m[1]
@@ -460,16 +470,24 @@ function inferReasonFromSuggested(a: SuggestedAction, kind: RecommendedActionKin
     }, whyFields);
   }
 
-  const levelFree = /^LEVEL to (\d+) now(, do not roll)?$/.exec(body);
+  const levelFree = /^LEVEL to (\d+) now(, do not roll)?( — (?:spend everything to level|only buy XP down to \d+ gold))?$/.exec(body);
 
   if (levelFree) {
     return Object.assign({
       reasonCode: "level.now",
-      params: { goal: Number(levelFree[1]), noRoll: !!levelFree[2] }
+      params: {
+        goal: Number(levelFree[1]),
+        noRoll: !!levelFree[2],
+        spend: levelFree[4]
+          ? (/spend everything/i.test(levelFree[4])
+            ? "all"
+            : "interest")
+          : ""
+      }
     }, whyFields);
   }
 
-  const levelCost = /^LEVEL to (\d+) now \((\d+) gold\)(, do not roll)?$/.exec(body);
+  const levelCost = /^LEVEL to (\d+) now \((\d+) gold\)(, do not roll)?( — (?:spend everything to level|only buy XP down to \d+ gold))?$/.exec(body);
 
   if (levelCost) {
     return Object.assign({
@@ -477,12 +495,17 @@ function inferReasonFromSuggested(a: SuggestedAction, kind: RecommendedActionKin
       params: {
         goal: Number(levelCost[1]),
         cost: Number(levelCost[2]),
-        noRoll: !!levelCost[3]
+        noRoll: !!levelCost[3],
+        spend: levelCost[5]
+          ? (/spend everything/i.test(levelCost[5])
+            ? "all"
+            : "interest")
+          : ""
       }
     }, whyFields);
   }
 
-  const buyXp = /^BUY XP to level (\d+) \((\d+) gold\)(\. Do not roll)?$/.exec(body);
+  const buyXp = /^BUY XP to level (\d+) \((\d+) gold\)(\. Do not roll)?( — (?:spend everything to level|only buy XP down to \d+ gold))?$/.exec(body);
 
   if (buyXp) {
     return Object.assign({
@@ -490,7 +513,12 @@ function inferReasonFromSuggested(a: SuggestedAction, kind: RecommendedActionKin
       params: {
         goal: Number(buyXp[1]),
         cost: Number(buyXp[2]),
-        noRoll: buyXp[3] != null
+        noRoll: buyXp[3] != null,
+        spend: buyXp[5]
+          ? (/spend everything/i.test(buyXp[5])
+            ? "all"
+            : "interest")
+          : ""
       }
     }, whyFields);
   }
@@ -547,6 +575,21 @@ function itemDisplayName(itemId: string): string {
     : String(itemId || "");
 }
 
+function itemShortName(itemId: string): string {
+  const it = ITEM[itemId];
+  return it
+    ? (it.short || it.name)
+    : String(itemId || "");
+}
+
+function formatLevelSpendBit(spend: unknown): string {
+  return (spend === "all")
+    ? " — spend everything to level"
+    : (spend === "interest")
+    ? ` — only buy XP down to ${GOLD_INTEREST} gold`
+    : "";
+}
+
 function unitDisplayName(unitId: string): string {
   const u = UNIT[unitId];
   return u
@@ -572,6 +615,17 @@ function formatRecommendedActionText(rec: RecommendedAction): string {
       .split(",")
       .filter(Boolean);
     return `Preferred components: ${ids.join(" \u2192 ")}`;
+  }
+
+  if (code === "preferred.components.covered")
+    return "Any component — builds are covered";
+
+  if (code === "preferred.comp.completes") {
+    return `Completes ${itemShortName(String(p.itemId || ""))} on ${unitDisplayName(String(p.unitId || ""))}`;
+  }
+
+  if (code === "preferred.comp.toward") {
+    return `Toward ${itemShortName(String(p.itemId || ""))} on ${unitDisplayName(String(p.unitId || ""))}`;
   }
 
   if (code === "place.comp") {
@@ -677,15 +731,15 @@ function formatRecommendedActionText(rec: RecommendedAction): string {
     : (code === "level.now")
     ? `LEVEL to ${p.goal} now${p.noRoll
       ? ", do not roll"
-      : ""}`
+      : ""}${formatLevelSpendBit(p.spend)}`
     : (code === "level.now_cost")
     ? `LEVEL to ${p.goal} now (${p.cost} gold)${p.noRoll
       ? ", do not roll"
-      : ""}`
+      : ""}${formatLevelSpendBit(p.spend)}`
     : (code === "buy_xp")
     ? `BUY XP to level ${p.goal} (${p.cost} gold)${p.noRoll
       ? ". Do not roll"
-      : ""}`
+      : ""}${formatLevelSpendBit(p.spend)}`
     : (code === "stay.level")
     ? `STAY at level ${p.level}. ${String(p.note || "")}`
     : (code === "build.bis")

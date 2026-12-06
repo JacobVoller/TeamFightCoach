@@ -428,7 +428,7 @@ describe("set19-hyperpop-reroll", () => {
     assert.equal(s19.saveLine!(50, 50), null);
     assert.equal(s19.saveLine!(10, 0), null);
     const buy = s19.buyXpLine!(suite.st({ level: "5", xp: "0", gold: "40", interestDisabled: true }), 6)!;
-    assert.match(buy, /LEVEL to 6 now \(20 gold\), do not roll/);
+    assert.match(buy, /LEVEL to 6 now \(20 gold\), do not roll — spend everything to level/);
     const save = s19.buyXpLine!(suite.st({ level: "5", xp: "0", gold: "0", interestDisabled: false }), 6)!;
     assert.match(save, /^SAVE/);
   });
@@ -1629,7 +1629,7 @@ describe("set19-hyperpop-reroll", () => {
     const s = suite.st({
       level: "7", stage: "4-2",
       stars: { ziggs: 2, kobuko: 2, seraphine: 1, lulu: 2, swain: 1, garen: 1 },
-      comps: { belt: 2, vest: 2, cloak: 2, tear: 1, rod: 1, sword: 1 },
+      comps: { belt: 2, vest: 2, cloak: 2, tear: 1, rod: 1, glove: 1 },
       gear: Object.assign(suite.state.emptyGear(), {
         ziggs: [{ kind: "item", id: "rb" }, null, null],
         kobuko: [null, null, null]
@@ -1654,6 +1654,68 @@ describe("set19-hyperpop-reroll", () => {
       .item
       .id}`)
       .join(",")}`);
+  });
+
+  it("PLACE Gargoyle on Swain when Kobuko is full even if carries have open slots", () => {
+    const s = suite.st({
+      level: "8", stage: "5-6",
+      stars: {
+        ziggs: 2, kobuko: 2, teemo: 2, seraphine: 2, tristana: 2, lulu: 2, swain: 1, garen: 1
+      },
+      gear: Object.assign(suite.state.emptyGear(), {
+        kobuko: [
+          { kind: "item", id: "warmog" },
+          { kind: "item", id: "claw" },
+          { kind: "item", id: "bramble" }
+        ],
+        ziggs: [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, null],
+        teemo: [{ kind: "item", id: "nashor" }, null, null],
+        seraphine: [{ kind: "item", id: "shojin" }, null, null],
+        tristana: [{ kind: "item", id: "ie" }, null, null],
+        lulu: [null, null, null],
+        swain: [null, null, null],
+        garen: [null, null, null]
+      }),
+      loot: [{ kind: "item", id: "gargoyle" }],
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "swain", pos: [0, 4], stars: 1 },
+        { id: "garen", pos: [0, 2], stars: 1 },
+        { id: "ziggs", pos: [3, 0], stars: 2 },
+        { id: "lulu", pos: [3, 3], stars: 2 },
+        { id: "tristana", pos: [3, 5], stars: 2 },
+        { id: "teemo", pos: [3, 1], stars: 2 },
+        { id: "seraphine", pos: [3, 6], stars: 2 }
+      ]
+    });
+    assert.equal(
+      suite.sets.itemDest(suite
+        .ctx
+        .ITEM
+        .gargoyle, null, s, null, {}),
+      "swain",
+      "tank leftover should take Gargoyle once Kobuko is full"
+    );
+    const focus = suite
+      .sets
+      .decide(s);
+    const built = suite
+      .sets
+      .suggestBuilds(s, suite.state.eclOf(s));
+    const acts = suite
+      .sets
+      .suggestedActions(
+      s,
+      focus,
+      suite.sets.placementNotes(s.placed, s),
+      suite.sets.itemNotes(s),
+      built
+    );
+    const labels = acts
+      .map((a) => a.text)
+      .join("\n");
+    assert.match(labels, /PLACE Gargoyle Stoneplate on Swain/i, labels);
+    assert.ok(!/PARK Gargoyle Stoneplate on the bench — no board holder yet/i.test(labels), labels);
   });
 
   it("no items on a locked (unowned) unit — Teemo not unlocked", () => {

@@ -572,8 +572,19 @@ class SetRegistry {
     if (!tip)
       return actions;
 
-    const row: SuggestedAction = { text: tip, craft: null, place: null, move: null, why: null };
-    const withoutDup = actions.filter((a) => String(a.text || "").indexOf("Preferred components:") < 0);
+    let why: string | null = null;
+
+    if (s && s.id === "hyperpop-reroll" && typeof coachFormatter !== "undefined") {
+      const ranked = hyperpopComponentPicksPolicy.rank(st);
+      why = ranked
+        .picks
+        .length
+        ? coachFormatter.formatHyperpopComponentPickWhy(ranked.picks[0])
+        : null;
+    }
+
+    const row: SuggestedAction = { text: tip, craft: null, place: null, move: null, why: why };
+    const withoutDup = actions.filter((a) => !isPreferredComponentsTip(String(a.text || "")));
     return [row].concat(withoutDup);
   }
 

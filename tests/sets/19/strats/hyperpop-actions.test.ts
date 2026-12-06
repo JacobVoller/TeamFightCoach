@@ -302,8 +302,8 @@ describe("set19-hyperpop-actions", () => {
     );
     assert.ok(!/PLACE .+ on Swain/i.test(all), `no PLACE on Swain: ${all}`);
     assert.ok(
-      texts.some((t) => /LEVEL to 8 now \(36 gold\), do not roll/i.test(t)),
-      `expected level to 8 now (36 gold), do not roll, got: ${all}`
+      texts.some((t) => /LEVEL to 8 now \(36 gold\), do not roll — spend everything to level/i.test(t)),
+      `expected level to 8 now (36 gold), do not roll — spend everything to level, got: ${all}`
     );
     assert.ok(!/spend (everything )?to stabilize/i.test(all), `no spend to stabilize: ${all}`);
   });

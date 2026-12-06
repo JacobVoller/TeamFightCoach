@@ -670,6 +670,9 @@ class CoachView {
       const raw = String(text || "")
         .trim()
         .replace(/^\s*STRATEGY:\s*/i, "");
+      if (/^Any component — builds are covered$/i.test(raw))
+        return `<span class="rl-text">Any component — builds are covered</span>`;
+
       const m = /^Preferred components:\s*(.+)$/i.exec(raw);
       if (!m)
         return null;

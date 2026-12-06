@@ -18,19 +18,33 @@ class HyperpopLevelingPolicy {
     const rem = xpToReach(level, st.xp, goal, !!st.cheapLevels);
     const cost = goldToBuyXp(rem);
     const noRoll = opts.noRoll !== false;
-    return (rem <= 0)
-      ? `LEVEL to ${  goal  } now${noRoll
-        ? ", do not roll"
-        : ""}`
-      : (gold >= cost || opts.spendAll)
-      ? `LEVEL to ${  goal  } now (${  cost  } gold)${  noRoll
-        ? ", do not roll"
-        : ""}`
-      : (st.interestDisabled)
-      ? `BUY XP to level ${  goal  } (${  cost  } gold)${  noRoll
+    const noRollBit = noRoll
+      ? ", do not roll"
+      : "";
+    // Slam = break interest / dump gold to finish the level. Otherwise only spend above 50g.
+    const slam = !!opts.spendAll || !!st.interestDisabled;
+    const spendAllBit = " — spend everything to level";
+    const spendKeepBit = ` — only buy XP down to ${GOLD_INTEREST} gold`;
+
+    if (rem <= 0)
+      return `LEVEL to ${goal} now${noRollBit}`;
+
+    // Can finish (or must dump): tell them to spend for the level, not stop at 50.
+
+    if (gold >= cost || slam) {
+      return `LEVEL to ${goal} now (${cost} gold)${noRollBit}${spendAllBit}`;
+    }
+
+    // Not enough to finish: buy XP with excess above interest only.
+
+    if (gold > GOLD_INTEREST) {
+      const rollBit = noRoll
         ? ". Do not roll"
-        : ""}`
-      : hyperpopLevelingPolicy.saveLine(gold, cost);
+        : "";
+      return `BUY XP to level ${goal} (${cost} gold)${rollBit}${spendKeepBit}`;
+    }
+
+    return hyperpopLevelingPolicy.saveLine(gold, GOLD_INTEREST);
   }
 
   rollUntilLine(unitName: string, floor: number, gold: number): string | null {

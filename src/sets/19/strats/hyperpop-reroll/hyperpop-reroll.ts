@@ -6,12 +6,12 @@
    ITEM ASSIGNMENT ALGORITHM (assignItems — source of truth for crafts / handoff MOVEs):
    1. Only owned, unlocked units on the board can hold items. Bench never gets crafts; sell targets never get crafts.
    2. Holder priority: Ziggs > Kobuko > Teemo > Seraphine > Tristana. Lulu / Garen / Swain are leftovers —
-      they receive items only when every higher-priority holder that is on the board already has 3 items.
+      they receive non-tank crafts only when every higher-priority holder on the board already has 3 items.
    3. Fill a holder to 3 before the next holder of the same type:
         Damage line: Teemo if owned, else Ziggs → Seraphine → Tristana
-        Tank line:   Kobuko first (then leftover tanks when primaries are full)
+        Tank line:   Kobuko first (then Swain / Garen once Kobuko is full — even if carries still have slots)
    4. Damage items (rb, jg, flail, nashor, dcap, shojin, morello, void, ie, lw) follow the damage line.
-      Tank items (warmog, gargoyle, bramble, claw) go to Kobuko first.
+      Tank items (warmog, gargoyle, bramble, claw) go to Kobuko first, then leftover tanks.
    5. BiS (PROVISIONAL ~Dec 15 / 19.2): Ziggs rb/jg/flail; Kobuko warmog+2×gargoyle (fallback bramble/claw);
       Teemo nashor/jg/flail; Seraphine shojin/morello/void; Tristana ie/lw/shojin.
    6. Prefer crafting a holder's missing BiS when comps exist; else best craftable item of that type.
@@ -137,8 +137,8 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
   primariesFullForLeftovers(st: CoachState) {
     return hyperpopItemsPolicy.primariesFullForLeftovers(st);
   }
-  unitAcceptsItem(st: CoachState, uid: string) {
-    return hyperpopItemsPolicy.unitAcceptsItem(st, uid);
+  unitAcceptsItem(st: CoachState, uid: string, iid?: string | null) {
+    return hyperpopItemsPolicy.unitAcceptsItem(st, uid, iid);
   }
   holdsItemAtCap(st: CoachState, uid: string, iid: string) {
     return hyperpopItemsPolicy.holdsItemAtCap(st, uid, iid);

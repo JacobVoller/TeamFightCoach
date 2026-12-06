@@ -287,11 +287,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → rod → gloves → bow → vest",
+        "label": "Preferred components: rod → bow → gloves → belt (Toward Rageblade on Ziggs)",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → rod → gloves → bow → vest",
-        "why": ""
+        "text": "Preferred components: rod → bow → gloves → belt",
+        "why": "Toward Rageblade on Ziggs"
       },
       {
         "craft": 0,
@@ -687,11 +687,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → rod → gloves → bow → sword",
+        "label": "Preferred components: rod → bow → gloves → belt (Toward Rageblade on Ziggs)",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → rod → gloves → bow → sword",
-        "why": ""
+        "text": "Preferred components: rod → bow → gloves → belt",
+        "why": "Toward Rageblade on Ziggs"
       },
       {
         "craft": null,
@@ -1102,18 +1102,18 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → gloves → sword → vest → cloak",
+        "label": "Preferred components: belt → gloves → sword → tear → rod (Toward Striker's Flail on Ziggs)",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → gloves → sword → vest → cloak",
-        "why": ""
+        "text": "Preferred components: belt → gloves → sword → tear → rod",
+        "why": "Toward Striker's Flail on Ziggs"
       },
       {
         "craft": null,
-        "label": "LEVEL to 6 now (20 gold), do not roll",
+        "label": "LEVEL to 6 now (20 gold), do not roll — spend everything to level",
         "move": null,
         "place": null,
-        "text": "LEVEL to 6 now (20 gold), do not roll",
+        "text": "LEVEL to 6 now (20 gold), do not roll — spend everything to level",
         "why": ""
       },
       {
@@ -1202,7 +1202,7 @@
       "action": "LEVEL",
       "eclipse": true,
       "reasons": [
-        "LEVEL to 6 now (20 gold), do not roll",
+        "LEVEL to 6 now (20 gold), do not roll — spend everything to level",
         "Level 6 deadline — do not burn gold finishing 3★ units",
         "STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later",
         "STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5) — unlock him with 900 Hype",
@@ -1498,11 +1498,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → rod → gloves → bow → sword",
+        "label": "Preferred components: rod → bow → tear → sword (Completes Morello on Seraphine)",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → rod → gloves → bow → sword",
-        "why": ""
+        "text": "Preferred components: rod → bow → tear → sword",
+        "why": "Completes Morello on Seraphine"
       },
       {
         "craft": null,
@@ -1872,11 +1872,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → rod → bow → gloves → tear",
+        "label": "Preferred components: rod → belt → gloves → bow → sword (Toward Rageblade on Ziggs)",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → rod → bow → gloves → tear",
-        "why": ""
+        "text": "Preferred components: rod → belt → gloves → bow → sword",
+        "why": "Toward Rageblade on Ziggs"
       },
       {
         "craft": null,
@@ -2282,10 +2282,18 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → bow → gloves → tear → sword",
+        "label": "Preferred components: belt → gloves → bow (Toward Nashor's Tooth on Teemo)",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → bow → gloves → tear → sword",
+        "text": "Preferred components: belt → gloves → bow",
+        "why": "Toward Nashor's Tooth on Teemo"
+      },
+      {
+        "craft": null,
+        "label": "LEVEL to 8 now (36 gold), do not roll — spend everything to level",
+        "move": null,
+        "place": null,
+        "text": "LEVEL to 8 now (36 gold), do not roll — spend everything to level",
         "why": ""
       },
       {
@@ -2357,14 +2365,6 @@
       },
       {
         "craft": null,
-        "label": "LEVEL to 8 now (36 gold), do not roll",
-        "move": null,
-        "place": null,
-        "text": "LEVEL to 8 now (36 gold), do not roll",
-        "why": ""
-      },
-      {
-        "craft": null,
         "label": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Recurve Bow → Needlessly Large Rod → Negatron Cloak",
         "move": null,
         "place": null,
@@ -2417,7 +2417,7 @@
       "action": "LEVEL",
       "eclipse": true,
       "reasons": [
-        "LEVEL to 8 now (36 gold), do not roll",
+        "LEVEL to 8 now (36 gold), do not roll — spend everything to level",
         "Level 8 deadline — do not burn gold finishing 3★ units",
         "STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later",
         "ORDER: Stage 4+ gold — hit level deadlines (6 by 4-1, 7 by 4-5, 8 by 5-2); do not burn gold finishing 3★ units",
@@ -2796,11 +2796,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → rod → gloves → bow → vest",
+        "label": "Preferred components: belt → gloves → vest → cloak → rod (Toward Warmog's on Kobuko)",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → rod → gloves → bow → vest",
-        "why": ""
+        "text": "Preferred components: belt → gloves → vest → cloak → rod",
+        "why": "Toward Warmog's on Kobuko"
       },
       {
         "craft": null,
@@ -3165,11 +3165,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: gloves → belt → bow → vest → cloak",
+        "label": "Preferred components: bow → gloves → vest → cloak → rod (Completes Void Staff on Seraphine)",
         "move": null,
         "place": null,
-        "text": "Preferred components: gloves → belt → bow → vest → cloak",
-        "why": ""
+        "text": "Preferred components: bow → gloves → vest → cloak → rod",
+        "why": "Completes Void Staff on Seraphine"
       },
       {
         "craft": null,
@@ -3638,11 +3638,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → gloves → rod → bow → vest",
+        "label": "Preferred components: belt → cloak → gloves → rod → bow (Toward Warmog's on Kobuko)",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → gloves → rod → bow → vest",
-        "why": ""
+        "text": "Preferred components: belt → cloak → gloves → rod → bow",
+        "why": "Toward Warmog's on Kobuko"
       },
       {
         "craft": null,
@@ -4031,11 +4031,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → gloves → rod → bow → sword",
+        "label": "Preferred components: rod → bow → gloves → belt (Toward Rageblade on Ziggs)",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → gloves → rod → bow → sword",
-        "why": ""
+        "text": "Preferred components: rod → bow → gloves → belt",
+        "why": "Toward Rageblade on Ziggs"
       },
       {
         "craft": null,
@@ -4420,11 +4420,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → gloves → rod → bow → sword",
+        "label": "Preferred components: rod → belt → gloves (Completes Rageblade on Ziggs)",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → gloves → rod → bow → sword",
-        "why": ""
+        "text": "Preferred components: rod → belt → gloves",
+        "why": "Completes Rageblade on Ziggs"
       },
       {
         "craft": null,

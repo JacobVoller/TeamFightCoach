@@ -31,6 +31,7 @@ export class CoachPage {
       "sets/19/strats/hyperpop-reroll/policies/leveling.js",
       "sets/19/strats/hyperpop-reroll/policies/items.js",
       "sets/19/strats/hyperpop-reroll/policies/components.js",
+      "sets/19/strats/hyperpop-reroll/policies/component-picks.js",
       "sets/19/strats/hyperpop-reroll/policies/pivot.js",
       "sets/19/strats/hyperpop-reroll/hyperpop-reroll.js",
       "sets/19/strats/ionic.js",

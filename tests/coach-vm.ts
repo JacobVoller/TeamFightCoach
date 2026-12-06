@@ -91,6 +91,7 @@ export interface CoachVm {
       holdRecipeLine: (aId: string, bId: string, itemId: string) => string;
       needPairLine: (heldIds: string[], pickIds: string[]) => string;
       preferredComponentIds: (st: CoachState, strat: StrategyDef | null | undefined, limit?: number) => string[];
+      sharedPreferredComponentIds: (st: CoachState, strat: StrategyDef | null | undefined, limit?: number) => string[];
       preferredComponentsLine: (st: CoachState, strat: StrategyDef | null | undefined) => string | null;
       compFull: (id: string | null | undefined) => string;
       craftLine: (item: ItemDef, unitName: string, swapPrefix: string | null | undefined) => string;
@@ -361,5 +362,11 @@ export interface CoachVm {
   strategiesForSetId: (setId: SetId) => IStrategy[];
   findSetAdapter: (setId: SetId) => ISet | null;
   coachFormatter: CoachFormatter;
+  hyperpopComponentPicksPolicy: {
+    rank: (st: CoachState) => HyperpopComponentPicksResult;
+    countedHolders: (st: CoachState) => string[];
+    holderWeight: (holders: string[], uid: string) => number;
+    preferredComponentIds: (st: CoachState, limit?: number) => string[];
+  };
   [key: string]: unknown;
 }

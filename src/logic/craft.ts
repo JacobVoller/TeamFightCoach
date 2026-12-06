@@ -57,9 +57,16 @@ class ItemCraft {
 
   /**
    * Top components to chase for the active strategy (left = most valuable).
-   * Scores unfinished BiS recipes on itemPrio / rankOrder units; owned units weigh more.
+   * Hyperpop uses its live component-picks policy; other strategies keep the shared BiS scorer.
    */
   preferredComponentIds(st: CoachState, strat: StrategyDef | null | undefined, limit?: number): string[] {
+    return (strat && strat.id === "hyperpop-reroll")
+      ? hyperpopComponentPicksPolicy.preferredComponentIds(st, limit)
+      : this.sharedPreferredComponentIds(st, strat, limit);
+  }
+
+  /** Shared scorer for non-Hyperpop strategies (pads to `limit` with COMP8). */
+  sharedPreferredComponentIds(st: CoachState, strat: StrategyDef | null | undefined, limit?: number): string[] {
     const n = Math.max(1, Math.min(8, limit == null
       ? 5
       : limit));
@@ -133,10 +140,18 @@ class ItemCraft {
 
   /**
    * STRATEGY tip line — UI renders as "Preferred components —" + icons (no STRATEGY verb).
-   * Encodes component ids so the view can resolve sprites without relying on full-name lex.
+   * Hyperpop: formatter builds copy from the live picks policy. Other strategies: shared scorer.
    */
   preferredComponentsLine(st: CoachState, strat: StrategyDef | null | undefined): string | null {
-    const ids = this.preferredComponentIds(st, strat, 5);
+
+    if (strat && strat.id === "hyperpop-reroll") {
+      // Display copy lives in the formatter (policy returns structured reason codes only).
+      return typeof coachFormatter !== "undefined" && coachFormatter.formatHyperpopComponentPicksLine
+        ? coachFormatter.formatHyperpopComponentPicksLine(hyperpopComponentPicksPolicy.rank(st))
+        : null;
+    }
+
+    const ids = this.sharedPreferredComponentIds(st, strat, 5);
     return (!ids.length)
       ? null
       : `Preferred components: ${ids.join(" \u2192 ")}`;

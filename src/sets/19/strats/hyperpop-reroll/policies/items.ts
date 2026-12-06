@@ -74,15 +74,44 @@ class HyperpopItemsPolicy {
     return true;
   }
 
-  unitAcceptsItem(st: CoachState, uid: string): boolean {
-    return (!(st.stars[uid] > 0) || !set19HyperpopRerollStrategy.onSuggestedBoard(st, uid))
-      ? false
-      : (set19HyperpopRerollStrategy
-        .LEFTOVER_ITEM_HOLDERS
-        .indexOf(uid) >= 0
-      && !hyperpopItemsPolicy.primariesFullForLeftovers(st))
-      ? false
-      : true;
+  /** Tank leftovers only wait on primary tanks (Kobuko), not damage carries. */
+  primaryTanksFullForLeftovers(st: CoachState): boolean {
+    const tanks = hyperpopRerollConstants.TANK_IDS;
+    for (let i = 0; i < tanks.length; i++) {
+      const id = tanks[i];
+      if (!hyperpopItemsPolicy.isPrimaryItemHolder(id))
+        continue;
+
+      if (!(st.stars[id] > 0) || !set19HyperpopRerollStrategy.onSuggestedBoard(st, id))
+        continue;
+
+      if (holdsTg(st, id))
+        continue;
+
+      if (hyperpopItemsPolicy.completedItemCount(st, id) < 3)
+        return false;
+    }
+    return true;
+  }
+
+  unitAcceptsItem(st: CoachState, uid: string, iid?: string | null): boolean {
+    if (!(st.stars[uid] > 0) || !set19HyperpopRerollStrategy.onSuggestedBoard(st, uid))
+      return false;
+
+    if (set19HyperpopRerollStrategy
+      .LEFTOVER_ITEM_HOLDERS
+      .indexOf(uid) < 0)
+      return true;
+
+    // Tank line: Swain/Garen take tank items once Kobuko is full, even if carries still have slots.
+    const tankRole = !!iid && ((ITEM[iid] && ITEM[iid].role === "TANK")
+      || hyperpopItemsPolicy.isTankItem(iid));
+    const tankLeftover = hyperpopRerollConstants
+      .TANK_IDS
+      .indexOf(uid) >= 0 && tankRole;
+    return tankLeftover
+      ? hyperpopItemsPolicy.primaryTanksFullForLeftovers(st)
+      : hyperpopItemsPolicy.primariesFullForLeftovers(st);
   }
 
   holdsItemAtCap(st: CoachState, uid: string, iid: string): boolean {
@@ -775,7 +804,7 @@ class HyperpopItemsPolicy {
     if (luluTeemoPark)
       return HOLDER_SCORE_TEEMO_PARK;
 
-    if (!hyperpopItemsPolicy.unitAcceptsItem(st, uid))
+    if (!hyperpopItemsPolicy.unitAcceptsItem(st, uid, it.id))
       return HOLDER_SCORE_WRONG_ROLE + pIdx;
 
     const isTank = set19HyperpopRerollStrategy
@@ -993,7 +1022,7 @@ class HyperpopItemsPolicy {
           .stars
           .lulu || 0) > 0
         && set19HyperpopRerollStrategy.onSuggestedBoard(st, id);
-      return (!luluPark && !hyperpopItemsPolicy.unitAcceptsItem(st, id))
+      return (!luluPark && !hyperpopItemsPolicy.unitAcceptsItem(st, id, it.id))
         ? false
         : (want.indexOf(id) < 0 && itemPrio.indexOf(id) < 0)
         ? false
@@ -1073,7 +1102,7 @@ class HyperpopItemsPolicy {
       if (claimed[id])
         continue;
 
-      if (!hyperpopItemsPolicy.unitAcceptsItem(st, id))
+      if (!hyperpopItemsPolicy.unitAcceptsItem(st, id, it.id))
         continue;
 
       if (holdsTg(st, id))
@@ -1123,10 +1152,12 @@ class HyperpopItemsPolicy {
       ? "empty carry for TG"
       : (it.role === "SPECIAL")
       ? "+1 board slot"
-      : (it.role === "TANK" && set19HyperpopRerollStrategy
-      .TANK_IDS
-      .indexOf(dest) >= 0)
+      : (it.role === "TANK" && dest === "kobuko")
       ? "primary tank"
+      : (it.role === "TANK" && set19HyperpopRerollStrategy
+        .TANK_IDS
+        .indexOf(dest) >= 0)
+      ? "leftover tank"
       : (it.role === "CARRY" && set19HyperpopRerollStrategy
         .CARRY_IDS
         .indexOf(dest) >= 0)

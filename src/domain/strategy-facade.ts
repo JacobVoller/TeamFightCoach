@@ -61,7 +61,20 @@ class StrategyFacade implements IStrategy {
     const tip = preferredComponentsLine(st, this.def);
 
     if (tip) {
-      const row: SuggestedAction = { text: tip, craft: null, place: null, move: null, why: null };
+      let why: string | null = null;
+
+      if (this
+        .def
+        .id === "hyperpop-reroll" && typeof coachFormatter !== "undefined") {
+        const ranked = hyperpopComponentPicksPolicy.rank(st);
+        why = ranked
+          .picks
+          .length
+          ? coachFormatter.formatHyperpopComponentPickWhy(ranked.picks[0])
+          : null;
+      }
+
+      const row: SuggestedAction = { text: tip, craft: null, place: null, move: null, why: why };
       const withoutDup = raw.filter((a) => !isPreferredComponentsTip(String(a.text || "")));
       raw = [row].concat(withoutDup);
     }

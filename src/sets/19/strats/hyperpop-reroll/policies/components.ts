@@ -305,7 +305,7 @@ class HyperpopComponentsPolicy {
           return false;
 
         // Temporary Garen/Swain crafts skip the leftover gate; normal crafts use unitAcceptsItem.
-        if (!temporary && !hyperpopItemsPolicy.unitAcceptsItem(st, uid))
+        if (!temporary && !hyperpopItemsPolicy.unitAcceptsItem(st, uid, item.id))
           return false;
       }
 

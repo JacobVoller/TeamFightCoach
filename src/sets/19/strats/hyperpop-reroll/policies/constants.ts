@@ -7,7 +7,7 @@ class HyperpopRerollConstants {
   ITEM_PRIO: string[] = ["ziggs", "kobuko", "teemo", "seraphine", "tristana", "lulu", "swain", "garen"];
   /** Fill these to 3 items before leftovers (Lulu / Swain / Garen). */
   PRIMARY_ITEM_HOLDERS: string[] = ["ziggs", "kobuko", "teemo", "seraphine", "tristana"];
-  /** Only get leftover crafts after every owned primary holder is full. */
+  /** Leftovers: Lulu waits on all primaries; Swain/Garen take tank items once Kobuko is full. */
   LEFTOVER_ITEM_HOLDERS: string[] = ["lulu", "swain", "garen"];
   FRONT: string[] = ["kobuko", "swain", "garen"];
   TANK_IDS: string[] = ["kobuko", "swain", "garen"];

@@ -165,18 +165,19 @@ describe("item craft helpers", () => {
     assert.equal(suite.craft.needPairLine(null as unknown as string[], null as unknown as string[]), "Need Complete: ");
   });
 
-  it("preferredComponentsLine ranks five comps for strategy BiS (left most valuable)", () => {
+  it("preferredComponentsLine ranks five comps for shared scorer strategies (pads to 5)", () => {
     suite
       .sets
-      .applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
+      .applyActiveFromState({ set: "set19", strategy: "ionic" });
     const strat = suite
       .sets
       .activeStrategy();
     assert.ok(strat);
+    assert.notEqual(strat!.id, "hyperpop-reroll");
     const st = Object.assign(suite.state.defaultState(), {
       set: "set19",
-      strategy: "hyperpop-reroll",
-      stars: Object.assign(suite.state.emptyStars(), { ziggs: 2, kobuko: 2, lulu: 1 })
+      strategy: "ionic",
+      stars: Object.assign(suite.state.emptyStars(), { shyvana: 2, jinx: 2 })
     });
     suite
       .sets
