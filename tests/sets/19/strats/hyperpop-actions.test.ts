@@ -154,6 +154,7 @@ describe("set19-hyperpop-actions", () => {
       const place = /^PLACE (.+) on /i.exec(t);
       if (sec === "strategy" && hold)
         holdComps.add(hold[1].toLowerCase());
+
       if (sec === "actions" && place)
         placeComps.add(place[1].toLowerCase());
     });
@@ -873,6 +874,7 @@ describe("set19-hyperpop-actions", () => {
 
   function applyPlaceOrMove(s: CoachState, a: SuggestedAction): CoachState {
     const next = JSON.parse(JSON.stringify(s)) as CoachState;
+
     if (a.place) {
       const { comp, unit, from, loot } = a.place;
       const compId = comp || (loot != null && next.loot && next.loot[loot]
@@ -886,12 +888,14 @@ describe("set19-hyperpop-actions", () => {
         const si = src.findIndex((e) => e && e.kind === "comp" && e.id === compId);
         const dest = next.gear[unit] || [null, null, null];
         const di = dest.findIndex((e) => !e);
+
         if (si >= 0 && di >= 0) {
           dest[di] = src[si];
           src[si] = null;
           next.gear[from] = src;
           next.gear[unit] = dest;
         }
+
         return next;
       }
 
@@ -899,11 +903,13 @@ describe("set19-hyperpop-actions", () => {
         const eq = next.loot[loot];
         const dest = next.gear[unit] || [null, null, null];
         const di = dest.findIndex((e) => !e);
+
         if (eq && di >= 0) {
           dest[di] = { kind: eq.kind, id: eq.id };
           next.loot[loot] = null;
           next.gear[unit] = dest;
         }
+
         return next;
       }
 
@@ -911,11 +917,14 @@ describe("set19-hyperpop-actions", () => {
         next.comps[compId] = (next.comps[compId] || 0) - 1;
         const dest = next.gear[unit] || [null, null, null];
         const di = dest.findIndex((e) => !e);
+
         if (di >= 0) {
           dest[di] = { kind: "comp", id: compId };
           next.gear[unit] = dest;
         }
+
       }
+
       return next;
     }
 
@@ -929,15 +938,20 @@ describe("set19-hyperpop-actions", () => {
       const eq = src[si];
       src[si] = null;
       next.gear[from] = src;
+
       if (to && eq) {
         const dest = next.gear[to] || [null, null, null];
         const di = dest.findIndex((e) => !e);
+
         if (di >= 0) {
           dest[di] = eq;
           next.gear[to] = dest;
         }
+
       }
+
     }
+
     return next;
   }
 
@@ -949,7 +963,7 @@ describe("set19-hyperpop-actions", () => {
       return `${id}=[${row}]`;
     });
     const comps = Object.keys(s.comps || {}).sort().map((c) => `${c}:${s.comps[c] || 0}`);
-    return gear.join(";") + "|" + comps.join(",");
+    return `${gear.join(";")  }|${  comps.join(",")}`;
   }
 
   it("T. Regression — PLACE Tear on Seraphine; after apply, no Tear MOVE", () => {
@@ -1071,6 +1085,7 @@ describe("set19-hyperpop-actions", () => {
       for (let step = 0; step < 10; step++) {
         const acts = actionsFor(s);
         const act = firstPlaceOrMove(acts);
+
         if (!act) {
           settled = true;
           break;

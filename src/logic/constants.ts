@@ -53,3 +53,15 @@ var REFORGE_SCORE_WRONG_ROLE = 90;
 var REFORGE_SCORE_STUCK = 55;
 var REFORGE_SCORE_OFF_PLAN = 70;
 var REFORGE_SCORE_DUPE = 85;
+/** Comp holder score when the unit has no BiS/fallback that uses the component. */
+var COMP_HOLDER_SCORE_NONE = 100000;
+/** Comp holder score weights / fallbacks (lower total is better). */
+var COMP_HOLDER_BIS_WEIGHT = 1000;
+var COMP_HOLDER_TIE_WEIGHT = 20;
+var COMP_HOLDER_TIE_FALLBACK = 50;
+/** Board slot key when the unit is not on `placed`. */
+var BOARD_SLOT_MISSING = 999;
+/** Finished-item destRank packing (score × weight + tie × weight + slot). */
+var DEST_RANK_SCORE_WEIGHT = 10000;
+var DEST_RANK_TIE_WEIGHT = 100;
+var DEST_RANK_TIE_FALLBACK = 99;

@@ -1205,7 +1205,9 @@ describe("set19-hyperpop-reroll", () => {
       ]
     });
     const notes = suite.sets.itemNotes(s);
-    const texts = notes.map((n) => (typeof n === "string" ? n : n.text));
+    const texts = notes.map((n) => (typeof n === "string"
+      ? n
+      : n.text));
     assert.ok(
       texts.some((t) => /MOVE .+ off Ziggs onto Teemo/i.test(t)),
       `expected Ziggs→Teemo MOVE, got: ${texts.join(" | ")}`

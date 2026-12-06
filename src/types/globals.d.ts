@@ -41,6 +41,14 @@ declare var REFORGE_SCORE_WRONG_ROLE: number;
 declare var REFORGE_SCORE_STUCK: number;
 declare var REFORGE_SCORE_OFF_PLAN: number;
 declare var REFORGE_SCORE_DUPE: number;
+declare var COMP_HOLDER_SCORE_NONE: number;
+declare var COMP_HOLDER_BIS_WEIGHT: number;
+declare var COMP_HOLDER_TIE_WEIGHT: number;
+declare var COMP_HOLDER_TIE_FALLBACK: number;
+declare var BOARD_SLOT_MISSING: number;
+declare var DEST_RANK_SCORE_WEIGHT: number;
+declare var DEST_RANK_TIE_WEIGHT: number;
+declare var DEST_RANK_TIE_FALLBACK: number;
 
 declare function emptyStars(): StarMap;
 declare function emptyExtras(): ExtrasMap;

@@ -73,6 +73,7 @@ class Gear {
     const missing: string[] = [];
     for (let i = 0; i < top.length; i++) {
       const iid = top[i];
+
       if ((wornLeft[iid] || 0) > 0) {
         wornLeft[iid] -= 1;
         continue;

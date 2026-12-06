@@ -6,6 +6,17 @@ const VIEW_GLYPH_W_FALLBACK = 1.0049;
 const VIEW_HEX_CAP_HALF = 0.38;
 const VIEW_HALF = 0.5;
 const VIEW_PCT = 100;
+/** sRGB relative-luminance constants (WCAG). */
+const VIEW_SRGB_CHANNEL = 255;
+const VIEW_SRGB_LINEAR_CUT = 0.03928;
+const VIEW_SRGB_LINEAR_DIV = 12.92;
+const VIEW_SRGB_GAMMA_ADD = 0.055;
+const VIEW_SRGB_GAMMA_DIV = 1.055;
+const VIEW_SRGB_GAMMA_EXP = 2.4;
+const VIEW_SRGB_LUMA_R = 0.2126;
+const VIEW_SRGB_LUMA_G = 0.7152;
+const VIEW_SRGB_LUMA_B = 0.0722;
+const VIEW_SRGB_INK_CUT = 0.45;
 const VIEW_SPRITE_RADIUS_FRAC = 0.12;
 const VIEW_MONO_FONT_FRAC = 0.42;
 const VIEW_COMP_MARK_FRAC = 0.28;
@@ -90,6 +101,7 @@ class CoachView {
       let r = 0;
       let g = 0;
       let b = 0;
+
       if (raw.length === 3) {
         r = parseInt(raw[0] + raw[0], 16);
         g = parseInt(raw[1] + raw[1], 16);
@@ -99,18 +111,19 @@ class CoachView {
         g = parseInt(raw.slice(2, 4), 16);
         b = parseInt(raw.slice(4, 6), 16);
       }
+
       if (!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(b))
         return "#f5f5f5";
 
       // Relative luminance (sRGB) — pick dark ink on light fills.
       const lin = function(c: number): number {
-        const x = c / 255;
-        return x <= 0.03928
-          ? x / 12.92
-          : Math.pow((x + 0.055) / 1.055, 2.4);
+        const x = c / VIEW_SRGB_CHANNEL;
+        return x <= VIEW_SRGB_LINEAR_CUT
+          ? x / VIEW_SRGB_LINEAR_DIV
+          : Math.pow((x + VIEW_SRGB_GAMMA_ADD) / VIEW_SRGB_GAMMA_DIV, VIEW_SRGB_GAMMA_EXP);
       };
-      const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-      return L > 0.45
+      const L = VIEW_SRGB_LUMA_R * lin(r) + VIEW_SRGB_LUMA_G * lin(g) + VIEW_SRGB_LUMA_B * lin(b);
+      return L > VIEW_SRGB_INK_CUT
         ? "#121212"
         : "#f5f5f5";
     }
@@ -1318,9 +1331,11 @@ class CoachView {
             const prioAt = hp
               ? hp.ITEM_PRIO.indexOf(u.id)
               : -1;
+
             if (prioAt >= 0) {
               prioHtml = `<span class="item-prio" aria-hidden="true" style="${  coachView.unitStoreTypeBadgeStyle(u)  }">${  prioAt + 1  }</span>`;
             }
+
           }
 
           portraitLabels = `<span class="portrait-labels">${  nameHtml  }${prioHtml  }</span>`;

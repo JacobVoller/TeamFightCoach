@@ -222,7 +222,9 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
         if (type === "tank" && !strat.isTankItem(iid))
           continue;
 
-        if (giveCraft(uid, iid, `${UNIT[uid] ? UNIT[uid].name : uid} BiS`))
+        if (giveCraft(uid, iid, `${UNIT[uid]
+          ? UNIT[uid].name
+          : uid} BiS`))
           return true;
       }
       // Best craftable item of the holder's type. Never give an earlier open holder's BiS to a later
@@ -263,7 +265,9 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
         if (blocked)
           continue;
 
-        if (giveCraft(uid, iid, `${UNIT[uid] ? UNIT[uid].name : uid} ${type}`))
+        if (giveCraft(uid, iid, `${UNIT[uid]
+          ? UNIT[uid].name
+          : uid} ${type}`))
           return true;
       }
       return false;
@@ -291,6 +295,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     }
 
     // Bench Ziggs → recommend fielding; never craft onto the bench.
+
     if (!onBoard("ziggs") && benchIds.ziggs && (benchIds.ziggs.stars || 0) > 0) {
       recs.push({
         kind: "field",
@@ -300,6 +305,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     }
 
     // Teemo handoff: MOVE JG / Flail off Ziggs onto Teemo.
+
     if (onBoard("teemo") && onBoard("ziggs")) {
       strat.ZIGGS_TEEMO_HANDOFF.forEach((iid) => {
         if (copies("ziggs", iid) <= 0 || openSlots("teemo") <= 0 || !canTake("teemo", iid))
@@ -323,6 +329,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
 
     // Kobuko unlock slam: Ziggs with 0 finished items and no Kobuko yet — bank any craftable
     // finished item on Ziggs (2★ tip is the named slam; 1★ still banks so the quest can complete).
+
     if (onBoard("ziggs") && board.ziggs.items.length === 0 && !onBoard("kobuko")) {
       const unlockNote = board.ziggs.stars >= 2
         ? "Slam item on Ziggs — Kobuko unlock"
@@ -335,6 +342,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
         if (giveCraft("ziggs", iid, unlockNote))
           slammed = true;
       });
+
       if (!slammed) {
         strat.DAMAGE_ITEM_IDS.forEach((iid) => {
           if (slammed)
@@ -344,17 +352,21 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
             slammed = true;
         });
       }
+
       if (!slammed) {
         // Any craftable finished item (e.g. vest+tear Vow) still banks the unlock.
         for (let i = 0; i < ITEMS.length && !slammed; i++) {
           const it = ITEMS[i];
-          if (!it || it.emblem || it.role === "SPECIAL" || it.id === "tg" || !it.a || !it.b)
+          const skipUnlock = !it || it.emblem || it.role === "SPECIAL" || it.id === "tg";
+          const missingRecipe = !it || !it.a || !it.b;
+          if (skipUnlock || missingRecipe)
             continue;
 
           if (giveCraft("ziggs", it.id, unlockNote))
             slammed = true;
         }
       }
+
     }
 
     // Tank line: Kobuko first.
@@ -371,6 +383,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     damageLine.forEach((uid) => { fillHolder(uid, "damage"); });
 
     // Leftovers only when every on-board primary is full.
+
     if (primaryHoldersFull()) {
       ["lulu", "garen", "swain"].forEach((uid) => {
         if (!onBoard(uid) || openSlots(uid) <= 0)
@@ -385,23 +398,27 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
         if (openSlots(uid) > 0)
           fillHolder(uid, "damage");
       });
-    } else if (!onBoard("ziggs") && !onBoard("kobuko") && !onBoard("teemo")
-      && !onBoard("seraphine") && !onBoard("tristana")) {
+    } else if (!onBoard("ziggs") && !onBoard("kobuko") && !onBoard("teemo")) {
+      const noCarryPrimaries = !onBoard("seraphine") && !onBoard("tristana");
       // No primary on board — temporary crafts on Garen/Swain so comps are not wasted.
-      ["garen", "swain"].forEach((uid) => {
-        if (!onBoard(uid) || openSlots(uid) <= 0)
-          return;
 
-        const before = recs.length;
-        tryBisThenType(uid, "tank");
-        if (recs.length === before)
-          tryBisThenType(uid, "damage");
+      if (noCarryPrimaries) {
+        ["garen", "swain"].forEach((uid) => {
+          if (!onBoard(uid) || openSlots(uid) <= 0)
+            return;
 
-        for (let i = before; i < recs.length; i++) {
-          recs[i].temporary = true;
-          recs[i].note = "temporary holder";
-        }
-      });
+          const before = recs.length;
+          tryBisThenType(uid, "tank");
+          if (recs.length === before)
+            tryBisThenType(uid, "damage");
+
+          for (let i = before; i < recs.length; i++) {
+            recs[i].temporary = true;
+            recs[i].note = "temporary holder";
+          }
+        });
+      }
+
     }
 
     return recs;
@@ -585,10 +602,12 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
         : it.a;
       const hasOther = worn(st, uid).some((e) => e.kind === "comp" && e.id === other)
         || (other === compId && worn(st, uid).filter((e) => e.kind === "comp" && e.id === compId).length >= 1);
+
       if (hasOther) {
         soonest = iid;
         break;
       }
+
     }
     return soonest || first;
   }
@@ -614,7 +633,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       if (placed[i] && placed[i].id === uid && placed[i].pos)
         return (placed[i].pos[0] || 0) * 10 + (placed[i].pos[1] || 0);
     }
-    return 999;
+    return BOARD_SLOT_MISSING;
   }
   /**
    * Lower is better. Does not depend on whether `uid` currently holds `compId`
@@ -623,18 +642,19 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
   compHolderScore(st: CoachState, uid: string, compId: string): number {
     const target = set19HyperpopRerollStrategy.compBuildsAnyBis(st, uid, compId);
     if (!target)
-      return 100000;
+      return COMP_HOLDER_SCORE_NONE;
 
     const bis = set19HyperpopRerollStrategy.holderBisList(uid);
     const bisIdx = bis.indexOf(target);
     const tie = set19HyperpopRerollStrategy.HOLDER_TIEBREAK.indexOf(uid);
     const tieN = tie >= 0
       ? tie
-      : 50;
+      : COMP_HOLDER_TIE_FALLBACK;
     const slot = set19HyperpopRerollStrategy.boardSlotKey(st, uid);
-    return (bisIdx < 0
-      ? 50
-      : bisIdx) * 1000 + tieN * 20 + slot;
+    const bisPart = bisIdx < 0
+      ? COMP_HOLDER_TIE_FALLBACK
+      : bisIdx;
+    return bisPart * COMP_HOLDER_BIS_WEIGHT + tieN * COMP_HOLDER_TIE_WEIGHT + slot;
   }
   /** Reforger/remover count from state. */
   reforgerCount(st: CoachState): number {
@@ -694,10 +714,12 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     const src = st.gear[fromId] || [null, null, null];
     let si = -1;
     for (let i = 0; i < src.length; i++) {
+
       if (src[i] && src[i]!.id === eqId) {
         si = i;
         break;
       }
+
     }
     if (si < 0)
       return false;
@@ -1344,15 +1366,18 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
 
     // Tier 0b: until Kobuko is owned, Ziggs keeps his own BiS / unlock bank (not Seraphine/Teemo BiS).
     const ziggsKeepsAp = uid === "ziggs" && set19HyperpopRerollStrategy.ziggsKeepsEarlyAp(st);
+
     if (ziggsKeepsAp && it.role === "CARRY" && !it.emblem && it.id !== "tg") {
       const ziggsBis = set19HyperpopRerollStrategy.BIS.ziggs || [];
       const unlockBank = set19HyperpopRerollStrategy.completedItemCount(st, "ziggs") === 0;
+
       if (ziggsBis.indexOf(it.id) >= 0 || unlockBank) {
         const rank = set19HyperpopRerollStrategy.itemRank(uid, it.id);
         return rank < ITEM_RANK_NONE
           ? rank
           : 5;
       }
+
     }
 
     // Once Teemo is unlocked, Ziggs is off the damage line — worse than Teemo/Seraphine/Tristana.
@@ -1389,6 +1414,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     }
 
     // Unranked damage: follow the damage line (Teemo if owned, else Ziggs → Seraphine → Tristana).
+
     if (set19HyperpopRerollStrategy.isDamageItem(it.id)) {
       const dmgLine = (st.stars.teemo || 0) > 0
         ? ["teemo", "seraphine", "tristana"]
@@ -1609,15 +1635,16 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     const stratDest = set19HyperpopRerollStrategy;
     function destRank(id: string, sc: number): number {
       const tie = stratDest.HOLDER_TIEBREAK.indexOf(id);
-      return sc * 10000 + (tie >= 0
+      const tieN = tie >= 0
         ? tie
-        : 99) * 100 + stratDest.boardSlotKey(st, id);
+        : DEST_RANK_TIE_FALLBACK;
+      return sc * DEST_RANK_SCORE_WEIGHT + tieN * DEST_RANK_TIE_WEIGHT + stratDest.boardSlotKey(st, id);
     }
     const fromScore = fromId != null
       ? stratDest.holderScore(fromId, it, st, fromId)
       : HOLDER_SCORE_WRONG_ROLE;
     let bestId: string | null = null;
-    let bestRank = HOLDER_SCORE_WRONG_ROLE * 10000;
+    let bestRank = HOLDER_SCORE_WRONG_ROLE * DEST_RANK_SCORE_WEIGHT;
     itemPrio.forEach((id) => {
       if (!ok(id))
         return;
@@ -1711,6 +1738,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       return freeSlots(st, uid) > 0;
     }
     // Unlock clock: park a non-tank component on Ziggs until Kobuko exists (tank comps wait for Kobuko).
+
     if (!strat.isTankComp(compId) && strat.needsKobukoUnlockItem(st)
       && (open("ziggs") || holdsComp("ziggs"))) {
       if (holdsComp("ziggs") && onBoard("ziggs"))
@@ -1719,9 +1747,10 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       if (open("ziggs"))
         return "ziggs";
     }
+
     // PLACE on the best open BiS holder (score → HOLDER_TIEBREAK → board slot).
     let bestId: string | null = null;
-    let bestScore = 100000;
+    let bestScore = COMP_HOLDER_SCORE_NONE;
     const prio = strat.compHolderPrio(st, compId);
     const seen: Record<string, boolean> = {};
     prio.concat(strat.HOLDER_TIEBREAK).forEach((uid) => {
@@ -1733,15 +1762,18 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
         return;
 
       const sc = strat.compHolderScore(st, uid, compId);
+
       if (sc < bestScore) {
         bestScore = sc;
         bestId = uid;
       }
+
     });
     if (bestId)
       return bestId;
 
     // Already worn somewhere and no BiS PLACE target: stay put (do not flip-flop / HOLD worn comps).
+
     if ((st.comps[compId] || 0) <= 0) {
       const parked = prio.filter((id) => holdsComp(id) && onBoard(id))[0]
         || activeUnits().map((u) => u.id).filter((id) => holdsComp(id) && onBoard(id)
@@ -1750,6 +1782,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       if (parked)
         return parked;
     }
+
     return null;
   }
   /**
@@ -1763,7 +1796,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
 
     const fromScore = strat.compBuildsAnyBis(st, fromId, compId)
       ? strat.compHolderScore(st, fromId, compId)
-      : 100000;
+      : COMP_HOLDER_SCORE_NONE;
     let bestId: string | null = null;
     let bestScore = fromScore;
     const seen: Record<string, boolean> = {};
@@ -1781,17 +1814,20 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       if (freeSlots(st, uid) <= 0)
         return;
 
-      if (worn(st, uid).some((e) => e.kind === "comp" && e.id === compId))
+      const alreadyHoldsComp = worn(st, uid).some((e) => e.kind === "comp" && e.id === compId);
+      if (alreadyHoldsComp)
         return;
 
       if (!strat.compBuildsAnyBis(st, uid, compId))
         return;
 
       const sc = strat.compHolderScore(st, uid, compId);
+
       if (sc < bestScore) {
         bestScore = sc;
         bestId = uid;
       }
+
     });
     return bestId;
   }
@@ -1870,6 +1906,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
 
       // Deadline LEVEL with "do not roll" must not also say "spend to stabilize".
       const noRoll = body.some((line) => /do not roll/i.test(String(line || "")));
+
       if (noRoll || action === "LEVEL") {
         body = body.filter((line) => !/spend to stabilize|spend everything to stabilize/i.test(String(line || "")));
       }
@@ -2397,7 +2434,8 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
         if ((slots[uid] || 0) <= 0)
           return;
 
-        if (worn(st, uid).some((e) => e.kind === "comp" && e.id === c))
+        const holdsThisComp = worn(st, uid).some((e) => e.kind === "comp" && e.id === c);
+        if (holdsThisComp)
           return;
 
         if (!stratSb.compBuildsAnyBis(st, uid, c))
@@ -2409,8 +2447,8 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       return out;
     }
     function placeLooseComp(c: string, lootIndex?: number): void {
-      // PRE-FIX PROBE: allow worn comps into PLACE pool (restores Tear oscillation).
-      if (lootIndex == null && !(pool[c] > 0))
+      // Only loose (bench/loot) components get PLACE. Worn comps relocate via MOVE + reforger.
+      if (lootIndex == null && looseCount(c) <= 0)
         return;
 
       const dests = rankedPlaceDests(c);
@@ -2446,7 +2484,8 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     });
     // Stash bench-holds on the result via pickLine prefix? Prefer dedicated field — use places with unit "".
     heldComps.forEach((c) => {
-      if (places.some((p) => p.comp === c && !p.unit))
+      const alreadyHeld = places.some((p) => p.comp === c && !p.unit);
+      if (alreadyHeld)
         return;
 
       places.push({ comp: c, unit: "", why: "HOLD on bench" });
@@ -2524,6 +2563,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       return "Kobuko unlock craft";
 
     const targetId = set19HyperpopRerollStrategy.compBuildsAnyBis(st, unitId, compId);
+
     if (targetId && ITEM[targetId]) {
       const label = ITEM[targetId].name || ITEM[targetId].short;
       return `for ${  label}`;
@@ -2686,6 +2726,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     }
 
     // Priority 1: Teemo handoff — JG / Flail off Ziggs onto Teemo (only legal BiS strip exception).
+
     if ((st.stars.teemo || 0) > 0 && (st.stars.ziggs || 0) > 0) {
       strat.ZIGGS_TEEMO_HANDOFF.forEach((iid) => {
         if (movesLeft <= 0)
@@ -2701,10 +2742,14 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     // Priority 2: assignItems MOVE list (BiS-gated via canMoveItem).
     const assigned = strat.assignItemsFromState(st);
     assigned.forEach((rec) => {
-      if (movesLeft <= 0 || rec.kind !== "move" || !rec.item || !rec.from || !rec.to)
+      if (movesLeft <= 0)
         return;
 
-      pushBisMove(rec.from, rec.to, rec.item, rec.note || "better BiS holder");
+      const isMove = rec.kind === "move" && !!rec.item && !!rec.from && !!rec.to;
+      if (!isMove)
+        return;
+
+      pushBisMove(rec.from!, rec.to!, rec.item!, rec.note || "better BiS holder");
     });
 
     // Priority 3: emblem wrong-trait strips + BiS-legal completed-item relocates.
@@ -2774,7 +2819,11 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
 
     // Worn components: MOVE only with reforger (already gated above) to a strictly better BiS holder.
     activeUnits().forEach((u) => {
-      if (movesLeft <= 0 || !(st.stars[u.id] > 0) || !strat.onSuggestedBoard(st, u.id))
+      if (movesLeft <= 0)
+        return;
+
+      const canStrip = (st.stars[u.id] > 0) && strat.onSuggestedBoard(st, u.id);
+      if (!canStrip)
         return;
 
       worn(st, u.id).forEach((e) => {
@@ -2968,6 +3017,7 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     (built.places || []).forEach((p) => {
       const full = compFull(p.comp);
       // No valid BiS target — HOLD the component on the bench (never PLACE on leftovers).
+
       if (!p.unit) {
         if (p.why && /HOLD on bench/i.test(p.why))
           add(`HOLD ${  full  } on bench`, null);
