@@ -34,7 +34,13 @@ class CoachFormatter {
         .order
         .concat(rec.actions)
         .concat(rec.strategyNotes);
-    return list.map((a) => this.formatAction(a));
+    // Drop tips that format to empty (unknown / missing copy) so ACTIONS never shows a blank #1.
+    return list
+      .map((a) => this.formatAction(a))
+      .filter((a) => String(a
+        .text || "")
+        .trim()
+        .length > 0);
   }
 
   /** Focus/decide projection for legacy page(). */

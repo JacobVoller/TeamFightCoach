@@ -730,10 +730,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: B.F. Sword; Pick: Tear of the Goddess → Sparring Gloves → Giant's Belt",
+        "label": "Need Complete: B.F. Sword; Pick: Recurve Bow → Needlessly Large Rod → Tear of the Goddess",
         "move": null,
         "place": null,
-        "text": "Need Complete: B.F. Sword; Pick: Tear of the Goddess → Sparring Gloves → Giant's Belt",
+        "text": "Need Complete: B.F. Sword; Pick: Recurve Bow → Needlessly Large Rod → Tear of the Goddess",
         "why": ""
       },
       {
@@ -881,7 +881,7 @@
       ]
     },
     "itemNotes": [],
-    "pickLine": "Need Complete: B.F. Sword; Pick: Tear of the Goddess → Sparring Gloves → Giant's Belt",
+    "pickLine": "Need Complete: B.F. Sword; Pick: Recurve Bow → Needlessly Large Rod → Tear of the Goddess",
     "placementBad": [],
     "placementNotes": [],
     "places": [
@@ -1118,10 +1118,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: Chain Vest; Pick: Negatron Cloak → Chain Vest → Giant's Belt",
+        "label": "Need Complete: Chain Vest; Pick: Negatron Cloak → Giant's Belt → Tear of the Goddess",
         "move": null,
         "place": null,
-        "text": "Need Complete: Chain Vest; Pick: Negatron Cloak → Chain Vest → Giant's Belt",
+        "text": "Need Complete: Chain Vest; Pick: Negatron Cloak → Giant's Belt → Tear of the Goddess",
         "why": ""
       },
       {
@@ -1241,7 +1241,7 @@
       ]
     },
     "itemNotes": [],
-    "pickLine": "Need Complete: Chain Vest; Pick: Negatron Cloak → Chain Vest → Giant's Belt",
+    "pickLine": "Need Complete: Chain Vest; Pick: Negatron Cloak → Giant's Belt → Tear of the Goddess",
     "placementBad": [],
     "placementNotes": [],
     "places": []
@@ -1522,10 +1522,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Giant's Belt → Needlessly Large Rod",
+        "label": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Giant's Belt → Tear of the Goddess",
         "move": null,
         "place": null,
-        "text": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Giant's Belt → Needlessly Large Rod",
+        "text": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Giant's Belt → Tear of the Goddess",
         "why": ""
       },
       {
@@ -1673,7 +1673,7 @@
       ]
     },
     "itemNotes": [],
-    "pickLine": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Giant's Belt → Needlessly Large Rod",
+    "pickLine": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Giant's Belt → Tear of the Goddess",
     "placementBad": [],
     "placementNotes": [],
     "places": []
@@ -2365,10 +2365,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Negatron Cloak → Sparring Gloves → Chain Vest",
+        "label": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Recurve Bow → Needlessly Large Rod → Negatron Cloak",
         "move": null,
         "place": null,
-        "text": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Negatron Cloak → Sparring Gloves → Chain Vest",
+        "text": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Recurve Bow → Needlessly Large Rod → Negatron Cloak",
         "why": ""
       },
       {
@@ -2452,7 +2452,7 @@
       ]
     },
     "itemNotes": [],
-    "pickLine": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Negatron Cloak → Sparring Gloves → Chain Vest",
+    "pickLine": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Recurve Bow → Needlessly Large Rod → Negatron Cloak",
     "placementBad": [
       "garen",
       "kobuko",
@@ -3216,10 +3216,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: Tear of the Goddess; Pick: Recurve Bow → B.F. Sword → Giant's Belt",
+        "label": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Recurve Bow → Tear of the Goddess",
         "move": null,
         "place": null,
-        "text": "Need Complete: Tear of the Goddess; Pick: Recurve Bow → B.F. Sword → Giant's Belt",
+        "text": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Recurve Bow → Tear of the Goddess",
         "why": ""
       },
       {
@@ -3331,7 +3331,7 @@
       ]
     },
     "itemNotes": [],
-    "pickLine": "Need Complete: Tear of the Goddess; Pick: Recurve Bow → B.F. Sword → Giant's Belt",
+    "pickLine": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Recurve Bow → Tear of the Goddess",
     "placementBad": [
       "lulu",
       "tristana"
@@ -3665,10 +3665,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: Chain Vest; Pick: Negatron Cloak → Chain Vest → Giant's Belt",
+        "label": "Need Complete: Chain Vest; Pick: Negatron Cloak → Needlessly Large Rod → Giant's Belt",
         "move": null,
         "place": null,
-        "text": "Need Complete: Chain Vest; Pick: Negatron Cloak → Chain Vest → Giant's Belt",
+        "text": "Need Complete: Chain Vest; Pick: Negatron Cloak → Needlessly Large Rod → Giant's Belt",
         "why": ""
       },
       {
@@ -3806,7 +3806,7 @@
       ]
     },
     "itemNotes": [],
-    "pickLine": "Need Complete: Chain Vest; Pick: Negatron Cloak → Chain Vest → Giant's Belt",
+    "pickLine": "Need Complete: Chain Vest; Pick: Negatron Cloak → Needlessly Large Rod → Giant's Belt",
     "placementBad": [],
     "placementNotes": [],
     "places": [
@@ -4087,10 +4087,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: Tear of the Goddess + Chain Vest + Negatron Cloak; Pick: Chain Vest → Negatron Cloak → B.F. Sword",
+        "label": "Need Complete: Tear of the Goddess + Chain Vest + Negatron Cloak; Pick: Giant's Belt → Needlessly Large Rod → Negatron Cloak",
         "move": null,
         "place": null,
-        "text": "Need Complete: Tear of the Goddess + Chain Vest + Negatron Cloak; Pick: Chain Vest → Negatron Cloak → B.F. Sword",
+        "text": "Need Complete: Tear of the Goddess + Chain Vest + Negatron Cloak; Pick: Giant's Belt → Needlessly Large Rod → Negatron Cloak",
         "why": ""
       },
       {
@@ -4146,7 +4146,7 @@
       ]
     },
     "itemNotes": [],
-    "pickLine": "Need Complete: Tear of the Goddess + Chain Vest + Negatron Cloak; Pick: Chain Vest → Negatron Cloak → B.F. Sword",
+    "pickLine": "Need Complete: Tear of the Goddess + Chain Vest + Negatron Cloak; Pick: Giant's Belt → Needlessly Large Rod → Negatron Cloak",
     "placementBad": [
       "annie",
       "jinx",
@@ -4468,10 +4468,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: Recurve Bow + Sparring Gloves; Pick: Needlessly Large Rod → Giant's Belt → Tear of the Goddess",
+        "label": "Need Complete: Recurve Bow + Sparring Gloves; Pick: Needlessly Large Rod → Giant's Belt → B.F. Sword",
         "move": null,
         "place": null,
-        "text": "Need Complete: Recurve Bow + Sparring Gloves; Pick: Needlessly Large Rod → Giant's Belt → Tear of the Goddess",
+        "text": "Need Complete: Recurve Bow + Sparring Gloves; Pick: Needlessly Large Rod → Giant's Belt → B.F. Sword",
         "why": ""
       },
       {
@@ -4527,7 +4527,7 @@
       ]
     },
     "itemNotes": [],
-    "pickLine": "Need Complete: Recurve Bow + Sparring Gloves; Pick: Needlessly Large Rod → Giant's Belt → Tear of the Goddess",
+    "pickLine": "Need Complete: Recurve Bow + Sparring Gloves; Pick: Needlessly Large Rod → Giant's Belt → B.F. Sword",
     "placementBad": [
       "jhin",
       "mel",

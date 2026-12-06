@@ -31,16 +31,16 @@ class Set19Catalog implements SetCatalog {
    */
   readonly units: UnitDef[] = [
     /* Comp A — Hyperpop — sprites 20–26 */
-    // PROVISIONAL: refresh ~Dec 15 (patch 19.2) — Guinsoo's / JG / Striker's Flail
-    { id: "ziggs", name: "Ziggs", cost: 1, traits: ["Hyperpop", "Arcanist", "Swiftstriker"], ranked: ["rb", "jg", "flail"], sprite: 20 },
-    // PROVISIONAL: refresh ~Dec 15 (patch 19.2) — Warmog's + 2× Gargoyle; Bramble / Dragon's Claw if 2nd Gargoyle unavailable
-    { id: "kobuko", name: "Kobuko", cost: 1, traits: ["Hyperpop", "Frontman"], ranked: ["warmog", "gargoyle", "gargoyle", "bramble", "claw"], sprite: 21 },
-    // Hyperpop: parks Teemo BiS until Teemo arrives (no recommended crafts until primaries are full)
-    { id: "lulu", name: "Lulu", cost: 2, traits: ["Hyperpop", "Choreographer"], ranked: ["nashor", "jg", "flail"], sprite: 22 },
-    // PROVISIONAL: refresh ~Dec 15 (patch 19.2) — IE / Last Whisper / Shojin
-    { id: "tristana", name: "Tristana", cost: 2, traits: ["Hyperpop", "Hitmaker"], ranked: ["ie", "lw", "shojin"], sprite: 23 },
-    // PROVISIONAL: refresh ~Dec 15 (patch 19.2) — Nashor's / JG / Striker's Flail (priority #3 once unlocked)
-    { id: "teemo", name: "Teemo", cost: 5, traits: ["Hyperpop", "Hype Man"], ranked: ["nashor", "jg", "flail"], sprite: 24 },
+    // Core BiS (cited): Guinsoo's / JG / Striker's Flail. #4–6 Hyperpop comps (metastats Dec 6 2026): Deathcap / GS / Gunblade.
+    { id: "ziggs", name: "Ziggs", cost: 1, traits: ["Hyperpop", "Arcanist", "Swiftstriker"], ranked: ["rb", "jg", "flail", "dcap", "gs", "gb"], sprite: 20 },
+    // Core BiS (cited): Warmog's + 2× Gargoyle. #4–6 Hyperpop comps: Visage / Crownguard / Dragon's Claw.
+    { id: "kobuko", name: "Kobuko", cost: 1, traits: ["Hyperpop", "Frontman"], ranked: ["warmog", "gargoyle", "gargoyle", "visage", "crown", "claw"], sprite: 21 },
+    // Parks Teemo BiS (#1–3) until Teemo arrives; #4–6 mirror Teemo Hyperpop alts (Shojin / Void / Deathcap).
+    { id: "lulu", name: "Lulu", cost: 2, traits: ["Hyperpop", "Choreographer"], ranked: ["nashor", "jg", "flail", "shojin", "void", "dcap"], sprite: 22 },
+    // Core BiS (cited): IE / Last Whisper / Shojin. #4–6 Hyperpop comps: Deathblade / Giant Slayer / Rageblade.
+    { id: "tristana", name: "Tristana", cost: 2, traits: ["Hyperpop", "Hitmaker"], ranked: ["ie", "lw", "shojin", "db", "gs", "rb"], sprite: 23 },
+    // Core BiS (cited): Nashor's / JG / Striker's Flail. #4–6 Hyperpop comps: Shojin / Void / Deathcap.
+    { id: "teemo", name: "Teemo", cost: 5, traits: ["Hyperpop", "Hype Man"], ranked: ["nashor", "jg", "flail", "shojin", "void", "dcap"], sprite: 24 },
     // Leftover tank holder only (after Ziggs→Kobuko→Teemo→Seraphine→Tristana are full)
     { id: "swain", name: "Swain", cost: 3, traits: ["Rock", "Arcanist", "Frontman"], ranked: ["gargoyle", "warmog", "visage", "sunfire", "vow", "crown"], sprite: 25 },
     // Leftover tank holder only (after primary Hyperpop holders are full)
@@ -78,8 +78,8 @@ class Set19Catalog implements SetCatalog {
     { id: "samira", name: "Samira", cost: 2, traits: ["Classical", "Renegade", "Trickshot"], ranked: ["ie", "lw", "rb", "gs", "db", "red"], sprite: 50 },
 
     /* Live-data spec (Dec 2): sprites 51–53 = units.png row 6, cols 2–4 (*Square TFT.png shop tiles) */
-    // PROVISIONAL: refresh ~Dec 15 (patch 19.2) — Shojin / Morellonomicon / Void Staff
-    { id: "seraphine", name: "Seraphine", cost: 2, traits: ["Indie"], ranked: ["shojin", "morello", "void"], sprite: 51 },
+    // Core BiS (cited): Shojin / Morellonomicon / Void Staff. #4–6 Hyperpop comps: JG / Blue Buff / Red Buff.
+    { id: "seraphine", name: "Seraphine", cost: 2, traits: ["Indie"], ranked: ["shojin", "morello", "void", "jg", "blue", "red"], sprite: 51 },
     // DATA GAP: no ranked items in the spec
     { id: "braum", name: "Braum", cost: 3, traits: ["Illbeats", "Juggernaut"], ranked: [], sprite: 52 },
     // DATA GAP: no ranked items in the spec

@@ -35,8 +35,7 @@ describe("ui-control-events", () => {
       { control: "flag toggles", event: "FlagChanged" },
       { control: "toggle-cheap-levels", event: "FlagChanged" },
       { control: "LOAD GAME / replaceGameState", event: "StateReplaced" },
-      { control: "RESET", event: "StateReplaced" },
-      { control: "undo-event", event: "StateReplaced" }
+      { control: "RESET", event: "StateReplaced" }
     ];
     const types = new Set(map.map((m) => m.event));
     assert.ok(types.has("HpChanged"));
@@ -47,7 +46,7 @@ describe("ui-control-events", () => {
     assert.ok(types.has("StateReplaced"));
     assert.ok(!types.has("PlayStateChanged" as GameEvent["type"]), "PlayStateChanged retired");
     assert.ok(!types.has("HpSet" as GameEvent["type"]), "HpSet removed from UI path");
-    assert.equal(map.length, 22);
+    assert.equal(map.length, 21);
   });
 
   it("debounced HP decrease advances exactly one round; HP increase advances none", () => {

@@ -1413,7 +1413,17 @@ class CoachView {
         const compRow = recIds.length
           ? `<div class="rec-comps" aria-label="Components needed for ${  coachView.esc(u.name)  }">${  compMarks  }</div>`
           : "";
-        const slotRow = `<div class="slot-row">${  [0, 1, 2]
+        // Hyperpop: item-priority # sits left of the three equipped slots (not on the portrait).
+        let prioHtml = "";
+        const strat = activeStrategy();
+        const itemPrio = (strat && strat.itemPrio) || [];
+        const prioAt = itemPrio.indexOf(u.id);
+
+        if (prioAt >= 0) {
+          prioHtml = `<span class="item-prio" aria-hidden="true" style="${  coachView.unitStoreTypeBadgeStyle(u)  }">${  prioAt + 1  }</span>`;
+        }
+
+        const slotRow = `<div class="slot-row">${  prioHtml  }${  [0, 1, 2]
           .map((n) => {
           const eq = gearSlots(coachApp.st, u.id)[n];
           const label = eq
@@ -1435,24 +1445,14 @@ class CoachView {
               : ""  }</div>`;
         })
           .join("")  }</div>`;
-        // Set 19: name over the portrait. Hyperpop: item-priority # in a Store-type circle on the image.
+        // Set 19: name over the portrait only.
         let portraitLabels = "";
 
         if (coachApp
           .st
           .set === "set19") {
           const nameHtml = `<span class="name" aria-hidden="true" style="--name-em:${  coachView.portraitNameEm(u.name)  }">${  coachView.esc(u.name)  }</span>`;
-          let prioHtml = "";
-
-          const strat = activeStrategy();
-          const itemPrio = (strat && strat.itemPrio) || [];
-          const prioAt = itemPrio.indexOf(u.id);
-
-          if (prioAt >= 0) {
-            prioHtml = `<span class="item-prio" aria-hidden="true" style="${  coachView.unitStoreTypeBadgeStyle(u)  }">${  prioAt + 1  }</span>`;
-          }
-
-          portraitLabels = `<span class="portrait-labels">${  nameHtml  }${prioHtml  }</span>`;
+          portraitLabels = `<span class="portrait-labels">${  nameHtml  }</span>`;
         }
 
         // Top → bottom: equipped slots, ideal items, ideal comps, portrait, bench extras, stars.
@@ -1799,7 +1799,7 @@ class CoachView {
         modal = `<div class="modal-scrim" data-act="close-load" aria-hidden="true"></div>` +
           `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="Load game">` +
           `<div class="modal-head"><h2 class="modal-h">LOAD GAME</h2></div>` +
-          `<button type="button" class="modal-x" aria-label="Close" title="Close" data-act="close-load">×</button>` +
+          `<button type="button" class="modal-x" aria-label="Close" title="Close" data-act="close-load"></button>` +
           `<div class="game-file-modal"><textarea class="game-file-area" id="game-file-import" aria-label="Paste game file">${  coachView.esc(coachApp.loadDraft || "")  }</textarea>` +
           `${err}<button type="button" class="btn btn-accent" data-act="save-load">SAVE</button></div>` +
           `</div></div>`;
@@ -1808,7 +1808,7 @@ class CoachView {
         modal = `<div class="modal-scrim" data-act="close-history" aria-hidden="true"></div>` +
           `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="Game file">` +
           `<div class="modal-head"><h2 class="modal-h">GAME FILE</h2></div>` +
-          `<button type="button" class="modal-x" aria-label="Close" title="Close" data-act="close-history">×</button>` +
+          `<button type="button" class="modal-x" aria-label="Close" title="Close" data-act="close-history"></button>` +
           `<div class="game-file-modal"><button type="button" class="btn" data-act="copy-history">COPY</button>` +
           `<textarea class="game-file-area" id="game-file-export" readonly aria-label="Game file export">${  coachView.esc(gameFile)  }</textarea></div>` +
           `</div></div>`;
@@ -1822,7 +1822,7 @@ class CoachView {
         modal = `<div class="modal-scrim" data-act="close-modal" aria-hidden="true"></div>` +
           `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="${  modalTitle  }">` +
           `<div class="modal-head"><h2 class="modal-h">${  modalTitle  }</h2>${  craftLegend  }</div>` +
-          `<button type="button" class="modal-x" aria-label="Close" title="Close" data-act="close-modal">×</button>${ 
+          `<button type="button" class="modal-x" aria-label="Close" title="Close" data-act="close-modal"></button>${ 
           coachApp.refTab === "ranks"
             ? coachView.renderRanks()
             : coachView.renderCraftGrid() 
@@ -1846,9 +1846,6 @@ class CoachView {
         `<div class="ctrl-block"><div class="label">STAGE: ${  coachView.esc(coachApp
           .st
           .stage)  }</div><div class="seg-line"><button type="button" class="nudge-wide" aria-label="Increase stage" data-act="stage-inc">INCREMENT</button>` +
-        `<button type="button" class="nudge-wide" aria-label="Undo last change" data-act="undo-event"${  coachApp.eventUndo
-          ? ""
-          : " disabled"  }>UNDO</button>` +
         `<div class="seg-stack"><div class="seg-row" role="group" aria-label="Stage number">${  stageBtns  }</div>` +
         `<div class="seg-row" role="group" aria-label="Round">${  roundBtns  }</div></div></div></div>` +
         `${stepper("HP", "hp", 0, null, { step5: true }) 
@@ -1892,11 +1889,11 @@ class CoachView {
         }) 
         }<div class="ctrl-block"><div class="label">REFORGER</div><div class="reforger-row" role="group" aria-label="Reforger count">` +
         `<img class="reforger-icon" src="../assets/reforger.png" width="28" height="28" alt="Reforger">` +
-        `<button type="button" class="icon-btn step-5 accent" aria-label="Decrease reforger" data-act="stat-delta" data-key="reforger" data-d="-1" data-min="0">DECREMENT</button>` +
+        `<button type="button" class="icon-btn" aria-label="Decrease reforger" data-act="stat-delta" data-key="reforger" data-d="-1" data-min="0">−</button>` +
         `<input class="stat-input" id="stat-reforger" type="text" inputmode="numeric" aria-label="Reforger" value="${  coachView.esc(coachApp
           .st
           .reforger)  }" data-act="stat-input" data-key="reforger" data-min="0">` +
-        `<button type="button" class="icon-btn step-5 accent" aria-label="Increase reforger" data-act="stat-delta" data-key="reforger" data-d="1" data-min="0">INCREMENT</button>` +
+        `<button type="button" class="icon-btn" aria-label="Increase reforger" data-act="stat-delta" data-key="reforger" data-d="1" data-min="0">+</button>` +
         `</div></div>` +
         `</div>` +
         `<div class="ctrl-col ctrl-col-stats">` +

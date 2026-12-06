@@ -515,14 +515,29 @@ function inferReasonFromSuggested(a: SuggestedAction, kind: RecommendedActionKin
 
   const hpLine = /^Under (\d+) HP — (spend everything to stabilize|spend to stabilize)$/.exec(body);
 
-  return (hpLine)
-    ? Object.assign({
+  if (hpLine) {
+    return Object.assign({
       reasonCode: "hp.pressure",
       params: { hp: Number(hpLine[1]), mode: hpLine[2] === "spend everything to stabilize"
         ? "all"
         : "some" }
+    }, whyFields);
+  }
+
+  const buyEvery = /^BUY every (.+)$/.exec(body);
+
+  // Never drop display copy: unmatched tips keep their legacy text until a template exists.
+  return (buyEvery)
+    ? Object.assign({
+      reasonCode: "buy.every",
+      params: { unitName: buyEvery[1] }
     }, whyFields)
-    : Object.assign({ reasonCode: "unknown", params: {} }, whyFields);
+    : (text.trim())
+      ? Object.assign({
+        reasonCode: "raw.text",
+        params: { text: text }
+      }, whyFields)
+      : Object.assign({ reasonCode: "unknown", params: {} }, whyFields);
 }
 
 function itemDisplayName(itemId: string): string {
@@ -545,6 +560,12 @@ function formatRecommendedActionText(rec: RecommendedAction): string {
 
   if (code === "prose")
     return formatProseCopy(String(p.code || ""));
+
+  if (code === "raw.text")
+    return String(p.text || "");
+
+  if (code === "buy.every")
+    return `BUY every ${String(p.unitName || "")}`;
 
   if (code === "preferred.components") {
     const ids = String(p.compIds || "")

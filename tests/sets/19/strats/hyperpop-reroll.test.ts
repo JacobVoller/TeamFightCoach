@@ -1785,6 +1785,25 @@ describe("set19-hyperpop-reroll", () => {
     assert.deepEqual(JSON.parse(JSON.stringify(reg!.rankOrder)), want);
   });
 
+  it("Suggested Items rankOrder units expose six ranked slots (#1–6)", () => {
+    const order = suite
+      .ctx
+      .set19HyperpopRerollStrategy
+      .BOARD_PRIO as string[];
+    order.forEach((id) => {
+      const ranked = (suite
+        .ctx
+        .UNIT[id]
+        .ranked || []) as string[];
+      assert.ok(ranked.length >= 6, `${id} ranked length ${ranked.length} (need ≥ 6 for Suggested Items)`);
+      ranked
+        .slice(0, 6)
+        .forEach((iid, i) => {
+          assert.ok(suite.ctx.ITEM[iid], `${id} #${i + 1} unknown item id ${iid}`);
+        });
+    });
+  });
+
   it("MOVE worn vest Ziggs→Kobuko when reforger ≥ 1 (warmog already held)", () => {
     const bestHolder = (suite.strategy as StrategyDef & {
       bestHolder: (c: string, st: CoachState, e: null, slots: null) => string | null;

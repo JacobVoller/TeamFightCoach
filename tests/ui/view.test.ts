@@ -580,18 +580,19 @@ describe("CoachView HTML helpers", () => {
       assert.ok(unit, card.id);
       assert.equal(overlayName(card.ghost), suite.view.esc(unit.name), card.id);
     }
-    assert.match(ziggs!.ghost, /class="item-prio"[^>]*>1</, "Hyperpop shows Ziggs item priority #1 on portrait");
-    assert.match(ziggs!.ghost, /--prio-bg:#7b6cf0|--prio-bg:#e07a5f|--prio-bg:#3db8a8|--prio-bg:#5b7c99/, "priority badge uses Store group color");
+    assert.doesNotMatch(ziggs!.ghost, /class="item-prio"/, "priority # is not on the portrait image");
+    assert.match(ziggs!.chip, /class="slot-row"[^>]*>\s*<span class="item-prio"[^>]*>1</, "Hyperpop shows Ziggs item priority #1 left of equipped slots");
+    assert.match(ziggs!.chip, /--prio-bg:#7b6cf0|--prio-bg:#e07a5f|--prio-bg:#3db8a8|--prio-bg:#5b7c99/, "priority badge uses Store group color");
     const kobuko = set19Cards.find((c) => c.id === "kobuko");
     assert.ok(kobuko);
-    assert.match(kobuko!.ghost, /class="item-prio"[^>]*>2</, "Hyperpop shows Kobuko item priority #2 on portrait");
-    assert.match(kobuko!.ghost, /--prio-bg:#5b7c99/, "Kobuko badge uses Tank Store color");
+    assert.match(kobuko!.chip, /class="slot-row"[^>]*>\s*<span class="item-prio"[^>]*>2</, "Hyperpop shows Kobuko item priority #2 left of equipped slots");
+    assert.match(kobuko!.chip, /--prio-bg:#5b7c99/, "Kobuko badge uses Tank Store color");
     const teemo = set19Cards.find((c) => c.id === "teemo");
     assert.ok(teemo);
-    assert.match(teemo!.ghost, /class="item-prio"[^>]*>3</, "Hyperpop plan shows Teemo item priority #3 on portrait");
+    assert.match(teemo!.chip, /class="slot-row"[^>]*>\s*<span class="item-prio"[^>]*>3</, "Hyperpop plan shows Teemo item priority #3 left of equipped slots");
     const sera = set19Cards.find((c) => c.id === "seraphine");
     assert.ok(sera);
-    assert.match(sera!.ghost, /class="item-prio"[^>]*>4</, "Seraphine is item priority #4 on portrait");
+    assert.match(sera!.chip, /class="slot-row"[^>]*>\s*<span class="item-prio"[^>]*>4</, "Seraphine is item priority #4 left of equipped slots");
     const hexes = set19Html.match(/class="hex-portrait[^"]*"[^>]*>[\s\S]*?<\/div>/g) || [];
     assert.ok(hexes.length >= 1, "placed unit renders a hex portrait");
     for (const hex of hexes) assert.doesNotMatch(hex, /class="name"/);
