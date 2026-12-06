@@ -84,6 +84,8 @@ var STAGE_BUMP_GUARD = 20;
 /** Player level bounds. */
 var LEVEL_MIN = 1;
 var LEVEL_MAX = 10;
+/** Free XP granted at the end of each round (TFT). */
+var XP_PER_ROUND = 2;
 /** Lobby player count bounds. */
 var PLAYERS_MIN = 2;
 var PLAYERS_MAX = 8;

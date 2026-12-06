@@ -86,6 +86,9 @@ describe("ui-control-events", () => {
     assert.equal(String(app
       .st
       .stage), "3-3", "one round advance on net HP decrease");
+    assert.equal(String(app
+      .st
+      .xp), "2", "HP-loss round advance grants +2 XP");
 
     app.queueHpChanged(70);
     const up = app.pendingHp!;

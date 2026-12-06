@@ -29,12 +29,14 @@ describe("domain-game-engine", () => {
   }
 
   it("HP decrease advances to the next playable stage", () => {
-    const before = baseState({ stage: "3-2", hp: "60" });
+    const before = baseState({ stage: "3-2", hp: "60", xp: "0", level: "5" });
     const after = ctx
       .gameEngine
       .applyEvent(before, { type: "HpChanged", hp: 55 });
     assert.equal(after.hp, 55);
     assert.equal(after.stage, "3-3");
+    assert.equal(after.xp, 2, "round end grants +2 XP");
+    assert.equal(after.level, 5);
   });
 
   it("HP decrease at last playable round of a stage moves to next stage round 1", () => {
@@ -46,22 +48,57 @@ describe("domain-game-engine", () => {
     assert.equal(after.stage, "4-1");
   });
 
-  it("HP increase does not advance stage", () => {
-    const before = baseState({ stage: "3-2", hp: "50" });
+  it("HP increase does not advance stage or grant XP", () => {
+    const before = baseState({ stage: "3-2", hp: "50", xp: "4", level: "5" });
     const after = ctx
       .gameEngine
       .applyEvent(before, { type: "HpChanged", hp: 60 });
     assert.equal(after.hp, 60);
     assert.equal(after.stage, "3-2");
+    assert.equal(after.xp, 4);
+    assert.equal(after.level, 5);
   });
 
-  it("StageSet does not auto-advance", () => {
-    const before = baseState({ stage: "3-2", hp: "60" });
+  it("StageSet does not auto-advance or grant XP", () => {
+    const before = baseState({ stage: "3-2", hp: "60", xp: "4", level: "5" });
     const after = ctx
       .gameEngine
       .applyEvent(before, { type: "StageSet", stage: "5-1" });
     assert.equal(after.stage, "5-1");
     assert.equal(after.hp, 60);
+    assert.equal(after.xp, 4);
+    assert.equal(after.level, 5);
+  });
+
+  it("StageIncrement grants +2 XP", () => {
+    const before = baseState({ stage: "3-2", xp: "0", level: "5" });
+    const after = ctx
+      .gameEngine
+      .applyEvent(before, { type: "StageIncrement" });
+    assert.equal(after.stage, "3-3");
+    assert.equal(after.xp, 2);
+    assert.equal(after.level, 5);
+  });
+
+  it("round XP that hits the level cap resets XP and increments level", () => {
+    // Level 3 needs 6 XP; start at 4 → +2 hits 6 → level 4 / XP 0.
+    const before = baseState({ stage: "2-1", level: "3", xp: "4" });
+    const after = ctx
+      .gameEngine
+      .applyEvent(before, { type: "StageIncrement" });
+    assert.equal(after.stage, "2-2");
+    assert.equal(after.level, 4);
+    assert.equal(after.xp, 0);
+  });
+
+  it("round XP overflow past the cap carries into the next level bar", () => {
+    // Level 3 needs 6 XP; start at 5 → +2 = 7 → level 4 / XP 1.
+    const before = baseState({ stage: "2-1", level: "3", xp: "5" });
+    const after = ctx
+      .gameEngine
+      .applyEvent(before, { type: "StageIncrement" });
+    assert.equal(after.level, 4);
+    assert.equal(after.xp, 1);
   });
 
   it("undo via StateReplaced restores previous state exactly", () => {

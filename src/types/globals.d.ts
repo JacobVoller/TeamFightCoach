@@ -65,6 +65,7 @@ declare var INTEREST_GOLD_MAX: number;
 declare var STAGE_BUMP_GUARD: number;
 declare var LEVEL_MIN: number;
 declare var LEVEL_MAX: number;
+declare var XP_PER_ROUND: number;
 declare var PLAYERS_MIN: number;
 declare var PLAYERS_MAX: number;
 declare var GEAR_SLOT_MAX: number;

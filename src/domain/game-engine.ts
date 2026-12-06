@@ -96,9 +96,33 @@ class GameEngine implements IGameEngine {
   }
 
   /**
+   * TFT: +XP_PER_ROUND at end of each round. Overflow past the current level's
+   * XP bar levels up (xp -= cap, level++) until XP sits under the next bar.
+   */
+  applyRoundXp(draft: CoachState): void {
+    let level = Math.min(LEVEL_MAX, Math.max(LEVEL_MIN, num(draft.level, 3)));
+    let xp = Math.max(0, num(draft.xp, 0)) + XP_PER_ROUND;
+    const cheap = !!draft.cheapLevels;
+    let cap = xpCap(level, cheap);
+
+    while (cap > 0 && xp >= cap && level < LEVEL_MAX) {
+      xp -= cap;
+      level += 1;
+      cap = xpCap(level, cheap);
+    }
+
+    if (cap <= 0)
+      xp = 0;
+
+    draft.level = String(level);
+    draft.xp = String(xp);
+  }
+
+  /**
    * Pure state transition. Never mutates `state`.
-   * HP decrease auto-advances to the next playable stage/round.
-   * HP increase and StageSet do not auto-advance (StageSet still normalizes carousel/special).
+   * HP decrease auto-advances to the next playable stage/round and grants round XP.
+   * StageIncrement advances one playable round and grants round XP.
+   * HP increase and StageSet do not auto-advance or grant XP (StageSet still normalizes carousel/special).
    */
   applyEvent(state: GameState, event: GameEvent): GameState {
     const prevHp = state.hp;
@@ -111,8 +135,12 @@ class GameEngine implements IGameEngine {
 
         if (nextHp < prevHp) {
           const advanced = this.nextPlayableStage(draft.stage);
-          if (advanced)
+
+          if (advanced) {
             draft.stage = advanced;
+            this.applyRoundXp(draft);
+          }
+
         }
 
         break;
@@ -137,8 +165,11 @@ class GameEngine implements IGameEngine {
         break;
       case "StageIncrement": {
         const advanced = this.nextPlayableStage(draft.stage);
-        if (advanced)
+
+        if (advanced) {
           draft.stage = advanced;
+          this.applyRoundXp(draft);
+        }
 
         break;
       }
