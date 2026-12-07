@@ -1401,14 +1401,14 @@ describe("set19-hyperpop-reroll", () => {
       return suite.st({ stage: "5-1", level: "8", hp: "60", gold: "30", stars, gear: g, placed });
     }
 
-    it("Teemo unlocked: Jeweled Gauntlet prefers Teemo over Ziggs (handoff)", () => {
+    it("Teemo unlocked: Jeweled Gauntlet still prefers Ziggs (#1 holder)", () => {
       const st = board(true, null);
       const jg = suite
         .ctx
         .ITEM
         .jg;
-      assert.ok(holderScore("teemo", jg, st, null) < holderScore("ziggs", jg, st, null));
-      assert.equal(suite.sets.itemDest(jg, null, st, null, {}), "teemo");
+      assert.ok(holderScore("ziggs", jg, st, null) < holderScore("teemo", jg, st, null));
+      assert.equal(suite.sets.itemDest(jg, null, st, null, {}), "ziggs");
     });
 
     it("Teemo not owned: Jeweled Gauntlet still routes to Ziggs", () => {
@@ -1551,17 +1551,20 @@ describe("set19-hyperpop-reroll", () => {
         assert.ok(converged, `jg on ${jgOn}: did not converge`);
 
         if (jgOn === "ziggs") {
-          // Teemo is on the board in board(true, …) — handoff moves JG to Teemo.
+          // Teemo is on the board — Ziggs keeps JG (no handoff).
           assert.ok(
             st
               .gear
+              .ziggs
+              .some((e: any) => e && e.id === "jg"),
+            "jg stays on Ziggs"
+          );
+          assert.ok(
+            !st
+              .gear
               .teemo
-              .some((e: any) => e && e.id === "jg")
-              || st
-                .gear
-                .ziggs
-                .some((e: any) => e && e.id === "jg"),
-            "jg ends on Teemo (handoff) or stays only if Teemo cannot take it"
+              .some((e: any) => e && e.id === "jg"),
+            "jg must not move to Teemo"
           );
         }
 
@@ -1598,7 +1601,7 @@ describe("set19-hyperpop-reroll", () => {
       .join(",")}`);
   });
 
-  it("Teemo unlocked → Ziggs damage items MOVE to Teemo", () => {
+  it("Teemo unlocked → no MOVE of Ziggs damage items onto Teemo", () => {
     const s = suite.st({
       level: "8", stage: "5-1", reforger: "2",
       stars: { ziggs: 2, kobuko: 2, teemo: 1 },
@@ -1620,8 +1623,8 @@ describe("set19-hyperpop-reroll", () => {
       ? n
       : n.text));
     assert.ok(
-      texts.some((t) => /MOVE .+ off Ziggs onto Teemo/i.test(t)),
-      `expected Ziggs→Teemo MOVE, got: ${texts.join(" | ")}`
+      !texts.some((t) => /MOVE .+ off Ziggs onto Teemo/i.test(t)),
+      `no Ziggs→Teemo MOVE, got: ${texts.join(" | ")}`
     );
   });
 
@@ -1654,6 +1657,66 @@ describe("set19-hyperpop-reroll", () => {
       .item
       .id}`)
       .join(",")}`);
+  });
+
+  it("PLACE Dragon's Claw on fielded Swain at lv6 when Seraphine outranks him on the ideal board", () => {
+    // Level 6 + Teemo + Seraphine owned → suggested board drops Swain for Seraphine.
+    // Player kept Swain frontline; Kobuko is full → claw must PLACE on Swain, not PARK.
+    const s = suite.st({
+      level: "6", stage: "5-1",
+      stars: {
+        ziggs: 3, kobuko: 3, lulu: 3, tristana: 3, teemo: 3, swain: 2, seraphine: 1
+      },
+      gear: Object.assign(suite.state.emptyGear(), {
+        ziggs: [{ kind: "item", id: "rb" }, { kind: "item", id: "jg" }, { kind: "item", id: "flail" }],
+        kobuko: [
+          { kind: "item", id: "gargoyle" },
+          { kind: "item", id: "gargoyle" },
+          { kind: "item", id: "warmog" }
+        ],
+        lulu: [{ kind: "item", id: "blue" }, { kind: "item", id: "jg" }, { kind: "item", id: "shojin" }],
+        tristana: [{ kind: "item", id: "rb" }, { kind: "item", id: "shojin" }, { kind: "item", id: "morello" }],
+        teemo: [{ kind: "item", id: "blue" }, { kind: "item", id: "jg" }, { kind: "item", id: "dcap" }],
+        swain: [null, null, null]
+      }),
+      loot: [{ kind: "item", id: "claw" }],
+      placed: [
+        { id: "kobuko", pos: [0, 2], stars: 3 },
+        { id: "swain", pos: [0, 3], stars: 2 },
+        { id: "ziggs", pos: [3, 1], stars: 3 },
+        { id: "lulu", pos: [3, 2], stars: 3 },
+        { id: "teemo", pos: [3, 3], stars: 3 },
+        { id: "tristana", pos: [3, 5], stars: 3 }
+      ]
+    });
+    assert.equal(
+      suite.sets.itemDest(suite
+        .ctx
+        .ITEM
+        .claw, null, s, null, {}),
+      "swain",
+      "fielded leftover tank should take Claw when Kobuko is full"
+    );
+    const focus = suite
+      .sets
+      .decide(s);
+    const built = suite
+      .sets
+      .suggestBuilds(s, suite.state.eclOf(s));
+    const acts = suite
+      .sets
+      .suggestedActions(
+      s,
+      focus,
+      suite.sets.placementNotes(s.placed, s),
+      suite.sets.itemNotes(s),
+      built
+    );
+    const labels = acts
+      .map((a) => a.text)
+      .join("\n");
+    assert.match(labels, /PLACE Dragon's Claw on Swain/i, labels);
+    assert.ok(!/PARK Dragon's Claw on the bench — no board holder yet/i.test(labels), labels);
   });
 
   it("PLACE Gargoyle on Swain when Kobuko is full even if carries have open slots", () => {

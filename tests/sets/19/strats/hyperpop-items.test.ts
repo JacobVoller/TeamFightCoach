@@ -154,7 +154,7 @@ describe("set19-hyperpop-items (assignItems)", () => {
     assert.ok(craftOn(recs, "seraphine", "shojin").length >= 1, JSON.stringify(recs));
   });
 
-  it("8. Teemo takes over — MOVE JG+Flail; Nashor crafts on Teemo", () => {
+  it("8. Teemo on board — no MOVE off Ziggs; Nashor crafts on Teemo", () => {
     const recs = strat.assignItems({
       board: [
         { id: "ziggs", stars: 2, items: ["rb", "jg", "flail"] },
@@ -166,8 +166,7 @@ describe("set19-hyperpop-items (assignItems)", () => {
       stage: "5-1"
     });
     const moves = recs.filter((r) => r.kind === "move");
-    assert.ok(moves.some((m) => m.item === "jg" && m.from === "ziggs" && m.to === "teemo"), JSON.stringify(moves));
-    assert.ok(moves.some((m) => m.item === "flail" && m.from === "ziggs" && m.to === "teemo"), JSON.stringify(moves));
+    assert.ok(!moves.some((m) => m.from === "ziggs" && m.to === "teemo"), JSON.stringify(moves));
     assert.ok(craftOn(recs, "teemo", "nashor").length >= 1, JSON.stringify(recs));
   });
 

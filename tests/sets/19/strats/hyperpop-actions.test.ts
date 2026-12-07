@@ -308,29 +308,27 @@ describe("set19-hyperpop-actions", () => {
     assert.ok(!/spend (everything )?to stabilize/i.test(all), `no spend to stabilize: ${all}`);
   });
 
-  it("B. Reforger 1 — only Striker's Flail Ziggs→Teemo", () => {
+  it("B. Reforger 1 — no MOVE off Ziggs onto Teemo", () => {
     const s = caseABoard({ state, st }, "1");
     const texts = actionTexts(actionsFor(s));
     const moves = moveLines(texts);
-    assert.ok(moves.length <= 1, `at most 1 MOVE, got: ${moves.join(" | ")}`);
     assert.ok(
-      moves.some((t) => /MOVE Striker's Flail off Ziggs onto Teemo/i.test(t)),
-      `expected Flail Ziggs→Teemo, got: ${moves.join(" | ") || texts.join(" | ")}`
+      !moves.some((t) => /off Ziggs onto Teemo/i.test(t)),
+      `no Ziggs→Teemo MOVE, got: ${moves.join(" | ") || texts.join(" | ")}`
     );
-    assert.ok(!moves.some((t) => /Jeweled Gauntlet/i.test(t)), `no JG move: ${moves.join(" | ")}`);
-    assert.ok(!moves.some((t) => /Rageblade/i.test(t)), `no Rageblade move: ${moves.join(" | ")}`);
+    assert.ok(!moves.some((t) => /Jeweled Gauntlet|Striker's Flail|Rageblade/i.test(t) && /off Ziggs/i.test(t)),
+      `Ziggs keeps BiS, got: ${moves.join(" | ")}`);
   });
 
-  it("C. Reforger 3 — still only Flail to Teemo; never Rageblade/Gauntlet/Rabadon's", () => {
+  it("C. Reforger 3 — still no MOVE off Ziggs; never Rageblade/Gauntlet/Flail off Ziggs", () => {
     const s = caseABoard({ state, st }, "3");
     const texts = actionTexts(actionsFor(s));
     const moves = moveLines(texts);
-    assert.equal(moves.length, 1, `only Flail move, got: ${moves.join(" | ")}`);
-    assert.match(moves[0], /MOVE Striker's Flail off Ziggs onto Teemo/);
-    assert.ok(!moves.some((t) => /Rageblade|Jeweled Gauntlet|Rabadon|Deathcap|Tristana/i.test(t)));
+    assert.ok(!moves.some((t) => /off Ziggs onto /i.test(t)), `no MOVE off Ziggs, got: ${moves.join(" | ")}`);
+    assert.ok(!moves.some((t) => /Rageblade|Jeweled Gauntlet|Striker's Flail|Rabadon|Deathcap/i.test(t) && /off Ziggs/i.test(t)));
   });
 
-  it("D. Move count cap — Reforger 1 yields exactly 1 MOVE when two handoffs are valid", () => {
+  it("D. No Ziggs→Teemo handoff — Reforger 1 with JG+Flail on Ziggs yields 0 MOVE off Ziggs", () => {
     const g = state.emptyGear();
     g.ziggs = [{ kind: "item", id: "jg" }, { kind: "item", id: "flail" }, null];
     g.teemo = [null, null, null];
@@ -349,8 +347,8 @@ describe("set19-hyperpop-actions", () => {
       ]
     });
     const moves = moveLines(actionTexts(actionsFor(s)));
-    assert.equal(moves.length, 1, `exactly 1 MOVE, got: ${moves.join(" | ")}`);
-    assert.match(moves[0], /MOVE .+ off Ziggs onto Teemo/);
+    assert.ok(!moves.some((t) => /off Ziggs onto Teemo/i.test(t)), `no Ziggs→Teemo, got: ${moves.join(" | ")}`);
+    assert.ok(!moves.some((t) => /Jeweled Gauntlet|Striker's Flail/i.test(t)), `no JG/Flail MOVE, got: ${moves.join(" | ")}`);
   });
 
   it("E. No cross-type moves — Jeweled Gauntlet never goes to Tristana", () => {
@@ -1284,5 +1282,174 @@ describe("set19-hyperpop-actions", () => {
       assert.deepEqual(j(row.texts), j(OTHER_ACTIONS_SNAPSHOT[i].texts), row.label);
     });
     activate();
+  });
+
+  /** Stage 5-3 bug board: Ziggs full BiS, Teemo empty, Reforger N. */
+  function caseZBoard(reforger: string, over?: Partial<CoachState>): CoachState {
+    const g = state.emptyGear();
+    g.ziggs = [
+      { kind: "item", id: "jg" },
+      { kind: "item", id: "flail" },
+      { kind: "item", id: "rb" }
+    ];
+    g.teemo = [null, null, null];
+    g.kobuko = [
+      { kind: "item", id: "warmog" },
+      { kind: "item", id: "gargoyle" },
+      { kind: "item", id: "gargoyle" }
+    ];
+    return st(Object.assign({
+      stage: "5-3",
+      level: "7",
+      gold: "44",
+      hp: "56",
+      reforger,
+      stars: { ziggs: 2, teemo: 1, kobuko: 2 },
+      comps: {},
+      gear: g,
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "ziggs", pos: [3, 0], stars: 2 },
+        { id: "teemo", pos: [3, 1], stars: 1 }
+      ]
+    }, over || {}));
+  }
+
+  it("Z1. Bug state Reforger 2 — no MOVE off Ziggs; no JG/Flail MOVE text", () => {
+    const texts = actionTexts(actionsFor(caseZBoard("2")));
+    const moves = moveLines(texts);
+    assert.ok(!moves.some((t) => /off Ziggs/i.test(t)), `no MOVE off Ziggs, got: ${moves.join(" | ")}`);
+    assert.ok(
+      !texts.some((t) => /MOVE .+Jeweled Gauntlet/i.test(t) || /MOVE .+Striker's Flail/i.test(t)),
+      `no JG/Flail MOVE, got: ${texts.join(" | ")}`
+    );
+  });
+
+  it("Z2. Same bug state Reforger 5 — still no MOVE off Ziggs", () => {
+    const texts = actionTexts(actionsFor(caseZBoard("5")));
+    const moves = moveLines(texts);
+    assert.ok(!moves.some((t) => /off Ziggs/i.test(t)), `no MOVE off Ziggs, got: ${moves.join(" | ")}`);
+    assert.ok(
+      !texts.some((t) => /MOVE .+Jeweled Gauntlet/i.test(t) || /MOVE .+Striker's Flail/i.test(t)),
+      `no JG/Flail MOVE, got: ${texts.join(" | ")}`
+    );
+  });
+
+  it("Z3. JG on Lulu, Teemo empty, Reforger 1 — MOVE JG Lulu→Teemo", () => {
+    const g = state.emptyGear();
+    g.lulu = [{ kind: "item", id: "jg" }, null, null];
+    g.teemo = [null, null, null];
+    // Ziggs already full BiS (incl. JG) so Lulu's spare JG routes to Teemo, not Ziggs.
+    g.ziggs = [
+      { kind: "item", id: "jg" },
+      { kind: "item", id: "flail" },
+      { kind: "item", id: "rb" }
+    ];
+    g.kobuko = [{ kind: "item", id: "warmog" }, { kind: "item", id: "gargoyle" }, { kind: "item", id: "gargoyle" }];
+    const s = st({
+      stage: "5-3",
+      level: "7",
+      gold: "44",
+      hp: "56",
+      reforger: "1",
+      stars: { ziggs: 2, teemo: 1, kobuko: 2, lulu: 2 },
+      gear: g,
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "ziggs", pos: [3, 0], stars: 2 },
+        { id: "teemo", pos: [3, 1], stars: 1 },
+        { id: "lulu", pos: [3, 3], stars: 2 }
+      ]
+    });
+    const moves = moveLines(actionTexts(actionsFor(s)));
+    assert.ok(
+      moves.some((t) => /MOVE Jeweled Gauntlet off Lulu onto Teemo/i.test(t)),
+      `expected JG Lulu→Teemo, got: ${moves.join(" | ")}`
+    );
+  });
+
+  it("Z4. JG on Seraphine (not her BiS), Teemo empty, Reforger 1 — MOVE onto Teemo", () => {
+    const g = state.emptyGear();
+    g.seraphine = [{ kind: "item", id: "jg" }, { kind: "item", id: "shojin" }, null];
+    g.teemo = [null, null, null];
+    g.ziggs = [
+      { kind: "item", id: "jg" },
+      { kind: "item", id: "flail" },
+      { kind: "item", id: "rb" }
+    ];
+    g.kobuko = [{ kind: "item", id: "warmog" }, { kind: "item", id: "gargoyle" }, { kind: "item", id: "gargoyle" }];
+    const s = st({
+      stage: "5-3",
+      level: "7",
+      gold: "44",
+      hp: "56",
+      reforger: "1",
+      stars: { ziggs: 2, teemo: 1, kobuko: 2, seraphine: 2 },
+      gear: g,
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 2 },
+        { id: "ziggs", pos: [3, 0], stars: 2 },
+        { id: "teemo", pos: [3, 1], stars: 1 },
+        { id: "seraphine", pos: [3, 6], stars: 2 }
+      ]
+    });
+    const moves = moveLines(actionTexts(actionsFor(s)));
+    assert.ok(
+      moves.some((t) => /MOVE Jeweled Gauntlet off Seraphine onto Teemo/i.test(t)),
+      `expected JG Seraphine→Teemo, got: ${moves.join(" | ")}`
+    );
+  });
+
+  it("Z5. Teemo on board — no action text contains \"when he arrives\"", () => {
+    const texts = actionTexts(actionsFor(caseZBoard("2")));
+    assert.ok(
+      !texts.some((t) => /when he arrives/i.test(t)),
+      `no "when he arrives" with Teemo owned, got: ${texts.join(" | ")}`
+    );
+  });
+
+  it("Z6. Convergence from bug state — nothing leaves Ziggs; no item moves twice", () => {
+    let s = JSON.parse(JSON.stringify(caseZBoard("5"))) as CoachState;
+    const ziggsBefore = (s
+      .gear
+      .ziggs || [])
+      .filter((e) => e && e.kind === "item")
+      .map((e) => e!.id)
+      .sort()
+      .join(",");
+    const movedKeys = new Set<string>();
+    const movedItems = new Set<string>();
+    let settled = false;
+    for (let step = 0; step < 12 && !settled; step++) {
+      const acts = actionsFor(s);
+      const act = acts.find((a) => a.move && a
+        .move
+        .kind === "item" && !!(a.move as { to?: string | null }).to);
+
+      if (!act || !act.move || act
+        .move
+        .kind !== "item") {
+        settled = true;
+        break;
+      }
+
+      const mv = act.move;
+      assert.notEqual(mv.from, "ziggs", `step ${step}: item left Ziggs (${mv.item} → ${mv.to})`);
+      const key = `${mv.item}:${mv.from}->${mv.to}`;
+      assert.ok(!movedKeys.has(key), `item moved twice: ${key}`);
+      assert.ok(!movedItems.has(mv.item), `same item id moved again: ${mv.item}`);
+      movedKeys.add(key);
+      movedItems.add(mv.item);
+      s = applyPlaceOrMove(s, act);
+    }
+    assert.ok(settled, "did not settle");
+    const ziggsAfter = (s
+      .gear
+      .ziggs || [])
+      .filter((e) => e && e.kind === "item")
+      .map((e) => e!.id)
+      .sort()
+      .join(",");
+    assert.equal(ziggsAfter, ziggsBefore, "Ziggs items unchanged");
   });
 });

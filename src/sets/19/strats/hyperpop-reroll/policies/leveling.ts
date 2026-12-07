@@ -525,7 +525,11 @@ class HyperpopLevelingPolicy {
         return pack("ROLL", reasons);
       }
 
-      reasons.unshift("Play the board — craft Teemo BiS when he arrives");
+      reasons.unshift((st
+        .stars
+        .teemo || 0) > 0
+        ? "Play the board — craft Teemo BiS"
+        : "Play the board — craft Teemo BiS when he arrives");
       return pack("HOLD", reasons);
     }
 

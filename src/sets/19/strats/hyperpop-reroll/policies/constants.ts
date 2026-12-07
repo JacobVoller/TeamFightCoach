@@ -32,8 +32,5 @@ class HyperpopRerollConstants {
     seraphine: ["shojin", "morello", "void"],
     tristana: ["ie", "lw", "shojin"]
   };
-  /** JG / Flail move from Ziggs → Teemo once Teemo is unlocked (remover / reforger). */
-  ZIGGS_TEEMO_HANDOFF: string[] = ["jg", "flail"];
-  /** Live routing order for legacy holderScore paths: Teemo #3 once owned. */
 }
 var hyperpopRerollConstants = new HyperpopRerollConstants();

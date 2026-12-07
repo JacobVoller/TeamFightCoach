@@ -3,12 +3,12 @@
    No Contested field / checkbox — pivots use board / stage state plus a text scout line.
    PROVISIONAL: refresh ~Dec 15 (patch 19.2) with live MetaTFT / Blitz data.
 
-   ITEM ASSIGNMENT ALGORITHM (assignItems — source of truth for crafts / handoff MOVEs):
+   ITEM ASSIGNMENT ALGORITHM (assignItems — source of truth for crafts / MOVEs):
    1. Only owned, unlocked units on the board can hold items. Bench never gets crafts; sell targets never get crafts.
    2. Holder priority: Ziggs > Kobuko > Teemo > Seraphine > Tristana. Lulu / Garen / Swain are leftovers —
       they receive non-tank crafts only when every higher-priority holder on the board already has 3 items.
    3. Fill a holder to 3 before the next holder of the same type:
-        Damage line: Teemo if owned, else Ziggs → Seraphine → Tristana
+        Damage line: Ziggs → Teemo (if owned) → Seraphine → Tristana
         Tank line:   Kobuko first (then Swain / Garen once Kobuko is full — even if carries still have slots)
    4. Damage items (rb, jg, flail, nashor, dcap, shojin, morello, void, ie, lw) follow the damage line.
       Tank items (warmog, gargoyle, bramble, claw) go to Kobuko first, then leftover tanks.
@@ -17,7 +17,8 @@
    6. Prefer crafting a holder's missing BiS when comps exist; else best craftable item of that type.
    7. Carries may not hold duplicates; Kobuko may (e.g. 2× Gargoyle).
    8. 2★ Ziggs with 0 finished items: top rec is slam any craftable finished item (unlocks Kobuko).
-   9. When Teemo is owned and Ziggs holds JG or Flail, MOVE those to Teemo (remover / reforger).
+   9. Never MOVE items off Ziggs onto a lower-priority holder (Ziggs > Kobuko > Teemo > Seraphine > Tristana).
+      Teemo fills missing BiS from crafts / leftovers / lower holders — not from Ziggs.
   10. If Ziggs is only on the bench, recommend fielding him; Garen/Swain may hold a temporary craft only
       when no primary is on the board.
 */
@@ -39,7 +40,6 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
   get TANK_COMP_IDS() { return hyperpopRerollConstants.TANK_COMP_IDS; }
   get HOLDER_TIEBREAK() { return hyperpopRerollConstants.HOLDER_TIEBREAK; }
   get BIS() { return hyperpopRerollConstants.BIS; }
-  get ZIGGS_TEEMO_HANDOFF() { return hyperpopRerollConstants.ZIGGS_TEEMO_HANDOFF; }
 
   saveLine(gold: number, floor: number) {
     return hyperpopLevelingPolicy.saveLine(gold, floor);
@@ -343,6 +343,24 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       .length)
       ? (st.stars[id] || 0) > 0
       : !!board[id];
+  }
+
+  /**
+   * Units that may receive items right now.
+   * Suggested-board units always qualify. Fielded leftover tanks (Swain/Garen/Lulu)
+   * also qualify so tank overflow (e.g. Dragon's Claw) is not parked when the player
+   * kept Swain instead of Seraphine on a tight level-6 board.
+   */
+  canReceiveItems(st: CoachState, id: string): boolean {
+    return (set19HyperpopRerollStrategy.onSuggestedBoard(st, id))
+      ? true
+      : (!(st.stars[id] > 0))
+      ? false
+      : (set19HyperpopRerollStrategy
+      .LEFTOVER_ITEM_HOLDERS
+      .indexOf(id) < 0)
+      ? false
+      : (st.placed || []).some((p) => p && p.id === id);
   }
 
   suggestPositions(placed: PlacedUnit[], st: CoachState | null | undefined): PlacedUnit[] {

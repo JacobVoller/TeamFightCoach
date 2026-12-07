@@ -57,7 +57,7 @@ describe("hyperpop-items-policy (direct)", () => {
     assert.equal(craftOn(recs, "ziggs", "warmog").length, 0);
   });
 
-  it("assignItems: Teemo handoff MOVE JG+Flail and Nashor craft", () => {
+  it("assignItems: no Ziggs→Teemo MOVE; Nashor crafts on Teemo", () => {
     const recs = items.assignItems({
       board: [
         { id: "ziggs", stars: 2, items: ["rb", "jg", "flail"] },
@@ -69,7 +69,7 @@ describe("hyperpop-items-policy (direct)", () => {
       stage: "5-1"
     });
     const moves = recs.filter((r) => r.kind === "move");
-    assert.ok(moves.some((m) => m.item === "jg" && m.from === "ziggs" && m.to === "teemo"));
+    assert.ok(!moves.some((m) => m.from === "ziggs" && m.to === "teemo"), JSON.stringify(moves));
     assert.ok(craftOn(recs, "teemo", "nashor").length >= 1);
   });
 
