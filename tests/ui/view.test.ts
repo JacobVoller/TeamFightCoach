@@ -529,6 +529,137 @@ describe("CoachView HTML helpers", () => {
       .applyActiveFromState({ set: "set18", strategy: "eclipse" });
   });
 
+  it("Set 19 Jazz Jhin Units grid, board picker and ranks modal include the early Classical bodies", () => {
+    const focus: DecideResult = { action: "HOLD", reasons: [], eclipse: true, traits: [] };
+    const spots: PlacementNotes = { notes: [], bad: {} };
+    const boardPrio = ["jhin", "thresh", "mel", "vladimir", "nasus", "ksante", "galio", "lucian", "smeech"];
+    const early = ["renata", "katarina", "samira"];
+    const gridIds = (html: string): string[] => {
+      const grid = html.slice(html.indexOf('class="unit-grid"'));
+      return (grid.match(/data-drop="unit" data-unit="[^"]+"/g) || []).map((m) => m
+        .replace(/^.*data-unit="/, "")
+        .replace(/"$/, ""));
+    };
+    const pickerIds = (html: string): string[] => {
+      return (html.match(/class="ghost"[^>]*data-act="put-hex" data-id="[^"]+"/g) || [])
+        .map((m) => m
+          .replace(/^.*data-id="/, "")
+          .replace(/"$/, ""));
+    };
+    const use = (strategy: string): void => {
+      suite
+        .ctx
+        .coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), { set: "set19", strategy });
+      suite
+        .ctx
+        .coach
+        .sets
+        .applyActiveFromState({ set: "set19", strategy });
+    };
+
+    use("jhin");
+    suite
+      .ctx
+      .coachApp!.pick = null;
+    const grid = gridIds(suite.view.page([], focus, spots, []));
+    assert.deepEqual(grid, boardPrio.concat(early));
+
+    // Smeech has no recommended items: his chip keeps invisible spacer rows so the portrait aligns with the others.
+    const chipOf = (html: string, id: string): string => {
+      const part = html
+        .split('<div class="chip" data-drop="unit"')
+        .find((p) => p.startsWith(` data-unit="${id}"`)) || "";
+      return part.split('<div class="chip"')[0];
+    };
+    const layout = (chip: string): string[] => {
+      return (chip.match(/class="(?:slot-row|rec-row|rec-comps)[^"]*"|class="ghost"/g) || [])
+        .map((m) => m.replace(/class="|"/g, "").split(" ")[0]);
+    };
+    const gridHtml = suite
+      .view
+      .page([], focus, spots, []);
+    const smeechChip = chipOf(gridHtml, "smeech");
+    assert.match(smeechChip, /class="rec-row empty"/);
+    assert.match(smeechChip, /class="rec-comps empty"/);
+    assert.deepEqual(layout(smeechChip), layout(chipOf(gridHtml, "jhin")));
+
+    suite
+      .ctx
+      .coachApp!.pick = [3, 3];
+    const picker = pickerIds(suite.view.page([], focus, spots, []));
+    suite
+      .ctx
+      .coachApp!.pick = null;
+    assert.deepEqual(picker, boardPrio.concat(early));
+
+    const ranks = suite
+      .view
+      .renderRanks();
+    ["Renata", "Katarina", "Samira"].forEach((name) => {
+      assert.match(ranks, new RegExp(name));
+    });
+
+    const jhin = JSON.parse(JSON.stringify(suite
+      .ctx
+      .coach
+      .sets
+      .strategiesForSet("set19")
+      .find((s) => s.id === "jhin")));
+    assert.deepEqual(jhin.rankOrder, boardPrio.concat(early));
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(suite
+        .ctx
+        .set19JhinStrategy
+        .BOARD_PRIO)),
+      boardPrio
+    );
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(suite
+        .ctx
+        .resolveStrategy("set19", "jhin")
+        .questUnitIds)),
+      ["thresh", "vladimir", "smeech", "samira", "galio"]
+    );
+
+    // ORDER steps show item references as icons only (names stay in the tooltip, never as visible text).
+    const orderActs: SuggestedAction[] = [
+      { text: "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.", craft: null, place: null, move: null, why: null },
+      {
+        text: "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        craft: null,
+        place: null,
+        move: null,
+        why: null
+      }
+    ];
+    const orderHtml = suite
+      .view
+      .page([], focus, spots, orderActs);
+    const orderBlock = (orderHtml.match(/data-id="order"[\s\S]*?<\/ol>/) || [""])[0];
+    const second = (orderBlock.match(/<li>[\s\S]*?<\/li>/g) || [])[1] || "";
+    assert.ok(second.length > 0, "ORDER step #2 renders");
+    assert.equal((second.match(/<img|class="item-icon|sprite/g) || []).length > 0, true, "item icons render");
+    assert.doesNotMatch(second.replace(/title="[^"]*"/g, "").replace(/alt="[^"]*"/g, "").replace(/aria-label="[^"]*"/g, ""), /Infinity Edge|Last Whisper|Gargoyle Stoneplate/);
+    assert.match(second, /Samira/);
+    assert.match(second, /Nasus/);
+
+    // Regression: other Set 19 strategies keep their own strip and order.
+    use("hyperpop-reroll");
+    assert.deepEqual(
+      gridIds(suite.view.page([], focus, spots, [])),
+      ["ziggs", "seraphine", "kobuko", "lulu", "tristana", "teemo", "swain", "garen"]
+    );
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(suite
+        .ctx
+        .coach
+        .sets
+        .strategiesForSet("set19")
+        .map((s) => s.id))),
+      ["hyperpop-reroll", "ionic", "jhin"]
+    );
+  });
+
   it("Set 19 unit cards overlay the display name; Set 18 cards do not", () => {
     const focus: DecideResult = { action: "HOLD", reasons: [], eclipse: true, traits: [] };
     const spots: PlacementNotes = { notes: [], bad: {} };

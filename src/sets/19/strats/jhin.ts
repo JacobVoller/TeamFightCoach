@@ -7,6 +7,10 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
   STAR3: string[] = [];
   BOARD_PRIO: string[] = ["jhin", "thresh", "mel", "vladimir", "nasus", "ksante", "galio", "lucian", "smeech"];
   EARLY_BODIES: string[] = ["renata", "katarina", "samira"];
+  /* Units strip / picker / ranks modal: the final board, then the early Classical bodies. Fielding order stays BOARD_PRIO. */
+  STRIP_ORDER: string[] = this
+    .BOARD_PRIO
+    .concat(this.EARLY_BODIES);
   FLEX_HIGH: string[] = ["missfortune", "rell"];
   FLEX_TEN: string[] = ["rell", "missfortune"];
   ITEM_PRIO: string[] = ["jhin", "thresh", "vladimir", "mel", "nasus", "ksante", "galio"];
@@ -16,7 +20,7 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
   TANK_IDS: string[] = ["thresh", "nasus", "ksante", "galio"];
   CARRY_IDS: string[] = ["jhin", "vladimir", "mel"];
   EARLY_CARRY: string[] = ["samira", "katarina"];
-  QUEST_UNIT_IDS: string[] = ["thresh", "vladimir", "smeech", "samira", "galio", "renata"];
+  QUEST_UNIT_IDS: string[] = ["thresh", "vladimir", "smeech", "samira", "galio"];
   CLASSICAL: string[] = ["jhin", "thresh", "vladimir", "nasus", "katarina", "renata", "samira"];
   TANK_COMP_IDS: string[] = ["vest", "cloak", "belt"];
   PREFERRED_COMP_ORDER: string[] = ["sword", "gloves", "bow", "vest", "cloak", "belt", "tear", "rod"];
@@ -1390,7 +1394,7 @@ registerStrategy("set19", {
   id: "jhin",
   name: "Jazz Jhin",
   hideableOrderPatterns: ["^\\s*ORDER:\\s*Unlock (Galio|Smeech)\\b"],
-  rankOrder: set19JhinStrategy.BOARD_PRIO,
+  rankOrder: set19JhinStrategy.STRIP_ORDER,
   itemPrio: set19JhinStrategy.ITEM_PRIO,
   star3: set19JhinStrategy.STAR3,
   front: set19JhinStrategy.FRONT,

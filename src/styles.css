@@ -969,6 +969,9 @@ button { color: inherit; }
   box-sizing: border-box;
   line-height: 0;
 }
+/* Spacers for units with no recommended items: same height, invisible, keeps portraits aligned. */
+.chip .rec-row.empty,
+.chip .rec-comps.empty { visibility: hidden; }
 .chip .rec-comp {
   display: inline-flex;
   align-items: center;

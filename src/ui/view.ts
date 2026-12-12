@@ -536,7 +536,7 @@ class CoachView {
       }
     }
 
-    richLine(text: string, size: number | null | undefined, leadingPlay?: boolean): string {
+    richLine(text: string, size: number | null | undefined, leadingPlay?: boolean, iconsOnly?: boolean): string {
       const icon = size == null
         ? VIEW_RICH_ICON
         : size;
@@ -557,6 +557,10 @@ class CoachView {
             ? ` class="${  own  }"`
             : ""  }>${  coachView.esc(unitShown)  }</strong></span>`;
         }
+
+        // ORDER steps: item and component references are icons only (tooltip keeps the name).
+        if (iconsOnly && (tok.kind === "item" || tok.kind === "comp"))
+          return coachView.entityIconOnly({ kind: tok.kind, id: tok.id, label: tok.label }, icon);
 
         if (tok.kind === "item") {
           const it = ITEM[tok.id];
@@ -1426,7 +1430,7 @@ class CoachView {
           .join("");
         const recRow = recs
           ? `<div class="rec-row" aria-label="Recommended items for ${  coachView.esc(u.name)  }">${  recs  }</div>`
-          : "";
+          : `<div class="rec-row empty" aria-hidden="true"></div>`;
         // Components still needed for recommended items not yet equipped (one icon per slot, recipe order).
         const compSetId = coachApp
           .st
@@ -1471,7 +1475,7 @@ class CoachView {
         // Keep the comps-row height even when every BiS item is filled (layout stays stable).
         const compRow = recIds.length
           ? `<div class="rec-comps" aria-label="Components needed for ${  coachView.esc(u.name)  }">${  compMarks  }</div>`
-          : "";
+          : `<div class="rec-comps empty" aria-hidden="true"></div>`;
         // Hyperpop: item-priority # sits left of the three equipped slots (not on the portrait).
         let prioHtml = "";
         const strat = activeStrategy();
@@ -1709,12 +1713,12 @@ class CoachView {
             ? orderText
             : coachView.actionLabel(a);
           const line = plain
-            ? coachView.richLine(orderText, VIEW_ACTION_ICON)
+            ? coachView.richLine(orderText, VIEW_ACTION_ICON, false, true)
             : coachView.actionRichLine(a.text, VIEW_ACTION_ICON, a.why);
           const subList = orderParts && orderParts.length > 1
             ? `<ul class="action-list">${  orderParts
               .slice(1)
-              .map((s) => `<li>${  coachView.richLine(s.trim(), VIEW_ACTION_ICON)  }</li>`)
+              .map((s) => `<li>${  coachView.richLine(s.trim(), VIEW_ACTION_ICON, false, true)  }</li>`)
               .join("")  }</ul>`
             : "";
 

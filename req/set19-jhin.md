@@ -49,16 +49,16 @@ No new units. All fourteen units below already exist in `src/sets/19/set.ts` wit
 | lucian | Lucian | no | 2 | Jazz, Hitmaker, Encore | Jazz and Encore count, never holds items | yes | existing (32) |
 | smeech | Smeech | no | 7 | Jazz, Slayer | level 9 cap, Jazz count, never holds items | no (quest, §8) | existing (49) |
 | katarina | Katarina | no | 1 | Classical, Slayer | early Classical body, tempo AD holder | yes | existing (29) |
-| renata | Renata | no | 2 | Classical, Choreographer | early Classical body | no (quest per tft.ninja; tactics.tools lists no quest, see Appendix C) | existing (33) |
+| renata | Renata | no | 2 | Classical, Choreographer | early Classical body | yes | existing (33) |
 | samira | Samira | no | 2 | Classical, Renegade, Trickshot | early Classical body, tempo AD holder for Jhin's items | no (quest, §8) | existing (50) |
 | rell | Rell | no | 5 | R&B, Beat Master | level 9 and 10 flex (R&B 2 with Mel) | yes | existing (48) |
 | missfortune | Miss Fortune | no | 5 | 8-Bit, Hitmaker | one-combat Hitmaker used to unlock Smeech | yes | existing (47) |
 
 **Quest units** (`questUnitIds`): units the coach must not recommend buying or fielding before the unlock in §8. List ids, or `none`.
 
-`thresh, vladimir, smeech, samira, galio, renata`
+`thresh, vladimir, smeech, samira, galio`
 
-(`thresh`, `vladimir`, `smeech` and `samira` are quest units in every source. `galio` and `renata` are quest units per tft.ninja and `set.ts` but tactics.tools shows no unlock flag for them; they are listed so the coach never pushes a purchase the game may not offer. The in-game text wins.)
+(`thresh`, `vladimir`, `smeech` and `samira` are quest units in every source. `galio` is a quest unit per tft.ninja and `set.ts` but tactics.tools shows no unlock flag for it; it is listed so the coach never pushes a purchase the game may not offer. The in-game text wins. `renata` is in the shop from the start and is not a quest unit.)
 
 **Units this strategy must never count toward a trait** (example: Garen is not Frontman). One line per exception, or `none`.
 
@@ -75,6 +75,8 @@ No new units. All fourteen units below already exist in `src/sets/19/set.ts` wit
 **Fielding order** (`BOARD_PRIO` / `rankOrder`). First id is the unit to field first. Include every unit that belongs on the final board, in the order to add them. Cap is `min(level, 10)` plus one slot per worn or benched Tactician item (Crown, Cape, Shield).
 
 `jhin, thresh, mel, vladimir, nasus, ksante, galio, lucian, smeech` (unchanged from the current code). Early-game override, unchanged in spirit: while Thresh is not owned, field Nasus and the first owned of `renata, katarina, samira` right after Jhin, so Classical 2 stays active for the Thresh quest. Flex units that are not in this list are listed in the level table below.
+
+**Units strip.** The Units grid, the board picker and the Suggested Items modal follow `rankOrder`, which is `BOARD_PRIO` followed by `renata, katarina, samira` (`STRIP_ORDER`). `BOARD_PRIO` itself stays the fielding order; `boardPrefer()` and board selection do not read `STRIP_ORDER`.
 
 **Front line** (`FRONT`): unit ids that play on row 0. Everyone else is backline.
 
@@ -289,7 +291,6 @@ Quest text the player must finish before the unit is in the shop. The coach does
 | vladimir | no | Unlock Vladimir: at level 8, fight once with only 1 champion in your front two rows. | none | owned |
 | smeech | no | Unlock Smeech: at level 9, have 9 or more non-unique traits active; field Miss Fortune with Lucian for one combat, then swap in Smeech. | none | owned |
 | samira | no | none (no ORDER line; her quest is two items on a Classical, Renegade or Trickshot unit) | none | owned |
-| renata | no | none (no ORDER line; the quest text, if any, is in the game) | none | owned |
 
 (The Thresh, Vladimir and Smeech conditions are from tft.ninja and TFT Flow as recorded in this repo's notes. Smeech's trait count was 8 on tft.ninja's Nov 23 files and 9 after a PBE patch per TFT Flow; the in-game text wins for every row.)
 
@@ -392,7 +393,7 @@ Write the exact sentence. Name the callout. Say when it appears and when it disa
 `Never MOVE an item off Jhin or Thresh onto a lower holder in §4 holder order.`
 `Never recommend a PLACE followed by a REMOVE of the same item on the same unit.`
 `Never recommend two MOVEs of the same item in a row; the second would reverse the first.`
-`Do not show any item advice for a unit that is not owned (Thresh, Vladimir, Galio, Smeech, Samira, Renata before their unlock).`
+`Do not show any item advice for a unit that is not owned (Thresh, Vladimir, Galio, Smeech, Samira before their unlock).`
 `Do not show the level 8 ROLL line while level is 9 or higher, and do not show the level 9 ROLL line while level is 8 or lower.`
 `At 3 or fewer players the coach keeps its existing "N players left. Spend all gold" line and the ROLL lines above drop their 10-gold floor; while HP is below the bleed cut the HP line comes first and the 10-gold floor is dropped the same way.`
 `Do not show the Layout 1 positions or the Vladimir unlock line before level 8.`
@@ -709,7 +710,7 @@ hexes: katarina [3,2]
 ```
 
 - Must show: `STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2` and the `ORDER` line `Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.`
-- Must not show: a PLACE, MOVE or BUILD line naming Thresh, Vladimir, Smeech, Galio, Samira or Renata
+- Must not show: a PLACE, MOVE or BUILD line naming Thresh, Vladimir, Smeech, Galio or Samira
 - Callout: STRATEGY and ORDER
 
 ### Case 14 — `pivot-to-ionic-fires`
@@ -940,7 +941,7 @@ Most frequent single items in the cluster (per game): Gargoyle Stoneplate 1.07, 
 - Units, fielding order, front line, target traits, board per level: the current `jhin.ts` (from the Nov 30 Blitz Classical Jhin page recorded in `req/set19-strategy.pbe-v1.bak.md`), checked against the MetaTFT cluster unit list (identical) and the TFT Academy final board. Jazz and Arcanist target rows come from the MetaTFT cluster trait list.
 - Level 4 / 5 / 6 / 7 at 2-1 / 2-5 / 3-2 / 3-7 and level 8 at 4-2: Blitz Fast 9 checkpoints in the current code; TFT Academy confirms level 8 at 4-1 or 4-2. The roll at level 8 for 2★ Jhin and Thresh, then level 9, is Jacob's research summary plus TFT Academy's stage 4 tip. The 10-gold roll floor is the current code's floor (TFT Flow, as used in the Juggernaut Vayne spec).
 - Item lists: Jhin ie, lw, db from TFT Academy and MetaTFT (both list IE and LW; db from TFT Academy; the emblem from MetaTFT); Thresh gargoyle, visage, crown from TFT Academy with Gargoyle first because it is the most frequent MetaTFT item and Nasus wears the first one; Vladimir blue, morello from both; Mel morello, shojin, void from MetaTFT. Samira and Katarina holding Jhin's items early: TFT Academy (Samira), the current code (Katarina).
-- Unlocks: Thresh (275 seconds Captivated by Classical), Vladimir (level 8, one champion in the front two rows), Smeech (level 9, non-unique trait count; Hitmaker tip), Samira (two items on a Classical, Renegade or Trickshot unit), Renata and Galio: tft.ninja and TFT Flow notes in `req/set19-strategy.pbe-v1.bak.md` and `/workspace/tft/set19/starter_strategy.md`. tactics.tools unit data flags Thresh, Vladimir, Smeech and Samira as unlock units but not Galio or Renata; that disagreement is why both are in `questUnitIds` with an "in-game text wins" note.
+- Unlocks: Thresh (275 seconds Captivated by Classical), Vladimir (level 8, one champion in the front two rows), Smeech (level 9, non-unique trait count; Hitmaker tip), Samira (two items on a Classical, Renegade or Trickshot unit) and Galio: tft.ninja and TFT Flow notes in `req/set19-strategy.pbe-v1.bak.md` and `/workspace/tft/set19/starter_strategy.md`. tactics.tools unit data flags Thresh, Vladimir, Smeech and Samira as unlock units but not Galio; that disagreement is why Galio is in `questUnitIds` with an "in-game text wins" note. Renata is in the shop from the start and is not a quest unit.
 - Positions of Layout 1: TFT Academy board indexes (Jhin 27, Lucian 25, Mel 21, Galio 18, Vladimir 17, Nasus 16, K'Sante 15, Thresh 4), read as row = index / 7 and column = index mod 7 with row 0 as the front. That reading is an inference: it matches TFT Academy's own note that this board naturally unlocks Vladimir (only Thresh in the front two rows). Layout 2 is the current code's layout, no new source.
 - Augments: TFT Academy (ids resolved from the tactics.tools augment table: `DA_SwordSmith1` is Swordsmith, `DA_Swordsmith` is Swordsmith II, `DA_Classical19_CombatAugment` is Immortalized in Theater) plus Good FOURtune from the Blitz page.
 - Pivots: the current code, only renamed.
@@ -972,7 +973,7 @@ Most frequent single items in the cluster (per game): Gargoyle Stoneplate 1.07, 
 | Unlock text | STRATEGY reminders | ORDER lines in §9 |
 | Augment line | STRATEGY text naming three augments | AUGMENTS rail from §12; remove the old "Augments named on pages" STRATEGY line |
 | Emblems, artifacts | none | §6 |
-| `questUnitIds` | none | thresh, vladimir, smeech, samira, galio, renata |
+| `questUnitIds` | none | thresh, vladimir, smeech, samira, galio |
 | Pivot sentences | "Classical Jhin opener is dead" | "Jazz Jhin opener is dead" |
 | Docs | `req/site-requirements.md` strategy table row "Classical Jhin, Fast 9 Jhin carry (Comp C)" and the line about the board and levels | one row: "Jazz Jhin", `jhin`, Fast 8 Jhin carry; update the board and levels line to this spec |
 

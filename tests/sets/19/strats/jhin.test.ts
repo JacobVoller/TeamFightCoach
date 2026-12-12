@@ -288,7 +288,7 @@ describe("set19-jhin (Jazz Jhin)", () => {
     assert.ok(suite
       .orders(lines)
       .includes("Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives."));
-    const quest = /\b(Thresh|Vladimir|Smeech|Galio|Samira|Renata)\b/;
+    const quest = /\b(Thresh|Vladimir|Smeech|Galio|Samira)\b/;
     assert.ok(!lines.some((t) => /^(PLACE|MOVE|BUILD|COMBINE)\b/.test(t) && quest.test(t.replace(/^ORDER:.*/, ""))));
   });
 
