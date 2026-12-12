@@ -248,14 +248,18 @@ describe("set19-hyperpop-actions", () => {
     {
       label: "jhin",
       texts: [
-        "Preferred components: tear → vest → gloves → rod → belt",
-        "Vladimir unlock: only 1 champion in the two front rows this combat — restore the full front wall after",
-        "MOVE Mel to row 4, column 6",
-        "COMBINE Recurve Bow and Sparring Gloves to make Last Whisper, place it on Jhin (BiS for Jhin)",
+        "Preferred components: sword → gloves → vest → cloak → belt",
+        "MOVE Thresh to row 1, column 5",
+        "MOVE Mel to row 4, column 1",
+        "COMBINE Recurve Bow and Sparring Gloves to make Last Whisper, place it on Jhin (Jhin #2)",
         "SAVE to 50 gold.",
-        "STRATEGY: Unlock reminders — Renata (items on Classical/Choreographer; in-game text wins); Galio at 7 (Bodyguard/Juggernaut/Frontman quest; in-game text wins)",
-        "STRATEGY: Vladimir unlock — one unit in the front two rows for one combat you can lose, then restore the wall",
-        "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions"
+        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "BUILD Jhin: Infinity Edge, Last Whisper, Deathblade.",
+        "BUILD Thresh: Gargoyle Stoneplate, Spirit Visage, Crownguard.",
+        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "ORDER: Unlock Vladimir: at level 8, fight once with only 1 champion in your front two rows.",
+        "ORDER: Level to 9 once Jhin and Thresh are 2★."
       ]
     },
     {

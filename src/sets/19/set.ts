@@ -67,13 +67,13 @@ class Set19Catalog implements SetCatalog {
     { id: "shyvana", name: "Shyvana", cost: 4, traits: ["Ionic Spark", "Frontman"], ranked: ["gargoyle", "visage", "warmog"], sprite: 39 },
     // PROVISIONAL: Blitz / TFT Flow (Guinsoo's / Infinity Edge / Last Whisper)
     { id: "jinx", name: "Jinx", cost: 4, traits: ["Ionic Spark", "Hitmaker"], ranked: ["rb", "ie", "lw"], sprite: 40 },
-    { id: "jhin", name: "Jhin", cost: 4, traits: ["Classical", "Encore"], ranked: ["lw", "ie", "db", "flail", "gs", "rb"], sprite: 41 },
-    { id: "thresh", name: "Thresh", cost: 4, traits: ["Classical", "Frontman"], ranked: ["crown", "gargoyle", "visage", "warmog", "steadfast", "claw"], sprite: 42 },
+    { id: "jhin", name: "Jhin", cost: 4, traits: ["Classical", "Encore"], ranked: ["ie", "lw", "db", "flail", "gs", "rb"], sprite: 41 },
+    { id: "thresh", name: "Thresh", cost: 4, traits: ["Classical", "Frontman"], ranked: ["gargoyle", "visage", "crown", "warmog", "steadfast", "claw"], sprite: 42 },
     // PROVISIONAL: holder not stated by Blitz — inference (Blue Buff / Morellonomicon / Void Staff)
-    { id: "mel", name: "Mel", cost: 4, traits: ["R&B", "Arcanist"], ranked: ["blue", "morello", "void"], sprite: 43 },
+    { id: "mel", name: "Mel", cost: 4, traits: ["R&B", "Arcanist"], ranked: ["morello", "shojin", "void", "blue"], sprite: 43 },
     { id: "leona19", name: "Leona", cost: 4, traits: ["K/DA", "Bodyguard", "Manager"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 44 },
     { id: "gwen", name: "Gwen", cost: 5, traits: ["Ionic Spark", "Melodic Heart"], ranked: ["eon", "hoj", "jg", "ie", "gs", "flail"], sprite: 45 },
-    { id: "vladimir", name: "Vladimir", cost: 5, traits: ["Classical", "Arcanist"], ranked: ["blue", "jg", "dcap", "arch", "morello", "void"], sprite: 46 },
+    { id: "vladimir", name: "Vladimir", cost: 5, traits: ["Classical", "Arcanist"], ranked: ["blue", "morello", "jg", "dcap", "arch", "void"], sprite: 46 },
     { id: "missfortune", name: "Miss Fortune", cost: 5, traits: ["8-Bit", "Hitmaker"], ranked: [], sprite: 47 },
     { id: "rell", name: "Rell", cost: 5, traits: ["R&B", "Beat Master"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 48 },
     { id: "smeech", name: "Smeech", cost: 7, traits: ["Jazz", "Slayer"], ranked: [], sprite: 49 },

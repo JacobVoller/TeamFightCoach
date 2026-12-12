@@ -45,6 +45,7 @@ export class CoachPage {
       "ui/action-reason.js",
       "domain/strategy-facade.js",
       "sets/19/strats/hyperpop-reroll/hyperpop-reroll-strategy.js",
+      "sets/19/strats/jhin-strategy.js",
       // UI scripts (formatter before view) match index.html.
       "ui/formatter.js",
       "ui/view.js"

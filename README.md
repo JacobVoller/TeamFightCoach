@@ -12,7 +12,7 @@ New sets register under `src/sets/<N>/` with their own strategies. The UI expose
 | 18 Enchanted Wilds | Teemo Reroll | Backup when Eclipse units are contested |
 | 19 Prismatic Tour | Hyperpop Reroll (default) | Level-5 Hyperpop slowroll |
 | 19 Prismatic Tour | Ionic Spark | Fast 9 Jinx + Gwen |
-| 19 Prismatic Tour | Classical Jhin | Fast 9 Jhin carry |
+| 19 Prismatic Tour | Jazz Jhin | Fast 8 Jhin carry |
 
 Add another set the same way when the next season lands.
 

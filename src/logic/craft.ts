@@ -62,6 +62,8 @@ class ItemCraft {
   preferredComponentIds(st: CoachState, strat: StrategyDef | null | undefined, limit?: number): string[] {
     return (strat && strat.id === "hyperpop-reroll")
       ? hyperpopComponentPicksPolicy.preferredComponentIds(st, limit)
+      : (strat && typeof strat.preferredComponentIds === "function")
+      ? strat.preferredComponentIds(st, limit)
       : this.sharedPreferredComponentIds(st, strat, limit);
   }
 
@@ -151,7 +153,10 @@ class ItemCraft {
         : null;
     }
 
-    const ids = this.sharedPreferredComponentIds(st, strat, 5);
+    const own = strat && typeof strat.preferredComponentIds === "function";
+    const ids = own
+      ? this.preferredComponentIds(st, strat, 5)
+      : this.sharedPreferredComponentIds(st, strat, 5);
     return (!ids.length)
       ? null
       : `Preferred components: ${ids.join(" \u2192 ")}`;

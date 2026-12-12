@@ -25,8 +25,8 @@ const OTHER_STRATEGY_SNAPSHOT = [
   },
   {
     label: "jhin-basic",
-    builds: ["jhin:lw"],
-    dests: ["rb:jhin", "jg:jhin", "warmog:thresh", "gargoyle:thresh", "ie:jhin", "nashor:jhin"]
+    builds: ["jhin:ie"],
+    dests: ["rb:jhin", "jg:null", "warmog:thresh", "gargoyle:thresh", "ie:jhin", "nashor:null"]
   },
   {
     label: "eclipse-kayle",

@@ -337,12 +337,6 @@ describe("set19-hyperpop-component-picks", () => {
         stars: { shyvana: 2, jinx: 2, tibbers: 1 },
         expect: []
       },
-      jhin: {
-        set: "set19",
-        strategy: "jhin",
-        stars: { jhin: 2, thresh: 1 },
-        expect: []
-      },
       eclipse: {
         set: "set18",
         strategy: "eclipse",

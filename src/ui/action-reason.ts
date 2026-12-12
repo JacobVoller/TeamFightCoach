@@ -470,6 +470,15 @@ function inferReasonFromSuggested(a: SuggestedAction, kind: RecommendedActionKin
     }, whyFields);
   }
 
+  const rollStop = /^ROLL for (.+)\. Stop below (\d+) gold\.$/.exec(body);
+
+  if (rollStop) {
+    return Object.assign({
+      reasonCode: "roll.stop_below",
+      params: { unitName: rollStop[1], floor: Number(rollStop[2]) }
+    }, whyFields);
+  }
+
   const levelFree = /^LEVEL to (\d+) now(, do not roll)?( — (?:spend everything to level|only buy XP down to \d+ gold))?$/.exec(body);
 
   if (levelFree) {
@@ -728,6 +737,8 @@ function formatRecommendedActionText(rec: RecommendedAction): string {
     ? `ROLL for ${String(p.unitName || "")}. Spend all gold`
     : (code === "roll.until")
     ? `ROLL for ${String(p.unitName || "")} until ${p.floor} gold`
+    : (code === "roll.stop_below")
+    ? `ROLL for ${String(p.unitName || "")}. Stop below ${p.floor} gold.`
     : (code === "level.now")
     ? `LEVEL to ${p.goal} now${p.noRoll
       ? ", do not roll"

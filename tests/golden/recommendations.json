@@ -589,26 +589,26 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: tear → vest → belt → rod → gloves",
+        "label": "Preferred components: sword → gloves → bow → cloak",
         "move": null,
         "place": null,
-        "text": "Preferred components: tear → vest → belt → rod → gloves",
+        "text": "Preferred components: sword → gloves → bow → cloak",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Ziggs to row 4, column 4",
+        "label": "MOVE Ziggs to row 4, column 3",
         "move": null,
         "place": null,
-        "text": "MOVE Ziggs to row 4, column 4",
+        "text": "MOVE Ziggs to row 4, column 3",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Swain to row 4, column 1",
+        "label": "MOVE Swain to row 4, column 2",
         "move": null,
         "place": null,
-        "text": "MOVE Swain to row 4, column 1",
+        "text": "MOVE Swain to row 4, column 2",
         "why": ""
       },
       {
@@ -621,10 +621,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: Tear of the Goddess + Chain Vest; Pick: Needlessly Large Rod → Negatron Cloak → Giant's Belt",
+        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "move": null,
         "place": null,
-        "text": "Need Complete: Tear of the Goddess + Chain Vest; Pick: Needlessly Large Rod → Negatron Cloak → Giant's Belt",
+        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "why": ""
       },
       {
@@ -634,6 +634,22 @@
         "place": null,
         "text": "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
         "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "why": ""
       }
     ],
     "builds": [],
@@ -642,13 +658,22 @@
       "eclipse": null,
       "reasons": [
         "SAVE to 8 gold.",
-        "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2"
+        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
+        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus."
       ],
       "traits": [
         {
           "n": 0,
           "name": "Classical",
           "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Jazz",
+          "need": 3,
           "on": false
         },
         {
@@ -664,22 +689,28 @@
           "on": false
         },
         {
-          "n": 1,
+          "n": 0,
           "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Arcanist",
           "need": 2,
           "on": false
         }
       ]
     },
     "itemNotes": [],
-    "pickLine": "Need Complete: Tear of the Goddess + Chain Vest; Pick: Needlessly Large Rod → Negatron Cloak → Giant's Belt",
+    "pickLine": null,
     "placementBad": [
       "swain",
       "ziggs"
     ],
     "placementNotes": [
-      "MOVE Ziggs to row 4, column 4",
-      "MOVE Swain to row 4, column 1"
+      "MOVE Ziggs to row 4, column 3",
+      "MOVE Swain to row 4, column 2"
     ],
     "places": []
   },
@@ -996,18 +1027,18 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: tear → vest → belt → rod → gloves",
+        "label": "Preferred components: gloves → bow → sword → vest → cloak",
         "move": null,
         "place": null,
-        "text": "Preferred components: tear → vest → belt → rod → gloves",
+        "text": "Preferred components: gloves → bow → sword → vest → cloak",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Ziggs to row 4, column 4",
+        "label": "MOVE Ziggs to row 4, column 3",
         "move": null,
         "place": null,
-        "text": "MOVE Ziggs to row 4, column 4",
+        "text": "MOVE Ziggs to row 4, column 3",
         "why": ""
       },
       {
@@ -1020,10 +1051,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: B.F. Sword; Pick: Sparring Gloves → B.F. Sword → Recurve Bow",
+        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "move": null,
         "place": null,
-        "text": "Need Complete: B.F. Sword; Pick: Sparring Gloves → B.F. Sword → Recurve Bow",
+        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "why": ""
       },
       {
@@ -1036,18 +1067,34 @@
       },
       {
         "craft": null,
-        "label": "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
+        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "move": null,
         "place": null,
-        "text": "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
+        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "why": ""
       },
       {
         "craft": null,
-        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer LW / IE / DB",
+        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
         "move": null,
         "place": null,
-        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer LW / IE / DB",
+        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
         "why": ""
       }
     ],
@@ -1057,15 +1104,24 @@
       "eclipse": null,
       "reasons": [
         "BUY XP to level 6 (20 gold). Do not roll",
+        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
-        "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
-        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer LW / IE / DB"
+        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives."
       ],
       "traits": [
         {
           "n": 0,
           "name": "Classical",
           "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Jazz",
+          "need": 3,
           "on": false
         },
         {
@@ -1085,16 +1141,22 @@
           "name": "Frontman",
           "need": 2,
           "on": false
+        },
+        {
+          "n": 0,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
         }
       ]
     },
     "itemNotes": [],
-    "pickLine": "Need Complete: B.F. Sword; Pick: Sparring Gloves → B.F. Sword → Recurve Bow",
+    "pickLine": null,
     "placementBad": [
       "ziggs"
     ],
     "placementNotes": [
-      "MOVE Ziggs to row 4, column 4"
+      "MOVE Ziggs to row 4, column 3"
     ],
     "places": []
   },
@@ -1371,42 +1433,50 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: tear → vest → belt → rod → gloves",
+        "label": "Preferred components: sword → gloves → bow → cloak",
         "move": null,
         "place": null,
-        "text": "Preferred components: tear → vest → belt → rod → gloves",
+        "text": "Preferred components: sword → gloves → bow → cloak",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Kobuko to row 4, column 4",
+        "label": "MOVE Kobuko to row 4, column 3",
         "move": null,
         "place": null,
-        "text": "MOVE Kobuko to row 4, column 4",
+        "text": "MOVE Kobuko to row 4, column 3",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Tristana to row 4, column 2",
+        "label": "MOVE Ziggs to row 4, column 2",
         "move": null,
         "place": null,
-        "text": "MOVE Tristana to row 4, column 2",
+        "text": "MOVE Ziggs to row 4, column 2",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Seraphine to row 4, column 3",
+        "label": "MOVE Tristana to row 4, column 1",
         "move": null,
         "place": null,
-        "text": "MOVE Seraphine to row 4, column 3",
+        "text": "MOVE Tristana to row 4, column 1",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Lulu to row 4, column 5",
+        "label": "MOVE Seraphine to row 3, column 4",
         "move": null,
         "place": null,
-        "text": "MOVE Lulu to row 4, column 5",
+        "text": "MOVE Seraphine to row 3, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 3, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 3, column 5",
         "why": ""
       },
       {
@@ -1419,26 +1489,58 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: Chain Vest; Pick: Needlessly Large Rod → Negatron Cloak → Sparring Gloves",
+        "label": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
         "move": null,
         "place": null,
-        "text": "Need Complete: Chain Vest; Pick: Needlessly Large Rod → Negatron Cloak → Sparring Gloves",
+        "text": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
         "why": ""
       },
       {
         "craft": null,
-        "label": "PIVOT to Hyperpop Reroll: Classical Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "move": null,
         "place": null,
-        "text": "PIVOT to Hyperpop Reroll: Classical Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "why": ""
       },
       {
         "craft": null,
-        "label": "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "move": null,
         "place": null,
-        "text": "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
         "why": ""
       }
     ],
@@ -1448,14 +1550,25 @@
       "eclipse": false,
       "reasons": [
         "BUY XP to level 6 (20 gold). Do not roll",
-        "PIVOT to Hyperpop Reroll: Classical Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
-        "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener"
+        "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives."
       ],
       "traits": [
         {
           "n": 0,
           "name": "Classical",
           "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Jazz",
+          "need": 3,
           "on": false
         },
         {
@@ -1471,26 +1584,34 @@
           "on": false
         },
         {
-          "n": 2,
+          "n": 0,
           "name": "Frontman",
           "need": 2,
-          "on": true
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
         }
       ]
     },
     "itemNotes": [],
-    "pickLine": "Need Complete: Chain Vest; Pick: Needlessly Large Rod → Negatron Cloak → Sparring Gloves",
+    "pickLine": null,
     "placementBad": [
       "kobuko",
       "lulu",
       "seraphine",
-      "tristana"
+      "tristana",
+      "ziggs"
     ],
     "placementNotes": [
-      "MOVE Kobuko to row 4, column 4",
-      "MOVE Tristana to row 4, column 2",
-      "MOVE Seraphine to row 4, column 3",
-      "MOVE Lulu to row 4, column 5"
+      "MOVE Kobuko to row 4, column 3",
+      "MOVE Ziggs to row 4, column 2",
+      "MOVE Tristana to row 4, column 1",
+      "MOVE Seraphine to row 3, column 4",
+      "MOVE Lulu to row 3, column 5"
     ],
     "places": []
   },
@@ -1774,26 +1895,26 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: tear → vest → belt → rod → gloves",
+        "label": "Preferred components: sword → gloves → bow → vest → cloak",
         "move": null,
         "place": null,
-        "text": "Preferred components: tear → vest → belt → rod → gloves",
+        "text": "Preferred components: sword → gloves → bow → vest → cloak",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Ziggs to row 4, column 4",
+        "label": "MOVE Ziggs to row 4, column 3",
         "move": null,
         "place": null,
-        "text": "MOVE Ziggs to row 4, column 4",
+        "text": "MOVE Ziggs to row 4, column 3",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Seraphine to row 4, column 1",
+        "label": "MOVE Seraphine to row 4, column 2",
         "move": null,
         "place": null,
-        "text": "MOVE Seraphine to row 4, column 1",
+        "text": "MOVE Seraphine to row 4, column 2",
         "why": ""
       },
       {
@@ -1806,10 +1927,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Tear of the Goddess → Giant's Belt",
+        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "move": null,
         "place": null,
-        "text": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Tear of the Goddess → Giant's Belt",
+        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "why": ""
       },
       {
@@ -1819,6 +1940,22 @@
         "place": null,
         "text": "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
         "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "why": ""
       }
     ],
     "builds": [],
@@ -1827,13 +1964,22 @@
       "eclipse": null,
       "reasons": [
         "SAVE to 8 gold.",
-        "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2"
+        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
+        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus."
       ],
       "traits": [
         {
           "n": 0,
           "name": "Classical",
           "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Jazz",
+          "need": 3,
           "on": false
         },
         {
@@ -1853,18 +1999,24 @@
           "name": "Frontman",
           "need": 2,
           "on": false
+        },
+        {
+          "n": 0,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
         }
       ]
     },
     "itemNotes": [],
-    "pickLine": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Tear of the Goddess → Giant's Belt",
+    "pickLine": null,
     "placementBad": [
       "seraphine",
       "ziggs"
     ],
     "placementNotes": [
-      "MOVE Ziggs to row 4, column 4",
-      "MOVE Seraphine to row 4, column 1"
+      "MOVE Ziggs to row 4, column 3",
+      "MOVE Seraphine to row 4, column 2"
     ],
     "places": []
   },
@@ -2144,50 +2296,50 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: tear → vest → belt → rod → gloves",
+        "label": "Preferred components: sword → gloves → bow → vest → cloak",
         "move": null,
         "place": null,
-        "text": "Preferred components: tear → vest → belt → rod → gloves",
+        "text": "Preferred components: sword → gloves → bow → vest → cloak",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Ziggs to row 4, column 4",
+        "label": "MOVE Ziggs to row 4, column 3",
         "move": null,
         "place": null,
-        "text": "MOVE Ziggs to row 4, column 4",
+        "text": "MOVE Ziggs to row 4, column 3",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Kobuko to row 4, column 1",
+        "label": "MOVE Kobuko to row 4, column 2",
         "move": null,
         "place": null,
-        "text": "MOVE Kobuko to row 4, column 1",
+        "text": "MOVE Kobuko to row 4, column 2",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Lulu to row 4, column 2",
+        "label": "MOVE Lulu to row 4, column 1",
         "move": null,
         "place": null,
-        "text": "MOVE Lulu to row 4, column 2",
+        "text": "MOVE Lulu to row 4, column 1",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Tristana to row 4, column 3",
+        "label": "MOVE Tristana to row 3, column 4",
         "move": null,
         "place": null,
-        "text": "MOVE Tristana to row 4, column 3",
+        "text": "MOVE Tristana to row 3, column 4",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Seraphine to row 4, column 5",
+        "label": "MOVE Seraphine to row 3, column 5",
         "move": null,
         "place": null,
-        "text": "MOVE Seraphine to row 4, column 5",
+        "text": "MOVE Seraphine to row 3, column 5",
         "why": ""
       },
       {
@@ -2200,6 +2352,14 @@
       },
       {
         "craft": null,
+        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "move": null,
+        "place": null,
+        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "why": ""
+      },
+      {
+        "craft": null,
         "label": "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
         "move": null,
         "place": null,
@@ -2208,18 +2368,34 @@
       },
       {
         "craft": null,
-        "label": "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
+        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "move": null,
         "place": null,
-        "text": "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
+        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "why": ""
       },
       {
         "craft": null,
-        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer LW / IE / DB",
+        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
         "move": null,
         "place": null,
-        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer LW / IE / DB",
+        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
         "why": ""
       }
     ],
@@ -2229,15 +2405,24 @@
       "eclipse": null,
       "reasons": [
         "BUY XP to level 6 (16 gold). Do not roll",
+        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
-        "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
-        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer LW / IE / DB"
+        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives."
       ],
       "traits": [
         {
           "n": 0,
           "name": "Classical",
           "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Jazz",
+          "need": 3,
           "on": false
         },
         {
@@ -2253,10 +2438,16 @@
           "on": false
         },
         {
-          "n": 2,
+          "n": 0,
           "name": "Frontman",
           "need": 2,
-          "on": true
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
         }
       ]
     },
@@ -2270,11 +2461,11 @@
       "ziggs"
     ],
     "placementNotes": [
-      "MOVE Ziggs to row 4, column 4",
-      "MOVE Kobuko to row 4, column 1",
-      "MOVE Lulu to row 4, column 2",
-      "MOVE Tristana to row 4, column 3",
-      "MOVE Seraphine to row 4, column 5"
+      "MOVE Ziggs to row 4, column 3",
+      "MOVE Kobuko to row 4, column 2",
+      "MOVE Lulu to row 4, column 1",
+      "MOVE Tristana to row 3, column 4",
+      "MOVE Seraphine to row 3, column 5"
     ],
     "places": []
   },
@@ -2638,10 +2829,18 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: tear → vest → belt → rod → gloves",
+        "label": "Preferred components: gloves → bow → sword → vest",
         "move": null,
         "place": null,
-        "text": "Preferred components: tear → vest → belt → rod → gloves",
+        "text": "Preferred components: gloves → bow → sword → vest",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BENCH Swain",
+        "move": null,
+        "place": null,
+        "text": "BENCH Swain",
         "why": ""
       },
       {
@@ -2654,82 +2853,106 @@
       },
       {
         "craft": null,
-        "label": "MOVE Ziggs to row 4, column 4",
+        "label": "BENCH Teemo",
         "move": null,
         "place": null,
-        "text": "MOVE Ziggs to row 4, column 4",
+        "text": "BENCH Teemo",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Kobuko to row 4, column 1",
+        "label": "MOVE Ziggs to row 4, column 3",
         "move": null,
         "place": null,
-        "text": "MOVE Kobuko to row 4, column 1",
+        "text": "MOVE Ziggs to row 4, column 3",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Lulu to row 4, column 2",
+        "label": "MOVE Kobuko to row 4, column 2",
         "move": null,
         "place": null,
-        "text": "MOVE Lulu to row 4, column 2",
+        "text": "MOVE Kobuko to row 4, column 2",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Tristana to row 4, column 3",
+        "label": "MOVE Lulu to row 4, column 1",
         "move": null,
         "place": null,
-        "text": "MOVE Tristana to row 4, column 3",
+        "text": "MOVE Lulu to row 4, column 1",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Seraphine to row 4, column 5",
+        "label": "MOVE Tristana to row 3, column 4",
         "move": null,
         "place": null,
-        "text": "MOVE Seraphine to row 4, column 5",
+        "text": "MOVE Tristana to row 3, column 4",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Teemo to row 4, column 6",
+        "label": "MOVE Seraphine to row 3, column 5",
         "move": null,
         "place": null,
-        "text": "MOVE Teemo to row 4, column 6",
+        "text": "MOVE Seraphine to row 3, column 5",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Swain to row 4, column 7",
+        "label": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
         "move": null,
         "place": null,
-        "text": "MOVE Swain to row 4, column 7",
+        "text": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
         "why": ""
       },
       {
         "craft": null,
-        "label": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Sparring Gloves → B.F. Sword → Recurve Bow",
+        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "move": null,
         "place": null,
-        "text": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Sparring Gloves → B.F. Sword → Recurve Bow",
+        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "why": ""
       },
       {
         "craft": null,
-        "label": "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "move": null,
         "place": null,
-        "text": "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "why": ""
       },
       {
         "craft": null,
-        "label": "PIVOT to Hyperpop Reroll: Classical Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "label": "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
         "move": null,
         "place": null,
-        "text": "PIVOT to Hyperpop Reroll: Classical Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "text": "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level to 8 at 4-2, then roll for 2★ Jhin and Thresh.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level to 8 at 4-2, then roll for 2★ Jhin and Thresh.",
         "why": ""
       }
     ],
@@ -2738,14 +2961,25 @@
       "action": "PIVOT",
       "eclipse": false,
       "reasons": [
-        "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
-        "PIVOT to Hyperpop Reroll: Classical Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)"
+        "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "ORDER: Level to 8 at 4-2, then roll for 2★ Jhin and Thresh."
       ],
       "traits": [
         {
           "n": 0,
           "name": "Classical",
           "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Jazz",
+          "need": 3,
           "on": false
         },
         {
@@ -2761,15 +2995,21 @@
           "on": false
         },
         {
-          "n": 2,
+          "n": 0,
           "name": "Frontman",
           "need": 2,
-          "on": true
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
         }
       ]
     },
     "itemNotes": [],
-    "pickLine": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Sparring Gloves → B.F. Sword → Recurve Bow",
+    "pickLine": null,
     "placementBad": [
       "garen",
       "kobuko",
@@ -2781,14 +3021,14 @@
       "ziggs"
     ],
     "placementNotes": [
+      "BENCH Swain",
       "BENCH Garen",
-      "MOVE Ziggs to row 4, column 4",
-      "MOVE Kobuko to row 4, column 1",
-      "MOVE Lulu to row 4, column 2",
-      "MOVE Tristana to row 4, column 3",
-      "MOVE Seraphine to row 4, column 5",
-      "MOVE Teemo to row 4, column 6",
-      "MOVE Swain to row 4, column 7"
+      "BENCH Teemo",
+      "MOVE Ziggs to row 4, column 3",
+      "MOVE Kobuko to row 4, column 2",
+      "MOVE Lulu to row 4, column 1",
+      "MOVE Tristana to row 3, column 4",
+      "MOVE Seraphine to row 3, column 5"
     ],
     "places": []
   },
@@ -3057,58 +3297,90 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: tear → vest → belt → rod → gloves",
+        "label": "Preferred components: sword → gloves → vest → cloak",
         "move": null,
         "place": null,
-        "text": "Preferred components: tear → vest → belt → rod → gloves",
+        "text": "Preferred components: sword → gloves → vest → cloak",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Ziggs to row 4, column 4",
+        "label": "MOVE Ziggs to row 4, column 3",
         "move": null,
         "place": null,
-        "text": "MOVE Ziggs to row 4, column 4",
+        "text": "MOVE Ziggs to row 4, column 3",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Kobuko to row 4, column 1",
+        "label": "MOVE Kobuko to row 4, column 2",
         "move": null,
         "place": null,
-        "text": "MOVE Kobuko to row 4, column 1",
+        "text": "MOVE Kobuko to row 4, column 2",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Lulu to row 4, column 2",
+        "label": "MOVE Lulu to row 4, column 1",
         "move": null,
         "place": null,
-        "text": "MOVE Lulu to row 4, column 2",
+        "text": "MOVE Lulu to row 4, column 1",
         "why": ""
       },
       {
         "craft": null,
-        "label": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → B.F. Sword → Chain Vest",
+        "label": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
         "move": null,
         "place": null,
-        "text": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → B.F. Sword → Chain Vest",
+        "text": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
         "why": ""
       },
       {
         "craft": null,
-        "label": "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "move": null,
         "place": null,
-        "text": "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "why": ""
       },
       {
         "craft": null,
-        "label": "PIVOT to Hyperpop Reroll: Classical Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "move": null,
         "place": null,
-        "text": "PIVOT to Hyperpop Reroll: Classical Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level to 8 at 4-2, then roll for 2★ Jhin and Thresh.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level to 8 at 4-2, then roll for 2★ Jhin and Thresh.",
         "why": ""
       }
     ],
@@ -3117,14 +3389,25 @@
       "action": "PIVOT",
       "eclipse": false,
       "reasons": [
-        "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
-        "PIVOT to Hyperpop Reroll: Classical Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)"
+        "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "ORDER: Level to 8 at 4-2, then roll for 2★ Jhin and Thresh."
       ],
       "traits": [
         {
           "n": 0,
           "name": "Classical",
           "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Jazz",
+          "need": 3,
           "on": false
         },
         {
@@ -3140,24 +3423,30 @@
           "on": false
         },
         {
-          "n": 1,
+          "n": 0,
           "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Arcanist",
           "need": 2,
           "on": false
         }
       ]
     },
     "itemNotes": [],
-    "pickLine": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → B.F. Sword → Chain Vest",
+    "pickLine": null,
     "placementBad": [
       "kobuko",
       "lulu",
       "ziggs"
     ],
     "placementNotes": [
-      "MOVE Ziggs to row 4, column 4",
-      "MOVE Kobuko to row 4, column 1",
-      "MOVE Lulu to row 4, column 2"
+      "MOVE Ziggs to row 4, column 3",
+      "MOVE Kobuko to row 4, column 2",
+      "MOVE Lulu to row 4, column 1"
     ],
     "places": []
   },
@@ -3492,50 +3781,50 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: tear → vest → belt → rod → gloves",
+        "label": "Preferred components: sword → gloves → bow → vest → cloak",
         "move": null,
         "place": null,
-        "text": "Preferred components: tear → vest → belt → rod → gloves",
+        "text": "Preferred components: sword → gloves → bow → vest → cloak",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Ziggs to row 4, column 4",
+        "label": "MOVE Ziggs to row 4, column 3",
         "move": null,
         "place": null,
-        "text": "MOVE Ziggs to row 4, column 4",
+        "text": "MOVE Ziggs to row 4, column 3",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Kobuko to row 4, column 1",
+        "label": "MOVE Kobuko to row 4, column 2",
         "move": null,
         "place": null,
-        "text": "MOVE Kobuko to row 4, column 1",
+        "text": "MOVE Kobuko to row 4, column 2",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Tristana to row 4, column 2",
+        "label": "MOVE Tristana to row 4, column 1",
         "move": null,
         "place": null,
-        "text": "MOVE Tristana to row 4, column 2",
+        "text": "MOVE Tristana to row 4, column 1",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Seraphine to row 4, column 3",
+        "label": "MOVE Seraphine to row 3, column 4",
         "move": null,
         "place": null,
-        "text": "MOVE Seraphine to row 4, column 3",
+        "text": "MOVE Seraphine to row 3, column 4",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Lulu to row 4, column 5",
+        "label": "MOVE Lulu to row 3, column 5",
         "move": null,
         "place": null,
-        "text": "MOVE Lulu to row 4, column 5",
+        "text": "MOVE Lulu to row 3, column 5",
         "why": ""
       },
       {
@@ -3548,10 +3837,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Tear of the Goddess → Recurve Bow",
+        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "move": null,
         "place": null,
-        "text": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Tear of the Goddess → Recurve Bow",
+        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "why": ""
       },
       {
@@ -3564,18 +3853,34 @@
       },
       {
         "craft": null,
-        "label": "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
+        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "move": null,
         "place": null,
-        "text": "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
+        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "why": ""
       },
       {
         "craft": null,
-        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer LW / IE / DB",
+        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
         "move": null,
         "place": null,
-        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer LW / IE / DB",
+        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
         "why": ""
       }
     ],
@@ -3585,15 +3890,24 @@
       "eclipse": null,
       "reasons": [
         "BUY XP to level 6 (20 gold). Do not roll",
+        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
-        "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
-        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer LW / IE / DB"
+        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives."
       ],
       "traits": [
         {
           "n": 0,
           "name": "Classical",
           "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Jazz",
+          "need": 3,
           "on": false
         },
         {
@@ -3609,15 +3923,21 @@
           "on": false
         },
         {
-          "n": 1,
+          "n": 0,
           "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Arcanist",
           "need": 2,
           "on": false
         }
       ]
     },
     "itemNotes": [],
-    "pickLine": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Tear of the Goddess → Recurve Bow",
+    "pickLine": null,
     "placementBad": [
       "kobuko",
       "lulu",
@@ -3626,11 +3946,11 @@
       "ziggs"
     ],
     "placementNotes": [
-      "MOVE Ziggs to row 4, column 4",
-      "MOVE Kobuko to row 4, column 1",
-      "MOVE Tristana to row 4, column 2",
-      "MOVE Seraphine to row 4, column 3",
-      "MOVE Lulu to row 4, column 5"
+      "MOVE Ziggs to row 4, column 3",
+      "MOVE Kobuko to row 4, column 2",
+      "MOVE Tristana to row 4, column 1",
+      "MOVE Seraphine to row 3, column 4",
+      "MOVE Lulu to row 3, column 5"
     ],
     "places": []
   },
@@ -3923,34 +4243,34 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: tear → vest → belt → rod → gloves",
+        "label": "Preferred components: sword → gloves → bow → cloak",
         "move": null,
         "place": null,
-        "text": "Preferred components: tear → vest → belt → rod → gloves",
+        "text": "Preferred components: sword → gloves → bow → cloak",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Ziggs to row 4, column 4",
+        "label": "MOVE Ziggs to row 4, column 3",
         "move": null,
         "place": null,
-        "text": "MOVE Ziggs to row 4, column 4",
+        "text": "MOVE Ziggs to row 4, column 3",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Kobuko to row 4, column 1",
+        "label": "MOVE Kobuko to row 4, column 2",
         "move": null,
         "place": null,
-        "text": "MOVE Kobuko to row 4, column 1",
+        "text": "MOVE Kobuko to row 4, column 2",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Seraphine to row 4, column 2",
+        "label": "MOVE Seraphine to row 4, column 1",
         "move": null,
         "place": null,
-        "text": "MOVE Seraphine to row 4, column 2",
+        "text": "MOVE Seraphine to row 4, column 1",
         "why": ""
       },
       {
@@ -3963,10 +4283,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: Chain Vest; Pick: Needlessly Large Rod → Negatron Cloak → Sparring Gloves",
+        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "move": null,
         "place": null,
-        "text": "Need Complete: Chain Vest; Pick: Needlessly Large Rod → Negatron Cloak → Sparring Gloves",
+        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "why": ""
       },
       {
@@ -3976,6 +4296,22 @@
         "place": null,
         "text": "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
         "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "why": ""
       }
     ],
     "builds": [],
@@ -3984,13 +4320,22 @@
       "eclipse": null,
       "reasons": [
         "SAVE to 8 gold.",
-        "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2"
+        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
+        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus."
       ],
       "traits": [
         {
           "n": 0,
           "name": "Classical",
           "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Jazz",
+          "need": 3,
           "on": false
         },
         {
@@ -4006,24 +4351,30 @@
           "on": false
         },
         {
-          "n": 1,
+          "n": 0,
           "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Arcanist",
           "need": 2,
           "on": false
         }
       ]
     },
     "itemNotes": [],
-    "pickLine": "Need Complete: Chain Vest; Pick: Needlessly Large Rod → Negatron Cloak → Sparring Gloves",
+    "pickLine": null,
     "placementBad": [
       "kobuko",
       "seraphine",
       "ziggs"
     ],
     "placementNotes": [
-      "MOVE Ziggs to row 4, column 4",
-      "MOVE Kobuko to row 4, column 1",
-      "MOVE Seraphine to row 4, column 2"
+      "MOVE Ziggs to row 4, column 3",
+      "MOVE Kobuko to row 4, column 2",
+      "MOVE Seraphine to row 4, column 1"
     ],
     "places": []
   },
@@ -4312,58 +4663,90 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: tear → vest → belt → rod → gloves",
+        "label": "Preferred components: sword → gloves → bow",
         "move": null,
         "place": null,
-        "text": "Preferred components: tear → vest → belt → rod → gloves",
+        "text": "Preferred components: sword → gloves → bow",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Annie to row 4, column 4",
+        "label": "MOVE Annie to row 4, column 3",
         "move": null,
         "place": null,
-        "text": "MOVE Annie to row 4, column 4",
+        "text": "MOVE Annie to row 4, column 3",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Shyvana to row 4, column 1",
+        "label": "MOVE Shyvana to row 4, column 2",
         "move": null,
         "place": null,
-        "text": "MOVE Shyvana to row 4, column 1",
+        "text": "MOVE Shyvana to row 4, column 2",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Jinx to row 4, column 2",
+        "label": "MOVE Jinx to row 4, column 1",
         "move": null,
         "place": null,
-        "text": "MOVE Jinx to row 4, column 2",
+        "text": "MOVE Jinx to row 4, column 1",
         "why": ""
       },
       {
         "craft": null,
-        "label": "Need Complete: Tear of the Goddess + Chain Vest + Negatron Cloak; Pick: Needlessly Large Rod → Giant's Belt → Sparring Gloves",
+        "label": "PIVOT to Ionic Spark: Jazz Jhin opener is dead (switch STRATEGY to Ionic Spark)",
         "move": null,
         "place": null,
-        "text": "Need Complete: Tear of the Goddess + Chain Vest + Negatron Cloak; Pick: Needlessly Large Rod → Giant's Belt → Sparring Gloves",
+        "text": "PIVOT to Ionic Spark: Jazz Jhin opener is dead (switch STRATEGY to Ionic Spark)",
         "why": ""
       },
       {
         "craft": null,
-        "label": "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "move": null,
         "place": null,
-        "text": "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "why": ""
       },
       {
         "craft": null,
-        "label": "PIVOT to Ionic Spark: Classical Jhin opener is dead (switch STRATEGY to Ionic Spark)",
+        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "move": null,
         "place": null,
-        "text": "PIVOT to Ionic Spark: Classical Jhin opener is dead (switch STRATEGY to Ionic Spark)",
+        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level to 8 at 4-2, then roll for 2★ Jhin and Thresh.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level to 8 at 4-2, then roll for 2★ Jhin and Thresh.",
         "why": ""
       }
     ],
@@ -4372,14 +4755,25 @@
       "action": "PIVOT",
       "eclipse": false,
       "reasons": [
-        "STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
-        "PIVOT to Ionic Spark: Classical Jhin opener is dead (switch STRATEGY to Ionic Spark)"
+        "PIVOT to Ionic Spark: Jazz Jhin opener is dead (switch STRATEGY to Ionic Spark)",
+        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "ORDER: Level to 8 at 4-2, then roll for 2★ Jhin and Thresh."
       ],
       "traits": [
         {
           "n": 0,
           "name": "Classical",
           "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Jazz",
+          "need": 3,
           "on": false
         },
         {
@@ -4395,25 +4789,3207 @@
           "on": false
         },
         {
-          "n": 1,
+          "n": 0,
           "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Arcanist",
           "need": 2,
           "on": false
         }
       ]
     },
     "itemNotes": [],
-    "pickLine": "Need Complete: Tear of the Goddess + Chain Vest + Negatron Cloak; Pick: Needlessly Large Rod → Giant's Belt → Sparring Gloves",
+    "pickLine": null,
     "placementBad": [
       "annie",
       "jinx",
       "shyvana"
     ],
     "placementNotes": [
-      "MOVE Annie to row 4, column 4",
-      "MOVE Shyvana to row 4, column 1",
-      "MOVE Jinx to row 4, column 2"
+      "MOVE Annie to row 4, column 3",
+      "MOVE Shyvana to row 4, column 2",
+      "MOVE Jinx to row 4, column 1"
     ],
+    "places": []
+  },
+  "jhin-classical-off__set19__hyperpop-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: rod → bow → gloves → belt (Toward Rageblade on Ziggs)",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: rod → bow → gloves → belt",
+        "why": "Toward Rageblade on Ziggs"
+      },
+      {
+        "craft": null,
+        "label": "MOVE Katarina to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Katarina to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE K'Sante to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE K'Sante to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUY every Ziggs",
+        "move": null,
+        "place": null,
+        "text": "BUY every Ziggs",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "2-star Ziggs + one item unlocks Kobuko",
+        "move": null,
+        "place": null,
+        "text": "2-star Ziggs + one item unlocks Kobuko",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Still finishing Ziggs 3★ — only spend gold above 50; level deadlines come first",
+        "move": null,
+        "place": null,
+        "text": "Still finishing Ziggs 3★ — only spend gold above 50; level deadlines come first",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Ionic Spark Jazz Jinx: Hyperpop opener missed — no Ziggs or Kobuko (switch STRATEGY to Ionic Spark Jazz Jinx)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Ionic Spark Jazz Jinx: Hyperpop opener missed — no Ziggs or Kobuko (switch STRATEGY to Ionic Spark Jazz Jinx)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Scout: if two or more boards show Ziggs/Kobuko/Lulu, consider Ionic Spark Jazz Jinx.",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Scout: if two or more boards show Ziggs/Kobuko/Lulu, consider Ionic Spark Jazz Jinx.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Stage 3 at level 5 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Stage 3 at level 5 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Low health — fine to drop below 50 to stabilize, then rebuild to 50",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Low health — fine to drop below 50 to stabilize, then rebuild to 50",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Teemo — 900 Hype",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Teemo — 900 Hype",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 7 at 4-5",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 7 at 4-5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 8 at 5-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 8 at 5-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 9 at 6-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 9 at 6-2",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "Still finishing Ziggs 3★ — only spend gold above 50; level deadlines come first",
+        "PIVOT to Ionic Spark Jazz Jinx: Hyperpop opener missed — no Ziggs or Kobuko (switch STRATEGY to Ionic Spark Jazz Jinx)",
+        "BUY every Ziggs",
+        "2-star Ziggs + one item unlocks Kobuko",
+        "STRATEGY: Scout: if two or more boards show Ziggs/Kobuko/Lulu, consider Ionic Spark Jazz Jinx.",
+        "ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs",
+        "ORDER: Stage 3 at level 5 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "ORDER: Low health — fine to drop below 50 to stabilize, then rebuild to 50",
+        "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "ORDER: Unlock Teemo — 900 Hype",
+        "ORDER: Level 7 at 4-5",
+        "ORDER: Level 8 at 5-2",
+        "ORDER: Level 9 at 6-2"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Hyperpop",
+          "need": 5,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Choreographer",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "katarina",
+      "ksante"
+    ],
+    "placementNotes": [
+      "MOVE Katarina to row 4, column 4",
+      "MOVE K'Sante to row 4, column 1"
+    ],
+    "places": []
+  },
+  "jhin-classical-off__set19__ionic": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Katarina to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Katarina to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE K'Sante to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE K'Sante to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Ionic Spark",
+          "need": 7,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Hitmaker",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "katarina",
+      "ksante"
+    ],
+    "placementNotes": [
+      "MOVE Katarina to row 4, column 4",
+      "MOVE K'Sante to row 4, column 1"
+    ],
+    "places": []
+  },
+  "jhin-classical-off__set19__jhin": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: sword → gloves → bow → vest → cloak",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: sword → gloves → bow → vest → cloak",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "move": null,
+        "place": null,
+        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": true,
+      "reasons": [
+        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
+        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active."
+      ],
+      "traits": [
+        {
+          "n": 1,
+          "name": "Classical",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Jazz",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Encore",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
+  "jhin-dead-hyperpop__set19__hyperpop-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: rod → belt → bow → gloves → tear (Toward Rageblade on Ziggs)",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: rod → belt → bow → gloves → tear",
+        "why": "Toward Rageblade on Ziggs"
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 50 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 50 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Still finishing Ziggs 3★ — only spend gold above 50; level deadlines come first",
+        "move": null,
+        "place": null,
+        "text": "Still finishing Ziggs 3★ — only spend gold above 50; level deadlines come first",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Teemo — 900 Hype",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Teemo — 900 Hype",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Stage 4+ gold — hit level deadlines (6 by 4-1, 7 by 4-5, 8 by 5-2); do not burn gold finishing 3★ units",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Stage 4+ gold — hit level deadlines (6 by 4-1, 7 by 4-5, 8 by 5-2); do not burn gold finishing 3★ units",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 7 at 4-5",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 7 at 4-5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 8 at 5-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 8 at 5-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 9 at 6-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 9 at 6-2",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": true,
+      "reasons": [
+        "SAVE to 50 gold.",
+        "Still finishing Ziggs 3★ — only spend gold above 50; level deadlines come first",
+        "STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later",
+        "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "ORDER: Unlock Teemo — 900 Hype",
+        "ORDER: Stage 4+ gold — hit level deadlines (6 by 4-1, 7 by 4-5, 8 by 5-2); do not burn gold finishing 3★ units",
+        "ORDER: Level 7 at 4-5",
+        "ORDER: Level 8 at 5-2",
+        "ORDER: Level 9 at 6-2"
+      ],
+      "traits": [
+        {
+          "n": 2,
+          "name": "Hyperpop",
+          "need": 5,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Choreographer",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
+  "jhin-dead-hyperpop__set19__ionic": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 36 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 36 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Hyperpop Reroll: Ionic Spark opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Hyperpop Reroll: Ionic Spark opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": false,
+      "reasons": [
+        "SAVE to 36 gold.",
+        "PIVOT to Hyperpop Reroll: Ionic Spark opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Ionic Spark",
+          "need": 7,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Hitmaker",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
+  "jhin-dead-hyperpop__set19__jhin": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: sword → gloves → bow → vest → cloak",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: sword → gloves → bow → vest → cloak",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 36 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 36 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "move": null,
+        "place": null,
+        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": false,
+      "reasons": [
+        "SAVE to 36 gold.",
+        "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active."
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Classical",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Jazz",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Encore",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
+  "jhin-dead-ionic__set19__hyperpop-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: rod → bow → gloves → belt (Toward Rageblade on Ziggs)",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: rod → bow → gloves → belt",
+        "why": "Toward Rageblade on Ziggs"
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 50 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 50 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Ionic Spark: Hyperpop opener is dead (switch STRATEGY to Ionic Spark)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Ionic Spark: Hyperpop opener is dead (switch STRATEGY to Ionic Spark)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Lock a Fast 9 plan by 4-1; do not sit a dead Hyperpop opener",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Lock a Fast 9 plan by 4-1; do not sit a dead Hyperpop opener",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": false,
+      "reasons": [
+        "SAVE to 50 gold.",
+        "PIVOT to Ionic Spark: Hyperpop opener is dead (switch STRATEGY to Ionic Spark)",
+        "STRATEGY: Lock a Fast 9 plan by 4-1; do not sit a dead Hyperpop opener"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Hyperpop",
+          "need": 5,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Choreographer",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
+  "jhin-dead-ionic__set19__ionic": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → vest → cloak → tear → gloves",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → vest → cloak → tear → gloves",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 36 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 36 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": true,
+      "reasons": [
+        "SAVE to 36 gold.",
+        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7"
+      ],
+      "traits": [
+        {
+          "n": 2,
+          "name": "Ionic Spark",
+          "need": 7,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Hitmaker",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
+  "jhin-dead-ionic__set19__jhin": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: sword → gloves → bow → vest → cloak",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: sword → gloves → bow → vest → cloak",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 36 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 36 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Ionic Spark: Jazz Jhin opener is dead (switch STRATEGY to Ionic Spark)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Ionic Spark: Jazz Jhin opener is dead (switch STRATEGY to Ionic Spark)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "move": null,
+        "place": null,
+        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": false,
+      "reasons": [
+        "SAVE to 36 gold.",
+        "PIVOT to Ionic Spark: Jazz Jhin opener is dead (switch STRATEGY to Ionic Spark)",
+        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
+        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active."
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Classical",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Jazz",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Encore",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
+  "jhin-early-classical__set19__hyperpop-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: rod → bow → belt → gloves (Completes Jeweled Gant. on Ziggs)",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: rod → bow → belt → gloves",
+        "why": "Completes Jeweled Gant. on Ziggs"
+      },
+      {
+        "craft": null,
+        "label": "MOVE Katarina to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Katarina to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD B.F. Sword on bench",
+        "move": null,
+        "place": null,
+        "text": "HOLD B.F. Sword on bench",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD Sparring Gloves on bench",
+        "move": null,
+        "place": null,
+        "text": "HOLD Sparring Gloves on bench",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 30 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 30 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUY every Ziggs",
+        "move": null,
+        "place": null,
+        "text": "BUY every Ziggs",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "2-star Ziggs + one item unlocks Kobuko",
+        "move": null,
+        "place": null,
+        "text": "2-star Ziggs + one item unlocks Kobuko",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: B.F. Sword + Sparring Gloves; Pick: Needlessly Large Rod → Giant's Belt → Recurve Bow",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: B.F. Sword + Sparring Gloves; Pick: Needlessly Large Rod → Giant's Belt → Recurve Bow",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 5 at 3-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 5 at 3-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Teemo — 900 Hype",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Teemo — 900 Hype",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Items\n- Ziggs — first completed item; Ability Power items first\n- Seraphine — Ability Power items after Ziggs\n- Tristana — Attack Damage items\n- Kobuko — tank items only\n- Lulu — hold Teemo's items until he arrives",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Items\n- Ziggs — first completed item; Ability Power items first\n- Seraphine — Ability Power items after Ziggs\n- Tristana — Attack Damage items\n- Kobuko — tank items only\n- Lulu — hold Teemo's items until he arrives",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 7 at 4-5",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 7 at 4-5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 8 at 5-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 8 at 5-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 9 at 6-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 9 at 6-2",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 30 gold.",
+        "BUY every Ziggs",
+        "2-star Ziggs + one item unlocks Kobuko",
+        "ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs",
+        "ORDER: Level 5 at 3-2",
+        "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "ORDER: Unlock Teemo — 900 Hype",
+        "ORDER: Items\n- Ziggs — first completed item; Ability Power items first\n- Seraphine — Ability Power items after Ziggs\n- Tristana — Attack Damage items\n- Kobuko — tank items only\n- Lulu — hold Teemo's items until he arrives",
+        "ORDER: Level 6 once Ziggs, Kobuko, and Lulu are 3★ — until then stay at 5 and only roll gold above 50",
+        "ORDER: Level 7 at 4-5",
+        "ORDER: Level 8 at 5-2",
+        "ORDER: Level 9 at 6-2"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Hyperpop",
+          "need": 5,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Choreographer",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: B.F. Sword + Sparring Gloves; Pick: Needlessly Large Rod → Giant's Belt → Recurve Bow",
+    "placementBad": [
+      "katarina"
+    ],
+    "placementNotes": [
+      "MOVE Katarina to row 4, column 4"
+    ],
+    "places": [
+      {
+        "comp": "sword",
+        "unit": "",
+        "why": "HOLD on bench"
+      },
+      {
+        "comp": "gloves",
+        "unit": "",
+        "why": "HOLD on bench"
+      }
+    ]
+  },
+  "jhin-early-classical__set19__ionic": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Katarina to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Katarina to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 5 (12 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 5 (12 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Need Complete: B.F. Sword + Sparring Gloves; Pick: Recurve Bow → Chain Vest → Tear of the Goddess",
+        "move": null,
+        "place": null,
+        "text": "Need Complete: B.F. Sword + Sparring Gloves; Pick: Recurve Bow → Chain Vest → Tear of the Goddess",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": null,
+      "reasons": [
+        "BUY XP to level 5 (12 gold). Do not roll",
+        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Ionic Spark",
+          "need": 7,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Hitmaker",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": "Need Complete: B.F. Sword + Sparring Gloves; Pick: Recurve Bow → Chain Vest → Tear of the Goddess",
+    "placementBad": [
+      "katarina"
+    ],
+    "placementNotes": [
+      "MOVE Katarina to row 4, column 4"
+    ],
+    "places": []
+  },
+  "jhin-early-classical__set19__jhin": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: gloves → bow → sword → vest → cloak",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: gloves → bow → sword → vest → cloak",
+        "why": ""
+      },
+      {
+        "craft": 0,
+        "label": "COMBINE B.F. Sword and Sparring Gloves to make Infinity Edge, place it on Katarina (BiS for Katarina)",
+        "move": null,
+        "place": null,
+        "text": "COMBINE B.F. Sword and Sparring Gloves to make Infinity Edge, place it on Katarina",
+        "why": "BiS for Katarina"
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 5 (12 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 5 (12 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "move": null,
+        "place": null,
+        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "why": ""
+      }
+    ],
+    "builds": [
+      {
+        "have": true,
+        "itemId": "ie",
+        "note": "Katarina #1",
+        "off": null,
+        "unit": "katarina"
+      }
+    ],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": true,
+      "reasons": [
+        "BUY XP to level 5 (12 gold). Do not roll",
+        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
+        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives."
+      ],
+      "traits": [
+        {
+          "n": 1,
+          "name": "Classical",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Jazz",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Encore",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
+  "jhin-lvl8-roll__set19__hyperpop-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: rod → bow → gloves → belt (Toward Rageblade on Ziggs)",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: rod → bow → gloves → belt",
+        "why": "Toward Rageblade on Ziggs"
+      },
+      {
+        "craft": null,
+        "label": "MOVE Nasus to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Nasus to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Thresh to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Thresh to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lucian to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lucian to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE K'Sante to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE K'Sante to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Galio to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Galio to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Jhin to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Jhin to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Mel to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Mel to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Classical Jhin: Hyperpop opener is dead (switch STRATEGY to Classical Jhin)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Classical Jhin: Hyperpop opener is dead (switch STRATEGY to Classical Jhin)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Lock a Fast 9 plan by 4-1; do not sit a dead Hyperpop opener",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Lock a Fast 9 plan by 4-1; do not sit a dead Hyperpop opener",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "PIVOT",
+      "eclipse": false,
+      "reasons": [
+        "PIVOT to Classical Jhin: Hyperpop opener is dead (switch STRATEGY to Classical Jhin)",
+        "STRATEGY: Lock a Fast 9 plan by 4-1; do not sit a dead Hyperpop opener"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Hyperpop",
+          "need": 5,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Frontman",
+          "need": 2,
+          "on": true
+        },
+        {
+          "n": 0,
+          "name": "Choreographer",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "galio",
+      "jhin",
+      "ksante",
+      "lucian",
+      "mel",
+      "nasus",
+      "thresh"
+    ],
+    "placementNotes": [
+      "MOVE Nasus to row 4, column 4",
+      "MOVE Thresh to row 4, column 1",
+      "MOVE Lucian to row 4, column 2",
+      "MOVE K'Sante to row 4, column 3",
+      "MOVE Galio to row 4, column 5",
+      "MOVE Jhin to row 4, column 6",
+      "MOVE Mel to row 4, column 7"
+    ],
+    "places": []
+  },
+  "jhin-lvl8-roll__set19__ionic": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Nasus to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Nasus to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Thresh to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Thresh to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lucian to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lucian to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE K'Sante to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE K'Sante to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Galio to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Galio to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Jhin to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Jhin to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Mel to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Mel to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Classical Jhin: Ionic Spark opener is dead (switch STRATEGY to Classical Jhin)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Classical Jhin: Ionic Spark opener is dead (switch STRATEGY to Classical Jhin)",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "PIVOT",
+      "eclipse": false,
+      "reasons": [
+        "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "PIVOT to Classical Jhin: Ionic Spark opener is dead (switch STRATEGY to Classical Jhin)"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Ionic Spark",
+          "need": 7,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Hitmaker",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "galio",
+      "jhin",
+      "ksante",
+      "lucian",
+      "mel",
+      "nasus",
+      "thresh"
+    ],
+    "placementNotes": [
+      "MOVE Nasus to row 4, column 4",
+      "MOVE Thresh to row 4, column 1",
+      "MOVE Lucian to row 4, column 2",
+      "MOVE K'Sante to row 4, column 3",
+      "MOVE Galio to row 4, column 5",
+      "MOVE Jhin to row 4, column 6",
+      "MOVE Mel to row 4, column 7"
+    ],
+    "places": []
+  },
+  "jhin-lvl8-roll__set19__jhin": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: sword → gloves → bow → vest → cloak",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: sword → gloves → bow → vest → cloak",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ROLL for 2★ Jhin and Thresh. Stop below 10 gold.",
+        "move": null,
+        "place": null,
+        "text": "ROLL for 2★ Jhin and Thresh. Stop below 10 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "move": null,
+        "place": null,
+        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUILD Jhin: Infinity Edge, Last Whisper, Deathblade.",
+        "move": null,
+        "place": null,
+        "text": "BUILD Jhin: Infinity Edge, Last Whisper, Deathblade.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUILD Thresh: Gargoyle Stoneplate, Spirit Visage, Crownguard.",
+        "move": null,
+        "place": null,
+        "text": "BUILD Thresh: Gargoyle Stoneplate, Spirit Visage, Crownguard.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Do not buy XP to level 9 while Jhin or Thresh is not 2★. Roll at level 8.",
+        "move": null,
+        "place": null,
+        "text": "Do not buy XP to level 9 while Jhin or Thresh is not 2★. Roll at level 8.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level to 8 at 4-2, then roll for 2★ Jhin and Thresh.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level to 8 at 4-2, then roll for 2★ Jhin and Thresh.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Vladimir: at level 8, fight once with only 1 champion in your front two rows.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Vladimir: at level 8, fight once with only 1 champion in your front two rows.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level to 9 once Jhin and Thresh are 2★.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level to 9 once Jhin and Thresh are 2★.",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "ROLL",
+      "eclipse": true,
+      "reasons": [
+        "ROLL for 2★ Jhin and Thresh. Stop below 10 gold.",
+        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "BUILD Jhin: Infinity Edge, Last Whisper, Deathblade.",
+        "BUILD Thresh: Gargoyle Stoneplate, Spirit Visage, Crownguard.",
+        "Do not buy XP to level 9 while Jhin or Thresh is not 2★. Roll at level 8.",
+        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "ORDER: Level to 8 at 4-2, then roll for 2★ Jhin and Thresh.",
+        "ORDER: Unlock Vladimir: at level 8, fight once with only 1 champion in your front two rows.",
+        "ORDER: Level to 9 once Jhin and Thresh are 2★."
+      ],
+      "traits": [
+        {
+          "n": 3,
+          "name": "Classical",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Jazz",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Encore",
+          "need": 2,
+          "on": true
+        },
+        {
+          "n": 2,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": true
+        },
+        {
+          "n": 2,
+          "name": "Frontman",
+          "need": 2,
+          "on": true
+        },
+        {
+          "n": 1,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
+  "jhin-lvl9-roll__set19__hyperpop-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: rod → bow → gloves → belt (Toward Rageblade on Ziggs)",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: rod → bow → gloves → belt",
+        "why": "Toward Rageblade on Ziggs"
+      },
+      {
+        "craft": null,
+        "label": "MOVE Nasus to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Nasus to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE K'Sante to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE K'Sante to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Jhin to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Jhin to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Thresh to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Thresh to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Galio to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Galio to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Mel to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Mel to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Vladimir to row 1, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Vladimir to row 1, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Classical Jhin: Hyperpop opener is dead (switch STRATEGY to Classical Jhin)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Classical Jhin: Hyperpop opener is dead (switch STRATEGY to Classical Jhin)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Lock a Fast 9 plan by 4-1; do not sit a dead Hyperpop opener",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Lock a Fast 9 plan by 4-1; do not sit a dead Hyperpop opener",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "PIVOT",
+      "eclipse": false,
+      "reasons": [
+        "PIVOT to Classical Jhin: Hyperpop opener is dead (switch STRATEGY to Classical Jhin)",
+        "STRATEGY: Lock a Fast 9 plan by 4-1; do not sit a dead Hyperpop opener"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Hyperpop",
+          "need": 5,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Frontman",
+          "need": 2,
+          "on": true
+        },
+        {
+          "n": 0,
+          "name": "Choreographer",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Arcanist",
+          "need": 2,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "galio",
+      "jhin",
+      "ksante",
+      "mel",
+      "nasus",
+      "thresh",
+      "vladimir"
+    ],
+    "placementNotes": [
+      "MOVE Nasus to row 4, column 4",
+      "MOVE K'Sante to row 4, column 1",
+      "MOVE Jhin to row 4, column 2",
+      "MOVE Thresh to row 4, column 3",
+      "MOVE Galio to row 4, column 6",
+      "MOVE Mel to row 4, column 7",
+      "MOVE Vladimir to row 1, column 1"
+    ],
+    "places": []
+  },
+  "jhin-lvl9-roll__set19__ionic": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Nasus to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Nasus to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE K'Sante to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE K'Sante to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Jhin to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Jhin to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Thresh to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Thresh to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Galio to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Galio to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Mel to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Mel to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Vladimir to row 1, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Vladimir to row 1, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Classical Jhin: Ionic Spark opener is dead (switch STRATEGY to Classical Jhin)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Classical Jhin: Ionic Spark opener is dead (switch STRATEGY to Classical Jhin)",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "PIVOT",
+      "eclipse": false,
+      "reasons": [
+        "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "PIVOT to Classical Jhin: Ionic Spark opener is dead (switch STRATEGY to Classical Jhin)"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Ionic Spark",
+          "need": 7,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Hitmaker",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "galio",
+      "jhin",
+      "ksante",
+      "mel",
+      "nasus",
+      "thresh",
+      "vladimir"
+    ],
+    "placementNotes": [
+      "MOVE Nasus to row 4, column 4",
+      "MOVE K'Sante to row 4, column 1",
+      "MOVE Jhin to row 4, column 2",
+      "MOVE Thresh to row 4, column 3",
+      "MOVE Galio to row 4, column 6",
+      "MOVE Mel to row 4, column 7",
+      "MOVE Vladimir to row 1, column 1"
+    ],
+    "places": []
+  },
+  "jhin-lvl9-roll__set19__jhin": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: sword → gloves → bow → vest → cloak",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: sword → gloves → bow → vest → cloak",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ROLL for 2★ Jhin, Thresh and Vladimir. Stop below 10 gold.",
+        "move": null,
+        "place": null,
+        "text": "ROLL for 2★ Jhin, Thresh and Vladimir. Stop below 10 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "move": null,
+        "place": null,
+        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUILD Jhin: Infinity Edge, Last Whisper, Deathblade.",
+        "move": null,
+        "place": null,
+        "text": "BUILD Jhin: Infinity Edge, Last Whisper, Deathblade.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUILD Thresh: Gargoyle Stoneplate, Spirit Visage, Crownguard.",
+        "move": null,
+        "place": null,
+        "text": "BUILD Thresh: Gargoyle Stoneplate, Spirit Visage, Crownguard.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUILD Vladimir: Blue Buff, Morellonomicon.",
+        "move": null,
+        "place": null,
+        "text": "BUILD Vladimir: Blue Buff, Morellonomicon.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Smeech: at level 9, have 9 or more non-unique traits active; field Miss Fortune with Lucian for one combat, then swap in Smeech.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Smeech: at level 9, have 9 or more non-unique traits active; field Miss Fortune with Lucian for one combat, then swap in Smeech.",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "ROLL",
+      "eclipse": true,
+      "reasons": [
+        "ROLL for 2★ Jhin, Thresh and Vladimir. Stop below 10 gold.",
+        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "BUILD Jhin: Infinity Edge, Last Whisper, Deathblade.",
+        "BUILD Thresh: Gargoyle Stoneplate, Spirit Visage, Crownguard.",
+        "BUILD Vladimir: Blue Buff, Morellonomicon.",
+        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "ORDER: Unlock Smeech: at level 9, have 9 or more non-unique traits active; field Miss Fortune with Lucian for one combat, then swap in Smeech."
+      ],
+      "traits": [
+        {
+          "n": 4,
+          "name": "Classical",
+          "need": 4,
+          "on": true
+        },
+        {
+          "n": 2,
+          "name": "Jazz",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Encore",
+          "need": 2,
+          "on": true
+        },
+        {
+          "n": 2,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": true
+        },
+        {
+          "n": 2,
+          "name": "Frontman",
+          "need": 2,
+          "on": true
+        },
+        {
+          "n": 2,
+          "name": "Arcanist",
+          "need": 2,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
+  "jhin-play-board__set19__hyperpop-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: rod → bow → gloves → belt (Toward Rageblade on Ziggs)",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: rod → bow → gloves → belt",
+        "why": "Toward Rageblade on Ziggs"
+      },
+      {
+        "craft": null,
+        "label": "MOVE Nasus to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Nasus to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lucian to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lucian to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE K'Sante to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE K'Sante to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Galio to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Galio to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Jhin to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Jhin to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Thresh to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Thresh to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Mel to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Mel to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Vladimir to row 1, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Vladimir to row 1, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Classical Jhin: Hyperpop opener is dead (switch STRATEGY to Classical Jhin)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Classical Jhin: Hyperpop opener is dead (switch STRATEGY to Classical Jhin)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Lock a Fast 9 plan by 4-1; do not sit a dead Hyperpop opener",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Lock a Fast 9 plan by 4-1; do not sit a dead Hyperpop opener",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "PIVOT",
+      "eclipse": false,
+      "reasons": [
+        "PIVOT to Classical Jhin: Hyperpop opener is dead (switch STRATEGY to Classical Jhin)",
+        "STRATEGY: Lock a Fast 9 plan by 4-1; do not sit a dead Hyperpop opener"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Hyperpop",
+          "need": 5,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Frontman",
+          "need": 2,
+          "on": true
+        },
+        {
+          "n": 0,
+          "name": "Choreographer",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Arcanist",
+          "need": 2,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "galio",
+      "jhin",
+      "ksante",
+      "lucian",
+      "mel",
+      "nasus",
+      "thresh",
+      "vladimir"
+    ],
+    "placementNotes": [
+      "MOVE Nasus to row 4, column 4",
+      "MOVE Lucian to row 4, column 1",
+      "MOVE K'Sante to row 4, column 2",
+      "MOVE Galio to row 4, column 3",
+      "MOVE Jhin to row 4, column 5",
+      "MOVE Thresh to row 4, column 6",
+      "MOVE Mel to row 4, column 7",
+      "MOVE Vladimir to row 1, column 1"
+    ],
+    "places": []
+  },
+  "jhin-play-board__set19__ionic": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Nasus to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Nasus to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lucian to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lucian to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE K'Sante to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE K'Sante to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Galio to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Galio to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Jhin to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Jhin to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Thresh to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Thresh to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Mel to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Mel to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Vladimir to row 1, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Vladimir to row 1, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Classical Jhin: Ionic Spark opener is dead (switch STRATEGY to Classical Jhin)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Classical Jhin: Ionic Spark opener is dead (switch STRATEGY to Classical Jhin)",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "PIVOT",
+      "eclipse": false,
+      "reasons": [
+        "STRATEGY: Ionic Spark opener is dead — switch to Hyperpop if you hold Ziggs 2 / Kobuko, or Classical Jhin if Classical / AD is open",
+        "PIVOT to Classical Jhin: Ionic Spark opener is dead (switch STRATEGY to Classical Jhin)"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Ionic Spark",
+          "need": 7,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Hitmaker",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "galio",
+      "jhin",
+      "ksante",
+      "lucian",
+      "mel",
+      "nasus",
+      "thresh",
+      "vladimir"
+    ],
+    "placementNotes": [
+      "MOVE Nasus to row 4, column 4",
+      "MOVE Lucian to row 4, column 1",
+      "MOVE K'Sante to row 4, column 2",
+      "MOVE Galio to row 4, column 3",
+      "MOVE Jhin to row 4, column 5",
+      "MOVE Thresh to row 4, column 6",
+      "MOVE Mel to row 4, column 7",
+      "MOVE Vladimir to row 1, column 1"
+    ],
+    "places": []
+  },
+  "jhin-play-board__set19__jhin": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: sword → gloves → bow → vest → cloak",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: sword → gloves → bow → vest → cloak",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Play the board",
+        "move": null,
+        "place": null,
+        "text": "Play the board",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "move": null,
+        "place": null,
+        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUILD Jhin: Infinity Edge, Last Whisper, Deathblade.",
+        "move": null,
+        "place": null,
+        "text": "BUILD Jhin: Infinity Edge, Last Whisper, Deathblade.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUILD Thresh: Gargoyle Stoneplate, Spirit Visage, Crownguard.",
+        "move": null,
+        "place": null,
+        "text": "BUILD Thresh: Gargoyle Stoneplate, Spirit Visage, Crownguard.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUILD Vladimir: Blue Buff, Morellonomicon.",
+        "move": null,
+        "place": null,
+        "text": "BUILD Vladimir: Blue Buff, Morellonomicon.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Smeech: at level 9, have 9 or more non-unique traits active; field Miss Fortune with Lucian for one combat, then swap in Smeech.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Smeech: at level 9, have 9 or more non-unique traits active; field Miss Fortune with Lucian for one combat, then swap in Smeech.",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": true,
+      "reasons": [
+        "Play the board",
+        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "BUILD Jhin: Infinity Edge, Last Whisper, Deathblade.",
+        "BUILD Thresh: Gargoyle Stoneplate, Spirit Visage, Crownguard.",
+        "BUILD Vladimir: Blue Buff, Morellonomicon.",
+        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "ORDER: Unlock Smeech: at level 9, have 9 or more non-unique traits active; field Miss Fortune with Lucian for one combat, then swap in Smeech."
+      ],
+      "traits": [
+        {
+          "n": 4,
+          "name": "Classical",
+          "need": 4,
+          "on": true
+        },
+        {
+          "n": 2,
+          "name": "Jazz",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 2,
+          "name": "Encore",
+          "need": 2,
+          "on": true
+        },
+        {
+          "n": 2,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": true
+        },
+        {
+          "n": 2,
+          "name": "Frontman",
+          "need": 2,
+          "on": true
+        },
+        {
+          "n": 2,
+          "name": "Arcanist",
+          "need": 2,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
+  "jhin-stabilize__set19__hyperpop-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: rod → bow → gloves → belt (Toward Rageblade on Ziggs)",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: rod → bow → gloves → belt",
+        "why": "Toward Rageblade on Ziggs"
+      },
+      {
+        "craft": null,
+        "label": "MOVE Katarina to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Katarina to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Nasus to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Nasus to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 50 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 50 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUY every Ziggs",
+        "move": null,
+        "place": null,
+        "text": "BUY every Ziggs",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "2-star Ziggs + one item unlocks Kobuko",
+        "move": null,
+        "place": null,
+        "text": "2-star Ziggs + one item unlocks Kobuko",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PIVOT to Ionic Spark Jazz Jinx: Hyperpop opener missed — no Ziggs or Kobuko (switch STRATEGY to Ionic Spark Jazz Jinx)",
+        "move": null,
+        "place": null,
+        "text": "PIVOT to Ionic Spark Jazz Jinx: Hyperpop opener missed — no Ziggs or Kobuko (switch STRATEGY to Ionic Spark Jazz Jinx)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Still finishing Ziggs 3★ — only spend gold above 50; level deadlines come first",
+        "move": null,
+        "place": null,
+        "text": "Still finishing Ziggs 3★ — only spend gold above 50; level deadlines come first",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Scout: if two or more boards show Ziggs/Kobuko/Lulu, consider Ionic Spark Jazz Jinx.",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Scout: if two or more boards show Ziggs/Kobuko/Lulu, consider Ionic Spark Jazz Jinx.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Stage 3 at level 5 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Stage 3 at level 5 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Low health — fine to drop below 50 to stabilize, then rebuild to 50",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Low health — fine to drop below 50 to stabilize, then rebuild to 50",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Teemo — 900 Hype",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Teemo — 900 Hype",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 7 at 4-5",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 7 at 4-5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 8 at 5-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 8 at 5-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 9 at 6-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 9 at 6-2",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 50 gold.",
+        "PIVOT to Ionic Spark Jazz Jinx: Hyperpop opener missed — no Ziggs or Kobuko (switch STRATEGY to Ionic Spark Jazz Jinx)",
+        "Still finishing Ziggs 3★ — only spend gold above 50; level deadlines come first",
+        "BUY every Ziggs",
+        "2-star Ziggs + one item unlocks Kobuko",
+        "STRATEGY: Scout: if two or more boards show Ziggs/Kobuko/Lulu, consider Ionic Spark Jazz Jinx.",
+        "ORDER: Unlock Kobuko — 1 completed item on 2★ Ziggs",
+        "ORDER: Stage 3 at level 5 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "ORDER: Low health — fine to drop below 50 to stabilize, then rebuild to 50",
+        "ORDER: Unlock Lulu — 10 Hyperpop casts",
+        "ORDER: Unlock Tristana — 5 Hyperpop kills",
+        "ORDER: Unlock Teemo — 900 Hype",
+        "ORDER: Level 7 at 4-5",
+        "ORDER: Level 8 at 5-2",
+        "ORDER: Level 9 at 6-2"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Hyperpop",
+          "need": 5,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Choreographer",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "katarina",
+      "nasus"
+    ],
+    "placementNotes": [
+      "MOVE Katarina to row 4, column 4",
+      "MOVE Nasus to row 4, column 1"
+    ],
+    "places": []
+  },
+  "jhin-stabilize__set19__ionic": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Katarina to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Katarina to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Nasus to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Nasus to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 7 (36 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 7 (36 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": null,
+      "reasons": [
+        "BUY XP to level 7 (36 gold). Do not roll",
+        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
+        "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Ionic Spark",
+          "need": 7,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Hitmaker",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "katarina",
+      "nasus"
+    ],
+    "placementNotes": [
+      "MOVE Katarina to row 4, column 4",
+      "MOVE Nasus to row 4, column 1"
+    ],
+    "places": []
+  },
+  "jhin-stabilize__set19__jhin": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "Preferred components: sword → gloves → bow → vest → cloak",
+        "move": null,
+        "place": null,
+        "text": "Preferred components: sword → gloves → bow → vest → cloak",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 50 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 50 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Stabilize — stay above 20 gold until ready to level",
+        "move": null,
+        "place": null,
+        "text": "Stabilize — stay above 20 gold until ready to level",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "move": null,
+        "place": null,
+        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": true,
+      "reasons": [
+        "SAVE to 50 gold.",
+        "Stabilize — stay above 20 gold until ready to level",
+        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
+        "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active."
+      ],
+      "traits": [
+        {
+          "n": 2,
+          "name": "Classical",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Jazz",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Encore",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Frontman",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
     "places": []
   },
   "jhin-store-snap__set19__hyperpop-reroll": {
@@ -4657,35 +8233,35 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: tear → vest → gloves → rod → belt",
+        "label": "Preferred components: sword → gloves → vest → cloak → belt",
         "move": null,
         "place": null,
-        "text": "Preferred components: tear → vest → gloves → rod → belt",
+        "text": "Preferred components: sword → gloves → vest → cloak → belt",
         "why": ""
       },
       {
         "craft": null,
-        "label": "Vladimir unlock: only 1 champion in the two front rows this combat — restore the full front wall after",
+        "label": "MOVE Thresh to row 1, column 5",
         "move": null,
         "place": null,
-        "text": "Vladimir unlock: only 1 champion in the two front rows this combat — restore the full front wall after",
+        "text": "MOVE Thresh to row 1, column 5",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Mel to row 4, column 6",
+        "label": "MOVE Mel to row 4, column 1",
         "move": null,
         "place": null,
-        "text": "MOVE Mel to row 4, column 6",
+        "text": "MOVE Mel to row 4, column 1",
         "why": ""
       },
       {
         "craft": 0,
-        "label": "COMBINE Recurve Bow and Sparring Gloves to make Last Whisper, place it on Jhin (BiS for Jhin)",
+        "label": "COMBINE Recurve Bow and Sparring Gloves to make Last Whisper, place it on Jhin (Jhin #2)",
         "move": null,
         "place": null,
         "text": "COMBINE Recurve Bow and Sparring Gloves to make Last Whisper, place it on Jhin",
-        "why": "BiS for Jhin"
+        "why": "Jhin #2"
       },
       {
         "craft": null,
@@ -4697,26 +8273,58 @@
       },
       {
         "craft": null,
-        "label": "STRATEGY: Unlock reminders — Renata (items on Classical/Choreographer; in-game text wins); Galio at 7 (Bodyguard/Juggernaut/Frontman quest; in-game text wins)",
+        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "move": null,
         "place": null,
-        "text": "STRATEGY: Unlock reminders — Renata (items on Classical/Choreographer; in-game text wins); Galio at 7 (Bodyguard/Juggernaut/Frontman quest; in-game text wins)",
+        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "why": ""
       },
       {
         "craft": null,
-        "label": "STRATEGY: Vladimir unlock — one unit in the front two rows for one combat you can lose, then restore the wall",
+        "label": "BUILD Jhin: Infinity Edge, Last Whisper, Deathblade.",
         "move": null,
         "place": null,
-        "text": "STRATEGY: Vladimir unlock — one unit in the front two rows for one combat you can lose, then restore the wall",
+        "text": "BUILD Jhin: Infinity Edge, Last Whisper, Deathblade.",
         "why": ""
       },
       {
         "craft": null,
-        "label": "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
+        "label": "BUILD Thresh: Gargoyle Stoneplate, Spirit Visage, Crownguard.",
         "move": null,
         "place": null,
-        "text": "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions",
+        "text": "BUILD Thresh: Gargoyle Stoneplate, Spirit Visage, Crownguard.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Vladimir: at level 8, fight once with only 1 champion in your front two rows.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Vladimir: at level 8, fight once with only 1 champion in your front two rows.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level to 9 once Jhin and Thresh are 2★.",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level to 9 once Jhin and Thresh are 2★.",
         "why": ""
       }
     ],
@@ -4724,7 +8332,7 @@
       {
         "have": true,
         "itemId": "lw",
-        "note": "Jhin #1",
+        "note": "Jhin #2",
         "off": null,
         "unit": "jhin"
       }
@@ -4734,15 +8342,25 @@
       "eclipse": true,
       "reasons": [
         "SAVE to 50 gold.",
-        "STRATEGY: Unlock reminders — Renata (items on Classical/Choreographer; in-game text wins); Galio at 7 (Bodyguard/Juggernaut/Frontman quest; in-game text wins)",
-        "STRATEGY: Vladimir unlock — one unit in the front two rows for one combat you can lose, then restore the wall",
-        "STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions"
+        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "BUILD Jhin: Infinity Edge, Last Whisper, Deathblade.",
+        "BUILD Thresh: Gargoyle Stoneplate, Spirit Visage, Crownguard.",
+        "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
+        "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.",
+        "ORDER: Unlock Vladimir: at level 8, fight once with only 1 champion in your front two rows.",
+        "ORDER: Level to 9 once Jhin and Thresh are 2★."
       ],
       "traits": [
         {
           "n": 2,
           "name": "Classical",
           "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Jazz",
+          "need": 3,
           "on": false
         },
         {
@@ -4762,17 +8380,24 @@
           "name": "Frontman",
           "need": 2,
           "on": false
+        },
+        {
+          "n": 1,
+          "name": "Arcanist",
+          "need": 2,
+          "on": false
         }
       ]
     },
     "itemNotes": [],
     "pickLine": null,
     "placementBad": [
-      "mel"
+      "mel",
+      "thresh"
     ],
     "placementNotes": [
-      "Vladimir unlock: only 1 champion in the two front rows this combat — restore the full front wall after",
-      "MOVE Mel to row 4, column 6"
+      "MOVE Thresh to row 1, column 5",
+      "MOVE Mel to row 4, column 1"
     ],
     "places": []
   },

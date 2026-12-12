@@ -44,6 +44,8 @@ interface StrategyDef{
   ) => string | null;
   saveLine?: (gold: number, floor: number) => string | null;
   buyXpLine?: (st: CoachState, target: number, opts?: BuyXpOpts) => string | null;
+  /** Optional strategy-owned component picks for the Preferred components tip (left = most valuable). */
+  preferredComponentIds?: (st: CoachState, limit?: number) => string[];
   artifacts?: ArtifactTip[];
   /** When true, show first-letter overlays on board hex portraits. */
   showBoardHexLetters?: boolean;

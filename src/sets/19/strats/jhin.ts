@@ -1,54 +1,89 @@
-/* Set 19 — Classical Jhin strategy (Comp C, Fast 9).
-   Comp C from req/set19-strategy.md. Pivot tips are STRATEGY-only (never auto-switch).
-   No scouting checkbox — pivots use dead-comp / opener signals. */
+/* Set 19 — Jazz Jhin strategy (MetaTFT cluster 430000, Fast 8). Spec: req/set19-jhin.md.
+   Pivot tips are STRATEGY-only (never auto-switch). No scouting checkbox — pivots use dead-comp / opener signals. */
 class Set19JhinStrategy extends StrategyBase implements Strategy {
   id = "jhin";
-  name = "Classical Jhin";
+  name = "Jazz Jhin";
 
   STAR3: string[] = [];
   BOARD_PRIO: string[] = ["jhin", "thresh", "mel", "vladimir", "nasus", "ksante", "galio", "lucian", "smeech"];
-  FLEX: string[] = ["rell", "missfortune"]; // level-9 flex if Smeech missing
-  ITEM_PRIO: string[] = ["jhin", "thresh", "mel", "vladimir", "nasus", "ksante", "galio"];
+  EARLY_BODIES: string[] = ["renata", "katarina", "samira"];
+  FLEX_HIGH: string[] = ["missfortune", "rell"];
+  FLEX_TEN: string[] = ["rell", "missfortune"];
+  ITEM_PRIO: string[] = ["jhin", "thresh", "vladimir", "mel", "nasus", "ksante", "galio"];
+  PRIMARY_HOLDERS: string[] = ["jhin", "thresh"];
+  TEMP_HOLDERS: string[] = ["samira", "katarina"];
   FRONT: string[] = ["thresh", "nasus", "ksante", "galio"];
   TANK_IDS: string[] = ["thresh", "nasus", "ksante", "galio"];
-  CARRY_IDS: string[] = ["jhin"];
-  EARLY_CARRY: string[] = ["katarina", "samira"]; // early Classical bodies / tempo
-
-  traitIds(name: string): string[] {
-    const setDef = findSet("set19");
-    const row = setDef && (setDef.traits || []).filter((t) => t.name === name)[0];
-    return row
-      ? row
-        .ids
-        .slice()
-      : [];
-  }
-  CLASSICAL: string[] = this.traitIds("Classical");
-  ENCORE: string[] = this.traitIds("Encore");
-  BODYGUARD: string[] = this.traitIds("Bodyguard");
-  FRONTMAN: string[] = this.traitIds("Frontman");
-
-  POS_FRONT: PosMap = { thresh: [0, 3], nasus: [0, 2], ksante: [0, 4], galio: [0, 1] };
-  POS_STD: PosMap = Object.assign({
-    jhin: [3, 6],
-    mel: [3, 5],
-    lucian: [3, 4],
-    vladimir: [3, 3],
-    smeech: [2, 5]
-  }, this.POS_FRONT);
+  CARRY_IDS: string[] = ["jhin", "vladimir", "mel"];
+  EARLY_CARRY: string[] = ["samira", "katarina"];
+  QUEST_UNIT_IDS: string[] = ["thresh", "vladimir", "smeech", "samira", "galio", "renata"];
+  CLASSICAL: string[] = ["jhin", "thresh", "vladimir", "nasus", "katarina", "renata", "samira"];
+  TANK_COMP_IDS: string[] = ["vest", "cloak", "belt"];
+  PREFERRED_COMP_ORDER: string[] = ["sword", "gloves", "bow", "vest", "cloak", "belt", "tear", "rod"];
+  PREFERRED_HOLDERS: string[] = ["jhin", "thresh", "vladimir", "mel"];
+  TACT_ITEMS: string[] = ["tcrown", "tcape", "tshield"];
+  DAMAGE_ITEMS: string[] = ["ie", "lw", "db", "gs", "flail", "rb", "blue", "morello", "shojin", "void", "jg", "dcap", "arch"];
+  TANK_ITEMS: string[] = ["gargoyle", "visage", "crown", "warmog", "steadfast", "claw"];
+  DAMAGE_UNITS: string[] = ["jhin", "vladimir", "mel", "samira", "katarina"];
+  ROLL_FLOOR = 10;
+  ITEM_CAP = 3;
+  NO_ORDER = 99;
+  BIS: Record<string, { core: string[]; fallback: string[] }> = {
+    jhin: { core: ["ie", "lw", "db"], fallback: ["flail", "gs", "rb"] },
+    thresh: { core: ["gargoyle", "visage", "crown"], fallback: ["warmog", "steadfast", "claw"] },
+    vladimir: { core: ["blue", "morello"], fallback: ["jg", "dcap", "arch", "void"] },
+    mel: { core: ["morello", "shojin", "void"], fallback: ["blue"] },
+    nasus: { core: ["gargoyle", "warmog", "visage"], fallback: ["crown", "steadfast", "claw"] },
+    ksante: { core: ["gargoyle", "warmog", "visage"], fallback: ["crown", "steadfast", "claw"] },
+    galio: { core: ["gargoyle", "warmog", "visage"], fallback: ["crown", "steadfast", "claw"] },
+    samira: { core: ["ie", "lw"], fallback: ["rb", "gs", "db"] },
+    katarina: { core: ["ie", "lw"], fallback: ["gs", "db", "rb"] }
+  };
+  BUILD_LINES: Record<string, string> = {
+    jhin: "BUILD Jhin: Infinity Edge, Last Whisper, Deathblade.",
+    thresh: "BUILD Thresh: Gargoyle Stoneplate, Spirit Visage, Crownguard.",
+    vladimir: "BUILD Vladimir: Blue Buff, Morellonomicon."
+  };
 
   TARGET_TRAITS: TargetTrait[] = [
     { name: "Classical", ids: this.CLASSICAL, need: 4 },
-    { name: "Encore", ids: this.ENCORE, need: 2 },
-    { name: "Bodyguard", ids: this.BODYGUARD, need: 2 },
-    { name: "Frontman", ids: this.FRONTMAN, need: 2 }
+    { name: "Jazz", ids: ["lucian", "galio", "smeech"], need: 3 },
+    { name: "Encore", ids: ["jhin", "lucian"], need: 2 },
+    { name: "Bodyguard", ids: ["nasus", "ksante"], need: 2 },
+    { name: "Frontman", ids: ["galio", "thresh"], need: 2 },
+    { name: "Arcanist", ids: ["mel", "vladimir"], need: 2 }
   ];
+
+  // Layout 2 (level 7 and below) is the original wall; Layout 1 (level 8+) is the TFT Academy board.
+  POS_FRONT: PosMap = { galio: [0, 1], nasus: [0, 2], thresh: [0, 3], ksante: [0, 4] };
+  POS_STD: PosMap = Object.assign({
+    smeech: [2, 5],
+    vladimir: [3, 3],
+    lucian: [3, 4],
+    mel: [3, 5],
+    jhin: [3, 6]
+  }, this.POS_FRONT);
+  POS_L1: PosMap = {
+    thresh: [0, 4],
+    ksante: [2, 1],
+    nasus: [2, 2],
+    vladimir: [2, 3],
+    galio: [2, 4],
+    smeech: [2, 5],
+    mel: [3, 0],
+    lucian: [3, 4],
+    jhin: [3, 6]
+  };
+  FLEX_ORDER: string[] = ["samira", "katarina", "renata", "rell", "missfortune"];
+  FLEX_HEXES: PosCoord[] = [[3, 2], [3, 1], [3, 0], [2, 3], [2, 4]];
+  STAND_IN_TANKS: string[] = ["nasus", "galio", "ksante"];
+  STAND_IN_HEX: PosCoord = [0, 4];
 
   saveLine(gold: number, floor: number): string | null {
     const target = Math.min(GOLD_INTEREST, Math.max(0, num(floor, 0)));
     return (!(target > 0) || gold >= target)
       ? null
-      : `SAVE to ${  target  } gold.`;
+      : `SAVE to ${target} gold.`;
   }
   buyXpLine(st: CoachState, target: number, opts?: BuyXpOpts): string | null {
     opts = opts || {};
@@ -61,29 +96,30 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
     const rem = xpToReach(level, st.xp, goal, !!st.cheapLevels);
     const cost = goldToBuyXp(rem);
     const noRoll = opts.noRoll !== false;
+    const tail = noRoll
+      ? ". Do not roll"
+      : "";
     return (rem <= 0)
-      ? `LEVEL up to ${  goal  }${noRoll
-        ? ". Do not roll"
-        : ""}`
-      : (gold >= cost || opts.spendAll)
-      ? `BUY XP to level ${  goal  } (${  cost  } gold)${  noRoll
-        ? ". Do not roll"
-        : ""}`
-      : (st.interestDisabled)
-      ? `BUY XP to level ${  goal  } (${  cost  } gold)${  noRoll
-        ? ". Do not roll"
-        : ""}`
+      ? `LEVEL up to ${goal}${tail}`
+      : (gold >= cost || opts.spendAll || st.interestDisabled)
+      ? `BUY XP to level ${goal} (${cost} gold)${tail}`
       : set19JhinStrategy.saveLine(gold, cost);
   }
-  rollUntilLine(unitName: string, floor: number, gold: number): string | null {
 
-    return (gold > floor)
-      ? (!(floor > 0))
-        ? `ROLL for ${  unitName  }. Spend all gold`
-        : `ROLL for ${  unitName  } until ${  floor  } gold`
-      : set19JhinStrategy.saveLine(gold, floor);
+  levelOf(st: CoachState): number {
+    return Math.min(10, Math.max(3, num(st.level, 3)));
   }
-
+  stageOf(st: CoachState): string {
+    return STAGES.indexOf(st.stage) >= 0
+      ? st.stage
+      : "2-1";
+  }
+  starsOf(st: CoachState, id: string): number {
+    return st.stars[id] || 0;
+  }
+  owns(st: CoachState, id: string): boolean {
+    return (st.stars[id] || 0) > 0;
+  }
   onBoard(st: CoachState, id: string): boolean {
     return (st.placed || []).some((p) => p.id === id);
   }
@@ -100,12 +136,10 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
 
   eclipsePlan(owned: string[], _spat: number, _tear: number, stage: string, _emblemWorn: boolean): EclipsePlan {
     const n = set19JhinStrategy.classicalCount(owned);
-    return (n >= 2 || owned.indexOf("jhin") >= 0 || owned.indexOf("thresh") >= 0)
+    return (n >= 1)
       ? true
       : (!stageGe(stage, "4-1"))
       ? null
-      : (n >= 1 || owned.indexOf("jhin") >= 0)
-      ? true
       : false;
   }
 
@@ -117,29 +151,25 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       .kobuko || 0) > 0;
   }
   ionicOpener(st: CoachState): boolean {
+    const shyvanaItems = worn(st, "shyvana")
+      .filter((e) => e.kind === "item")
+      .length;
     return (st
       .stars
       .annie || 0) >= 2 || (st
       .stars
-      .shyvana || 0) > 0
-      || worn(st, "shyvana")
-        .filter((e) => e.kind === "item")
-        .length >= 1;
+      .shyvana || 0) > 0 || shyvanaItems >= 1;
   }
 
   pivotReason(st: CoachState, ecl: EclipsePlan): string | null {
-    if (ecl !== false)
-      return null;
-
-    const stage = STAGES.indexOf(st.stage) >= 0
-      ? st.stage
-      : "2-1";
-    return (!stageGe(stage, "3-2"))
+    return (ecl !== false)
+      ? null
+      : (!stageGe(set19JhinStrategy.stageOf(st), "4-1"))
       ? null
       : (set19JhinStrategy.ionicOpener(st))
-      ? "PIVOT to Ionic Spark: Classical Jhin opener is dead (switch STRATEGY to Ionic Spark)"
+      ? "PIVOT to Ionic Spark: Jazz Jhin opener is dead (switch STRATEGY to Ionic Spark)"
       : (set19JhinStrategy.hyperpopOpener(st))
-      ? "PIVOT to Hyperpop Reroll: Classical Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)"
+      ? "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)"
       : null;
   }
 
@@ -155,23 +185,27 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
     });
   }
 
+  /* ---------- board ---------- */
+
   boardPrefer(st: CoachState): string[] {
-    const prefer = set19JhinStrategy
-      .BOARD_PRIO
-      .slice();
-
-    if ((st
-      .stars
-      .smeech || 0) <= 0 && num(st.level, 3) >= 9) {
-      set19JhinStrategy
-        .FLEX
-        .forEach((id) => {
-        if (prefer.indexOf(id) < 0)
-          prefer.push(id);
-      });
-    }
-
-    return prefer;
+    const s = set19JhinStrategy;
+    const level = s.levelOf(st);
+    const early = s.EARLY_BODIES;
+    const core = s.BOARD_PRIO;
+    const thresh = s.owns(st, "thresh");
+    return (level <= 5)
+      ? ["jhin", "thresh", "nasus"].concat(early, ["mel", "ksante"], core, s.FLEX_HIGH)
+      : (level === 6 && thresh)
+      ? ["jhin", "thresh", "nasus", "mel", "ksante", "lucian", "galio"].concat(core, early, s.FLEX_HIGH)
+      : (level === 6)
+      ? ["jhin", "thresh", "nasus"].concat(early, ["mel", "ksante", "lucian", "galio"], core, s.FLEX_HIGH)
+      : (level === 7)
+      ? core.concat(early, s.FLEX_HIGH)
+      : (level === 8)
+      ? core.concat(early, s.FLEX_HIGH)
+      : (level === 9)
+      ? core.concat(s.FLEX_HIGH, early)
+      : core.concat(s.FLEX_TEN, early);
   }
 
   selectForBoard(pool: PlacedUnit[], cap: number, prefer: string[]): PlacedUnit[] {
@@ -202,191 +236,67 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       : !!board[id];
   }
 
-  /** Vladimir unlock: exactly one unit on rows 0–1 when level ≥ 8 and Vladimir not owned. */
-  vladimirUnlockLayout(st: CoachState | null | undefined): boolean {
-    return (!st)
-      ? false
-      : num(st.level, 3) >= 8 && !(st
-        .stars
-        .vladimir > 0);
+  /** Layout 1 applies from level 8 on; Layout 2 below. */
+  layoutOne(st: CoachState | null | undefined): boolean {
+    return !!st && set19JhinStrategy.levelOf(st) >= 8;
   }
 
   suggestPositions(placed: PlacedUnit[], st: CoachState | null | undefined): PlacedUnit[] {
+    const s = set19JhinStrategy;
     const pool = st
       ? ownedPlacedPool(st, placed)
       : (placed || []).slice();
     const prefer = st
-      ? set19JhinStrategy.boardPrefer(st)
-      : set19JhinStrategy.BOARD_PRIO;
+      ? s.boardPrefer(st)
+      : s.BOARD_PRIO;
     const selected = st
-      ? set19JhinStrategy.selectForBoard(pool, boardCap(st), prefer)
+      ? s.selectForBoard(pool, boardCap(st), prefer)
       : pool;
-    const layout = set19JhinStrategy.POS_STD;
+    const layoutOne = s.layoutOne(st);
+    const table = layoutOne
+      ? s.POS_L1
+      : s.POS_STD;
+    const ids = selected.map((p) => p.id);
+    const standIn = (layoutOne && ids.indexOf("thresh") < 0)
+      ? s.STAND_IN_TANKS.filter((id) => ids.indexOf(id) >= 0)[0]
+      : undefined;
     const out: PlacedUnit[] = [];
     const used: Record<string, boolean> = {};
-    function placeAt(p: PlacedUnit, pos: PosCoord | null | undefined): boolean {
-      if (!pos || used[`${pos[0]},${pos[1]}`])
-        return false;
-
+    function put(p: PlacedUnit, pos: PosCoord): void {
       used[`${pos[0]},${pos[1]}`] = true;
       out.push(Object.assign({}, p, { pos: [pos[0], pos[1]] }));
-      return true;
     }
-
-    if (st && set19JhinStrategy.vladimirUnlockLayout(st)) {
-      // Solo tank on row 0; everyone else on rows 2–3
-      const hasThresh = selected.some((p) => p.id === "thresh");
-      const hasNasus = selected.some((p) => p.id === "nasus");
-      const soloId = hasThresh
-        ? "thresh"
-        : hasNasus
-          ? "nasus"
-          : (selected.filter((p) => set19JhinStrategy
-            .FRONT
-            .indexOf(p.id) >= 0)[0] || selected[0] || { id: "" }).id;
-      const soloUnit = soloId
-        ? selected.filter((p) => p.id === soloId)[0]
-        : null;
-      if (soloUnit)
-        placeAt(soloUnit, [0, 3]);
-
-      const rest = selected.filter((p) => !soloUnit || p.id !== soloUnit.id);
-      rest.sort((a, b) => {
-        let pa = prefer.indexOf(a.id);
-        if (pa < 0)
-          pa = BOARD_PRIO_NONE;
-
-        let pb = prefer.indexOf(b.id);
-        if (pb < 0)
-          pb = BOARD_PRIO_NONE;
-
-        return pa - pb;
-      });
-      rest.forEach((p) => {
-        const ideal = layout[p.id];
-        let row = 3;
-        if (ideal && ideal[0] >= 2)
-          row = ideal[0];
-
-        if (p.id === "smeech")
-          row = 2;
-
-        if (placeAt(p, ideal && ideal[0] >= 2
-          ? ideal
-          : [row, ideal
-            ? ideal[1]
-            : 3]))
-          return;
-
-        const empty = firstEmpty(out, [row, 3]);
-        if (empty && empty[0] >= 2)
-          placeAt(p, empty);
-        else {
-          const back = firstEmpty(out, [3, 3]);
-          if (back)
-            placeAt(p, back);
-        }
-      });
-      return out;
-    }
-
-    const frontSelected = selected.filter((p) => set19JhinStrategy
-      .FRONT
-      .indexOf(p.id) >= 0);
-    frontSelected.sort((a, b) => {
-      const ca = (set19JhinStrategy.POS_FRONT[a.id] && set19JhinStrategy.POS_FRONT[a.id][1]) || 3;
-      const cb = (set19JhinStrategy.POS_FRONT[b.id] && set19JhinStrategy.POS_FRONT[b.id][1]) || 3;
-      return ca - cb;
+    const flex: PlacedUnit[] = [];
+    selected.forEach((p) => {
+      const own = (p.id === standIn)
+        ? s.STAND_IN_HEX
+        : table[p.id];
+      if (own && !used[`${own[0]},${own[1]}`])
+        put(p, own);
+      else
+        flex.push(p);
     });
-    const frontCols = colsCentered(frontSelected.length);
-    const frontColById: Record<string, number> = {};
-    frontSelected.forEach((p, i) => { frontColById[p.id] = frontCols[i]; });
-    const order = selected
-      .slice()
-      .sort((a, b) => {
-      let pa = prefer.indexOf(a.id);
-      if (pa < 0)
-        pa = BOARD_PRIO_NONE;
-
-      let pb = prefer.indexOf(b.id);
-      if (pb < 0)
-        pb = BOARD_PRIO_NONE;
-
-      return pa - pb;
-    });
-    order.forEach((p) => {
-      const ideal = layout[p.id];
-
-      if (set19JhinStrategy
-        .FRONT
-        .indexOf(p.id) >= 0 && frontColById[p.id] !== undefined) {
-        if (placeAt(p, [0, frontColById[p.id]]))
-          return;
-      }
-
-      // Smeech: Slayer — pack off the Jhin corner, not row 0
-
-      if (p.id === "smeech") {
-        if (ideal && ideal[0] !== 0 && placeAt(p, ideal))
-          return;
-
-        const empty = firstEmpty(out, [2, 5]) || firstEmpty(out, [3, 2]);
-
-        if (empty && empty[0] !== 0) { placeAt(p, empty); return; }
-
-      }
-
-      if (ideal && placeAt(p, ideal))
-        return;
-
-      let row = set19JhinStrategy
-        .FRONT
-        .indexOf(p.id) >= 0
-        ? 0
-        : 3;
-      if (ideal)
-        row = ideal[0];
-
-      if (set19JhinStrategy
-        .FRONT
-        .indexOf(p.id) >= 0)
-        row = 0;
-
-      if (set19JhinStrategy
-        .CARRY_IDS
-        .indexOf(p.id) >= 0 || p.id === "mel" || p.id === "lucian" || p.id === "vladimir") {
-        if (row === 0)
-          row = 3;
-      }
-
-      let empty = firstEmpty(out, ideal || [row, 3]);
-
-      if (empty) {
-
-        if (set19JhinStrategy
-          .FRONT
-          .indexOf(p.id) >= 0 && empty[0] !== 0) {
-          empty = firstEmpty(out, [0, ideal
-            ? ideal[1]
-            : 3]) || empty;
-        }
-
-        if ((set19JhinStrategy
-          .CARRY_IDS
-          .indexOf(p.id) >= 0 || p.id === "mel" || p.id === "vladimir") && empty[0] === 0) {
-          empty = firstEmpty(out, [3, ideal
-            ? ideal[1]
-            : 3]) || empty;
-        }
-
-        placeAt(p, empty);
-      }
-
+    const rank = function(p: PlacedUnit): number {
+      const i = s
+        .FLEX_ORDER
+        .indexOf(p.id);
+      return (i < 0)
+        ? s.NO_ORDER
+        : i;
+    };
+    flex.sort((a, b) => rank(a) - rank(b));
+    flex.forEach((p) => {
+      const hex = s
+        .FLEX_HEXES
+        .filter((h) => !used[`${h[0]},${h[1]}`])[0];
+      if (hex)
+        put(p, hex);
     });
     return out;
   }
 
   placementNotes(placed: PlacedUnit[], st: CoachState | number): PlacementNotes {
+    const s = set19JhinStrategy;
     const byId: Record<string, PlacedUnit | undefined> = {};
     placed.forEach((p) => { byId[p.id] = p; });
     const notes: string[] = [], bad: Record<string, boolean> = {};
@@ -394,16 +304,14 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       ? Math.max(3, num(st, 3))
       : boardCap(st);
     const idealById: Record<string, PlacedUnit | undefined> = {};
+    const full = (typeof st === "object" && st)
+      ? st
+      : null;
 
-    if (typeof st === "object" && st) {
-      set19JhinStrategy
-        .suggestPositions(placed, st)
+    if (full) {
+      s
+        .suggestPositions(placed, full)
         .forEach((p) => { idealById[p.id] = p; });
-
-      if (set19JhinStrategy.vladimirUnlockLayout(st)) {
-        notes.push("Vladimir unlock: only 1 champion in the two front rows this combat — restore the full front wall after");
-      }
-
     }
 
     const drop = placed.filter((p) => !idealById[p.id]);
@@ -430,8 +338,8 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
 
     });
 
-    if (!(typeof st === "object" && st && set19JhinStrategy.vladimirUnlockLayout(st))) {
-      set19JhinStrategy
+    if (!s.layoutOne(full)) {
+      s
         .FRONT
         .forEach((id) => {
         const p = byId[id];
@@ -461,243 +369,297 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
     return { notes: notes, bad: bad };
   }
 
+  /* ---------- item rules (spec §4) ---------- */
+
   itemRank(uid: string, iid: string): number {
     return itemEquipRank(uid, iid);
   }
-  upgradeOff(st: CoachState, uid: string, incomingId: string | null | undefined): string | null {
-    if (!incomingId || !ITEM[incomingId] || incomingId === "tg" || holdsTg(st, uid))
-      return null;
+  bisOf(uid: string): string[] {
+    const row = set19JhinStrategy.BIS[uid];
+    return row
+      ? row
+        .core
+        .concat(row.fallback)
+      : [];
+  }
+  coreOf(uid: string): string[] {
+    const row = set19JhinStrategy.BIS[uid];
+    return row
+      ? row
+        .core
+        .slice()
+      : [];
+  }
+  fallbackOf(uid: string): string[] {
+    const row = set19JhinStrategy.BIS[uid];
+    return row
+      ? row
+        .fallback
+        .slice()
+      : [];
+  }
+  lists(uid: string, iid: string): boolean {
+    return set19JhinStrategy
+      .bisOf(uid)
+      .indexOf(iid) >= 0;
+  }
+  unitLine(uid: string): string {
+    const s = set19JhinStrategy;
+    return (s
+      .DAMAGE_UNITS
+      .indexOf(uid) >= 0)
+      ? "damage"
+      : (s
+        .TANK_IDS
+        .indexOf(uid) >= 0)
+      ? "tank"
+      : "";
+  }
+  itemLine(iid: string): string {
+    const s = set19JhinStrategy;
+    return (s
+      .DAMAGE_ITEMS
+      .indexOf(iid) >= 0)
+      ? "damage"
+      : (s
+        .TANK_ITEMS
+        .indexOf(iid) >= 0)
+      ? "tank"
+      : "";
+  }
+  holderOrder(uid: string): number {
+    const s = set19JhinStrategy;
+    const main = s
+      .ITEM_PRIO
+      .indexOf(uid);
+    const temp = s
+      .TEMP_HOLDERS
+      .indexOf(uid);
+    return (main >= 0)
+      ? main
+      : (temp >= 0)
+      ? s
+        .ITEM_PRIO
+        .length + temp
+      : s.NO_ORDER;
+  }
+  wearsItem(st: CoachState, uid: string, iid: string, virt?: Record<string, string[]>): boolean {
+    const planned = (virt && virt[uid]) || [];
+    const onUnit = worn(st, uid).some((e) => e.kind === "item" && e.id === iid);
+    return onUnit || planned.indexOf(iid) >= 0;
+  }
+  itemTotal(st: CoachState, uid: string, virt?: Record<string, string[]>): number {
+    const planned = (virt && virt[uid]) || [];
+    const onUnit = worn(st, uid)
+      .filter((e) => e.kind === "item")
+      .length;
+    return onUnit + planned.length;
+  }
+  wearsAll(st: CoachState, uid: string, ids: string[]): boolean {
+    return ids.every((iid) => set19JhinStrategy.wearsItem(st, uid, iid));
+  }
 
-    const held = worn(st, uid).filter((e) => e.kind === "item");
-    if (held.length < 3)
-      return null;
+  /** Rule 1: owned, on the suggested board, not a TG holder, not a never-hold unit. */
+  holderGate(st: CoachState, uid: string): boolean {
+    const s = set19JhinStrategy;
+    const known = s.BIS[uid] !== undefined;
+    return known && s.owns(st, uid) && s.onSuggestedBoard(st, uid) && !holdsTg(st, uid);
+  }
 
-    const inRank = set19JhinStrategy.itemRank(uid, incomingId);
-    if (inRank >= ITEM_RANK_NONE)
-      return null;
+  /** Rule 9: before Jhin is owned the first of samira / katarina holds his damage items. */
+  tempAllowed(st: CoachState, uid: string): boolean {
+    const s = set19JhinStrategy;
+    if (s.owns(st, "jhin"))
+      return false;
 
-    let worst: string | null = null;
-    let worstRank = -1;
-    for (let i = 0; i < held.length; i++) {
-      const iid = held[i].id;
-      if (iid === incomingId)
-        return null;
+    const samiraReady = s.owns(st, "samira") && s.onSuggestedBoard(st, "samira") && freeSlots(st, "samira") > 0;
+    return (uid === "samira")
+      ? true
+      : !samiraReady;
+  }
 
-      const r = set19JhinStrategy.itemRank(uid, iid);
+  /** Rule 3: a leftover holder waits while its primary holder is below 3 items and can use the item. */
+  blockedByPrimary(st: CoachState, uid: string, iid: string, virt?: Record<string, string[]>): boolean {
+    const s = set19JhinStrategy;
+    const prim = (s.itemLine(iid) === "damage")
+      ? "jhin"
+      : "thresh";
+    if (uid === prim || !s.owns(st, prim))
+      return false;
 
-      if (r > worstRank) { worstRank = r; worst = iid; }
+    const canUse = s.lists(prim, iid) && !s.wearsItem(st, prim, iid, virt);
+    return canUse && s.itemTotal(st, prim, virt) < s.ITEM_CAP;
+  }
 
+  /** Rules 1–4, 6, 9, 10 (slots are checked by the caller). */
+  holderAllowed(st: CoachState, uid: string, iid: string, virt?: Record<string, string[]>): boolean {
+    const s = set19JhinStrategy;
+    if (!s.holderGate(st, uid))
+      return false;
+
+    const lineOk = s.unitLine(uid) === s.itemLine(iid) && s.lists(uid, iid);
+    return (!lineOk || s.wearsItem(st, uid, iid, virt))
+      ? false
+      : (s
+        .TEMP_HOLDERS
+        .indexOf(uid) >= 0)
+      ? s.tempAllowed(st, uid)
+      : (s
+        .PRIMARY_HOLDERS
+        .indexOf(uid) >= 0)
+      ? true
+      : !s.blockedByPrimary(st, uid, iid, virt);
+  }
+
+  /** Slayer Emblem: Jhin once he wears ie + lw, else Vladimir once he wears blue + morello. */
+  slayerHolder(st: CoachState, claimed: ClaimMap): string | null {
+    const s = set19JhinStrategy;
+    function open(uid: string, need: string[]): boolean {
+      return s.holderGate(st, uid) && !claimed[uid] && s.wearsAll(st, uid, need) && freeSlots(st, uid) > 0;
     }
-    return (!worst || inRank >= worstRank)
-      ? null
-      : worst;
+    return (open("jhin", ["ie", "lw"]))
+      ? "jhin"
+      : (open("vladimir", ["blue", "morello"]))
+      ? "vladimir"
+      : null;
+  }
+
+  tactHolder(st: CoachState, fromId: string | null, claimed: ClaimMap): string | null {
+    const s = set19JhinStrategy;
+    const ok = function(id: string): boolean {
+      return id !== fromId && !claimed[id] && s.holderGate(st, id) && freeSlots(st, id) > 0;
+    };
+    return s.ITEM_PRIO.filter(ok)[0] || null;
   }
 
   itemDest(it: ItemDef | null | undefined, fromId: string | null, st: CoachState, _eclipse: EclipsePlan, claimed: ClaimMap): string | null {
+    const s = set19JhinStrategy;
     claimed = claimed || {};
     if (!it)
       return null;
-
-    const want = it.id === "tg"
-      ? set19JhinStrategy.CARRY_IDS
-      : it.role === "SPECIAL"
-        ? set19JhinStrategy.ITEM_PRIO
-        : it.role === "TANK"
-          ? set19JhinStrategy.TANK_IDS
-          : set19JhinStrategy
-            .CARRY_IDS
-            .concat(["mel", "vladimir"]);
-    function ok(id: string): boolean {
-      if (id === fromId || !(st.stars[id] > 0) || !set19JhinStrategy.onSuggestedBoard(st, id) || claimed[id])
-        return false;
-
-      if (want.indexOf(id) < 0 && set19JhinStrategy
-        .ITEM_PRIO
-        .indexOf(id) < 0)
-        return false;
-
-      // Mel only after Jhin is full (leftover AP)
-
-      if (id === "mel" || id === "vladimir") {
-        if (it.role === "TANK")
-          return false;
-
-        const jhinFull = (st
-          .stars
-          .jhin || 0) > 0 && freeSlots(st, "jhin") <= 0;
-        if (!jhinFull && id === "mel")
-          return false;
-
-        if (!jhinFull && id === "vladimir")
-          return false;
-      }
-
-      if (it.role === "CARRY" && set19JhinStrategy
-        .TANK_IDS
-        .indexOf(id) >= 0)
-        return false;
-
-      if (it.role === "TANK" && set19JhinStrategy
-        .CARRY_IDS
-        .indexOf(id) >= 0)
-        return false;
-
-      if (holdsTg(st, id))
-        return false;
-
-      if (it.id === "tg")
-        return freeSlots(st, id) >= 3;
-
-      const _cb47 = worn(st, id).some((e) => e.kind === "item" && e.id === it.id);
-      return (_cb47)
-        ? false
-        : freeSlots(st, id) > 0;
-    }
-    // Jhin first for LW/IE/DB
-    if ((st
-      .stars
-      .jhin || 0) > 0 && ok("jhin") && UNIT
-      .jhin
-      .ranked
-      .indexOf(it.id) >= 0)
-      return "jhin";
-
-    if (it.role === "TANK" && (st
-      .stars
-      .thresh || 0) > 0 && ok("thresh"))
-      return "thresh";
-
-    const ranked = set19JhinStrategy.ITEM_PRIO.filter((id) => ok(id) && UNIT[id]
-      .ranked
-      .indexOf(it.id) >= 0)[0];
-    if (ranked)
-      return ranked;
-
-    const roleHit = want.filter(ok)[0];
-    return (roleHit)
-      ? roleHit
-      : set19JhinStrategy.ITEM_PRIO.filter(ok)[0] || null;
-  }
-  relocateDest(st: CoachState, it: ItemDef | null | undefined, fromId: string | null, eclipse: EclipsePlan, claimed: ClaimMap): string | null {
-    claimed = claimed || {};
-    if (!it)
-      return null;
-
-    const dest = set19JhinStrategy.itemDest(it, fromId, st, eclipse, claimed);
-    if (dest && dest !== fromId && freeSlots(st, dest) > 0 && !holdsTg(st, dest))
-      return dest;
 
     if (it.emblem)
-      return null;
+      return (it.id === "s19-slayer")
+        ? s.slayerHolder(st, claimed)
+        : null;
 
-    for (let i = 0; i < set19JhinStrategy
+    if (s
+      .TACT_ITEMS
+      .indexOf(it.id) >= 0)
+      return s.tactHolder(st, fromId, claimed);
+
+    const order = s
       .ITEM_PRIO
-      .length; i++) {
-      const id = set19JhinStrategy.ITEM_PRIO[i];
-      if (id === fromId)
-        continue;
-
-      if (claimed[id])
-        continue;
-
-      if (!(st.stars[id] > 0))
-        continue;
-
-      if (!set19JhinStrategy.onSuggestedBoard(st, id))
-        continue;
-
-      if (holdsTg(st, id))
-        continue;
-
-      if (it.id === "tg"
-        ? freeSlots(st, id) >= 3
-        : freeSlots(st, id) > 0)
-        return id;
-    }
-    return null;
+      .concat(s.TEMP_HOLDERS);
+    const ok = function(id: string): boolean {
+      return id !== fromId && !claimed[id] && freeSlots(st, id) > 0 && s.holderAllowed(st, id, it.id);
+    };
+    return order.filter(ok)[0] || null;
   }
-  bestHolder(compId: string, st: CoachState, _eclipse: EclipsePlan, slots: SlotMap | null | undefined): string | null {
-    function holdsComp(uid: string): boolean {
-      return worn(st, uid).some((e) => e.kind === "comp" && e.id === compId);
-    }
-    const keepParked = (st.comps[compId] || 0) <= 0;
-    function open(uid: string): boolean {
-      return (!(st.stars[uid] > 0))
-        ? false
-        : (!set19JhinStrategy.onSuggestedBoard(st, uid))
-        ? false
-        : (holdsTg(st, uid))
-        ? false
-        : (holdsComp(uid))
-        ? false
-        : (slots)
-        ? (slots[uid] || 0) > 0
-        : freeSlots(st, uid) > 0;
-    }
-    const matches: RankMatch[] = [];
-    set19JhinStrategy
+  relocateDest(st: CoachState, it: ItemDef | null | undefined, fromId: string | null, eclipse: EclipsePlan, claimed: ClaimMap): string | null {
+    return set19JhinStrategy.itemDest(it, fromId, st, eclipse, claimed);
+  }
+
+  /** Rule 7: where a worn item may move (null when no legal target). */
+  moveTarget(st: CoachState, fromId: string, iid: string, claimed: ClaimMap): string | null {
+    const s = set19JhinStrategy;
+    const fromLists = s.lists(fromId, iid);
+    const fromOrder = s.holderOrder(fromId);
+    const order = s
       .ITEM_PRIO
-      .forEach((uid) => {
-      const ranked = UNIT[uid].ranked;
-      for (let j = 0; j < ranked.length; j++) {
-        const it = ITEM[ranked[j]];
-        if (!it || it.emblem)
-          continue;
+      .concat(s.TEMP_HOLDERS);
+    const ok = function(id: string): boolean {
+      const higher = s.holderOrder(id) < fromOrder || !fromLists;
+      const free = freeSlots(st, id) > 0;
+      return id !== fromId && !claimed[id] && higher && free && s.holderAllowed(st, id, iid);
+    };
+    return order.filter(ok)[0] || null;
+  }
 
-        if (it.a !== compId && it.b !== compId)
-          continue;
+  /* ---------- decide ---------- */
 
-        const _cb48 = worn(st, uid).some((e) => e.kind === "item" && e.id === it.id);
-        if (_cb48)
-          continue;
+  orderLines(st: CoachState, level: number, stage: string): string[] {
+    const s = set19JhinStrategy;
+    const lines: string[] = [];
+    const jhin = s.starsOf(st, "jhin");
+    const thresh = s.starsOf(st, "thresh");
+    const both2 = jhin >= 2 && thresh >= 2;
 
-        matches.push({ uid: uid, owned: (st.stars[uid] || 0) > 0, rank: j });
-        break;
-      }
+    if (level <= 6)
+      lines.push("ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.");
+
+    if (level <= 6 && (jhin <= 0 || thresh <= 0))
+      lines.push("ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.");
+
+    if (thresh <= 0 && stageGe(stage, "2-5"))
+      lines.push("ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.");
+
+    if (!s.owns(st, "galio") && level >= 6)
+      lines.push("ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active.");
+
+    if (level >= 7 && level < 9 && !(level === 8 && both2))
+      lines.push("ORDER: Level to 8 at 4-2, then roll for 2★ Jhin and Thresh.");
+
+    if (!s.owns(st, "vladimir") && level >= 8)
+      lines.push("ORDER: Unlock Vladimir: at level 8, fight once with only 1 champion in your front two rows.");
+
+    if (level === 8)
+      lines.push("ORDER: Level to 9 once Jhin and Thresh are 2★.");
+
+    if (!s.owns(st, "smeech") && level >= 9)
+      lines.push("ORDER: Unlock Smeech: at level 9, have 9 or more non-unique traits active; field Miss Fortune with Lucian for one combat, then swap in Smeech.");
+
+    return lines;
+  }
+
+  strategyLines(st: CoachState, level: number, stage: string, ecl: EclipsePlan): string[] {
+    const s = set19JhinStrategy;
+    const lines: string[] = ["PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★."];
+    ["jhin", "thresh", "vladimir"].forEach((uid) => {
+      const need = s.coreOf(uid);
+      if (s.owns(st, uid) && !s.wearsAll(st, uid, need))
+        lines.push(s.BUILD_LINES[uid]);
     });
-    matches.sort((a, b) => a.rank - b.rank);
+    const classicalN = s.classicalCount(ownedIds(st.stars));
 
-    if (keepParked) {
-      const parked = matches.filter((m) => m.owned && holdsComp(m.uid) && set19JhinStrategy.onSuggestedBoard(st, m.uid) && !holdsTg(st, m.uid))[0];
-      if (parked)
-        return parked.uid;
+    if (classicalN < 2 && !stageGe(stage, "3-1")) {
+      lines.push("STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2");
+    } else if (classicalN < 2 && !stageGe(stage, "4-1")) {
+      lines.push("STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open");
     }
 
-    if (!matches.length) {
-      const carryish: Record<string, number> = { sword: 1, bow: 1, rod: 1, gloves: 1, tear: 1 };
-      const prefer = carryish[compId]
-        ? set19JhinStrategy.CARRY_IDS
-        : set19JhinStrategy.TANK_IDS;
-      return prefer.filter((id) => open(id))[0] || set19JhinStrategy.ITEM_PRIO.filter(open)[0] || null;
-    }
+    const jhin = s.starsOf(st, "jhin");
+    const thresh = s.starsOf(st, "thresh");
+    const needTwo = jhin < 2 || (thresh > 0 && thresh < 2);
 
-    const ownedOpen = matches.filter((m) => m.owned && open(m.uid))[0];
-    if (ownedOpen)
-      return ownedOpen.uid;
+    if (level === 8 && needTwo)
+      lines.push("Do not buy XP to level 9 while Jhin or Thresh is not 2★. Roll at level 8.");
 
-    const anyOpen = matches.filter((m) => open(m.uid))[0];
-    return (anyOpen)
-      ? anyOpen.uid
-      : set19JhinStrategy.ITEM_PRIO.filter(open)[0] || null;
+    if (stageGe(stage, "3-2") && !s.wearsAll(st, "jhin", s.coreOf("jhin")))
+      lines.push("STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB");
+
+    if (ecl === false)
+      lines.push("STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener");
+
+    return lines;
   }
 
   decide(st: CoachState): DecideResult {
-    const level = Math.min(10, Math.max(3, num(st.level, 3)));
+    const s = set19JhinStrategy;
+    const level = s.levelOf(st);
     const gold = Math.max(0, num(st.gold, 0));
     const hp = Math.max(0, Math.min(HP_FULL, num(st.hp, HP_FULL)));
-    const stage = STAGES.indexOf(st.stage) >= 0
-      ? st.stage
-      : "2-1";
+    const stage = s.stageOf(st);
     const players = Math.min(8, Math.max(2, num(st.players || "8", 8)));
     const allIn = players <= 3;
     const late = players === 4;
     const owned = ownedIds(st.stars);
-    const ecl = set19JhinStrategy.eclipsePlan(owned, st
+    const ecl = s.eclipsePlan(owned, st
       .comps
       .spatula, st
       .comps
       .tear, stage, false);
-    const traits = set19JhinStrategy.traitCounts(owned);
+    const traits = s.traitCounts(owned);
     const hpCut = allIn
       ? HP_ALLIN_CUT
       : late
@@ -705,10 +667,10 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
         : HP_CRITICAL;
     const bleed = hp < hpCut;
     const noInterest = !!st.interestDisabled;
+    const spendAll = allIn || bleed;
     const lobby = allIn
       ? `${players} players left. Spend all gold`
       : null;
-    const classicalN = set19JhinStrategy.classicalCount(owned);
     function hpPressure(): string | null {
       return (!bleed)
         ? null
@@ -719,18 +681,23 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
     function interestSave(amount: number): string | null {
       return (noInterest)
         ? null
-        : set19JhinStrategy.saveLine(amount, nextInterest(amount) || GOLD_INTEREST);
+        : s.saveLine(amount, nextInterest(amount) || GOLD_INTEREST);
+    }
+    function rollLine(unitName: string): string {
+      return (spendAll)
+        ? `ROLL for ${unitName}. Spend all gold`
+        : `ROLL for ${unitName}. Stop below ${s.ROLL_FLOOR} gold.`;
     }
     function pack(action: string, list: Array<string | null | undefined>): DecideResult {
-      let body = (list || []).filter(Boolean);
+      let body = (list || []).filter(Boolean) as string[];
       if (lobby)
-        body = body.filter((line) => String(line).indexOf("SAVE ") !== 0);
+        body = body.filter((line) => line.indexOf("SAVE ") !== 0);
 
       const hpLine = hpPressure();
       if (hpLine && body.indexOf(hpLine) < 0)
         body = [hpLine].concat(body);
 
-      const tip = set19JhinStrategy.pivotReason(st, ecl);
+      const tip = s.pivotReason(st, ecl);
 
       if (tip) {
         if (body.length)
@@ -739,218 +706,127 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
           body.push(tip);
       }
 
-      const r = lobby
+      const head = lobby
         ? [lobby].concat(body)
         : body;
-      return { action: action, reasons: r.slice(0, lobby || hpLine
-        ? 5
-        : 4), eclipse: ecl, traits: traits };
+      const notes = s
+        .strategyLines(st, level, stage, ecl)
+        .concat(s.orderLines(st, level, stage));
+      return { action: action, reasons: head.concat(notes), eclipse: ecl, traits: traits };
     }
     const reasons: Array<string | null> = [];
 
     if (ecl === false) {
-      reasons.push("STRATEGY: Classical Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener");
 
       if (level < 7) {
-        reasons.unshift(set19JhinStrategy.buyXpLine(st, Math.min(7, level + 1), { spendAll: allIn || bleed }) || "BUY XP");
+        reasons.unshift(s.buyXpLine(st, Math.min(7, level + 1), { spendAll: spendAll }) || "BUY XP");
         return pack("LEVEL", reasons);
       }
 
       return pack("PIVOT", reasons);
     }
 
-    // Classical by 2-5 for Thresh clock
-
-    if (classicalN < 2 && !stageGe(stage, "3-1")) {
-      // PROVISIONAL: Thresh Captivated ~275 seconds
-      reasons.push("STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2");
-    } else if (classicalN < 2 && stageGe(stage, "2-5") && !stageGe(stage, "4-1")) {
-      reasons.push("STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open");
-    }
-
-    if (level >= 7) {
-      reasons.push("STRATEGY: Unlock reminders — Renata (items on Classical/Choreographer; in-game text wins); Galio at 7 (Bodyguard/Juggernaut/Frontman quest; in-game text wins)");
-    }
-
-    if (level >= 8 && !(st
-      .stars
-      .vladimir > 0)) {
-      reasons.push("STRATEGY: Vladimir unlock — one unit in the front two rows for one combat you can lose, then restore the wall");
-    }
-
-    if (level >= 9 && !(st
-      .stars
-      .smeech > 0)) {
-      reasons.push("STRATEGY: At 9, field a Hitmaker (Lucian or Miss Fortune) for one combat if Smeech is locked, then swap to Smeech — trust in-game text");
-    }
-
-    if (stageGe(stage, "3-2")) {
-      reasons.push("STRATEGY: Augments named on pages — Immortalized in Theater, Good FOURtune, Classical Circlet; Knowledge Download / II as +1 conditions");
-      reasons.push("STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer LW / IE / DB");
-    }
-
-    // Level 4 at 2-1
-
-    if (level < 4) {
-
-      if (stageGe(stage, "2-1") || allIn || bleed) {
-        const cost4 = goldToBuyXp(xpToReach(level, st.xp, 4, !!st.cheapLevels));
-
-        if (gold >= cost4 || bleed || allIn) {
-          reasons.unshift(set19JhinStrategy.buyXpLine(st, 4, { spendAll: allIn || bleed }) || "BUY XP to level 4");
-          return pack("LEVEL", reasons);
-        }
-
-        reasons.unshift(set19JhinStrategy.buyXpLine(st, 4) || "BUY XP to level 4");
-        return pack(noInterest
-          ? "LEVEL"
-          : "HOLD", reasons);
-      }
-
-      reasons.unshift(interestSave(gold));
-      return pack("HOLD", reasons);
-    }
-
-    if (level < 5) {
-
-      if (stageGe(stage, "2-5") || allIn || bleed) {
-        const cost5 = goldToBuyXp(xpToReach(level, st.xp, 5, !!st.cheapLevels));
-
-        if (gold >= cost5 || bleed || allIn) {
-          reasons.unshift(set19JhinStrategy.buyXpLine(st, 5, { spendAll: allIn || bleed }) || "BUY XP to level 5");
-          return pack("LEVEL", reasons);
-        }
-
-        reasons.unshift(set19JhinStrategy.buyXpLine(st, 5) || "BUY XP to level 5");
-        return pack(noInterest
-          ? "LEVEL"
-          : "HOLD", reasons);
-      }
-
-      reasons.unshift(interestSave(gold));
-      return pack("HOLD", reasons);
-    }
-
-    if (level < 6) {
-
-      if (stageGe(stage, "3-2") || allIn || bleed) {
-        const cost6 = goldToBuyXp(xpToReach(level, st.xp, 6, !!st.cheapLevels));
-
-        if (gold >= cost6 || bleed || allIn) {
-          reasons.unshift(set19JhinStrategy.buyXpLine(st, 6, { spendAll: allIn || bleed }) || "BUY XP to level 6");
-          return pack("LEVEL", reasons);
-        }
-
-        reasons.unshift(set19JhinStrategy.buyXpLine(st, 6) || "BUY XP to level 6");
-        return pack(noInterest
-          ? "LEVEL"
-          : "HOLD", reasons);
-      }
-
-      reasons.unshift(interestSave(gold));
-      return pack("HOLD", reasons);
-    }
-
-    // Level 7 at 3-7 — stabilize, stay 20g+
+    // Levels 4–7 at 2-1 / 2-5 / 3-2 / 3-7
+    const gates: Record<number, string> = { 4: "2-1", 5: "2-5", 6: "3-2", 7: "3-7" };
 
     if (level < 7) {
+      const target = level + 1;
+      const reached = stageGe(stage, gates[target]) || spendAll;
 
-      if (stageGe(stage, "3-7") || allIn || bleed) {
-        const cost7 = goldToBuyXp(xpToReach(level, st.xp, 7, !!st.cheapLevels));
-
-        const tightGold7 = !allIn && !bleed && !noInterest;
-
-        if (tightGold7 && gold - cost7 < GOLD_SAVE_LOW && gold < cost7 + GOLD_SAVE_LOW) {
-          reasons.unshift("Stabilize — stay above 20 gold until ready to level");
-          reasons.unshift(interestSave(gold) || set19JhinStrategy.saveLine(gold, GOLD_SAVE_LOW));
-          return pack("HOLD", reasons);
-        }
-
-        if (gold >= cost7 || bleed || allIn) {
-          reasons.unshift(set19JhinStrategy.buyXpLine(st, 7, { spendAll: allIn || bleed }) || "BUY XP to level 7");
-          return pack("LEVEL", reasons);
-        }
-
-        reasons.unshift(set19JhinStrategy.buyXpLine(st, 7) || "BUY XP to level 7");
-        return pack(noInterest
-          ? "LEVEL"
-          : "HOLD", reasons);
+      if (!reached) {
+        reasons.unshift(interestSave(gold));
+        return pack("HOLD", reasons);
       }
 
-      reasons.unshift(interestSave(gold));
-      return pack("HOLD", reasons);
-    }
+      const cost = goldToBuyXp(xpToReach(level, st.xp, target, !!st.cheapLevels));
+      const tight = target === 7 && !spendAll && !noInterest;
 
-    // Level 8 at 4-2 — stabilize, stay 20g+
-
-    if (level < 8) {
-
-      if (stageGe(stage, "4-2") || allIn || bleed) {
-        const cost8 = goldToBuyXp(xpToReach(level, st.xp, 8, !!st.cheapLevels));
-
-        const tightGold8 = !allIn && !bleed && !noInterest;
-
-        if (tightGold8 && gold < cost8 && gold < GOLD_SAVE_LOW) {
-          reasons.unshift(set19JhinStrategy.saveLine(gold, GOLD_SAVE_LOW));
-          return pack("HOLD", reasons);
-        }
-
-        if (gold >= cost8 || bleed || allIn) {
-          reasons.unshift(set19JhinStrategy.buyXpLine(st, 8, { spendAll: allIn || bleed }) || "BUY XP to level 8");
-          return pack("LEVEL", reasons);
-        }
-
-        reasons.unshift(set19JhinStrategy.buyXpLine(st, 8) || "BUY XP to level 8");
-        return pack(noInterest
-          ? "LEVEL"
-          : "HOLD", reasons);
+      if (tight && gold - cost < GOLD_SAVE_LOW && gold < cost + GOLD_SAVE_LOW) {
+        reasons.unshift("Stabilize — stay above 20 gold until ready to level");
+        reasons.unshift(interestSave(gold) || s.saveLine(gold, GOLD_SAVE_LOW));
+        return pack("HOLD", reasons);
       }
 
-      reasons.unshift(interestSave(gold));
-      return pack("HOLD", reasons);
-    }
-
-    // Level 8: if stable 2★ itemized 4-cost → save for 9; if low HP without upgrades → roll (not below 10g unless weak)
-
-    if (level === 8) {
-      const jhin2 = (st
-        .stars
-        .jhin || 0) >= 2;
-      const jhinItems = worn(st, "jhin")
-        .filter((e) => e.kind === "item")
-        .length;
-      const stable = jhin2 && jhinItems >= 2;
-      const cost9 = goldToBuyXp(xpToReach(level, st.xp, 9, !!st.cheapLevels));
-
-      if ((bleed || (!stable && hp < HP_LATE_CUT)) && gold > 10) {
-        reasons.unshift(set19JhinStrategy.rollUntilLine("2-star 4-costs", allIn
-          ? 0
-          : 10, gold));
-        return pack("ROLL", reasons);
-      }
-
-      if (gold >= cost9 || allIn || bleed) {
-        reasons.unshift(set19JhinStrategy.buyXpLine(st, 9, { spendAll: allIn || bleed }) || "BUY XP to level 9");
+      if (gold >= cost || spendAll) {
+        reasons.unshift(s.buyXpLine(st, target, { spendAll: spendAll }) || `BUY XP to level ${target}`);
         return pack("LEVEL", reasons);
       }
 
-      reasons.unshift(set19JhinStrategy.buyXpLine(st, 9) || "BUY XP to level 9");
+      reasons.unshift(s.buyXpLine(st, target) || `BUY XP to level ${target}`);
       return pack(noInterest
         ? "LEVEL"
         : "HOLD", reasons);
     }
 
-    // Level 9+: roll for 2★ Jhin / Thresh / Vladimir
+    // Level 8 at 4-2 — stabilize, stay 20g+
 
-    if (allIn && gold > 0) {
-      reasons.unshift("ROLL. Spend all gold");
+    if (level < 8) {
+      if (!stageGe(stage, "4-2") && !spendAll)
+        return pack("HOLD", reasons);
+
+      const cost8 = goldToBuyXp(xpToReach(level, st.xp, 8, !!st.cheapLevels));
+      const tight8 = !spendAll && !noInterest && gold < cost8 && gold < GOLD_SAVE_LOW;
+
+      if (tight8) {
+        reasons.unshift(s.saveLine(gold, GOLD_SAVE_LOW));
+        return pack("HOLD", reasons);
+      }
+
+      if (gold >= cost8 || spendAll) {
+        reasons.unshift(s.buyXpLine(st, 8, { spendAll: spendAll }) || "BUY XP to level 8");
+        return pack("LEVEL", reasons);
+      }
+
+      reasons.unshift(s.buyXpLine(st, 8) || "BUY XP to level 8");
+      return pack(noInterest
+        ? "LEVEL"
+        : "HOLD", reasons);
+    }
+
+    const rollOpen = spendAll
+      ? gold > 0
+      : gold > s.ROLL_FLOOR;
+
+    // Level 8: roll for 2★ Jhin and Thresh, level 9 once both are 2★ (Thresh only once owned)
+
+    if (level === 8) {
+      const jhin = s.starsOf(st, "jhin");
+      const thresh = s.starsOf(st, "thresh");
+      const needTwo = jhin < 2 || (thresh > 0 && thresh < 2);
+
+      if (needTwo) {
+
+        if (rollOpen) {
+          reasons.unshift(rollLine("2★ Jhin and Thresh"));
+          return pack("ROLL", reasons);
+        }
+
+        return pack("HOLD", reasons);
+      }
+
+      const cost9 = goldToBuyXp(xpToReach(level, st.xp, 9, !!st.cheapLevels));
+
+      if (gold >= cost9 || spendAll) {
+        reasons.unshift(s.buyXpLine(st, 9, { spendAll: spendAll }) || "BUY XP to level 9");
+        return pack("LEVEL", reasons);
+      }
+
+      reasons.unshift(s.buyXpLine(st, 9) || "BUY XP to level 9");
+      return pack(noInterest
+        ? "LEVEL"
+        : "HOLD", reasons);
+    }
+
+    // Level 9+: roll for 2★ Jhin, Thresh and Vladimir
+    const needNine = ["jhin", "thresh", "vladimir"].filter((id) => s.owns(st, id) && s.starsOf(st, id) < 2);
+
+    if (needNine.length && rollOpen) {
+      reasons.unshift(rollLine("2★ Jhin, Thresh and Vladimir"));
       return pack("ROLL", reasons);
     }
 
-    const need2 = ["jhin", "thresh", "vladimir"].filter((id) => (st.stars[id] || 0) > 0 && (st.stars[id] || 0) < 2)[0];
-
-    if (need2 && gold > 10) {
-      reasons.unshift(set19JhinStrategy.rollUntilLine(`${UNIT[need2].name} 2`, 10, gold));
+    if (allIn && gold > 0) {
+      reasons.unshift("ROLL. Spend all gold");
       return pack("ROLL", reasons);
     }
 
@@ -958,7 +834,115 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
     return pack("HOLD", reasons);
   }
 
+  /* ---------- components ---------- */
+
+  /** Spec §5: score holders jhin, thresh, vladimir, mel by their core items; fallbacks only once the cores are covered. */
+  preferredComponentIds(st: CoachState, limit?: number): string[] {
+    const s = set19JhinStrategy;
+    const n = Math.max(1, Math.min(8, limit == null
+      ? 5
+      : limit));
+    const hand: CompBag = Object.assign({}, st.comps);
+    activeUnits().forEach((u) => {
+      worn(st, u.id).forEach((e) => {
+        if (e.kind === "comp")
+          hand[e.id] = (hand[e.id] || 0) + 1;
+      });
+    });
+    const want: string[] = [];
+    const order = s.PREFERRED_COMP_ORDER;
+    const byOrder = function(a: string, b: string): number {
+      return order.indexOf(a) - order.indexOf(b);
+    };
+    function counts(uid: string, iid: string): boolean {
+      const gargoyle = uid === "thresh" && iid === "gargoyle";
+      const live = s.owns(st, uid) || uid === "jhin" || gargoyle;
+      const open = s.itemTotal(st, uid) < s.ITEM_CAP;
+      return live && open && !s.wearsItem(st, uid, iid);
+    }
+    function score(ids: string[], uid: string): void {
+      ids.forEach((iid) => {
+        const it = ITEM[iid];
+        const rec = it && (recipeOf(it) || { a: it.a, b: it.b });
+        if (!rec || !counts(uid, iid))
+          return;
+
+        const a = rec.a;
+        const b = rec.b;
+        const haveA = (hand[a] || 0) > 0;
+        const haveB = (hand[b] || 0) > 0 && (a !== b || (hand[a] || 0) > 1);
+
+        if (haveA && haveB) {
+          hand[a] -= 1;
+          hand[b] -= 1;
+          return;
+        }
+
+        const missing = (haveA)
+          ? [b]
+          : (haveB)
+          ? [a]
+          : [a, b].sort(byOrder);
+        if (haveA)
+          hand[a] -= 1;
+
+        if (haveB && !haveA)
+          hand[b] -= 1;
+
+        missing.forEach((c) => {
+          if (want.indexOf(c) < 0)
+            want.push(c);
+        });
+      });
+    }
+    s
+      .PREFERRED_HOLDERS
+      .forEach((uid) => { score(s.coreOf(uid), uid); });
+
+    if (!want.length)
+      s
+        .PREFERRED_HOLDERS
+        .forEach((uid) => { score(s.fallbackOf(uid), uid); });
+
+    return want.slice(0, n);
+  }
+
+  /* ---------- builds ---------- */
+
+  bestHolder(compId: string, st: CoachState, slots: SlotMap | null | undefined, virt: Record<string, string[]>): string | null {
+    const s = set19JhinStrategy;
+    const holders = s
+      .ITEM_PRIO
+      .concat(s.TEMP_HOLDERS);
+    function holdsComp(uid: string): boolean {
+      return worn(st, uid).some((e) => e.kind === "comp" && e.id === compId);
+    }
+    function wants(uid: string, ids: string[]): boolean {
+      return ids.some((iid) => {
+        const it = ITEM[iid];
+        const hit = !!it && !it.emblem && (it.a === compId || it.b === compId);
+        return hit && s.holderAllowed(st, uid, iid, virt);
+      });
+    }
+    function open(uid: string): boolean {
+      const room = slots
+        ? (slots[uid] || 0) > 0
+        : freeSlots(st, uid) > 0;
+      return s.holderGate(st, uid) && !holdsComp(uid) && room;
+    }
+
+    if ((st.comps[compId] || 0) <= 0) {
+      const parked = holders.filter((uid) => s.holderGate(st, uid) && holdsComp(uid) && wants(uid, s.bisOf(uid)))[0];
+      if (parked)
+        return parked;
+    }
+
+    const core = holders.filter((uid) => open(uid) && wants(uid, s.coreOf(uid)))[0];
+    return core || holders.filter((uid) => open(uid) && wants(uid, s.fallbackOf(uid)))[0] || null;
+  }
+
   suggestBuilds(st: CoachState, _eclipse: EclipsePlan): SuggestBuildsResult {
+    const s = set19JhinStrategy;
     let pool = Object.assign({}, st.comps);
     let wornPool: Record<string, CompBag> = {};
     activeUnits().forEach((u) => {
@@ -971,39 +955,31 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
         pool[e.id] = (pool[e.id] || 0) + 1;
       });
     });
-    const prio = set19JhinStrategy.ITEM_PRIO;
     let slots: SlotMap = {};
     activeUnits().forEach((u) => { slots[u.id] = freeSlots(st, u.id); });
+    const planned: Record<string, string[]> = {};
     const builds: BuildRow[] = [];
-    function already(uid: string, iid: string): boolean {
-      return worn(st, uid).some((e) => e.kind === "item" && e.id === iid);
-    }
     function looseCount(compId: string): number {
       let wornN = 0;
       activeUnits().forEach((u) => { wornN += wornPool[u.id][compId] || 0; });
       return (pool[compId] || 0) - wornN;
     }
-    function takeOne(compId: string, prefer: string | null, benchOnly?: boolean): string | null | false {
+    function takeOne(compId: string, prefer: string | null): string | null | false {
       const preferHasComp = !!(prefer && wornPool[prefer] && (wornPool[prefer][compId] || 0) > 0);
 
-      if (!benchOnly && preferHasComp) {
+      if (preferHasComp) {
         wornPool[prefer][compId] -= 1; pool[compId] -= 1; return prefer;
       }
 
-      if (!benchOnly) {
-        const roster = activeUnits();
-        for (let i = 0; i < roster.length; i++) {
-          const id = roster[i].id;
+      const roster = activeUnits();
+      for (let i = 0; i < roster.length; i++) {
+        const id = roster[i].id;
 
-          if ((wornPool[id][compId] || 0) > 0) {
-            wornPool[id][compId] -= 1; pool[compId] -= 1; return id;
-          }
-
+        if ((wornPool[id][compId] || 0) > 0) {
+          wornPool[id][compId] -= 1; pool[compId] -= 1; return id;
         }
-      }
 
-      if (benchOnly && looseCount(compId) <= 0)
-        return false;
+      }
 
       if ((pool[compId] || 0) <= 0 || looseCount(compId) <= 0)
         return false;
@@ -1011,49 +987,17 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       pool[compId] -= 1;
       return null;
     }
-    function give(uid: string, item: ItemDef, note: string, force?: boolean): boolean {
+    function give(uid: string, item: ItemDef, note: string, special?: boolean): boolean {
       if (!item || !UNIT[uid])
         return false;
 
-      if (!(st.stars[uid] > 0) && !force)
+      if (item.emblem || !item.a || !item.b)
         return false;
 
-      if (!set19JhinStrategy.onSuggestedBoard(st, uid) && (st.stars[uid] || 0) > 0)
-        return false;
-
-      if (already(uid, item.id))
-        return false;
-
-      if (!item.a || !item.b)
-        return false;
-
-      if (item.emblem)
-        return false;
-
-      // Skip Mel BiS crafts as published core — only leftover AP after Jhin full
-      if (uid === "mel" && (st
-        .stars
-        .jhin || 0) > 0 && freeSlots(st, "jhin") > 0)
-        return false;
-
-      if (item.role === "CARRY" && set19JhinStrategy
-        .TANK_IDS
-        .indexOf(uid) >= 0)
-        return false;
-
-      if (item.role === "TANK" && set19JhinStrategy
-        .CARRY_IDS
-        .indexOf(uid) >= 0)
-        return false;
-
-      if (!canMake(pool, item.a, item.b))
-        return false;
-
-      if (item.id === "tg") {
-        if ((slots[uid] || 0) < 3)
-          return false;
-      }
-      else if (holdsTg(st, uid))
+      const allowed = special
+        ? s.holderGate(st, uid)
+        : s.holderAllowed(st, uid, item.id, planned);
+      if (!allowed || !canMake(pool, item.a, item.b))
         return false;
 
       const snapPool = Object.assign({}, pool);
@@ -1072,19 +1016,12 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
         : 0) + (srcB === uid
         ? 1
         : 0);
-      const need = item.id === "tg"
-        ? 3
-        : replaced > 0
-          ? 0
-          : 1;
-      let offId: string | null = null;
+      const need = (replaced > 0)
+        ? 0
+        : 1;
 
       if ((slots[uid] || 0) < need) {
-        offId = set19JhinStrategy.upgradeOff(st, uid, item.id);
-
-        if (!offId) { pool = snapPool; wornPool = snapWorn; slots = snapSlots; return false; }
-
-        slots[uid] = (slots[uid] || 0) + 1;
+        pool = snapPool; wornPool = snapWorn; slots = snapSlots; return false;
       }
 
       if (srcA && srcA !== uid)
@@ -1093,22 +1030,13 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       if (srcB && srcB !== uid)
         slots[srcB] = (slots[srcB] || 0) + 1;
 
-      if (item.id === "tg")
-        slots[uid] = 0;
-      else
-        slots[uid] = (slots[uid] || 0) - (1 - replaced);
-
-      builds.push({ unit: uid, unitName: UNIT[uid].name, have: (st.stars[uid] || 0) > 0, item: item, note: note, off: offId });
+      slots[uid] = (slots[uid] || 0) - (1 - replaced);
+      planned[uid] = (planned[uid] || []).concat([item.id]);
+      builds.push({ unit: uid, unitName: UNIT[uid].name, have: s.owns(st, uid), item: item, note: note, off: null });
       return true;
     }
-    function holdsOpen(id: string): boolean {
-      return (st.stars[id] || 0) > 0 && set19JhinStrategy.onSuggestedBoard(st, id) && (slots[id] || 0) > 0 && !holdsTg(st, id);
-    }
-    function tactHolder(): string | null {
-      return prio.find((id) => (st.stars[id] || 0) > 0 && set19JhinStrategy.onSuggestedBoard(st, id) && (slots[id] || 0) > 0) || null;
-    }
     const boardFull = (st.placed || []).length >= boardCap(st);
-    const wantSlot = boardFull || (st.placed || []).length >= Math.min(10, Math.max(3, num(st.level, 3)));
+    const wantSlot = boardFull || (st.placed || []).length >= s.levelOf(st);
     const tactNote = wantSlot
       ? "+1 board slot (board at cap)"
       : "+1 board slot";
@@ -1116,196 +1044,75 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       if (!canMake(pool, row[1], row[2]))
         return;
 
-      const th = tactHolder();
-      if (th)
-        give(th, ITEM[row[0]], tactNote);
+      const holder = s.ITEM_PRIO.filter((id) => s.holderGate(st, id) && (slots[id] || 0) > 0)[0];
+      if (holder)
+        give(holder, ITEM[row[0]], tactNote, true);
     });
-    // Jhin first, then Thresh — skip inventing Mel core
-    ["jhin", "thresh"].forEach((uid) => {
-      if (!(st.stars[uid] > 0))
-        return;
-
-      UNIT[uid]
-        .ranked
+    const holders = s
+      .ITEM_PRIO
+      .concat(s.TEMP_HOLDERS);
+    // Rule 5: core items first; fallbacks only once no owned holder can still take a core item.
+    holders.forEach((uid) => {
+      s
+        .coreOf(uid)
         .forEach((iid) => {
-        if (!ITEM[iid] || ITEM[iid].emblem)
-          return;
-
-        give(uid, ITEM[iid], `${UNIT[uid].name} #${UNIT[uid]
-          .ranked
+        give(uid, ITEM[iid], `${UNIT[uid].name} #${s
+          .bisOf(uid)
           .indexOf(iid) + 1}`);
       });
     });
-    prio.forEach((uid) => {
-      if (uid === "jhin" || uid === "thresh" || uid === "mel")
-        return;
-
-      UNIT[uid]
-        .ranked
-        .forEach((iid) => {
-        if (!ITEM[iid] || ITEM[iid].emblem)
-          return;
-
-        give(uid, ITEM[iid], `${UNIT[uid].name} #${UNIT[uid]
-          .ranked
-          .indexOf(iid) + 1}`);
-      });
+    const coreOpen = holders.some((uid) => {
+      const room = (slots[uid] || 0) > 0;
+      return room && s
+        .coreOf(uid)
+        .some((iid) => s.holderAllowed(st, uid, iid, planned));
     });
-    // Mel leftover AP only after Jhin full
 
-    const melReady = (st
-      .stars
-      .mel || 0) > 0 && (st
-      .stars
-      .jhin || 0) > 0;
-
-    if (melReady && freeSlots(st, "jhin") <= 0) {
-      UNIT
-        .mel
-        .ranked
-        .forEach((iid) => {
-        if (!ITEM[iid] || ITEM[iid].emblem)
-          return;
-
-        give("mel", ITEM[iid], `Leftover for Mel`);
+    if (!coreOpen) {
+      holders.forEach((uid) => {
+        s
+          .fallbackOf(uid)
+          .forEach((iid) => {
+          give(uid, ITEM[iid], `${UNIT[uid].name} #${s
+            .bisOf(uid)
+            .indexOf(iid) + 1}`);
+        });
       });
     }
 
-    let progressed = true;
-    while (progressed) {
-      progressed = false;
-      for (let i = 0; i < prio.length; i++) {
-        const uid = prio[i];
-        if (!(st.stars[uid] > 0) || (slots[uid] || 0) <= 0)
-          continue;
-
-        if (uid === "mel" && freeSlots(st, "jhin") > 0 && (st
-          .stars
-          .jhin || 0) > 0)
-          continue;
-
-        for (let j = 0; j < UNIT[uid]
-          .ranked
-          .length; j++) {
-          const rid = UNIT[uid].ranked[j];
-          if (!ITEM[rid] || ITEM[rid].emblem)
-            continue;
-
-          if (give(uid, ITEM[rid], `Leftover for ${UNIT[uid].name}`)) { progressed = true; break; }
-
-        }
-        if (progressed)
-          break;
-      }
-      if (progressed)
-        continue;
-
-      const preferTank = prio.find((id) => holdsOpen(id) && set19JhinStrategy
-        .TANK_IDS
-        .indexOf(id) >= 0);
-      const preferCarry = prio.find((id) => holdsOpen(id) && set19JhinStrategy
-        .CARRY_IDS
-        .indexOf(id) >= 0);
-      const order = ITEMS.filter((it) => !it.emblem && it.role !== "SPECIAL");
-      for (let k = 0; k < order.length; k++) {
-        const dest2 = order[k].role === "TANK"
-          ? preferTank || preferCarry
-          : preferCarry || preferTank;
-
-        if (dest2 && give(dest2, order[k], `Pair leftover components — ${order[k].short} on ${UNIT[dest2].name}`, true)) {
-          progressed = true; break;
-        }
-
-      }
-    }
     const places: PlaceRow[] = [];
-    function addPlace(compId: string, unitId: string | null | undefined, why: string, lootIndex?: number): void {
+    function addPlace(compId: string, unitId: string | null | undefined, lootIndex?: number): void {
       if (!compId || !unitId || !UNIT[unitId])
         return;
 
-      if (!(st.stars[unitId] > 0) || !set19JhinStrategy.onSuggestedBoard(st, unitId))
+      if (!s.holderGate(st, unitId) || (slots[unitId] || 0) <= 0)
         return;
 
-      if ((slots[unitId] || 0) <= 0 || holdsTg(st, unitId))
+      const onUnit = worn(st, unitId).some((e) => e.kind === "comp" && e.id === compId);
+      const dup = places.some((p) => p.comp === compId);
+      if (onUnit || dup)
         return;
 
-      const _cb49 = worn(st, unitId).some((e) => e.kind === "comp" && e.id === compId);
-      if (_cb49)
-        return;
-
-      const _cb50 = places.some((p) => p.comp === compId);
-      if (_cb50)
-        return;
-
-      const row: PlaceRow = { comp: compId, unit: unitId, why: why || "" };
+      const row: PlaceRow = { comp: compId, unit: unitId, why: "" };
       if (lootIndex != null)
         row.loot = lootIndex;
 
       places.push(row);
       slots[unitId] = (slots[unitId] || 0) - 1;
     }
-    COMP8
-      .concat(["spatula", "pan"])
-      .forEach((c) => {
+    COMP8.forEach((c) => {
       if (!(pool[c] > 0))
         return;
 
-      addPlace(c, set19JhinStrategy.bestHolder(c, st, null, slots), "");
+      addPlace(c, s.bestHolder(c, st, slots, planned));
     });
     sanitizeLoot(st.loot).forEach((eq, i) => {
       if (!eq || eq.kind !== "comp")
         return;
 
-      addPlace(eq.id, set19JhinStrategy.bestHolder(eq.id, st, null, slots), "", i);
+      addPlace(eq.id, s.bestHolder(eq.id, st, slots, planned), i);
     });
-    let pickLine: string | null = null;
-    const leftoverIds = COMP8.filter((c) => pool[c] > 0);
-
-    if (leftoverIds.length) {
-      const picks: string[] = [];
-      const addPick = function(id: string | null | undefined): void {
-        if (!id || picks.length >= 3 || picks.indexOf(id) >= 0)
-          return;
-
-        picks.push(id);
-      };
-      prio.forEach((uid) => {
-        UNIT[uid]
-          .ranked
-          .forEach((iid) => {
-          if (picks.length >= 3)
-            return;
-
-          const it = ITEM[iid];
-          if (!it || it.emblem)
-            return;
-
-          const _cb51 = worn(st, uid).some((e) => e.kind === "item" && e.id === iid);
-          if (_cb51)
-            return;
-
-          leftoverIds.forEach((c) => {
-            if (it.a !== c && it.b !== c)
-              return;
-
-            const other = it.a === c
-              ? it.b
-              : it.a;
-            if (other !== c && (pool[other] || 0) > 0)
-              return;
-
-            if (other === c && (pool[c] || 0) >= 2)
-              return;
-
-            addPick(other);
-          });
-        });
-      });
-      // Icon recipe line (Complete: held; Pick: a → b → c) — UI strips names.
-      pickLine = needPairLine(leftoverIds, picks);
-    }
-
-    return { builds: builds, places: places, pickLine: pickLine };
+    return { builds: builds, places: places, pickLine: null };
   }
 
   rankedWhy(uid: string, iid: string): string {
@@ -1324,17 +1131,16 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
     if (!unitId || !UNIT[unitId])
       return "park until pair";
 
-    const ranked = UNIT[unitId].ranked || [];
-    for (let i = 0; i < ranked.length; i++) {
-      const it = ITEM[ranked[i]];
+    const ids = set19JhinStrategy.bisOf(unitId);
+    for (let i = 0; i < ids.length; i++) {
+      const it = ITEM[ids[i]];
       if (!it || it.emblem)
         continue;
 
       if (it.a !== compId && it.b !== compId)
         continue;
 
-      const _cb52 = worn(st, unitId).some((e) => e.kind === "item" && e.id === it.id);
-      if (_cb52)
+      if (set19JhinStrategy.wearsItem(st, unitId, it.id))
         continue;
 
       const label = it.short || it.name;
@@ -1353,12 +1159,6 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
         return m[2] === "1"
           ? `BiS for ${m[1]}`
           : `${m[1]} #${m[2]}`;
-
-      if (n.indexOf("Leftover for ") === 0)
-        return `leftover for ${n.slice("Leftover for ".length)}`;
-
-      if (n.indexOf("Pair leftover") === 0)
-        return "craft ready";
 
       if (n.length <= GOLD_ROLL_FLOOR)
         return n;
@@ -1379,21 +1179,13 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
     const ranked = set19JhinStrategy.rankedWhy(dest, it.id);
     return (ranked)
       ? ranked
-      : (it.id === "tg")
-      ? "empty carry for TG"
+      : (it.emblem)
+      ? "Slayer on the carry"
       : (it.role === "SPECIAL")
       ? "+1 board slot"
-      : (it.role === "TANK" && set19JhinStrategy
-      .TANK_IDS
-      .indexOf(dest) >= 0)
-      ? "primary tank"
-      : (it.role === "CARRY" && set19JhinStrategy
-        .CARRY_IDS
-        .indexOf(dest) >= 0)
-      ? "free carry slot"
       : "free slot";
   }
-  moveItemWhy(it: ItemDef, fromId: string, destId: string | null): string {
+  moveItemWhy(it: ItemDef, _fromId: string, destId: string | null): string {
     if (!it)
       return "";
 
@@ -1403,37 +1195,22 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
     const ranked = set19JhinStrategy.rankedWhy(destId, it.id);
     return (ranked)
       ? ranked
-      : (it.role === "TANK" && set19JhinStrategy
-      .CARRY_IDS
-      .indexOf(fromId) >= 0)
-      ? "tank item off carry"
-      : (it.role === "CARRY" && set19JhinStrategy
-        .TANK_IDS
-        .indexOf(fromId) >= 0)
-      ? "carry item off tank"
       : "better holder";
   }
-  swapOffClause(st: CoachState, uid: string, offId: string, eclipse: EclipsePlan): string {
-    const it = ITEM[offId];
-    const name = it
-      ? it.name
-      : offId;
-    const dest = set19JhinStrategy.relocateDest(st, it, uid, eclipse, {});
-    return (dest)
-      ? `SWAP ${name} off ${UNIT[uid].name} onto ${UNIT[dest].name}`
-      : `SWAP ${name} off ${UNIT[uid].name} to the bench`;
-  }
+
+  /* ---------- item mistakes (MOVE needs Reforger >= 1) ---------- */
 
   itemNotes(st: CoachState): CoachNote[] {
+    const s = set19JhinStrategy;
     const notes: CoachNote[] = [];
-    const eclipse = eclOf(st);
     const claimed: ClaimMap = {};
-    function claim(id: string | null | undefined): void {
-      if (id)
-        claimed[id] = true;
-    }
+    const moved: Record<string, boolean> = {};
+
+    if (num(st.reforger, 0) < 1)
+      return notes;
+
     activeUnits().forEach((u) => {
-      if (!(st.stars[u.id] > 0))
+      if (!s.owns(st, u.id))
         return;
 
       worn(st, u.id).forEach((e) => {
@@ -1441,61 +1218,20 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
           return;
 
         const it = ITEM[e.id];
-        if (it.emblem || it.role === "SPECIAL")
+        if (it.emblem || it.role === "SPECIAL" || moved[it.id])
           return;
 
-        const dest = set19JhinStrategy.itemDest(it, u.id, st, eclipse, claimed);
-        if (!dest || dest === u.id)
+        const dest = s.moveTarget(st, u.id, it.id, claimed);
+        if (!dest)
           return;
 
-        const destWrongRole = (it.role === "CARRY" && set19JhinStrategy
-          .TANK_IDS
-          .indexOf(dest) >= 0)
-          || (it.role === "TANK" && set19JhinStrategy
-            .CARRY_IDS
-            .indexOf(dest) >= 0);
-        if (destWrongRole)
-          return;
-
-        const destRank = set19JhinStrategy.itemRank(dest, it.id);
-        const curRank = set19JhinStrategy.itemRank(u.id, it.id);
-        const betterRank = destRank < curRank;
-        const wrongRole = (it.role === "CARRY" && set19JhinStrategy
-          .TANK_IDS
-          .indexOf(u.id) >= 0)
-          || (it.role === "TANK" && set19JhinStrategy
-            .CARRY_IDS
-            .indexOf(u.id) >= 0);
-        const prioOrder = set19JhinStrategy.ITEM_PRIO;
-        const betterPrio = destRank === curRank && prioOrder.indexOf(dest) >= 0
-          && (prioOrder.indexOf(u.id) < 0 || prioOrder.indexOf(dest) < prioOrder.indexOf(u.id));
-        if (!betterRank && !wrongRole && !betterPrio)
-          return;
-
-        const why = set19JhinStrategy.moveItemWhy(it, u.id, dest);
-        const off = set19JhinStrategy.upgradeOff(st, dest, it.id);
-
-        if (freeSlots(st, dest) <= 0 || holdsTg(st, dest)) {
-          if (!off)
-            return;
-
-          notes.push({
-            text: `${set19JhinStrategy.swapOffClause(st, dest, off, eclipse)}. MOVE ${it.name} off ${u.name} onto ${UNIT[dest].name}`,
-            why: why,
-            move: { kind: "steps", steps: [
-              { kind: "item", from: dest, to: set19JhinStrategy.relocateDest(st, ITEM[off], dest, eclipse, claimed), item: off },
-              { kind: "item", from: u.id, to: dest, item: it.id }
-            ] }
-          });
-        } else {
-          notes.push({
-            text: `MOVE ${it.name} off ${u.name} onto ${UNIT[dest].name}`,
-            why: why,
-            move: { kind: "item", from: u.id, to: dest, item: it.id }
-          });
-        }
-
-        claim(dest);
+        moved[it.id] = true;
+        claimed[dest] = true;
+        notes.push({
+          text: `MOVE ${it.name} off ${u.name} onto ${UNIT[dest].name}`,
+          why: s.moveItemWhy(it, u.id, dest),
+          move: { kind: "item", from: u.id, to: dest, item: it.id }
+        });
       });
     });
     return notes;
@@ -1508,6 +1244,7 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
     mistakes: CoachNote[],
     built: SuggestBuildsResult
   ): SuggestedAction[] {
+    const s = set19JhinStrategy;
     const buckets: Record<string, SuggestedAction[]> = { hp: [], board: [], items: [], craft: [], econ: [], later: [] };
     const seen: Record<string, boolean> = {};
     function noteText(raw: CoachNote | null | undefined): string {
@@ -1530,14 +1267,14 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       return (/Under \d+ HP|spend everything|spend to stabilize/i.test(t))
         ? "hp"
         : (/^BENCH\b/.test(t) || /^MOVE .+ to (the )?(front|back) row/.test(t)
-        || /^MOVE .+ to row \d/.test(t) || /^Vladimir unlock/i.test(t))
+        || /^MOVE .+ to row \d/.test(t))
         ? "board"
         : (/^MOVE .+ off .+ onto /.test(t) || /^MOVE .+ off .+ to the bench/.test(t)
-        || /^SWAP .+ off /.test(t) || /^REMOVE /.test(t))
+        || /^REMOVE /.test(t))
         ? "items"
         : (craft != null || place || /^COMBINE\b/.test(t) || /^PLACE\b/.test(t))
         ? "craft"
-        : (/^BUILD\b/.test(t) || /^STRATEGY:/i.test(t) || /^PIVOT to /i.test(t))
+        : (/^(PLAY|BUILD|ORDER|STRATEGY|Do not buy XP)\b/.test(t) || /^PIVOT to /i.test(t))
         ? "later"
         : (/^(ROLL|BUY XP|LEVEL|SAVE|HOLD)\b/.test(t) || /^Play the board/i.test(t) || /^Stabilize/i.test(t))
         ? "econ"
@@ -1561,10 +1298,7 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       });
     }
     function craftText(b: BuildRow): string {
-      const swap = b.off
-        ? set19JhinStrategy.swapOffClause(st, b.unit, b.off, focus.eclipse)
-        : null;
-      return craftLine(b.item, b.unitName, swap);
+      return craftLine(b.item, b.unitName, null);
     }
     const reservedGear = sanitizeGear(st.gear);
     function reserveSlot(unitId: string, eq: Equip | null | undefined): void {
@@ -1572,33 +1306,22 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       if (!row || !eq)
         return;
 
-      if (eq.id === "tg") { reservedGear[unitId] = [{ kind: "item", id: "tg" }, null, null]; return; }
-
       const empty = row.indexOf(null);
       if (empty >= 0)
         row[empty] = eq;
     }
     (built.builds || []).forEach((b, i) => {
-      if (!b.have || !set19JhinStrategy.onSuggestedBoard(st, b.unit))
+      if (!b.have || !s.onSuggestedBoard(st, b.unit))
         return;
 
-      add(craftText(b), i, null, null, set19JhinStrategy.combineWhy(b.note, b.item, b.unit));
-      if (!b.off && b.item)
+      add(craftText(b), i, null, null, s.combineWhy(b.note, b.item, b.unit));
+      if (b.item)
         reserveSlot(b.unit, { kind: "item", id: b
           .item
           .id });
     });
     (built.places || []).forEach((p) => {
-      if (!p.unit)
-        return;
-
-      if (!(st.stars[p.unit] > 0))
-        return;
-
-      if (!set19JhinStrategy.onSuggestedBoard(st, p.unit))
-        return;
-
-      if (holdsTg(st, p.unit))
+      if (!p.unit || !s.holderGate(st, p.unit))
         return;
 
       if (freeSlots(st, p.unit) <= 0)
@@ -1613,11 +1336,11 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
         : fromLoot
           ? { loot: p.loot, unit: p.unit }
           : { comp: p.comp, unit: p.unit };
-      const _cb53 = worn(st, p.unit).some((e) => e.kind === "comp" && e.id === p.comp);
-      if (_cb53)
+      const onUnit = worn(st, p.unit).some((e) => e.kind === "comp" && e.id === p.comp);
+      if (onUnit)
         return;
 
-      add(`PLACE ${full} on ${UNIT[p.unit].name}`, null, place, null, set19JhinStrategy.placeCompWhy(p.comp, p.unit, p.why, st));
+      add(`PLACE ${full} on ${UNIT[p.unit].name}`, null, place, null, s.placeCompWhy(p.comp, p.unit, p.why, st));
       reserveSlot(p.unit, { kind: "comp", id: p.comp });
     });
     const virt = Object.assign({}, st, { gear: reservedGear });
@@ -1629,24 +1352,16 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       if (!it)
         return;
 
-      const dest = set19JhinStrategy.itemDest(it, null, virt, focus.eclipse, {});
-      if (!dest || !(st.stars[dest] > 0) || !set19JhinStrategy.onSuggestedBoard(st, dest))
+      const dest = s.itemDest(it, null, virt, focus.eclipse, {});
+      if (!dest || !s.holderGate(st, dest))
         return;
 
-      if (holdsTg(virt, dest))
+      if (freeSlots(virt, dest) <= 0)
         return;
 
-      if (it.id === "tg"
-        ? freeSlots(virt, dest) < 3
-        : freeSlots(virt, dest) <= 0)
-        return;
-
-      add(`PLACE ${it.name} on ${UNIT[dest].name}`, null, { loot: i, unit: dest }, null, set19JhinStrategy.placeItemWhy(it, dest, st));
+      add(`PLACE ${it.name} on ${UNIT[dest].name}`, null, { loot: i, unit: dest }, null, s.placeItemWhy(it, dest, st));
       reserveSlot(dest, { kind: "item", id: it.id });
     });
-    if (built.pickLine)
-      add(built.pickLine, null);
-
     (mistakes || []).forEach((raw) => { add(noteText(raw), null, null, noteMove(raw), noteWhy(raw)); });
     ((spots && spots.notes) || []).forEach((line) => { add(line, null); });
     (focus.reasons || []).forEach((line) => { add(line, null); });
@@ -1654,12 +1369,27 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       .hp
       .concat(buckets.board, buckets.items, buckets.craft, buckets.econ, buckets.later);
   }
+
+  rankAugments(_st: CoachState): string[] {
+    return [
+      "swordsmith",
+      "swordsmith-ii",
+      "sword-overflow",
+      "classical-circlet",
+      "immortalized-in-theater",
+      "epic-rolldown",
+      "deadlier-blades",
+      "focused-fire",
+      "good-fourtune"
+    ];
+  }
 }
 const set19JhinStrategy = new Set19JhinStrategy();
 
 registerStrategy("set19", {
   id: "jhin",
-  name: "Classical Jhin",
+  name: "Jazz Jhin",
+  hideableOrderPatterns: ["^\\s*ORDER:\\s*Unlock (Galio|Smeech)\\b"],
   rankOrder: set19JhinStrategy.BOARD_PRIO,
   itemPrio: set19JhinStrategy.ITEM_PRIO,
   star3: set19JhinStrategy.STAR3,
@@ -1680,5 +1410,12 @@ registerStrategy("set19", {
   relocateDest: set19JhinStrategy.relocateDest,
   itemDest: set19JhinStrategy.itemDest,
   saveLine: set19JhinStrategy.saveLine,
-  buyXpLine: set19JhinStrategy.buyXpLine
+  buyXpLine: set19JhinStrategy.buyXpLine,
+  preferredComponentIds: set19JhinStrategy.preferredComponentIds,
+  rankAugments: set19JhinStrategy.rankAugments,
+  /* Raw tactics.tools values (TFT Academy Jazz Jhin alternatives). No ranked order beyond Academy listing Gold Collector first. */
+  artifacts: [
+    { name: "Gold Collector", icon: "../assets/artifact-generic.png", holder: "Jhin", note: "Raw tactics.tools values: 0.4 attack damage, 0.2 crit chance, 0.12 execute threshold and a 0.33 gold drop chance." },
+    { name: "Fishbones", icon: "../assets/artifact-generic.png", holder: "Jhin", note: "Raw tactics.tools values: 1.25 attack speed, 0.25 attack damage and 2 extra attack range." }
+  ]
 });

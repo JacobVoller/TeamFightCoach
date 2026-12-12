@@ -240,6 +240,69 @@ function namedFixtures(ctx: CoachVm): GoldenFixture[] {
     })
   });
 
+  // Jazz Jhin copy coverage: every ORDER / STRATEGY / pivot / roll line the strategy can print.
+  const jhinFull = {
+    thresh: [0, 4], ksante: [2, 1], nasus: [2, 2], vladimir: [2, 3], galio: [2, 4], mel: [3, 0], lucian: [3, 4], jhin: [3, 6]
+  } as Record<string, [number, number]>;
+  const jhinPlaced = (stars: Record<string, number>): PlacedUnit[] => Object
+    .keys(stars)
+    .filter((id) => jhinFull[id])
+    .map((id) => ({ id: id, pos: jhinFull[id], stars: stars[id] }));
+  const jhinFixtures: Array<{ id: string; over: Partial<CoachState> }> = [
+    {
+      id: "jhin-early-classical",
+      over: { level: "4", stage: "2-5", gold: "20", hp: "100", stars: { katarina: 1 }, comps: { sword: 1, gloves: 1 }, placed: [{ id: "katarina", pos: [3, 2], stars: 1 }] }
+    },
+    {
+      id: "jhin-classical-off",
+      over: { level: "6", stage: "3-5", gold: "50", hp: "90", stars: { katarina: 1, ksante: 1 }, placed: [{ id: "katarina", pos: [3, 2], stars: 1 }, { id: "ksante", pos: [0, 4], stars: 1 }] }
+    },
+    {
+      id: "jhin-lvl8-roll",
+      over: {
+        level: "8", stage: "4-2", gold: "40", hp: "75", players: "6",
+        stars: { jhin: 1, thresh: 2, mel: 1, nasus: 2, ksante: 1, galio: 1, lucian: 1 },
+        placed: jhinPlaced({ jhin: 1, thresh: 2, mel: 1, nasus: 2, ksante: 1, galio: 1, lucian: 1 })
+      }
+    },
+    {
+      id: "jhin-lvl9-roll",
+      over: {
+        level: "9", stage: "5-1", gold: "50", hp: "60", players: "5",
+        stars: { jhin: 2, thresh: 2, mel: 1, vladimir: 1, nasus: 2, ksante: 2, galio: 1, lucian: 1 },
+        placed: jhinPlaced({ jhin: 2, thresh: 2, mel: 1, vladimir: 1, nasus: 2, ksante: 2, galio: 1, lucian: 1 })
+      }
+    },
+    {
+      id: "jhin-stabilize",
+      over: { level: "6", stage: "3-7", gold: "40", hp: "90", players: "8", stars: { nasus: 2, katarina: 2 }, placed: [{ id: "nasus", pos: [0, 2], stars: 2 }, { id: "katarina", pos: [3, 2], stars: 2 }] }
+    },
+    {
+      id: "jhin-play-board",
+      over: {
+        level: "9", stage: "5-3", gold: "30", hp: "70", players: "6",
+        stars: { jhin: 2, thresh: 2, mel: 2, vladimir: 2, nasus: 2, ksante: 2, galio: 2, lucian: 2 },
+        placed: jhinPlaced({ jhin: 2, thresh: 2, mel: 2, vladimir: 2, nasus: 2, ksante: 2, galio: 2, lucian: 2 })
+      }
+    },
+    {
+      id: "jhin-dead-ionic",
+      over: { level: "6", stage: "4-1", gold: "30", hp: "60", players: "7", stars: { annie: 2, elise: 1 } }
+    },
+    {
+      id: "jhin-dead-hyperpop",
+      over: { level: "6", stage: "4-1", gold: "30", hp: "60", players: "7", stars: { ziggs: 2, kobuko: 1 } }
+    }
+  ];
+  jhinFixtures.forEach((fx) => {
+    out.push({
+      id: fx.id,
+      setId: "set19",
+      strategyId: "jhin",
+      state: mergeState(ctx, "set19", "jhin", fx.over)
+    });
+  });
+
   out.push({
     id: "eclipse-store-snap",
     setId: "set18",
