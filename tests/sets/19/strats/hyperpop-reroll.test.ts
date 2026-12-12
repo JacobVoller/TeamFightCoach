@@ -1944,7 +1944,7 @@ describe("set19-hyperpop-reroll", () => {
         comps: { vest: 0 },
         gear: Object.assign(suite.state.emptyGear(), {
           ziggs: [{ kind: "comp", id: "vest" }, null, null],
-          // Next missing BiS is Gargoyle (vest+cloak) once Warmog is on.
+          // Vest still builds Gargoyle on Kobuko (Spirit Visage is belt+tear).
           kobuko: [{ kind: "item", id: "warmog" }, null, null]
         }),
         placed: [

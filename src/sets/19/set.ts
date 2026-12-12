@@ -35,8 +35,8 @@ class Set19Catalog implements SetCatalog {
     /* Comp A — Hyperpop — sprites 20–26 */
     // Core BiS (cited): Guinsoo's / JG / Striker's Flail. #4–6 Hyperpop comps (metastats Dec 6 2026): Deathcap / GS / Gunblade.
     { id: "ziggs", name: "Ziggs", cost: 1, traits: ["Hyperpop", "Arcanist", "Swiftstriker"], ranked: ["rb", "jg", "flail", "dcap", "gs", "gb"], sprite: 20 },
-    // Core BiS (cited): Warmog's + 2× Gargoyle. #4–6 Hyperpop comps: Visage / Crownguard / Dragon's Claw.
-    { id: "kobuko", name: "Kobuko", cost: 1, traits: ["Hyperpop", "Frontman"], ranked: ["warmog", "gargoyle", "gargoyle", "visage", "crown", "claw"], sprite: 21 },
+    // Core BiS: Spirit Visage + 2× Gargoyle. #4–6: Warmog's / Crownguard / Dragon's Claw.
+    { id: "kobuko", name: "Kobuko", cost: 1, traits: ["Hyperpop", "Frontman"], ranked: ["visage", "gargoyle", "gargoyle", "warmog", "crown", "claw"], sprite: 21 },
     // Parks Teemo BiS (#1–3) until Teemo arrives; #4–6 mirror Teemo Hyperpop alts (Shojin / Void / Deathcap).
     { id: "lulu", name: "Lulu", cost: 2, traits: ["Hyperpop", "Choreographer"], ranked: ["nashor", "jg", "flail", "shojin", "void", "dcap"], sprite: 22 },
     // Core BiS (cited): IE / Last Whisper / Shojin. #4–6 Hyperpop comps: Deathblade / Giant Slayer / Rageblade.

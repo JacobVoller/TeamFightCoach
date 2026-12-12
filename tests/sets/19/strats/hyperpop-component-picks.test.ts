@@ -129,7 +129,7 @@ describe("set19-hyperpop-component-picks", () => {
     assert.match(reasonOf(ctx, r, 0), /Completes Rageblade on Ziggs/i);
   });
 
-  it("C. Ziggs full BiS, Kobuko empty: top pick is belt/vest/cloak; no Ziggs AP comps", () => {
+  it("C. Ziggs full BiS, Kobuko empty: top pick is a Spirit Visage or Gargoyle component", () => {
     const g = emptyGear(ctx);
     g.ziggs = [
       { kind: "item", id: "rb" },
@@ -141,19 +141,19 @@ describe("set19-hyperpop-component-picks", () => {
     assert.ok(r
       .picks
       .length > 0);
-    assert.ok(["belt", "vest", "cloak"].indexOf(r.picks[0].compId) >= 0, idsOf(r).join(","));
+    assert.ok(["tear", "belt", "vest", "cloak"].indexOf(r.picks[0].compId) >= 0, idsOf(r).join(","));
     // Ziggs contributes nothing — top reasons are Kobuko tank builds.
     assert.match(reasonOf(ctx, r, 0), /on Kobuko/i);
     assert.ok(!/on Ziggs/i.test(reasonOf(ctx, r, 0)));
   });
 
-  it("D. Kobuko holds Giant's Belt: Giant's Belt #1 completes Warmog's", () => {
+  it("D. Kobuko holds Giant's Belt: Tear #1 completes Spirit Visage", () => {
     const g = emptyGear(ctx);
     g.kobuko = [{ kind: "comp", id: "belt" }, null, null];
     const s = st(ctx, { stars: { ziggs: 2, kobuko: 2 }, gear: g });
     const r = picks(ctx, s);
-    assert.equal(r.picks[0].compId, "belt", idsOf(r).join(","));
-    assert.match(reasonOf(ctx, r, 0), /Completes Warmog/i);
+    assert.equal(r.picks[0].compId, "tear", idsOf(r).join(","));
+    assert.match(reasonOf(ctx, r, 0), /Completes Spirit Visage/i);
     assert.match(reasonOf(ctx, r, 0), /on Kobuko/i);
   });
 

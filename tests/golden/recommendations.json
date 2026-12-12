@@ -1522,10 +1522,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Giant's Belt → Tear of the Goddess",
+        "label": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Tear of the Goddess → Giant's Belt",
         "move": null,
         "place": null,
-        "text": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Giant's Belt → Tear of the Goddess",
+        "text": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Tear of the Goddess → Giant's Belt",
         "why": ""
       },
       {
@@ -1673,7 +1673,7 @@
       ]
     },
     "itemNotes": [],
-    "pickLine": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Giant's Belt → Tear of the Goddess",
+    "pickLine": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Tear of the Goddess → Giant's Belt",
     "placementBad": [],
     "placementNotes": [],
     "places": []
@@ -1872,10 +1872,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: rod → belt → gloves → bow → sword (Toward Rageblade on Ziggs)",
+        "label": "Preferred components: rod → tear → belt → gloves → bow (Toward Rageblade on Ziggs)",
         "move": null,
         "place": null,
-        "text": "Preferred components: rod → belt → gloves → bow → sword",
+        "text": "Preferred components: rod → tear → belt → gloves → bow",
         "why": "Toward Rageblade on Ziggs"
       },
       {
@@ -2796,11 +2796,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → gloves → vest → cloak → rod (Toward Warmog's on Kobuko)",
+        "label": "Preferred components: belt → gloves → tear → vest → cloak (Toward Spirit Visage on Kobuko)",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → gloves → vest → cloak → rod",
-        "why": "Toward Warmog's on Kobuko"
+        "text": "Preferred components: belt → gloves → tear → vest → cloak",
+        "why": "Toward Spirit Visage on Kobuko"
       },
       {
         "craft": null,
@@ -3165,11 +3165,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: bow → gloves → vest → cloak → rod (Completes Void Staff on Seraphine)",
+        "label": "Preferred components: belt → gloves → rod → bow → tear (Completes Spirit Visage on Kobuko)",
         "move": null,
         "place": null,
-        "text": "Preferred components: bow → gloves → vest → cloak → rod",
-        "why": "Completes Void Staff on Seraphine"
+        "text": "Preferred components: belt → gloves → rod → bow → tear",
+        "why": "Completes Spirit Visage on Kobuko"
       },
       {
         "craft": null,
@@ -3189,14 +3189,14 @@
       },
       {
         "craft": null,
-        "label": "PLACE Tear of the Goddess on Seraphine (for Void Staff)",
+        "label": "PLACE Tear of the Goddess on Kobuko (for Spirit Visage)",
         "move": null,
         "place": {
           "comp": "tear",
-          "unit": "seraphine"
+          "unit": "kobuko"
         },
-        "text": "PLACE Tear of the Goddess on Seraphine",
-        "why": "for Void Staff"
+        "text": "PLACE Tear of the Goddess on Kobuko",
+        "why": "for Spirit Visage"
       },
       {
         "craft": null,
@@ -3343,8 +3343,8 @@
     "places": [
       {
         "comp": "tear",
-        "unit": "seraphine",
-        "why": "for Void Staff"
+        "unit": "kobuko",
+        "why": "for Spirit Visage"
       }
     ]
   },
@@ -3638,11 +3638,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → cloak → gloves → rod → bow (Toward Warmog's on Kobuko)",
+        "label": "Preferred components: belt → cloak → gloves → rod → tear (Toward Spirit Visage on Kobuko)",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → cloak → gloves → rod → bow",
-        "why": "Toward Warmog's on Kobuko"
+        "text": "Preferred components: belt → cloak → gloves → rod → tear",
+        "why": "Toward Spirit Visage on Kobuko"
       },
       {
         "craft": null,

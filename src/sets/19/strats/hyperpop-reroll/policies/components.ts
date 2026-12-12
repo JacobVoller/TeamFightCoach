@@ -72,7 +72,7 @@ class HyperpopComponentsPolicy {
       return COMP_HOLDER_SCORE_NONE;
 
     // Live holder order beats in-unit BiS rank (Ziggs JG before Tristana IE).
-    // Tank comps (vest/cloak/belt) keep the tank line first so Warmog stays on Kobuko.
+    // Tank comps (vest/cloak/belt) keep the tank line first so Spirit Visage stays on Kobuko.
     const itemPrio = hyperpopItemsPolicy.itemPrioFor(st);
     const holderPrio = hyperpopComponentsPolicy.isTankComp(compId)
       ? hyperpopRerollConstants

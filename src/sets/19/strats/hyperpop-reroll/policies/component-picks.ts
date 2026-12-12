@@ -37,7 +37,7 @@ class HyperpopComponentPicksPolicy {
       for (let i = 0; i < bis.length; i++) {
         const iid = bis[i];
 
-        if (iid === "warmog" || (iid === "gargoyle" && gargLeft > 0)) {
+        if (iid === "visage" || (iid === "gargoyle" && gargLeft > 0)) {
           primary.push(iid);
           if (iid === "gargoyle")
             gargLeft -= 1;

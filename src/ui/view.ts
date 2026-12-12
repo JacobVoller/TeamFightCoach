@@ -1382,7 +1382,7 @@ class CoachView {
         });
         // Artifacts never appear in the recommended strip; each equipped artifact
         // consumes one BiS slot (premium gear), so the next ranked items show instead.
-        // Duplicate BiS ids (e.g. Kobuko Warmog + 2× Gargoyle) consume one worn copy each.
+        // Duplicate BiS ids (e.g. Kobuko Spirit Visage + 2× Gargoyle) consume one worn copy each.
         let bisCredit = artifactBisCredit(coachApp.st, u.id);
         const recSlots: Array<{ iid: string; have: boolean }> = [];
         (u.ranked || []).forEach((iid) => {

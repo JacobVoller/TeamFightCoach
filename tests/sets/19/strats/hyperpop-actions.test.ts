@@ -679,13 +679,13 @@ describe("set19-hyperpop-actions", () => {
     assert.ok(!/HOLD Negatron Cloak/i.test(all), `no HOLD cloak: ${all}`);
   });
 
-  it("N. Giant's Belt → PLACE on Kobuko for Warmog's Armor", () => {
+  it("N. Giant's Belt → PLACE on Kobuko for Spirit Visage", () => {
     const s = caseLBoard("belt");
     const texts = actionTexts(actionsFor(s));
     const all = texts.join(" | ");
     assert.ok(
-      texts.some((t) => /PLACE Giant's Belt on Kobuko \(for Warmog's Armor\)/i.test(t)),
-      `expected PLACE Giant's Belt on Kobuko (for Warmog's Armor), got: ${all}`
+      texts.some((t) => /PLACE Giant's Belt on Kobuko \(for Spirit Visage\)/i.test(t)),
+      `expected PLACE Giant's Belt on Kobuko (for Spirit Visage), got: ${all}`
     );
     assert.ok(!/HOLD Giant's Belt/i.test(all), `no HOLD belt: ${all}`);
   });
@@ -1074,13 +1074,13 @@ describe("set19-hyperpop-actions", () => {
     return `${gear.join(";")  }|${  comps.join(",")}`;
   }
 
-  it("T. Regression — PLACE Tear on Seraphine; after apply, no Tear MOVE", () => {
+  it("T. Regression — PLACE Tear on Kobuko for Spirit Visage; after apply, no Tear MOVE", () => {
     let s = caseTBoard();
     const first = actionsFor(s);
     const texts = actionTexts(first);
     assert.ok(
-      texts.some((t) => /PLACE Tear of the Goddess on Seraphine \(for Void Staff\)/i.test(t)),
-      `expected PLACE Tear on Seraphine for Void Staff, got: ${texts.join(" | ")}`
+      texts.some((t) => /PLACE Tear of the Goddess on Kobuko \(for Spirit Visage\)/i.test(t)),
+      `expected PLACE Tear on Kobuko for Spirit Visage, got: ${texts.join(" | ")}`
     );
     const act = firstPlaceOrMove(first);
     assert.ok(act, `expected a PLACE action, got: ${texts.join(" | ")}`);
@@ -1088,10 +1088,10 @@ describe("set19-hyperpop-actions", () => {
     const again = actionTexts(actionsFor(s));
     const all = again.join(" | ");
     assert.ok(
-      !again.some((t) => /Tear of the Goddess/i.test(t) && (/MOVE .+ off /i.test(t) || /from=/i.test(t) || /PLACE Tear .+ on Tristana/i.test(t))),
+      !again.some((t) => /Tear of the Goddess/i.test(t) && (/MOVE .+ off /i.test(t) || /from=/i.test(t) || /PLACE Tear .+ on (Tristana|Seraphine)/i.test(t))),
       `no Tear move after PLACE, got: ${all}`
     );
-    assert.ok(!/PLACE Tear of the Goddess on Tristana/i.test(all), all);
+    assert.ok(!/PLACE Tear of the Goddess on (Tristana|Seraphine)/i.test(all), all);
   });
 
   it("U. Reforger 0 — Tear on Tristana stays (no MOVE to Seraphine)", () => {
@@ -1121,7 +1121,7 @@ describe("set19-hyperpop-actions", () => {
     assert.ok(!/PLACE Tear of the Goddess on Seraphine/i.test(all), `no disguised PLACE-from, got: ${all}`);
   });
 
-  it("V. Reforger 1 — one MOVE Tristana→Seraphine; no reverse", () => {
+  it("V. Reforger 1 — one MOVE Tristana→Kobuko for Spirit Visage; no reverse", () => {
     const g = state.emptyGear();
     g.seraphine = [{ kind: "item", id: "shojin" }, { kind: "item", id: "morello" }, null];
     g.tristana = [{ kind: "item", id: "ie" }, { kind: "comp", id: "tear" }, null];
@@ -1147,14 +1147,14 @@ describe("set19-hyperpop-actions", () => {
     const moves = actionTexts(first).filter((t) => /MOVE Tear of the Goddess off /i.test(t));
     assert.ok(moves.length <= 1, `at most one Tear MOVE, got: ${moves.join(" | ")}`);
     assert.ok(
-      moves.some((t) => /MOVE Tear of the Goddess off Tristana onto Seraphine/i.test(t)),
-      `expected Tristana→Seraphine, got: ${actionTexts(first).join(" | ")}`
+      moves.some((t) => /MOVE Tear of the Goddess off Tristana onto Kobuko/i.test(t)),
+      `expected Tristana→Kobuko, got: ${actionTexts(first).join(" | ")}`
     );
     const act = firstPlaceOrMove(first);
     assert.ok(act);
     s = applyPlaceOrMove(s, act!);
     const again = blob(actionsFor(s));
-    assert.ok(!/MOVE Tear of the Goddess off Seraphine/i.test(again), `no reverse, got: ${again}`);
+    assert.ok(!/MOVE Tear of the Goddess off Kobuko/i.test(again), `no reverse, got: ${again}`);
   });
 
   it("W. Convergence — apply first PLACE/MOVE up to 10 times; no cycles", () => {

@@ -11,8 +11,8 @@
         Damage line: Ziggs → Teemo (if owned) → Seraphine → Tristana
         Tank line:   Kobuko first (then Swain / Garen once Kobuko is full — even if carries still have slots)
    4. Damage items (rb, jg, flail, nashor, dcap, shojin, morello, void, ie, lw) follow the damage line.
-      Tank items (warmog, gargoyle, bramble, claw) go to Kobuko first, then leftover tanks.
-   5. BiS (PROVISIONAL ~Dec 15 / 19.2): Ziggs rb/jg/flail; Kobuko warmog+2×gargoyle (fallback bramble/claw);
+      Tank items (visage, warmog, gargoyle, bramble, claw) go to Kobuko first, then leftover tanks.
+   5. BiS (PROVISIONAL ~Dec 15 / 19.2): Ziggs rb/jg/flail; Kobuko visage+2×gargoyle (fallback bramble/claw);
       Teemo nashor/jg/flail; Seraphine shojin/morello/void; Tristana ie/lw/shojin.
    6. Prefer crafting a holder's missing BiS when comps exist; else best craftable item of that type.
    7. Carries may not hold duplicates; Kobuko may (e.g. 2× Gargoyle).

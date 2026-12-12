@@ -1178,12 +1178,12 @@ describe("CoachView HTML helpers", () => {
         .applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
       assert.deepEqual(
         JSON.parse(JSON.stringify(suite.ctx.UNIT.kobuko.ranked.slice(0, 3))),
-        ["warmog", "gargoyle", "gargoyle"]
+        ["visage", "gargoyle", "gargoyle"]
       );
       const chip = chipOf(
         render("set19", "hyperpop-reroll", "kobuko", [
           { kind: "item", id: "gargoyle" },
-          { kind: "item", id: "visage" },
+          { kind: "item", id: "warmog" },
           null
         ]),
         "kobuko"
@@ -1194,13 +1194,13 @@ describe("CoachView HTML helpers", () => {
       )
         .map((m) => ({ worn: /\bworn\b/.test(m[1]), item: m[2] }));
       assert.deepEqual(recButtons, [
-        { worn: false, item: "warmog" },
+        { worn: false, item: "visage" },
         { worn: true, item: "gargoyle" },
         { worn: false, item: "gargoyle" }
       ]);
-      // Warmog (belt+belt) + second Gargoyle (vest+cloak) still needed; Visage is off-plan.
+      // Spirit Visage (belt+tear) + second Gargoyle (vest+cloak) still needed; Warmog is off-plan.
       assert.deepEqual(compTitles(chip), [
-        compName("belt"), compName("belt"), compName("vest"), compName("cloak")
+        compName("belt"), compName("tear"), compName("vest"), compName("cloak")
       ]);
       restore18();
     });

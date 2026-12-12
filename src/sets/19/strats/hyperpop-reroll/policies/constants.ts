@@ -16,7 +16,7 @@ class HyperpopRerollConstants {
   /** Damage item ids (carry / AP / AD) routed on the damage line. */
   DAMAGE_ITEM_IDS: string[] = ["rb", "jg", "flail", "nashor", "dcap", "shojin", "morello", "void", "ie", "lw"];
   /** Tank item ids routed to Kobuko first. */
-  TANK_ITEM_IDS: string[] = ["warmog", "gargoyle", "bramble", "claw"];
+  TANK_ITEM_IDS: string[] = ["visage", "warmog", "gargoyle", "bramble", "claw"];
   /** Loose components that follow the tank holder line (Kobuko first). */
   TANK_COMP_IDS: string[] = ["vest", "cloak", "belt"];
   /**
@@ -27,7 +27,7 @@ class HyperpopRerollConstants {
   /** PROVISIONAL: refresh ~Dec 15 (patch 19.2). */
   BIS: Record<string, string[]> = {
     ziggs: ["rb", "jg", "flail"],
-    kobuko: ["warmog", "gargoyle", "gargoyle", "bramble", "claw"],
+    kobuko: ["visage", "gargoyle", "gargoyle", "bramble", "claw"],
     teemo: ["nashor", "jg", "flail"],
     seraphine: ["shojin", "morello", "void"],
     tristana: ["ie", "lw", "shojin"]

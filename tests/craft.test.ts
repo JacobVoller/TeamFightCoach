@@ -126,14 +126,14 @@ describe("item craft helpers", () => {
       .applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
     assert.deepEqual(
       JSON.parse(JSON.stringify(suite.ctx.UNIT.kobuko.ranked.slice(0, 3))),
-      ["warmog", "gargoyle", "gargoyle"]
+      ["visage", "gargoyle", "gargoyle"]
     );
     const oneGarg = Object.assign(suite.state.defaultState(), {
       set: "set19",
       strategy: "hyperpop-reroll",
       stars: Object.assign(suite.state.emptyStars(), { kobuko: 2 }),
       gear: Object.assign(suite.state.emptyGear(), {
-        kobuko: [{ kind: "item", id: "gargoyle" }, { kind: "item", id: "visage" }, null]
+        kobuko: [{ kind: "item", id: "gargoyle" }, { kind: "item", id: "warmog" }, null]
       })
     });
     suite
@@ -141,7 +141,7 @@ describe("item craft helpers", () => {
       .applyActiveFromState(oneGarg);
     assert.deepEqual(
       JSON.parse(JSON.stringify(suite.gear.remainingBisNeed(oneGarg, "kobuko", 3))),
-      ["warmog", "gargoyle"]
+      ["visage", "gargoyle"]
     );
     suite
       .sets
