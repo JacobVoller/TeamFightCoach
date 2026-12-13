@@ -1163,13 +1163,91 @@ class HyperpopItemsPolicy {
       : `SWAP ${  name  } off ${  UNIT[uid].name  } to the bench`;
   }
 
+  /**
+   * Completed tank items worn by a carry (Ziggs, Seraphine, Tristana, Teemo, ...) belong on a tank holder
+   * (Kobuko first), even when the item is not in Kobuko's BiS list. `done` are MOVE notes already emitted
+   * (they are skipped and already fill their destination slot).
+   */
+  tankOffCarryPlan(st: CoachState, done?: CoachNote[]): Array<{ from: string; to: string; item: string }> {
+    const plan: Array<{ from: string; to: string; item: string }> = [];
+    const eclipse = eclOf(st);
+    const claimed: ClaimMap = {};
+    const pendingIn: Record<string, number> = {};
+    const handled: Record<string, boolean> = {};
+    (done || []).forEach((n) => {
+      if (typeof n !== "object" || !n.move || n
+        .move
+        .kind !== "item")
+        return;
+
+      handled[`${n
+        .move
+        .from}:${n
+        .move
+        .item}`] = true;
+      if (n
+        .move
+        .to)
+        pendingIn[n.move.to] = (pendingIn[n.move.to] || 0) + 1;
+    });
+    const carries = set19HyperpopRerollStrategy
+      .CARRY_IDS
+      .concat(set19HyperpopRerollStrategy.EARLY_CARRY);
+    activeUnits().forEach((u) => {
+      const fromCarry = carries.indexOf(u.id) >= 0 && st.stars[u.id] > 0 && set19HyperpopRerollStrategy.onSuggestedBoard(st, u.id);
+      if (!fromCarry)
+        return;
+
+      worn(st, u.id).forEach((e) => {
+        const it = e.kind === "item"
+          ? ITEM[e.id]
+          : null;
+        if (!it || it.role !== "TANK" || it.emblem || it.id === "tg")
+          return;
+
+        if (handled[`${u.id}:${it.id}`])
+          return;
+
+        const dest = hyperpopItemsPolicy.itemDest(it, u.id, st, eclipse, claimed);
+        const tankDest = !!dest && set19HyperpopRerollStrategy
+          .TANK_IDS
+          .indexOf(dest) >= 0 && set19HyperpopRerollStrategy.onSuggestedBoard(st, dest);
+        if (!dest || !tankDest || freeSlots(st, dest) - (pendingIn[dest] || 0) <= 0)
+          return;
+
+        pendingIn[dest] = (pendingIn[dest] || 0) + 1;
+        if (freeSlots(st, dest) - pendingIn[dest] <= 0)
+          claimed[dest] = true;
+
+        plan.push({ from: u.id, to: dest, item: it.id });
+      });
+    });
+    return plan;
+  }
+
+  /**
+   * No Reforger (or none left): tell the player which tank items sit on a carry and where they belong.
+   * Plain MOVE line with no move payload (nothing to click, no reforger spent).
+   */
+  needReforgerNotes(st: CoachState, done?: CoachNote[]): CoachNote[] {
+    const why = hyperpopItemsPolicy.reforgerCount(st) < 1
+      ? "tank item off carry; needs a Reforger, you have 0"
+      : "tank item off carry; needs another Reforger";
+    return hyperpopItemsPolicy
+      .tankOffCarryPlan(st, done)
+      .map((p) => ({
+      text: `MOVE ${ITEM[p.item].name} off ${UNIT[p.from].name} onto ${UNIT[p.to].name}`,
+      why: why
+    }));
+  }
   itemNotes(st: CoachState): CoachNote[] {
     const notes: CoachNote[] = [];
     const strat = hyperpopItemsPolicy;
     const reforgers = strat.reforgerCount(st);
-    // RULE: MOVE requires a reforger/remover. With 0, emit no MOVE actions at all.
+    // RULE: MOVE requires a reforger/remover. With 0, emit no clickable MOVE; only tell the player about
+    // tank items stuck on a carry so they know what to fix once a Reforger arrives.
     if (reforgers < 1)
-      return notes;
+      return strat.needReforgerNotes(st);
 
     const eclipse = eclOf(st);
     const claimed: ClaimMap = {};
@@ -1310,6 +1388,26 @@ class HyperpopItemsPolicy {
       });
     });
 
+    // Priority 3: tank items still worn by a carry go to Kobuko (a tank holder) even when not in his BiS list.
+    strat
+      .tankOffCarryPlan(st, notes)
+      .forEach((p) => {
+      if (movesLeft <= 0 || openSlots(p.to) <= 0)
+        return;
+
+      const sim = strat.cloneEquipState(st);
+      if (!strat.applyGearMove(sim, p.from, p.to, p.item))
+        return;
+
+      notes.push({
+        text: `MOVE ${ITEM[p.item].name} off ${UNIT[p.from].name} onto ${UNIT[p.to].name}`,
+        why: strat.moveItemWhy(ITEM[p.item], p.from, p.to),
+        move: { kind: "item", from: p.from, to: p.to, item: p.item }
+      });
+      claimIncoming(p.to);
+      movesLeft -= 1;
+    });
+
     // Worn components: MOVE only with reforger (already gated above) to a strictly better BiS holder.
     activeUnits().forEach((u) => {
       if (movesLeft <= 0)
@@ -1350,7 +1448,8 @@ class HyperpopItemsPolicy {
       });
     });
 
-    return notes;
+    // Tank items still stuck on a carry after the Reforgers are spent: say so (no payload, nothing to click).
+    return notes.concat(strat.needReforgerNotes(st, notes));
   }
 
 }

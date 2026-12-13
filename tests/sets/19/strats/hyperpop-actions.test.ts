@@ -1456,4 +1456,122 @@ describe("set19-hyperpop-actions", () => {
       .join(",");
     assert.equal(ziggsAfter, ziggsBefore, "Ziggs items unchanged");
   });
+
+  /** Hyperpop board at 2-3: Ziggs wears `ziggs`, Kobuko is owned + fielded with `kobuko` gear. */
+  function tankOnCarryBoard(ziggs: Array<[string, "item" | "comp"] | null>, reforger: string, kobuko?: Array<[string, "item" | "comp"] | null>): CoachState {
+    const g = state.emptyGear();
+    g.ziggs = ziggs.map((e) => e
+      ? { kind: e[1], id: e[0] }
+      : null) as never;
+    g.kobuko = (kobuko || [null, null, null]).map((e) => e
+      ? { kind: e[1], id: e[0] }
+      : null) as never;
+    return st({
+      stage: "2-3",
+      level: "3",
+      gold: "0",
+      hp: "89",
+      reforger,
+      stars: { ziggs: 1, kobuko: 1, seraphine: 1 },
+      gear: g,
+      placed: [
+        { id: "kobuko", pos: [0, 3], stars: 1 },
+        { id: "ziggs", pos: [3, 0], stars: 1 },
+        { id: "seraphine", pos: [3, 6], stars: 1 }
+      ]
+    });
+  }
+
+  function itemMove(a: SuggestedAction): { from: string; to: string | null; item: string } | null {
+    const m = a.move;
+    return m && m.kind === "item"
+      ? m
+      : null;
+  }
+
+  function tankMoves(actions: SuggestedAction[]): SuggestedAction[] {
+    return actions.filter((a) => /^MOVE .+ off Ziggs onto Kobuko/.test(a.text));
+  }
+
+  it("T1. Reforger 0 — tank items on Ziggs: told to move them onto Kobuko (no clickable move, no reforger spent)", () => {
+    const s = tankOnCarryBoard([["visage", "item"], ["warmog", "item"], ["rb", "item"]], "0");
+    const acts = actionsFor(s);
+    const moves = tankMoves(acts);
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(moves.map((a) => a.text))),
+      ["MOVE Spirit Visage off Ziggs onto Kobuko", "MOVE Warmog's Armor off Ziggs onto Kobuko"]
+    );
+    moves.forEach((a) => {
+      assert.equal(a.move, null, "nothing to click without a Reforger");
+      assert.match(String(a.why), /needs a Reforger, you have 0/);
+    });
+    assert.ok(!acts.some((a) => /Rageblade/.test(a.text) && /^MOVE/.test(a.text)), "Ziggs keeps his damage item");
+  });
+
+  it("T2. Reforger 1 — one clickable MOVE; the other tank item says it needs another Reforger", () => {
+    const s = tankOnCarryBoard([["visage", "item"], ["warmog", "item"], ["rb", "item"]], "1");
+    const moves = tankMoves(actionsFor(s));
+    assert.equal(moves.length, 2);
+    const clickable = moves.filter((a) => a.move);
+    const waiting = moves.filter((a) => !a.move);
+    assert.equal(clickable.length, 1, moves.map((a) => a.text).join(" | "));
+    assert.equal(waiting.length, 1);
+    assert.match(String(waiting[0].why), /needs another Reforger/);
+    assert.notEqual(clickable[0].text, waiting[0].text);
+  });
+
+  it("T3. Reforger 2 — both tank items get a clickable MOVE onto Kobuko", () => {
+    const s = tankOnCarryBoard([["gargoyle", "item"], ["warmog", "item"], null], "2");
+    const moves = tankMoves(actionsFor(s));
+    assert.equal(moves.length, 2);
+    moves.forEach((a) => {
+      const m = itemMove(a);
+      assert.ok(m && m.from === "ziggs" && m.to === "kobuko", a.text);
+    });
+  });
+
+  it("T4. No advice when Kobuko is full, not owned, or the item is already on Kobuko", () => {
+    const full = tankOnCarryBoard(
+      [["warmog", "item"], null, null],
+      "0",
+      [["visage", "item"], ["gargoyle", "item"], ["gargoyle", "item"]]
+    );
+    assert.equal(tankMoves(actionsFor(full)).length, 0);
+
+    const noKobuko = tankOnCarryBoard([["warmog", "item"], null, null], "0");
+    noKobuko
+      .stars
+      .kobuko = 0;
+    noKobuko.placed = noKobuko
+      .placed
+      .filter((p) => p.id !== "kobuko");
+    assert.equal(tankMoves(actionsFor(noKobuko)).length, 0);
+
+    const onKobuko = tankOnCarryBoard([["rb", "item"], null, null], "2", [["warmog", "item"], null, null]);
+    assert.ok(!actionsFor(onKobuko).some((a) => /^MOVE .+ off Kobuko/.test(a.text)), "tank items stay on Kobuko");
+  });
+
+  it("T5. Applying the tank MOVEs settles: Kobuko ends with the tank items, Ziggs keeps his damage item, nothing moves back", () => {
+    let s = tankOnCarryBoard([["gargoyle", "item"], ["warmog", "item"], ["rb", "item"]], "3");
+    const seen = new Set<string>();
+    for (let step = 0; step < 8; step++) {
+      const act = actionsFor(s).find((a) => !!itemMove(a));
+      const m = act
+        ? itemMove(act)
+        : null;
+      if (!act || !m)
+        break;
+
+      const key = `${m.item}:${m.from}->${m.to}`;
+      assert.ok(!seen.has(key), `moved twice: ${key}`);
+      assert.notEqual(m.from, "kobuko", `moved back off Kobuko: ${key}`);
+      seen.add(key);
+      s = applyPlaceOrMove(s, act);
+    }    const ids = (u: string): string[] => (s.gear[u] || [])
+      .filter((e) => e && e.kind === "item")
+      .map((e) => e!.id)
+      .sort();
+    assert.deepEqual(JSON.parse(JSON.stringify(ids("kobuko"))), ["gargoyle", "warmog"]);
+    assert.deepEqual(JSON.parse(JSON.stringify(ids("ziggs"))), ["rb"]);
+  });
 });
