@@ -597,19 +597,27 @@
       },
       {
         "craft": null,
-        "label": "MOVE Ziggs to row 4, column 3",
+        "label": "MOVE Ziggs to row 4, column 7",
         "move": null,
         "place": null,
-        "text": "MOVE Ziggs to row 4, column 3",
+        "text": "MOVE Ziggs to row 4, column 7",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Swain to row 4, column 2",
+        "label": "HOLD Tear of the Goddess on bench (for Spirit Visage on Thresh — no unit that can carry items is on your board yet)",
         "move": null,
         "place": null,
-        "text": "MOVE Swain to row 4, column 2",
-        "why": ""
+        "text": "HOLD Tear of the Goddess on bench",
+        "why": "for Spirit Visage on Thresh — no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Chain Vest on bench (for Gargoyle Stoneplate on Thresh — no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Chain Vest on bench",
+        "why": "for Gargoyle Stoneplate on Thresh — no unit that can carry items is on your board yet"
       },
       {
         "craft": null,
@@ -637,18 +645,18 @@
       },
       {
         "craft": null,
-        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "label": "ORDER: Leveling:\n- Level 4 at 2-1 — natural XP\n- Level 5 at 2-5 — buy XP (~4 gold)\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "move": null,
         "place": null,
-        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "text": "ORDER: Leveling:\n- Level 4 at 2-1 — natural XP\n- Level 5 at 2-5 — buy XP (~4 gold)\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "why": ""
       },
       {
         "craft": null,
-        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "label": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "move": null,
         "place": null,
-        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "text": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "why": ""
       }
     ],
@@ -660,8 +668,8 @@
         "SAVE to 8 gold.",
         "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
-        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
-        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus."
+        "ORDER: Leveling:\n- Level 4 at 2-1 — natural XP\n- Level 5 at 2-5 — buy XP (~4 gold)\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
+        "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus"
       ],
       "traits": [
         {
@@ -705,12 +713,10 @@
     "itemNotes": [],
     "pickLine": null,
     "placementBad": [
-      "swain",
       "ziggs"
     ],
     "placementNotes": [
-      "MOVE Ziggs to row 4, column 3",
-      "MOVE Swain to row 4, column 2"
+      "MOVE Ziggs to row 4, column 7"
     ],
     "places": []
   },
@@ -737,11 +743,11 @@
       },
       {
         "craft": null,
-        "label": "PARK Thief's Gloves on the bench — no empty carry on board for Thief's Gloves (needs a carry with 3 open slots)",
+        "label": "HOLD Thief's Gloves on bench (no Tristana, Teemo or Seraphine on your board)",
         "move": null,
         "place": null,
-        "text": "PARK Thief's Gloves on the bench — no empty carry on board for Thief's Gloves",
-        "why": "needs a carry with 3 open slots"
+        "text": "HOLD Thief's Gloves on bench",
+        "why": "no Tristana, Teemo or Seraphine on your board"
       },
       {
         "craft": null,
@@ -1035,11 +1041,27 @@
       },
       {
         "craft": null,
-        "label": "MOVE Ziggs to row 4, column 3",
+        "label": "MOVE Ziggs to row 4, column 7",
         "move": null,
         "place": null,
-        "text": "MOVE Ziggs to row 4, column 3",
+        "text": "MOVE Ziggs to row 4, column 7",
         "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD B.F. Sword on bench (for Infinity Edge on Jhin — no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD B.F. Sword on bench",
+        "why": "for Infinity Edge on Jhin — no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Thief's Gloves on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Thief's Gloves on bench",
+        "why": "no unit that can carry items is on your board yet"
       },
       {
         "craft": null,
@@ -1075,18 +1097,18 @@
       },
       {
         "craft": null,
-        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "label": "ORDER: Leveling:\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "move": null,
         "place": null,
-        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "text": "ORDER: Leveling:\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "why": ""
       },
       {
         "craft": null,
-        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "label": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "move": null,
         "place": null,
-        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "text": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "why": ""
       },
       {
@@ -1107,8 +1129,8 @@
         "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
-        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
-        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "ORDER: Leveling:\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
+        "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives."
       ],
       "traits": [
@@ -1156,7 +1178,7 @@
       "ziggs"
     ],
     "placementNotes": [
-      "MOVE Ziggs to row 4, column 3"
+      "MOVE Ziggs to row 4, column 7"
     ],
     "places": []
   },
@@ -1172,10 +1194,10 @@
       },
       {
         "craft": null,
-        "label": "LEVEL to 6 now (20 gold), do not roll — spend everything to level",
+        "label": "LEVEL to 6 now (20 gold), do not roll — drops you below 50 (leaves 30 gold)",
         "move": null,
         "place": null,
-        "text": "LEVEL to 6 now (20 gold), do not roll — spend everything to level",
+        "text": "LEVEL to 6 now (20 gold), do not roll — drops you below 50 (leaves 30 gold)",
         "why": ""
       },
       {
@@ -1264,7 +1286,7 @@
       "action": "LEVEL",
       "eclipse": true,
       "reasons": [
-        "LEVEL to 6 now (20 gold), do not roll — spend everything to level",
+        "LEVEL to 6 now (20 gold), do not roll — drops you below 50 (leaves 30 gold)",
         "Level 6 deadline — do not burn gold finishing 3★ units",
         "STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later",
         "STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5) — unlock him with 900 Hype",
@@ -1441,42 +1463,34 @@
       },
       {
         "craft": null,
-        "label": "MOVE Kobuko to row 4, column 3",
+        "label": "MOVE Ziggs to row 4, column 7",
         "move": null,
         "place": null,
-        "text": "MOVE Kobuko to row 4, column 3",
+        "text": "MOVE Ziggs to row 4, column 7",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Ziggs to row 4, column 2",
+        "label": "MOVE Lulu to row 4, column 6",
         "move": null,
         "place": null,
-        "text": "MOVE Ziggs to row 4, column 2",
+        "text": "MOVE Lulu to row 4, column 6",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Tristana to row 4, column 1",
+        "label": "MOVE Seraphine to row 4, column 5",
         "move": null,
         "place": null,
-        "text": "MOVE Tristana to row 4, column 1",
+        "text": "MOVE Seraphine to row 4, column 5",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Seraphine to row 3, column 4",
+        "label": "MOVE Tristana to row 4, column 4",
         "move": null,
         "place": null,
-        "text": "MOVE Seraphine to row 3, column 4",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "MOVE Lulu to row 3, column 5",
-        "move": null,
-        "place": null,
-        "text": "MOVE Lulu to row 3, column 5",
+        "text": "MOVE Tristana to row 4, column 4",
         "why": ""
       },
       {
@@ -1521,18 +1535,18 @@
       },
       {
         "craft": null,
-        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "label": "ORDER: Leveling:\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "move": null,
         "place": null,
-        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "text": "ORDER: Leveling:\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "why": ""
       },
       {
         "craft": null,
-        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "label": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "move": null,
         "place": null,
-        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "text": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "why": ""
       },
       {
@@ -1554,8 +1568,8 @@
         "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
-        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
-        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "ORDER: Leveling:\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
+        "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives."
       ],
       "traits": [
@@ -1600,18 +1614,16 @@
     "itemNotes": [],
     "pickLine": null,
     "placementBad": [
-      "kobuko",
       "lulu",
       "seraphine",
       "tristana",
       "ziggs"
     ],
     "placementNotes": [
-      "MOVE Kobuko to row 4, column 3",
-      "MOVE Ziggs to row 4, column 2",
-      "MOVE Tristana to row 4, column 1",
-      "MOVE Seraphine to row 3, column 4",
-      "MOVE Lulu to row 3, column 5"
+      "MOVE Ziggs to row 4, column 7",
+      "MOVE Lulu to row 4, column 6",
+      "MOVE Seraphine to row 4, column 5",
+      "MOVE Tristana to row 4, column 4"
     ],
     "places": []
   },
@@ -1903,18 +1915,18 @@
       },
       {
         "craft": null,
-        "label": "MOVE Ziggs to row 4, column 3",
+        "label": "MOVE Ziggs to row 4, column 7",
         "move": null,
         "place": null,
-        "text": "MOVE Ziggs to row 4, column 3",
+        "text": "MOVE Ziggs to row 4, column 7",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Seraphine to row 4, column 2",
+        "label": "MOVE Seraphine to row 4, column 6",
         "move": null,
         "place": null,
-        "text": "MOVE Seraphine to row 4, column 2",
+        "text": "MOVE Seraphine to row 4, column 6",
         "why": ""
       },
       {
@@ -1943,18 +1955,18 @@
       },
       {
         "craft": null,
-        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "label": "ORDER: Leveling:\n- Level 4 at 2-1 — natural XP\n- Level 5 at 2-5 — buy XP (~4 gold)\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "move": null,
         "place": null,
-        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "text": "ORDER: Leveling:\n- Level 4 at 2-1 — natural XP\n- Level 5 at 2-5 — buy XP (~4 gold)\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "why": ""
       },
       {
         "craft": null,
-        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "label": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "move": null,
         "place": null,
-        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "text": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "why": ""
       }
     ],
@@ -1966,8 +1978,8 @@
         "SAVE to 8 gold.",
         "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
-        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
-        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus."
+        "ORDER: Leveling:\n- Level 4 at 2-1 — natural XP\n- Level 5 at 2-5 — buy XP (~4 gold)\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
+        "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus"
       ],
       "traits": [
         {
@@ -2015,8 +2027,8 @@
       "ziggs"
     ],
     "placementNotes": [
-      "MOVE Ziggs to row 4, column 3",
-      "MOVE Seraphine to row 4, column 2"
+      "MOVE Ziggs to row 4, column 7",
+      "MOVE Seraphine to row 4, column 6"
     ],
     "places": []
   },
@@ -2304,42 +2316,18 @@
       },
       {
         "craft": null,
-        "label": "MOVE Ziggs to row 4, column 3",
+        "label": "MOVE Lulu to row 4, column 6",
         "move": null,
         "place": null,
-        "text": "MOVE Ziggs to row 4, column 3",
+        "text": "MOVE Lulu to row 4, column 6",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Kobuko to row 4, column 2",
+        "label": "MOVE Ziggs to row 4, column 4",
         "move": null,
         "place": null,
-        "text": "MOVE Kobuko to row 4, column 2",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "MOVE Lulu to row 4, column 1",
-        "move": null,
-        "place": null,
-        "text": "MOVE Lulu to row 4, column 1",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "MOVE Tristana to row 3, column 4",
-        "move": null,
-        "place": null,
-        "text": "MOVE Tristana to row 3, column 4",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "MOVE Seraphine to row 3, column 5",
-        "move": null,
-        "place": null,
-        "text": "MOVE Seraphine to row 3, column 5",
+        "text": "MOVE Ziggs to row 4, column 4",
         "why": ""
       },
       {
@@ -2376,18 +2364,18 @@
       },
       {
         "craft": null,
-        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "label": "ORDER: Leveling:\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "move": null,
         "place": null,
-        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "text": "ORDER: Leveling:\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "why": ""
       },
       {
         "craft": null,
-        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "label": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "move": null,
         "place": null,
-        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "text": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "why": ""
       },
       {
@@ -2408,8 +2396,8 @@
         "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
-        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
-        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "ORDER: Leveling:\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
+        "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives."
       ],
       "traits": [
@@ -2454,18 +2442,12 @@
     "itemNotes": [],
     "pickLine": null,
     "placementBad": [
-      "kobuko",
       "lulu",
-      "seraphine",
-      "tristana",
       "ziggs"
     ],
     "placementNotes": [
-      "MOVE Ziggs to row 4, column 3",
-      "MOVE Kobuko to row 4, column 2",
-      "MOVE Lulu to row 4, column 1",
-      "MOVE Tristana to row 3, column 4",
-      "MOVE Seraphine to row 3, column 5"
+      "MOVE Lulu to row 4, column 6",
+      "MOVE Ziggs to row 4, column 4"
     ],
     "places": []
   },
@@ -2481,10 +2463,10 @@
       },
       {
         "craft": null,
-        "label": "LEVEL to 8 now (36 gold), do not roll — spend everything to level",
+        "label": "LEVEL to 8 now (36 gold), do not roll — drops you below 50 (leaves 14 gold)",
         "move": null,
         "place": null,
-        "text": "LEVEL to 8 now (36 gold), do not roll — spend everything to level",
+        "text": "LEVEL to 8 now (36 gold), do not roll — drops you below 50 (leaves 14 gold)",
         "why": ""
       },
       {
@@ -2608,7 +2590,7 @@
       "action": "LEVEL",
       "eclipse": true,
       "reasons": [
-        "LEVEL to 8 now (36 gold), do not roll — spend everything to level",
+        "LEVEL to 8 now (36 gold), do not roll — drops you below 50 (leaves 14 gold)",
         "Level 8 deadline — do not burn gold finishing 3★ units",
         "STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later",
         "ORDER: Stage 4+ gold — hit level deadlines (6 by 4-1, 7 by 4-5, 8 by 5-2); do not burn gold finishing 3★ units",
@@ -2837,14 +2819,6 @@
       },
       {
         "craft": null,
-        "label": "BENCH Swain",
-        "move": null,
-        "place": null,
-        "text": "BENCH Swain",
-        "why": ""
-      },
-      {
-        "craft": null,
         "label": "BENCH Garen",
         "move": null,
         "place": null,
@@ -2853,10 +2827,26 @@
       },
       {
         "craft": null,
-        "label": "BENCH Teemo",
+        "label": "MOVE Lulu to row 4, column 6",
         "move": null,
         "place": null,
-        "text": "BENCH Teemo",
+        "text": "MOVE Lulu to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Teemo to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Teemo to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Tristana to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Tristana to row 4, column 4",
         "why": ""
       },
       {
@@ -2869,35 +2859,19 @@
       },
       {
         "craft": null,
-        "label": "MOVE Kobuko to row 4, column 2",
+        "label": "HOLD B.F. Sword on bench (for Infinity Edge on Jhin — no unit that can carry items is on your board yet)",
         "move": null,
         "place": null,
-        "text": "MOVE Kobuko to row 4, column 2",
-        "why": ""
+        "text": "HOLD B.F. Sword on bench",
+        "why": "for Infinity Edge on Jhin — no unit that can carry items is on your board yet"
       },
       {
         "craft": null,
-        "label": "MOVE Lulu to row 4, column 1",
+        "label": "HOLD Negatron Cloak on bench (for Gargoyle Stoneplate on Thresh — no unit that can carry items is on your board yet)",
         "move": null,
         "place": null,
-        "text": "MOVE Lulu to row 4, column 1",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "MOVE Tristana to row 3, column 4",
-        "move": null,
-        "place": null,
-        "text": "MOVE Tristana to row 3, column 4",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "MOVE Seraphine to row 3, column 5",
-        "move": null,
-        "place": null,
-        "text": "MOVE Seraphine to row 3, column 5",
-        "why": ""
+        "text": "HOLD Negatron Cloak on bench",
+        "why": "for Gargoyle Stoneplate on Thresh — no unit that can carry items is on your board yet"
       },
       {
         "craft": null,
@@ -3012,23 +2986,17 @@
     "pickLine": null,
     "placementBad": [
       "garen",
-      "kobuko",
       "lulu",
-      "seraphine",
-      "swain",
       "teemo",
       "tristana",
       "ziggs"
     ],
     "placementNotes": [
-      "BENCH Swain",
       "BENCH Garen",
-      "BENCH Teemo",
-      "MOVE Ziggs to row 4, column 3",
-      "MOVE Kobuko to row 4, column 2",
-      "MOVE Lulu to row 4, column 1",
-      "MOVE Tristana to row 3, column 4",
-      "MOVE Seraphine to row 3, column 5"
+      "MOVE Lulu to row 4, column 6",
+      "MOVE Teemo to row 4, column 5",
+      "MOVE Tristana to row 4, column 4",
+      "MOVE Ziggs to row 4, column 3"
     ],
     "places": []
   },
@@ -3305,27 +3273,35 @@
       },
       {
         "craft": null,
-        "label": "MOVE Ziggs to row 4, column 3",
+        "label": "MOVE Lulu to row 4, column 7",
         "move": null,
         "place": null,
-        "text": "MOVE Ziggs to row 4, column 3",
+        "text": "MOVE Lulu to row 4, column 7",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Kobuko to row 4, column 2",
+        "label": "MOVE Ziggs to row 4, column 6",
         "move": null,
         "place": null,
-        "text": "MOVE Kobuko to row 4, column 2",
+        "text": "MOVE Ziggs to row 4, column 6",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Lulu to row 4, column 1",
+        "label": "HOLD Recurve Bow on bench (for Last Whisper on Jhin — no unit that can carry items is on your board yet)",
         "move": null,
         "place": null,
-        "text": "MOVE Lulu to row 4, column 1",
-        "why": ""
+        "text": "HOLD Recurve Bow on bench",
+        "why": "for Last Whisper on Jhin — no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Needlessly Large Rod on bench (for Guinsoo's Rageblade on Jhin — no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Needlessly Large Rod on bench",
+        "why": "for Guinsoo's Rageblade on Jhin — no unit that can carry items is on your board yet"
       },
       {
         "craft": null,
@@ -3439,14 +3415,12 @@
     "itemNotes": [],
     "pickLine": null,
     "placementBad": [
-      "kobuko",
       "lulu",
       "ziggs"
     ],
     "placementNotes": [
-      "MOVE Ziggs to row 4, column 3",
-      "MOVE Kobuko to row 4, column 2",
-      "MOVE Lulu to row 4, column 1"
+      "MOVE Lulu to row 4, column 7",
+      "MOVE Ziggs to row 4, column 6"
     ],
     "places": []
   },
@@ -3789,43 +3763,35 @@
       },
       {
         "craft": null,
-        "label": "MOVE Ziggs to row 4, column 3",
+        "label": "MOVE Lulu to row 4, column 6",
         "move": null,
         "place": null,
-        "text": "MOVE Ziggs to row 4, column 3",
+        "text": "MOVE Lulu to row 4, column 6",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Kobuko to row 4, column 2",
+        "label": "MOVE Tristana to row 4, column 5",
         "move": null,
         "place": null,
-        "text": "MOVE Kobuko to row 4, column 2",
+        "text": "MOVE Tristana to row 4, column 5",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Tristana to row 4, column 1",
+        "label": "MOVE Ziggs to row 4, column 4",
         "move": null,
         "place": null,
-        "text": "MOVE Tristana to row 4, column 1",
+        "text": "MOVE Ziggs to row 4, column 4",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Seraphine to row 3, column 4",
+        "label": "HOLD Tear of the Goddess on bench (for Spirit Visage on Thresh — no unit that can carry items is on your board yet)",
         "move": null,
         "place": null,
-        "text": "MOVE Seraphine to row 3, column 4",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "MOVE Lulu to row 3, column 5",
-        "move": null,
-        "place": null,
-        "text": "MOVE Lulu to row 3, column 5",
-        "why": ""
+        "text": "HOLD Tear of the Goddess on bench",
+        "why": "for Spirit Visage on Thresh — no unit that can carry items is on your board yet"
       },
       {
         "craft": null,
@@ -3861,18 +3827,18 @@
       },
       {
         "craft": null,
-        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "label": "ORDER: Leveling:\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "move": null,
         "place": null,
-        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "text": "ORDER: Leveling:\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "why": ""
       },
       {
         "craft": null,
-        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "label": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "move": null,
         "place": null,
-        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "text": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "why": ""
       },
       {
@@ -3893,8 +3859,8 @@
         "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
-        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
-        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "ORDER: Leveling:\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
+        "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives."
       ],
       "traits": [
@@ -3939,18 +3905,14 @@
     "itemNotes": [],
     "pickLine": null,
     "placementBad": [
-      "kobuko",
       "lulu",
-      "seraphine",
       "tristana",
       "ziggs"
     ],
     "placementNotes": [
-      "MOVE Ziggs to row 4, column 3",
-      "MOVE Kobuko to row 4, column 2",
-      "MOVE Tristana to row 4, column 1",
-      "MOVE Seraphine to row 3, column 4",
-      "MOVE Lulu to row 3, column 5"
+      "MOVE Lulu to row 4, column 6",
+      "MOVE Tristana to row 4, column 5",
+      "MOVE Ziggs to row 4, column 4"
     ],
     "places": []
   },
@@ -4251,27 +4213,19 @@
       },
       {
         "craft": null,
-        "label": "MOVE Ziggs to row 4, column 3",
+        "label": "MOVE Ziggs to row 4, column 6",
         "move": null,
         "place": null,
-        "text": "MOVE Ziggs to row 4, column 3",
+        "text": "MOVE Ziggs to row 4, column 6",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Kobuko to row 4, column 2",
+        "label": "HOLD Chain Vest on bench (for Gargoyle Stoneplate on Thresh — no unit that can carry items is on your board yet)",
         "move": null,
         "place": null,
-        "text": "MOVE Kobuko to row 4, column 2",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "MOVE Seraphine to row 4, column 1",
-        "move": null,
-        "place": null,
-        "text": "MOVE Seraphine to row 4, column 1",
-        "why": ""
+        "text": "HOLD Chain Vest on bench",
+        "why": "for Gargoyle Stoneplate on Thresh — no unit that can carry items is on your board yet"
       },
       {
         "craft": null,
@@ -4299,18 +4253,18 @@
       },
       {
         "craft": null,
-        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "label": "ORDER: Leveling:\n- Level 4 at 2-1 — natural XP\n- Level 5 at 2-5 — buy XP (~4 gold)\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "move": null,
         "place": null,
-        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "text": "ORDER: Leveling:\n- Level 4 at 2-1 — natural XP\n- Level 5 at 2-5 — buy XP (~4 gold)\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "why": ""
       },
       {
         "craft": null,
-        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "label": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "move": null,
         "place": null,
-        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "text": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "why": ""
       }
     ],
@@ -4322,8 +4276,8 @@
         "SAVE to 8 gold.",
         "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
-        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
-        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus."
+        "ORDER: Leveling:\n- Level 4 at 2-1 — natural XP\n- Level 5 at 2-5 — buy XP (~4 gold)\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
+        "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus"
       ],
       "traits": [
         {
@@ -4367,14 +4321,10 @@
     "itemNotes": [],
     "pickLine": null,
     "placementBad": [
-      "kobuko",
-      "seraphine",
       "ziggs"
     ],
     "placementNotes": [
-      "MOVE Ziggs to row 4, column 3",
-      "MOVE Kobuko to row 4, column 2",
-      "MOVE Seraphine to row 4, column 1"
+      "MOVE Ziggs to row 4, column 6"
     ],
     "places": []
   },
@@ -4671,27 +4621,43 @@
       },
       {
         "craft": null,
-        "label": "MOVE Annie to row 4, column 3",
+        "label": "MOVE Annie to row 1, column 4",
         "move": null,
         "place": null,
-        "text": "MOVE Annie to row 4, column 3",
+        "text": "MOVE Annie to row 1, column 4",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Shyvana to row 4, column 2",
+        "label": "MOVE Shyvana to row 1, column 5",
         "move": null,
         "place": null,
-        "text": "MOVE Shyvana to row 4, column 2",
+        "text": "MOVE Shyvana to row 1, column 5",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Jinx to row 4, column 1",
+        "label": "HOLD Tear of the Goddess on bench (for Spirit Visage on Thresh — no unit that can carry items is on your board yet)",
         "move": null,
         "place": null,
-        "text": "MOVE Jinx to row 4, column 1",
-        "why": ""
+        "text": "HOLD Tear of the Goddess on bench",
+        "why": "for Spirit Visage on Thresh — no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Chain Vest on bench (for Gargoyle Stoneplate on Thresh — no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Chain Vest on bench",
+        "why": "for Gargoyle Stoneplate on Thresh — no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Negatron Cloak on bench (for Gargoyle Stoneplate on Thresh — no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Negatron Cloak on bench",
+        "why": "for Gargoyle Stoneplate on Thresh — no unit that can carry items is on your board yet"
       },
       {
         "craft": null,
@@ -4806,13 +4772,11 @@
     "pickLine": null,
     "placementBad": [
       "annie",
-      "jinx",
       "shyvana"
     ],
     "placementNotes": [
-      "MOVE Annie to row 4, column 3",
-      "MOVE Shyvana to row 4, column 2",
-      "MOVE Jinx to row 4, column 1"
+      "MOVE Annie to row 1, column 4",
+      "MOVE Shyvana to row 1, column 5"
     ],
     "places": []
   },
@@ -5119,6 +5083,22 @@
       },
       {
         "craft": null,
+        "label": "MOVE Katarina to the front row",
+        "move": null,
+        "place": null,
+        "text": "MOVE Katarina to the front row",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE K'Sante to row 1, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE K'Sante to row 1, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
         "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "move": null,
         "place": null,
@@ -5143,18 +5123,18 @@
       },
       {
         "craft": null,
-        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "label": "ORDER: Leveling:\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "move": null,
         "place": null,
-        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "text": "ORDER: Leveling:\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "why": ""
       },
       {
         "craft": null,
-        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "label": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "move": null,
         "place": null,
-        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "text": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "why": ""
       },
       {
@@ -5182,8 +5162,8 @@
         "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
-        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
-        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "ORDER: Leveling:\n- Level 7 at 3-7 — buy XP (~24 gold)",
+        "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
         "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active."
       ],
@@ -5228,8 +5208,14 @@
     },
     "itemNotes": [],
     "pickLine": null,
-    "placementBad": [],
-    "placementNotes": [],
+    "placementBad": [
+      "katarina",
+      "ksante"
+    ],
+    "placementNotes": [
+      "MOVE Katarina to the front row",
+      "MOVE K'Sante to row 1, column 4"
+    ],
     "places": []
   },
   "jhin-dead-hyperpop__set19__hyperpop-reroll": {
@@ -5495,18 +5481,18 @@
       },
       {
         "craft": null,
-        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "label": "ORDER: Leveling:\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "move": null,
         "place": null,
-        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "text": "ORDER: Leveling:\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "why": ""
       },
       {
         "craft": null,
-        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "label": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "move": null,
         "place": null,
-        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "text": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "why": ""
       },
       {
@@ -5536,8 +5522,8 @@
         "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
-        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
-        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "ORDER: Leveling:\n- Level 7 at 3-7 — buy XP (~24 gold)",
+        "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
         "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active."
       ],
@@ -5795,18 +5781,18 @@
       },
       {
         "craft": null,
-        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "label": "ORDER: Leveling:\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "move": null,
         "place": null,
-        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "text": "ORDER: Leveling:\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "why": ""
       },
       {
         "craft": null,
-        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "label": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "move": null,
         "place": null,
-        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "text": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "why": ""
       },
       {
@@ -5836,8 +5822,8 @@
         "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
-        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
-        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "ORDER: Leveling:\n- Level 7 at 3-7 — buy XP (~24 gold)",
+        "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
         "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active."
       ],
@@ -6193,6 +6179,14 @@
         "why": ""
       },
       {
+        "craft": null,
+        "label": "MOVE Katarina to the front row",
+        "move": null,
+        "place": null,
+        "text": "MOVE Katarina to the front row",
+        "why": ""
+      },
+      {
         "craft": 0,
         "label": "COMBINE B.F. Sword and Sparring Gloves to make Infinity Edge, place it on Katarina (BiS for Katarina)",
         "move": null,
@@ -6226,18 +6220,18 @@
       },
       {
         "craft": null,
-        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "label": "ORDER: Leveling:\n- Level 5 at 2-5 — buy XP (~4 gold)\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "move": null,
         "place": null,
-        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "text": "ORDER: Leveling:\n- Level 5 at 2-5 — buy XP (~4 gold)\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "why": ""
       },
       {
         "craft": null,
-        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "label": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "move": null,
         "place": null,
-        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "text": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "why": ""
       },
       {
@@ -6265,8 +6259,8 @@
         "BUY XP to level 5 (12 gold). Do not roll",
         "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
-        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
-        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "ORDER: Leveling:\n- Level 5 at 2-5 — buy XP (~4 gold)\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
+        "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives."
       ],
       "traits": [
@@ -6310,8 +6304,12 @@
     },
     "itemNotes": [],
     "pickLine": null,
-    "placementBad": [],
-    "placementNotes": [],
+    "placementBad": [
+      "katarina"
+    ],
+    "placementNotes": [
+      "MOVE Katarina to the front row"
+    ],
     "places": []
   },
   "jhin-lvl8-roll__set19__hyperpop-reroll": {
@@ -6600,6 +6598,46 @@
       },
       {
         "craft": null,
+        "label": "MOVE Thresh to row 1, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Thresh to row 1, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Nasus to row 3, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Nasus to row 3, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE K'Sante to row 3, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE K'Sante to row 3, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Galio to row 3, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Galio to row 3, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Mel to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Mel to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
         "label": "ROLL for 2★ Jhin and Thresh. Stop below 10 gold.",
         "move": null,
         "place": null,
@@ -6727,8 +6765,20 @@
     },
     "itemNotes": [],
     "pickLine": null,
-    "placementBad": [],
-    "placementNotes": [],
+    "placementBad": [
+      "galio",
+      "ksante",
+      "mel",
+      "nasus",
+      "thresh"
+    ],
+    "placementNotes": [
+      "MOVE Thresh to row 1, column 4",
+      "MOVE Nasus to row 3, column 4",
+      "MOVE K'Sante to row 3, column 5",
+      "MOVE Galio to row 3, column 3",
+      "MOVE Mel to row 4, column 6"
+    ],
     "places": []
   },
   "jhin-lvl9-roll__set19__hyperpop-reroll": {
@@ -7017,6 +7067,62 @@
       },
       {
         "craft": null,
+        "label": "MOVE Thresh to row 1, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Thresh to row 1, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Nasus to row 1, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Nasus to row 1, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE K'Sante to row 1, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE K'Sante to row 1, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Galio to row 1, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Galio to row 1, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Mel to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Mel to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Vladimir to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Vladimir to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lucian to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lucian to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
         "label": "ROLL for 2★ Jhin, Thresh and Vladimir. Stop below 10 gold.",
         "move": null,
         "place": null,
@@ -7126,8 +7232,24 @@
     },
     "itemNotes": [],
     "pickLine": null,
-    "placementBad": [],
-    "placementNotes": [],
+    "placementBad": [
+      "galio",
+      "ksante",
+      "lucian",
+      "mel",
+      "nasus",
+      "thresh",
+      "vladimir"
+    ],
+    "placementNotes": [
+      "MOVE Thresh to row 1, column 4",
+      "MOVE Nasus to row 1, column 5",
+      "MOVE K'Sante to row 1, column 3",
+      "MOVE Galio to row 1, column 6",
+      "MOVE Mel to row 4, column 6",
+      "MOVE Vladimir to row 4, column 5",
+      "MOVE Lucian to row 4, column 4"
+    ],
     "places": []
   },
   "jhin-play-board__set19__hyperpop-reroll": {
@@ -7436,6 +7558,62 @@
       },
       {
         "craft": null,
+        "label": "MOVE Thresh to row 1, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Thresh to row 1, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Nasus to row 1, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Nasus to row 1, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE K'Sante to row 1, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE K'Sante to row 1, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Galio to row 1, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Galio to row 1, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Mel to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Mel to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Vladimir to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Vladimir to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lucian to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lucian to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
         "label": "Play the board",
         "move": null,
         "place": null,
@@ -7545,8 +7723,24 @@
     },
     "itemNotes": [],
     "pickLine": null,
-    "placementBad": [],
-    "placementNotes": [],
+    "placementBad": [
+      "galio",
+      "ksante",
+      "lucian",
+      "mel",
+      "nasus",
+      "thresh",
+      "vladimir"
+    ],
+    "placementNotes": [
+      "MOVE Thresh to row 1, column 4",
+      "MOVE Nasus to row 1, column 5",
+      "MOVE K'Sante to row 1, column 3",
+      "MOVE Galio to row 1, column 6",
+      "MOVE Mel to row 4, column 6",
+      "MOVE Vladimir to row 4, column 5",
+      "MOVE Lucian to row 4, column 4"
+    ],
     "places": []
   },
   "jhin-stabilize__set19__hyperpop-reroll": {
@@ -7870,6 +8064,22 @@
       },
       {
         "craft": null,
+        "label": "MOVE Katarina to the front row",
+        "move": null,
+        "place": null,
+        "text": "MOVE Katarina to the front row",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Nasus to row 1, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Nasus to row 1, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
         "label": "SAVE to 50 gold.",
         "move": null,
         "place": null,
@@ -7902,18 +8112,18 @@
       },
       {
         "craft": null,
-        "label": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "label": "ORDER: Leveling:\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "move": null,
         "place": null,
-        "text": "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
+        "text": "ORDER: Leveling:\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "why": ""
       },
       {
         "craft": null,
-        "label": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "label": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "move": null,
         "place": null,
-        "text": "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "text": "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "why": ""
       },
       {
@@ -7942,8 +8152,8 @@
         "Stabilize — stay above 20 gold until ready to level",
         "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
-        "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.",
-        "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        "ORDER: Leveling:\n- Level 7 at 3-7 — buy XP (~24 gold)",
+        "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
         "ORDER: Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active."
       ],
@@ -7988,8 +8198,14 @@
     },
     "itemNotes": [],
     "pickLine": null,
-    "placementBad": [],
-    "placementNotes": [],
+    "placementBad": [
+      "katarina",
+      "nasus"
+    ],
+    "placementNotes": [
+      "MOVE Katarina to the front row",
+      "MOVE Nasus to row 1, column 4"
+    ],
     "places": []
   },
   "jhin-store-snap__set19__hyperpop-reroll": {
@@ -8241,18 +8457,10 @@
       },
       {
         "craft": null,
-        "label": "MOVE Thresh to row 1, column 5",
+        "label": "MOVE Mel to row 4, column 6",
         "move": null,
         "place": null,
-        "text": "MOVE Thresh to row 1, column 5",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "MOVE Mel to row 4, column 1",
-        "move": null,
-        "place": null,
-        "text": "MOVE Mel to row 4, column 1",
+        "text": "MOVE Mel to row 4, column 6",
         "why": ""
       },
       {
@@ -8392,12 +8600,10 @@
     "itemNotes": [],
     "pickLine": null,
     "placementBad": [
-      "mel",
-      "thresh"
+      "mel"
     ],
     "placementNotes": [
-      "MOVE Thresh to row 1, column 5",
-      "MOVE Mel to row 4, column 1"
+      "MOVE Mel to row 4, column 6"
     ],
     "places": []
   },

@@ -306,7 +306,13 @@ class CoachApp {
         comps: st.comps,
         placed: st.placed,
         gear: st.gear,
-        loot: st.loot
+        loot: st.loot,
+        // Only strategies that track first-obtained stages ever have this; omitted otherwise (game files unchanged).
+        ...(st.acquired && Object
+          .keys(st.acquired)
+          .length
+          ? { acquired: st.acquired }
+          : {})
       };
     }
 
@@ -492,6 +498,12 @@ class CoachApp {
         (next.placed || []).forEach((p) => { next.stars[p.id] = p.stars || 1; });
       }
 
+      const acquired = sanitizeAcquired(raw.acquired);
+      if (Object
+        .keys(acquired)
+        .length)
+        next.acquired = acquired;
+
       return next;
     }
 
@@ -632,14 +644,14 @@ class CoachApp {
         if (!result)
           return st;
 
-        let loot = sanitizeLoot(st.loot);
+        let benched: BenchFields = { comps: result.comps, loot: sanitizeLoot(st.loot) };
         if (result.lootAdd)
-          loot = loot.concat([result.lootAdd]);
+          benched = benchAdd(benched, result.lootAdd);
 
         return coachApp.fitIfCapChanged(st, Object.assign({}, st, {
-          comps: result.comps,
+          comps: benched.comps,
           gear: result.gear,
-          loot
+          loot: benched.loot
         }));
       }
 
@@ -1265,6 +1277,13 @@ class CoachApp {
             (base.placed || []).forEach((p) => { base.stars[p.id] = p.stars || 1; });
           }
 
+          // Optional first-obtained map; absent in older saves → no new-unit board lines.
+          const acquired = sanitizeAcquired(parsed.acquired);
+          if (Object
+            .keys(acquired)
+            .length)
+            base.acquired = acquired;
+
           base.placed = suggestPositions(base.placed, base);
           coachApp.gs = gameStateFactory.fromCoachState(isolateRoster(base));
         }
@@ -1541,11 +1560,11 @@ class CoachApp {
         .st
         .loot) };
       coachApp.setSt((prev) => {
-        let loot = sanitizeLoot(prev.loot);
+        let benched: BenchFields = { comps: next.comps, loot: sanitizeLoot(prev.loot) };
         if (next.lootAdd)
-          loot = loot.concat([next.lootAdd]);
+          benched = benchAdd(benched, next.lootAdd);
 
-        return coachApp.fitIfCapChanged(prev, Object.assign({}, prev, { comps: next.comps, gear: next.gear, loot: loot }));
+        return coachApp.fitIfCapChanged(prev, Object.assign({}, prev, { comps: benched.comps, gear: next.gear, loot: benched.loot }));
       });
     }
 
@@ -2006,18 +2025,20 @@ class CoachApp {
       if (dropKind === "bench") {
 
         if (parts[0] === "comp" || parts[0] === "item") {
-          const addEq = { kind: parts[0], id: parts[1] };
-          if (!isEquip(addEq))
+          // One drop zone: the piece is filed by what it IS (benchEquipOf), not by the payload's kind label or
+          // by which half of the bench it landed on. Components go to the comps bag, everything else to the loot strip.
+          const addEq = benchEquipOf(parts[1]);
+          if (!addEq)
             return;
 
-          if (addEq.kind === "comp") {
+          if (benchSectionOf(addEq) === "comps") {
             coachApp.addComp(addEq.id, 1);
             return;
           }
 
           coachApp.setSt((p) => {
-            const lootN = sanitizeLoot(p.loot).concat([addEq]);
-            return coachApp.fitIfCapChanged(p, Object.assign({}, p, { loot: lootN }));
+            const benched = benchAdd(p, addEq);
+            return coachApp.fitIfCapChanged(p, Object.assign({}, p, { comps: benched.comps, loot: benched.loot }));
           });
           coachApp.logAction(`to-bench item:${  addEq.id}`);
           return;
@@ -2032,13 +2053,13 @@ class CoachApp {
           const moved = gear[bu][bi];
           coachApp.setSt((p) => {
             const gearN = sanitizeGear(p.gear);
-            const lootN = sanitizeLoot(p.loot);
             if (!gearN[bu] || !gearN[bu][bi])
               return p;
 
-            lootN.push(gearN[bu][bi]);
+            // A worn component returns to the comps bag, a worn item to the loot strip.
+            const benched = benchAdd(p, gearN[bu][bi]);
             gearN[bu][bi] = null;
-            return coachApp.fitIfCapChanged(p, Object.assign({}, p, { gear: gearN, loot: lootN }));
+            return coachApp.fitIfCapChanged(p, Object.assign({}, p, { gear: gearN, comps: benched.comps, loot: benched.loot }));
           });
           if (moved)
             coachApp.logAction(`to-bench ${  moved.kind  }:${  moved.id}`);

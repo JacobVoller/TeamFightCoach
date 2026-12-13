@@ -612,7 +612,20 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
     }
     return null;
   }
-  bestHolder(compId: string, st: CoachState, _eclipse: EclipsePlan, slots: SlotMap | null | undefined): string | null {
+  /** Auto-combine into `iid` on `uid` is wanted only when it is a ranked item the unit does not wear yet. */
+  intendedResult(st: CoachState, uid: string, iid: string): boolean {
+    const it = ITEM[iid];
+    return !!it && !it.emblem && !!UNIT[uid] && UNIT[uid]
+      .ranked
+      .indexOf(iid) >= 0 && !worn(st, uid).some((e) => e.kind === "item" && e.id === iid);
+  }
+
+  /** Worn (or same-pass pending) component on `uid` that would auto-combine with `compId` into an unwanted item. */
+  placeClash(st: CoachState, uid: string, compId: string, pending?: Record<string, string[]> | null): { resident: string; result: string } | null {
+    const resident = set19AutoCombine.residentComps(st, uid, pending);
+    return set19AutoCombine.clash(compId, resident, (iid) => set19IonicStrategy.intendedResult(st, uid, iid));
+  }
+  bestHolder(compId: string, st: CoachState, _eclipse: EclipsePlan, slots: SlotMap | null | undefined, pending?: Record<string, string[]> | null): string | null {
     function holdsComp(uid: string): boolean {
       return worn(st, uid).some((e) => e.kind === "comp" && e.id === compId);
     }
@@ -625,6 +638,8 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
         : (holdsTg(st, uid))
         ? false
         : (holdsComp(uid))
+        ? false
+        : (set19IonicStrategy.placeClash(st, uid, compId, pending))
         ? false
         : (slots)
         ? (slots[uid] || 0) > 0
@@ -1154,6 +1169,7 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       }
     }
     const places: PlaceRow[] = [];
+    const pendingComps: Record<string, string[]> = {};
     function addPlace(compId: string, unitId: string | null | undefined, why: string, lootIndex?: number): void {
       if (!compId || !unitId || !UNIT[unitId])
         return;
@@ -1172,11 +1188,16 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       if (_cb43)
         return;
 
+      // Never put a component beside a resident / same-pass one that would auto-combine into an unintended item.
+      if (set19IonicStrategy.placeClash(st, unitId, compId, pendingComps))
+        return;
+
       const row: PlaceRow = { comp: compId, unit: unitId, why: why || "" };
       if (lootIndex != null)
         row.loot = lootIndex;
 
       places.push(row);
+      pendingComps[unitId] = (pendingComps[unitId] || []).concat([compId]);
       slots[unitId] = (slots[unitId] || 0) - 1;
     }
     COMP8
@@ -1185,13 +1206,13 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       if (!(pool[c] > 0))
         return;
 
-      addPlace(c, set19IonicStrategy.bestHolder(c, st, null, slots), "");
+      addPlace(c, set19IonicStrategy.bestHolder(c, st, null, slots, pendingComps), "");
     });
     sanitizeLoot(st.loot).forEach((eq, i) => {
       if (!eq || eq.kind !== "comp")
         return;
 
-      addPlace(eq.id, set19IonicStrategy.bestHolder(eq.id, st, null, slots), "", i);
+      addPlace(eq.id, set19IonicStrategy.bestHolder(eq.id, st, null, slots, pendingComps), "", i);
     });
     let pickLine: string | null = null;
     const leftoverIds = COMP8.filter((c) => pool[c] > 0);
@@ -1551,6 +1572,14 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
           : { comp: p.comp, unit: p.unit };
       const _cb46 = worn(st, p.unit).some((e) => e.kind === "comp" && e.id === p.comp);
       if (_cb46)
+        return;
+
+      // Defensive: reservedGear holds worn comps plus comps already advised in this pass; never pair two that auto-combine.
+      const resident = (reservedGear[p.unit] || [])
+        .filter((e): e is Equip => !!e && e.kind === "comp")
+        .map((e) => e.id);
+      const clash = set19AutoCombine.clash(p.comp, resident, (iid) => set19IonicStrategy.intendedResult(st, p.unit, iid));
+      if (clash)
         return;
 
       add(`PLACE ${full} on ${UNIT[p.unit].name}`, null, place, null, set19IonicStrategy.placeCompWhy(p.comp, p.unit, p.why, st));

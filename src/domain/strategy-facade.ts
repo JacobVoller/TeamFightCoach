@@ -54,9 +54,12 @@ class StrategyFacade implements IStrategy {
     const mistakes = this
       .def
       .itemNotes(st);
-    let raw = this
+    // Shared slot rule: no PLACE / COMBINE / MOVE onto a unit with no free slot (replayed in batch order).
+    let raw = actionCapacity.guard(st, focus, built, this
       .def
-      .suggestedActions(st, focus, spots, mistakes, built) || [];
+      .suggestedActions(st, focus, spots, mistakes, built) || [], this.def);
+    // Shared craft rule: a COMBINE that pulls a component off another unit is preceded by "REMOVE <component> from <unit>".
+    raw = craftRemoval.annotate(st, built, raw);
     // Set-level Preferred components tip (formerly SetRegistry.suggestedActions wrapper).
     const tip = preferredComponentsLine(st, this.def);
 
@@ -107,6 +110,8 @@ class StrategyFacade implements IStrategy {
       kind = "order";
     else if (/^STRATEGY:/i.test(text) || /^Preferred components\b/i.test(text))
       kind = "strategy";
+    else if (/^PLACE .+ on the board$/.test(text))
+      kind = "board";
     else if (/^PLACE\b/.test(text))
       kind = "place";
     else if (/^MOVE .+ off /.test(text) || (a.move && a

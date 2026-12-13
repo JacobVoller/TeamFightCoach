@@ -56,6 +56,30 @@ function sanitizeLoot(raw: unknown): Equip[] {
     .sanitizeLoot(raw);
 }
 
+function benchEquipOf(id: unknown): Equip | null {
+  return coach
+    .state
+    .benchEquipOf(id);
+}
+
+function benchSectionOf(eq: { id: string }): BenchSection {
+  return coach
+    .state
+    .benchSectionOf(eq);
+}
+
+function benchAdd(bench: BenchFields, eq: Equip): BenchFields {
+  return coach
+    .state
+    .benchAdd(bench, eq);
+}
+
+function normalizeBench<T extends BenchFields>(st: T): T {
+  return coach
+    .state
+    .normalizeBench(st);
+}
+
 function xpCap(level: number, cheapLevels?: boolean): number {
   return coach
     .state
@@ -96,6 +120,12 @@ function sanitizeExtras(raw: unknown): ExtrasMap {
   return coach
     .state
     .sanitizeExtras(raw);
+}
+
+function sanitizeAcquired(raw: unknown): Record<string, string> {
+  return coach
+    .state
+    .sanitizeAcquired(raw);
 }
 
 function isolateRoster(st: CoachState): CoachState {

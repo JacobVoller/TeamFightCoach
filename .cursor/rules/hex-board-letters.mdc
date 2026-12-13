@@ -1,0 +1,14 @@
+---
+description: Position board hexes show the unit's first letter, colored like its Units card (all strategies)
+globs: src/ui/view.ts,src/styles.css,src/sets/**/strats/**/*.ts
+alwaysApply: false
+---
+
+# Hex board letters — all strategies
+
+Every placed unit on the Position board (all sets, all strategies, now and going forward) shows the **first letter of its display name** centered over its hex.
+
+- Drawn in `renderHexBoard` (`src/ui/view.ts`) via `coachView.hexLetterOf(u)`; styled by `.hex-letter` in `src/styles.css`.
+- **Color = the unit's Units-section card background.** Source of truth is `unitBg(u)` (also used for the card's `background:`); `coachView.hexLetterColor(u)` only flattens it to opaque. Never hard-code a second color table.
+- **Readability: fill stays the card color; the glyph MUST carry a contrasting halo.** The card tints are all dark (flattened luminance <= ~0.1), so on the dark/busy portrait the bare fill is ~1–3:1. `.hex-portrait--letter > .hex-letter` therefore draws a solid near-white halo (`text-shadow` ring in `em`, color `--letter-halo`, default `#fff`) plus a soft dark outer edge. Dark fill on the halo is >= 7:1 for every unit (tests assert >= 4.5:1 for all units in `tests/ui/hex-letter-readability.test.ts`). Do not remove the halo, and do not "fix" contrast by lightening/recoloring the fill. Check any change with a screenshot at real hex size over bright and dark portraits.
+- **No per-strategy flag or override.** Do not add `StrategyDef` fields or strategy code for hex letters; new strategies get it automatically.

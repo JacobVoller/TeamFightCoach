@@ -261,6 +261,46 @@ describe("item craft helpers", () => {
     assert.deepEqual(JSON.parse(JSON.stringify(made.gear.kayle[0])), { kind: "item", id: "rb" });
   });
 
+  it("craftResult on a full unit: bench comps would overflow, so it retries using the unit's worn partner (slot rule)", () => {
+    const s = suite.st({
+      stars: { kayle: 2 },
+      comps: { bow: 1, rod: 1 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        kayle: [{ kind: "comp", id: "bow" }, { kind: "item", id: "gs" }, { kind: "item", id: "warmog" }]
+      })
+    });
+    const made = suite
+      .craft
+      .craftResult(s, suite
+      .ctx
+      .ITEM
+      .rb, "kayle", null);
+    assert.ok(made, "worn Bow + bench Rod merge in place, so a full unit can take the product");
+    assert.deepEqual(JSON.parse(JSON.stringify(made.gear.kayle[0])), { kind: "item", id: "rb" });
+    assert.equal(made
+      .comps
+      .bow, 1, "the bench Bow is not consumed");
+    assert.equal(made
+      .comps
+      .rod, 0);
+  });
+
+  it("craftResult refuses a full unit that wears none of the recipe's components", () => {
+    const s = suite.st({
+      stars: { kayle: 2 },
+      comps: { bow: 1, rod: 1 },
+      gear: Object.assign(suite.state.emptyGear(), {
+        kayle: [{ kind: "item", id: "gs" }, { kind: "item", id: "warmog" }, { kind: "item", id: "dcap" }]
+      })
+    });
+    assert.equal(suite
+      .craft
+      .craftResult(s, suite
+      .ctx
+      .ITEM
+      .rb, "kayle", null), null);
+  });
+
   it("craftResult pulls worn comps from the named target before other units", () => {
     const s = suite.st({
       stars: { kayle: 2, leona: 2 },

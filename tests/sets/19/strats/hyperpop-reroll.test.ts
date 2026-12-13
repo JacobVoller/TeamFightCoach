@@ -2035,7 +2035,7 @@ describe("set19-hyperpop-reroll", () => {
     );
   });
 
-  it("Thief's Gloves on loot with no 3-slot carry still emits PUT/PARK advice", () => {
+  it("Thief's Gloves on loot with no 3-slot carry emits a STRATEGY HOLD with the reason (never a conditional PUT)", () => {
     const s = suite.st({
       level: "6", stage: "4-2",
       stars: { ziggs: 2, kobuko: 2, tristana: 2 },
@@ -2059,7 +2059,8 @@ describe("set19-hyperpop-reroll", () => {
       .suggestedActions(s, focus, { notes: [], bad: {} }, [], { builds: [], places: [], pickLine: null });
     const tgLine = acts.find((a) => /Thief.?s Gloves/i.test(a.text || ""));
     assert.ok(tgLine, acts.map((a) => a.text).join(" | "));
-    assert.match(tgLine!.text || "", /^(PUT|PARK).+(3 empty slots|empty carry)/i);
+    assert.equal(tgLine!.text, "HOLD Thief's Gloves on bench");
+    assert.match(tgLine!.why || "", /no unit has 3 free slots — Tristana has 3 of 3 slots filled/);
     assert.equal(tgLine!.place, null);
   });
 
@@ -2307,4 +2308,32 @@ describe("set19-hyperpop-reroll", () => {
       assert.equal(again.length, 0);
     });
   });
-});
+
+  it("suggestPositions output is pinned (early, mid, level 8 boards) — unaffected by the Jhin positioning rewrite", () => {
+    const hexes = (s: CoachState): Record<string, PosCoord> => {
+      const out: Record<string, PosCoord> = {};
+      suite
+        .sets
+        .suggestPositions(s.placed, s)
+        .forEach((p) => { out[p.id] = [p.pos[0], p.pos[1]]; });
+      return JSON.parse(JSON.stringify(out));
+    };
+    const board = (stars: Record<string, number>): PlacedUnit[] => Object
+      .keys(stars)
+      .map((id) => ({ id: id, pos: [3, 3] as PosCoord, stars: stars[id] }));
+
+    const early = { ziggs: 1, kobuko: 1, seraphine: 1 };
+    assert.deepEqual(hexes(suite.st({ level: "4", stage: "2-5", stars: early, placed: board(early) })), {
+      ziggs: [3, 0], seraphine: [3, 6], kobuko: [0, 3]
+    });
+
+    const mid = { ziggs: 2, kobuko: 2, lulu: 1, tristana: 1, seraphine: 1, teemo: 1 };
+    assert.deepEqual(hexes(suite.st({ level: "6", stage: "4-1", stars: mid, placed: board(mid) })), {
+      ziggs: [3, 0], seraphine: [3, 6], kobuko: [0, 3], lulu: [3, 2], tristana: [3, 4], teemo: [3, 5]
+    });
+
+    const late = { ziggs: 3, kobuko: 3, lulu: 3, tristana: 2, seraphine: 2, teemo: 1, swain: 2, garen: 1 };
+    assert.deepEqual(hexes(suite.st({ level: "8", stage: "5-1", stars: late, placed: board(late) })), {
+      ziggs: [3, 0], seraphine: [3, 6], kobuko: [0, 2], lulu: [3, 2], tristana: [3, 4], teemo: [3, 5], swain: [0, 3], garen: [0, 4]
+    });
+  });});

@@ -22,8 +22,6 @@ Reference implementation: Set 19 Hyperpop Reroll (`src/sets/19/strats/hyperpop-r
 | Sources | `MetaTFT comps_stats / comps_data (cluster 430000 "Virtuosos Jhin", levelling label Fast 8; Silver+Gold and all-rank cluster builds); TFT Academy "Jazz Jhin" guide (tier A, 4-Cost Fast 8, updated Dec 10 2026); tactics.tools Set 19 data (unit traits, unlock flags, artifact values); tft.ninja and TFT Flow notes already in req/set19-strategy.pbe-v1.bak.md (unlock quests, Classical-by-2-5 tip); Blitz Classical Jhin page (level 4 to 8 timings, kept from the current code); the repo's own `jhin.ts` for everything not re-sourced. Appendix C says which part comes from where.` |
 | Provisional | yes. If yes, the date to refresh: `Dec 15 2026 (patch 19.2; TFTips lists the expected 19.2 release as Wed Dec 16)` |
 | Dropdown order | `3` (integer; lower registers first). `src/index.html` already registers hyperpop-reroll, ionic, jhin in that order and this strategy keeps the `jhin` slot, so Hyperpop Reroll stays the first registered strategy and the default. The Juggernaut Vayne spec takes order 4. |
-| Board hex letters | no (`showBoardHexLetters`) |
-
 **Provisional caveats (patch 19.1c numbers; refresh after 19.2).**
 
 - Patch 19.2 (PBE preview, datamined Dec 10 2026) reworks Jazz 4: each active non-unique trait gives 1.5% Health and 1.5% damage amp (was 2% and 1.75%) and Jazz units get 50% more than their teammates. This comp plays Jazz 3 (Lucian, Galio, Smeech), not Jazz 4, so the rework only matters if a fourth Jazz unit or a Jazz Emblem is added. No source lists a 19.2 change to Jazz 2 or Jazz 3.
@@ -76,11 +74,11 @@ No new units. All fourteen units below already exist in `src/sets/19/set.ts` wit
 
 `jhin, thresh, mel, vladimir, nasus, ksante, galio, lucian, smeech` (unchanged from the current code). Early-game override, unchanged in spirit: while Thresh is not owned, field Nasus and the first owned of `renata, katarina, samira` right after Jhin, so Classical 2 stays active for the Thresh quest. Flex units that are not in this list are listed in the level table below.
 
-**Units strip.** The Units grid, the board picker and the Suggested Items modal follow `rankOrder`, which is `BOARD_PRIO` followed by `renata, katarina, samira` (`STRIP_ORDER`). `BOARD_PRIO` itself stays the fielding order; `boardPrefer()` and board selection do not read `STRIP_ORDER`.
+**Units strip.** The Units grid, the board picker and the Suggested Items modal follow `rankOrder`, which is `STRIP_ORDER`: the order in which a Fast 8 game most likely obtains the units (display only). It is `katarina, samira, nasus, renata, lucian, ksante, thresh, galio, jhin, mel, vladimir, smeech`, each unit once (Miss Fortune and Rell are flex units and are not in the strip). Reasoning: Katarina (1-cost) is in every stage 2 shop; Samira unlocks with the first two items on a Classical unit (stage 2); Nasus, Renata and Lucian are 2-cost shop units (level 4 at 2-1), Classical bodies first and Jazz Lucian last; K'Sante is a 3-cost shop unit (level 6 at 3-2); Thresh needs 275 seconds Captivated (mid stage 3 at best, realistically 3-7 to 4-2); Galio unlocks at level 7 (3-7); Jhin and Mel are 4-cost shop units found by the level 8 roll-down at 4-2 (Jhin first); Vladimir unlocks at level 8 after one fight with 1 unit in the front two rows; Smeech unlocks at level 9. `BOARD_PRIO` itself stays the fielding order (`jhin, thresh, mel, vladimir, nasus, ksante, galio, lucian, smeech`); `boardPrefer()` and board selection do not read `STRIP_ORDER`.
 
 **Front line** (`FRONT`): unit ids that play on row 0. Everyone else is backline.
 
-`thresh, nasus, ksante, galio` (unchanged). At level 8 and above only Thresh plays row 0 and the other three play row 2; §7 gives both layouts and says which applies.
+`thresh, nasus, ksante, galio` (unchanged). At level 8 and above, while Vladimir is not owned, only one front unit plays row 0 and the other melee units play row 2; §7 computes positions from the fielded units and says when that applies.
 
 **3★ roll targets** (`STAR3`). Ids to roll to 3★, in roll priority. `none` if this is not a reroll comp.
 
@@ -110,6 +108,13 @@ No new units. All fourteen units below already exist in `src/sets/19/set.ts` wit
 | Arcanist | mel, vladimir | 2 |
 
 (Classical, Encore, Bodyguard and Frontman are the current four rows. Jazz and Arcanist are added: MetaTFT cluster 430000 lists Jazz at its second breakpoint (3 with Smeech) and Arcanist at its first (2) on the nine-unit board.)
+
+**New unit → board (first obtained).** Assumption (the request read "when new units are obtained for the first time, add them to the board and/or remove a unit from the board; state that in actions until the next stage/round"): when a unit's stars go from 0 to 1 or more for the first time in the game, ACTIONS tells the player what to do with the board for the rest of that round.
+
+- **State.** The game state records `acquired[unitId] = stage` (the full `st.stage` round string, e.g. `3-2`) at that moment. It is written once per unit and never overwritten (selling and re-buying keeps the first stage), cleared by RESET, optional (absent in older saves and in game files without it, which means no lines), persisted in the save and the game-file `@snapshot`, and written only because Jazz Jhin registers `tracksAcquisition: true`. No other strategy reads or writes it.
+- **Decision** reuses `suggestPositions` / `selectForBoard` (`boardPrefer` priority, `boardCap`), the same selection the UPDATE button and `placementNotes` use. The unit is "wanted" when that layout fields it; a fielded unit is "dropped" when that layout does not field it.
+- **Lines** (both ACTIONS, board bucket, before the item lines): `PLACE <Unit> on the board` when the unit is wanted and not on the hex board, with the target cell as the reason (`row R, column C`); and, only while such a PLACE is pending, `BENCH <Other>` for every fielded unit the layout drops, with the reason `<Unit> takes the slot`. A newly obtained unit that is not wanted (board full, lower priority) gets no line. `BENCH <Name>` is the existing `placementNotes` text; the new reason is the only addition.
+- **Boundary.** The lines show while `st.acquired[unit] === st.stage` (equality of the full round string) and disappear automatically when the stage string changes, even if the player did nothing. They also disappear as soon as the unit is on the hex board (PLACE) or the unit to drop is off it (BENCH), whichever comes first. A plain `BENCH <Name>` from `placementNotes` (a fielded unit the layout drops) still shows for as long as it is true, as it always did.
 
 ---
 
@@ -183,7 +188,7 @@ Use item ids from the appendix, not display names.
 6. No duplicate copies on one unit. A different unit may hold its own copy of the same id (for example gargoyle on thresh and on nasus, morello on vladimir and on mel). Max copies of each id per unit: 1.
 7. A MOVE needs Reforger >= 1 and is allowed only if all of these hold: the item is in the target's core or fallback list; the target is strictly higher in the rule 2 order than the source, or the source does not list the item; the target does not already wear the item. Items never move off jhin or thresh onto a lower holder. Placed components count as items for this rule. No MOVE is ever recommended back to the unit it just left.
 8. If Jhin is only on the bench, treat him as the first holder anyway: PLACE him (field him) before any item goes to a lower holder, and do not craft Jhin's items onto another unit except the temporary holders in rule 9. The same holds for Thresh and tank items.
-9. Before Jhin is owned, damage items that are in Jhin's core or fallback list go to Samira (if owned and on the board), otherwise Katarina. Before Thresh is owned, tank items go to Nasus. When Jhin (or Thresh) is owned and Reforger >= 1, MOVE the item from the temporary holder to him if it is in his core or fallback list. Without a Reforger the item stays where it is. Katarina, Samira and Nasus never receive a second item while a higher owned holder still lacks that id. AP items have no temporary holder: hold the components until Mel or Vladimir is owned.
+9. Before Jhin is owned, damage items that are in Jhin's core or fallback list go to Samira (if owned and on the board), otherwise Katarina. Before Thresh is owned, tank items go to Nasus. When Jhin (or Thresh) is owned and Reforger >= 1, MOVE the item from the temporary holder to him if it is in his core or fallback list. Owning him is enough (he always ranks first on the suggested board, so the board gate never hides the move; the source unit may even be benched). One clickable MOVE per available Reforger, in priority order (holder order, then the item's rank in the target's core list: Jhin gets ie, lw, db in that order); a holder may take several moves in one pass up to its free slots. Every move the Reforger count cannot pay for (Reforger 0, or fewer Reforgers than moves) is advised as a non-clickable STRATEGY line instead (§10); the item stays where it is until the player has the Reforger. Temp-to-temp shuffles (Katarina onto Samira) are never advised without a Reforger. Katarina, Samira and Nasus never receive a second item while a higher owned holder still lacks that id. AP items have no temporary holder: hold the components until Mel or Vladimir is owned.
 10. Never recommend PLACE and then REMOVE of the same item on the same unit, never recommend two MOVEs of one item in a row, and never put an item on nasus, samira or katarina when jhin (damage) or thresh (tank) is owned and lacks that id.
 ```
 
@@ -193,6 +198,7 @@ Use item ids from the appendix, not display names.
 `A tank item sits on jhin, vladimir, mel, samira or katarina while thresh, nasus, ksante or galio could use it: MOVE it (needs Reforger >= 1).`
 `An item sits on nasus, samira or katarina while jhin (damage) or thresh (tank) is owned and lists that item: MOVE it (needs Reforger >= 1).`
 `Jhin lacks a core item (ie, lw, db) while another unit wears that id and Reforger >= 1: MOVE it onto Jhin.`
+`The same, but the player has no Reforger left for it (Reforger 0, or more moves than Reforgers): STRATEGY: Move <item> and <item> from <unit> to <unit> as soon as you get a Reforger (another Reforger when at least one is in hand). One line per source and destination, never clickable, never starting with MOVE, and gone as soon as the items are on the real holder. The same applies to Thresh and tank items worn by Nasus.`
 `The same item id is worn twice on one unit: no MOVE advice; list it as a mistake only.`
 
 ---
@@ -203,9 +209,15 @@ Use item ids from the appendix, not display names.
 
 `vest, cloak, belt` (Gargoyle Stoneplate is vest + cloak, Spirit Visage is belt + tear, Crownguard is rod + vest. `tear` and `rod` stay on the damage line because Blue Buff, Void Staff, Shojin and Morellonomicon need them. A belt and a rod sitting together on the bench are crafted into Morellonomicon for Vladimir or Mel when one of them is owned.)
 
+**Auto-combine rule.** Never advise placing two components that auto-combine into an unintended item on the same unit. In TFT two components on one unit merge into whatever item they make (Recurve Bow + Needlessly Large Rod = Guinsoo's Rageblade, not Last Whisper). A component is never PLACEd (or MOVEd) onto a unit whose worn components, or components already advised for it in the same ACTIONS pass, form a craftable pair with it. The next eligible holder is used instead; with none, no PLACE is emitted and the component stays on the bench. An intended pair is covered by the COMBINE line, never by PLACE (a bow worn by Samira plus gloves on the bench is the Last Whisper COMBINE). The pair lookup lives in the shared `set19AutoCombine` helper (`src/sets/19/auto-combine.ts`), also used by Hyperpop Reroll and Ionic Spark.
+
+**Bench accounting rule.** Every component on the bench or loot strip (and every finished item or emblem on the loot strip) is accounted for in the advice: either a PLACE / COMBINE / MOVE line references it, or an explicit `HOLD <name> on bench (<reason>)` line explains why it stays benched. HOLD lines classify as STRATEGY (never ACTIONS), one per distinct component or item id, and disappear when every copy on the bench is covered by a PLACE / COMBINE line or has left the bench. A PLACE / COMBINE line covers **one copy** of each piece it names; a second copy of the same id on the bench is not covered and keeps its HOLD line, with the reason starting `extra copy — `. Components and finished items are read from the same bench: a component that sits on the loot strip (mis-sectioned saved state) is treated as a bench component, exactly like one in the component bag (`normalizeBench`).
+
+The HOLD reason says **what the piece is held for**, then what blocks it: `for <Item> on <Unit> — <blocker>`, for example `HOLD Negatron Cloak on bench (for Gargoyle Stoneplate on Nasus — Nasus holds Needlessly Large Rod, would auto-combine into Ionic Spark)`. The target is the first holder, in holder order, whose BiS list still uses the piece and who does not wear that item yet; an owned holder with a free slot wins, then a holder who is not on the board yet, then a full holder. Blockers: `no unit that can carry items is on your board yet`, `waiting for Thresh`, `Thresh is not on your board yet`, `Nasus has no free slot`, `Nasus already has <item>`, `Nasus holds Needlessly Large Rod, would auto-combine into Ionic Spark`, and the generic fallback `no valid holder yet — keep it for the next BiS item`. A piece with no use on this board says so: `no use yet — no BiS item for your current holders uses it`, `no use yet — no holder on your board lists it as BiS`, `no use yet — this comp only uses the Slayer Emblem, keep the <Emblem> for another comp`, `no use yet — this comp's artifact plan is Gold Collector or Fishbones on Jhin`. The Slayer Emblem reason is `for Slayer Emblem on Jhin — Jhin takes it once he wears Infinity Edge + Last Whisper (or Vladimir with Blue Buff + Morellonomicon)`. A MOVE line is still never produced without a Reforger and the auto-combine guard still applies, so a piece that would need either stays HOLD.
+
 **Carousel / armory / augment component pick.** Who is scored, in what order, and whether a unit counts only when owned. State the primary build versus fallbacks if they differ from §4 BiS.
 
-`Score holders in this order: jhin, thresh, vladimir, mel, using only their core items from §4 (fallbacks score only after every core item of every counted holder is covered or impossible). Jhin always counts, owned or not (his items are built early on Samira or Katarina). Thresh counts only after he is owned, except that his Gargoyle Stoneplate components (vest, cloak) always count because Nasus wears the first Gargoyle. Vladimir and Mel count only after they are owned. A holder at 3 items counts for nothing. Components already on the bench or worn count as in hand: a recipe with one half in hand ranks its other half first. Rank by holder order, then slot order, then this fixed component order: sword, gloves, bow, vest, cloak, belt, tear, rod. With nothing owned the order is therefore: B.F. Sword, Sparring Gloves, Recurve Bow, Chain Vest, Negatron Cloak. Return only components that score above 0, at most 5. (TFT Academy's carousel preference for this comp is Gargoyle Stoneplate, B.F. Sword, Sparring Gloves, Recurve Bow; the order above is the closest component form of it.)`
+`Score holders in this order: jhin, thresh, vladimir, mel, using only their core items from §4 (fallbacks score only after every core item of every counted holder is covered or impossible). Jhin always counts, owned or not (his items are built early on Samira or Katarina). Thresh counts only after he is owned, except that his Gargoyle Stoneplate components (vest, cloak) always count because Nasus wears the first Gargoyle. Vladimir and Mel count only after they are owned. A holder at 3 items counts for nothing. The pick is recomputed from the live state on every update, so it changes as the game goes on. Components on the bench, on the loot strip, or worn on any unit count as in hand: a recipe with one half in hand ranks its other half first, and a recipe with both halves in hand needs nothing. An item already worn by the holder, sitting finished on the loot strip, or worn by that holder's temporary holder (Samira or Katarina for Jhin, Nasus for Thresh) counts as covered, the last only while the holder is not owned or a Reforger is available to move it. Level and gold do not change the pick. Rank by holder order, then slot order, then this fixed component order: sword, gloves, bow, vest, cloak, belt, tear, rod. With nothing owned the order is therefore: B.F. Sword, Sparring Gloves, Recurve Bow, Chain Vest, Negatron Cloak. Return only components that score above 0, at most 5. (TFT Academy's carousel preference for this comp is Gargoyle Stoneplate, B.F. Sword, Sparring Gloves, Recurve Bow; the order above is the closest component form of it.)`
 
 **Components to hold uncrafted** (example: Spatula + Tear until a stage). Or `none`.
 
@@ -221,7 +233,7 @@ Use item ids from the appendix, not display names.
 |---|---|---|---|
 | s19-slayer | jhin, vladimir | thresh, nasus, ksante, galio, mel, lucian, smeech, samira, katarina | Adds one Slayer unit (Slayer 2 together with Smeech or Katarina). Not a target trait, no trait stack to chase. It takes the holder's third item slot. |
 
-Emblem rule: PLACE the Slayer Emblem only when it is already a finished emblem on the bench. Put it on Jhin only when Jhin already wears `ie` and `lw`; otherwise on Vladimir only when Vladimir already wears `blue` and `morello`; otherwise leave it on the bench (no advice). Never spend Spatula or Pan components to craft an emblem for this comp. All other emblems are skipped, including the Classical Emblem: TFT Academy names it this comp's "main item" but no source says who wears it.
+Emblem rule: PLACE the Slayer Emblem only when it is already a finished emblem on the bench. Put it on Jhin only when Jhin already wears `ie` and `lw`; otherwise on Vladimir only when Vladimir already wears `blue` and `morello`; otherwise leave it on the bench with a HOLD line (see the Bench accounting rule in §5). Never spend Spatula or Pan components to craft an emblem for this comp. All other emblems are skipped, including the Classical Emblem: TFT Academy names it this comp's "main item" but no source says who wears it.
 
 **Artifacts** (ARTIFACT callout). Best first. `icon` is a path such as `../assets/artifact-generic.png`. `none` if this comp has no artifact column.
 
@@ -238,46 +250,24 @@ Emblem rule: PLACE the Slayer Emblem only when it is already a finished emblem o
 
 Board is 4 rows by 7 columns. Coordinates are `[row, col]`. Row `0` is the front (the FRONT label). Row `3` is the back. Columns `0`–`6` run left to right.
 
-**Ideal hex for every unit** in §3. Front-line ids use row 0 unless this table says otherwise.
+**Positions are computed, not looked up.** `suggestPositions` works out every hex from what is on the board right now: which units are fielded (after the existing `selectForBoard` cut), the level, whether Vladimir is owned, and who holds items. There is no end-game layout table; a level 4 board is never drawn as an end-game board with gaps.
 
-Layout 1 (level 8 and above). This is TFT Academy's final board for this comp, read as row = board index / 7 and column = board index mod 7 with row 0 as the front. Thresh is alone in the front two rows; that is also the setup the Vladimir quest asks for ("only 1 champion in your front two rows"), which TFT Academy notes it "naturally" gives.
+**Range data.** `UnitDef.range` (optional) is filled for every Set 19 unit in `src/sets/19/set.ts`. Source: LoL Wiki "TFT:List of champions/Base statistics/Set 19" (Range column, 1★ row), cross-checked against tft.tools and tft.ninja for Katarina (1), Samira (4) and Renata (4). Strategy units: jhin 5, mel 4, vladimir 2, lucian 4, rell 1, thresh 1, nasus 1, ksante 1, galio 1, missfortune 4, katarina 1, smeech 1, samira 4, renata 4.
 
-| Unit id | Hex [row, col] |
-|---|---|
-| thresh | [0, 4] |
-| ksante | [2, 1] |
-| nasus | [2, 2] |
-| vladimir | [2, 3] |
-| galio | [2, 4] |
-| smeech | [2, 5] |
-| mel | [3, 0] |
-| lucian | [3, 4] |
-| jhin | [3, 6] |
+**Roles** (derived from `range`, not a second list):
 
-**Second layout**, if emblems or a specific pair of units change the backline (Hyperpop does not; Eclipse uses a double-Lunar layout). Or `none`.
+- Front group: range ≤ 1 (thresh, nasus, ksante, galio, rell, katarina, smeech). Order: `TANK_PRIO` = thresh, nasus, ksante, galio, rell; then katarina, smeech; then any other melee by unit id.
+- Back group: range ≥ 2 (jhin, mel, vladimir, lucian, samira, renata, missfortune). Vladimir is range 2 but is a back-row caster in this comp. Order: `RANGED_PRIO` = jhin, mel, vladimir, lucian, samira, renata, missfortune; then any other by unit id. A unit with no `range` is back group.
+- A melee unit is never placed in row 3 and a ranged unit is never placed in row 0 (Jhin never leaves the back row is the special case). A melee unit holding items (Katarina with Infinity Edge) still plays front.
 
-| Unit id | Hex [row, col] | When this layout is used |
-|---|---|---|
-| galio | [0, 1] | Layout 2: level 7 and below (kept from the current `jhin.ts` `POS_STD`; no new source) |
-| nasus | [0, 2] | Layout 2 |
-| thresh | [0, 3] | Layout 2 |
-| ksante | [0, 4] | Layout 2 |
-| smeech | [2, 5] | Layout 2 |
-| vladimir | [3, 3] | Layout 2 |
-| lucian | [3, 4] | Layout 2 |
-| mel | [3, 5] | Layout 2 |
-| jhin | [3, 6] | Layout 2 |
+**Algorithm** (columns: `FRONT_COLS` = 3, 4, 2, 5, 1, 6, 0 centre-out with no gaps; `BACK_COLS` = 6, 5, 4, 3, 2, 1, 0 right corner first):
 
-Layout 1 applies from level 8 on, Layout 2 below level 8. Smeech's hex [2, 5] is the current code's hex (TFT Academy's board has no Smeech); the exact columns of Layout 1 come from TFT Academy, everything else in this section is an assignment.
+1. Split the selected units into the two groups and sort each as above.
+2. Quest rule. Active when `st` is set, level ≥ 8 and Vladimir is not owned (`stars.vladimir` is 0 or missing). Active: the first front unit takes `[0,3]`; every other front unit goes to row 2 in `FRONT_COLS` order; nothing else is in rows 0–1. Not active (level below 8, Vladimir owned, or no state): the front group fills row 0 in `FRONT_COLS` order and overflows into row 1.
+3. Back group. The carry is Jhin if selected; otherwise the back unit holding the most damage items (ties in `RANGED_PRIO` order, so Samira beats Renata); with no state, the first by `RANGED_PRIO`. The carry takes `[3,6]`; the rest follow in `RANGED_PRIO` order along row 3 in `BACK_COLS` order (`[3,5]`, `[3,4]`, …). If row 3 is full, overflow into free hexes of row 2 in `FRONT_COLS` order.
+4. Deterministic. The result depends only on the set of selected unit ids, the level (through the quest rule and the board cap), Vladimir ownership, and (only when Jhin is absent) damage item holders. It ignores input order, current hexes and call history. Front units are ordered by role priority, never by cost or stars, so adding a unit moves only the units after it in its group.
 
-**Sparse board.** How `suggestPositions` packs when only some of those units are owned. State the rule for one tank, two tanks, and backliners when the corner carry is missing.
-
-`Every owned unit goes to its own hex in the active layout. No unit shifts into the hex of an unowned unit. Units that are not in either table (samira, katarina, renata, rell, missfortune, in that order) take the first free hex of [3,2], [3,1], [3,0], [2,3], [2,4] in the active layout. Layout 2, one tank: it takes its own hex; two tanks: both take their own hexes. Layout 1 (level 8+), Thresh missing: the first owned of nasus, galio, ksante takes [0,4] alone in rows 0 and 1 and the other tanks keep their row 2 hexes, so the Vladimir quest condition (one champion in the front two rows) still holds. Jhin missing: [3,6] stays empty and Mel, Lucian and the rest keep their hexes.`
-
-**Hard placement rules** (example: tanks never leave row 0; carries never move to row 0). Or `none`.
-
-`Jhin always plays [3,6] and never moves to row 0, 1 or 2. Mel and Lucian never move to row 0 or 1. In Layout 1 no unit except one tank (Thresh, or the stand-in tank above) is in row 0 or 1 while Vladimir is not owned. In Layout 2 thresh, nasus, ksante and galio never leave row 0 and no carry (jhin, mel, vladimir, samira, katarina) moves to row 0.`
-
+`placementNotes` keeps the note texts: a back-group unit in row 0 gives `MOVE <Name> to the back row`; a front-group unit in row 3 gives `MOVE <Name> to the front row`; any other unit off its computed hex gives `MOVE <Name> to row R, column C`.
 ---
 
 ## 8. Unlocks
@@ -327,18 +317,69 @@ Game constants the coach already uses, unless this table overrides them:
 | 9 | none (no stage gate; level as soon as the condition holds) | Jhin and Thresh are 2★ (Thresh is only required once he is owned; Mel 2★ is not required) | buy XP when gold covers it; then roll for 2★ Jhin, Thresh and Vladimir and stop below 10 gold | none | level to 9 while Jhin is not 2★, or while Thresh is owned and not 2★ |
 | 10 | none | never | none | none | level to 10 (no source recommends it) |
 
-**ORDER lines.** Exact text, in display order. The UI strips a leading `ORDER:` and numbers the rest. A line disappears when its “hide when” condition is true. Sub-bullets under one step use a parent line plus child lines.
+**ORDER lines.** Exact text, in display order. The UI strips a leading `ORDER:` and numbers the rest. A line disappears when its “hide when” condition is true. Sub-bullets under one step use a parent line plus child lines. ORDER lines without a header/sub-list shape render as one inline line (e.g. `Unlock Galio: at level 7, …` is a single wrapped line, never split at the unit name or colon).
 
 | # | Exact text (no `ORDER:` prefix) | Show while | Hide when |
 |---|---|---|---|
-| 1 | Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7. | level is 6 or lower | level is 7 or higher |
-| 2 | Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus. | Jhin is not owned or Thresh is not owned, and level is 6 or lower | Jhin and Thresh are both owned, or level is 7 or higher |
+| 1 | `Leveling:` header plus one sub-line per level still ahead of the player (up to four; see “Step 1 shape” below) | at least one of levels 4, 5, 6, 7 is above the player's level (level is 6 or lower) | level is 7 or higher (no sub-lines left) |
+| 2 | `Slam:` header plus two sub-lines (see below) | Jhin is not owned or Thresh is not owned, and level is 6 or lower | Jhin and Thresh are both owned, or level is 7 or higher |
 | 3 | Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives. | Thresh is not owned and stage is 2-5 or later | Thresh is owned |
 | 4 | Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active. | Galio is not owned and level is 6 or higher | Galio is owned |
 | 5 | Level to 8 at 4-2, then roll for 2★ Jhin and Thresh. | level is 7 or higher | level is 9 or higher, or level is 8 and Jhin and Thresh are both 2★ |
 | 6 | Unlock Vladimir: at level 8, fight once with only 1 champion in your front two rows. | Vladimir is not owned and level is 8 or higher | Vladimir is owned |
 | 7 | Level to 9 once Jhin and Thresh are 2★. | level is 8 | level is 9 or higher |
 | 8 | Unlock Smeech: at level 9, have 9 or more non-unique traits active; field Miss Fortune with Lucian for one combat, then swap in Smeech. | Smeech is not owned and level is 9 or higher | Smeech is owned |
+
+**Step 1 shape.** A header followed by up to four indented sub-lines, one per level still ahead of the player (emitted as `ORDER: Leveling:` then `\n- <line>` per sub-line; the same header-plus-sub-list form as step 2). Plain text, no icons. Shown here for a level 3 player (all four sub-lines):
+
+```
+Leveling:
+    Level 4 at 2-1 — natural XP
+    Level 5 at 2-5 — buy XP (~4 gold)
+    Level 6 at 3-2 — buy XP (~12 gold)
+    Level 7 at 3-7 — buy XP (~24 gold)
+```
+
+- A sub-line is dropped once the player is at or above its target level (current level ≥ the sub-line's level). The text is a pure function of the current level, so it updates as soon as the level changes:
+
+| Player level | Sub-lines shown |
+|---|---|
+| 3 (or missing/invalid, which counts as 3) | Level 4, Level 5, Level 6, Level 7 |
+| 4 | Level 5, Level 6, Level 7 |
+| 5 | Level 6, Level 7 |
+| 6 | Level 7 |
+| 7 or higher | none — the whole `Leveling:` step is omitted |
+
+- Remaining sub-lines keep their wording and `~N gold` figures exactly as in the table below (the extra gold stays relative to the previous milestone of the full level 3 plan, even when earlier sub-lines are no longer shown); the figures are not recomputed from the player's current level.
+- The UI numbers the ORDER steps automatically (an ordered list), so the next remaining step takes the number automatically when this step is omitted.
+- `natural XP` means the level arrives from the 2 XP per round alone by the start of that round; `buy XP (~N gold)` means a shortfall that needs bought XP, and N is the extra gold over the previous bullet (cumulative total: 4, 16, 40 gold).
+- How it is computed (the repo's own economy model, no XP augments, `cheapLevels` off): `XP_TO_NEXT` from level 3 is 6 / 10 / 20 / 36, so reaching level 4 / 5 / 6 / 7 needs 6 / 16 / 36 / 72 total XP. The app's earliest tracked state is level 3 with 0 XP at 1-2, stage 1 contributes 1-2, 1-3 and 1-4 (3 rounds) and each later stage has 7 rounds; every round adds 2 XP. XP bought comes in 4 XP for 4 gold.
+
+| Level | At | XP needed (total) | Natural XP at that round | Deficit | Gold (cumulative → extra) |
+|---|---|---|---|---|---|
+| 4 | 2-1 | 6 | 6 | 0 | 0 → natural XP |
+| 5 | 2-5 | 16 | 14 | 2 (one 4 XP buy) | 4 → ~4 |
+| 6 | 3-2 | 36 | 22 | 14 (four buys) | 16 → ~12 |
+| 7 | 3-7 | 72 | 32 | 40 (ten buys) | 40 → ~24 |
+
+- The wording is fixed text (it assumes the numbers above); it does not change with the player's current XP or the `cheapLevels` option.
+- If the game actually grants the first XP a round later (level 3 reached at 1-3 instead of 1-2), level 4 at 2-1 would also need one 4 XP buy; the repo's start state (level 3, 0 XP at the earliest stage 1-2) is what this step follows.
+
+**Step 2 shape.** The step is a header followed by two indented sub-lines (the emitted text is `ORDER: Slam:` then `\n- <line>` per sub-line, the same header-plus-sub-list form the UI renders as a nested list):
+
+```
+Slam:
+    Infinity Edge + Last Whisper on Samira or Katarina
+    Gargoyle Stoneplate on Nasus
+```
+
+- Sub-line 1: the two items joined with ` + `, then `on`, then the units joined with ` or `.
+- Sub-line 2: the single item, then `on Nasus`.
+- Item references render as icons only (the name stays in the tooltip, never as visible text); unit names render as text.
+- The step still files under the ORDER callout (the first line starts with `ORDER:`), and no sub-line is ever empty.
+- **Unit ownership colors (display-only, `orderSlamUnitOwnership`):** every unit name in the Slam sub-lines (Samira, Katarina, Nasus) renders green (`strong.own`, `--unit-own`) when the player owns that unit (`stars[id] > 0`, same as `owns()`) and red (`strong.miss`, `--unit-miss`) when not. The color is chosen at render time from live state (the action text never carries ownership, so text and golden snapshots are unchanged) and follows add/remove immediately. Color is not the only cue: each name has `title` and `aria-label` of `<Unit> — owned` / `<Unit> — not owned`. Unit names in every other ORDER line and every other strategy are not recolored.
+
+**ACTIONS component icons (Jhin only, `actionCompIconsOnly`):** in the ACTIONS section, component references (PLACE / MOVE / COMBINE lines and the `REMOVE <component> from <unit>` line that precedes a COMBINE taking a component off another unit, see `req/site-requirements.md`) render as the component icon only (name in the tooltip and the icon/button `aria-label`, never as visible text). The verb, unit names, completed item names (e.g. Last Whisper) and the reason stay as text; the action `text`/`aria-label` keep full names. Other strategies are unchanged.
 
 **ORDER lines the player may hide** with the optional-steps toggle (`hideableOrderPatterns`). Substring or regex source, or `none`.
 
@@ -381,8 +422,11 @@ Write the exact sentence. Name the callout. Say when it appears and when it disa
 | ACTIONS | LEVEL up to N. Do not roll | the stage gate in §9 has been reached, level is below N, and XP needed is 0 (existing wording from `buyXpLine`) | level is N or higher |
 | ACTIONS | BUY XP to level N (G gold). Do not roll | the stage gate in §9 has been reached, level is below N, and gold covers G (existing wording from `buyXpLine`) | level is N or higher |
 | ACTIONS | PLACE <item name> on <unit name>. | §4 rules 1 to 5 name that holder for that item, or §6 names that holder for the emblem | the item is worn, or the holder is not on the board |
-| ACTIONS | MOVE <item name> off <unit name> onto <unit name>. | §4 rule 7 allows it and Reforger is 1 or more | Reforger is 0, or the move would reverse the last MOVE |
+| ACTIONS | MOVE <item name> off <unit name> onto <unit name>. | §4 rule 7 allows it and a Reforger is available for it (at most one such line per Reforger in hand) | Reforger is 0, or the move would reverse the last MOVE |
+| STRATEGY | STRATEGY: Move <item> and <item> from <unit> to <unit> as soon as you get a Reforger | §4 rule 7 allows the move onto a real holder (Jhin, Thresh, ...), the move has no Reforger to pay for it, and the unit named as target is owned | the items are already on the target, the target has no free slot, the target is not owned, or the target is only a temporary holder |
 | ACTIONS | Play the board | level is 9 or higher and no roll line applies (existing wording) | a roll or level line applies |
+| ACTIONS | PLACE <unit name> on the board (reason: row R, column C) | the unit was obtained for the first time this round (`acquired[unit]` equals the current stage), the §3 board layout fields it, and it is not on the hex board yet | the unit is on the hex board, the stage string changes, or the layout no longer fields it |
+| ACTIONS | BENCH <unit name> (reason: <new unit> takes the slot) | the PLACE line above is showing and the §3 layout drops this fielded unit (board at cap, the new unit outranks it) | the unit is off the hex board, or the PLACE line is gone |
 
 **ACTIONS priority** (top of the list first). Default used by current strategies: (1) HP / bleed (2) board mistakes (3) item mistakes (4) craft or place now (5) roll / level / econ (6) longer-term notes. Replace this list only if this comp needs a different order.
 
@@ -396,7 +440,7 @@ Write the exact sentence. Name the callout. Say when it appears and when it disa
 `Do not show any item advice for a unit that is not owned (Thresh, Vladimir, Galio, Smeech, Samira before their unlock).`
 `Do not show the level 8 ROLL line while level is 9 or higher, and do not show the level 9 ROLL line while level is 8 or lower.`
 `At 3 or fewer players the coach keeps its existing "N players left. Spend all gold" line and the ROLL lines above drop their 10-gold floor; while HP is below the bleed cut the HP line comes first and the 10-gold floor is dropped the same way.`
-`Do not show the Layout 1 positions or the Vladimir unlock line before level 8.`
+`The Vladimir quest positioning (one front unit, the rest in row 2) applies only at level 8 and above while Vladimir is not owned; the Vladimir unlock line is unchanged.`
 
 ---
 
@@ -520,8 +564,33 @@ hexes: nasus [0,2], thresh [0,3], ksante [0,4], mel [3,5], jhin [3,6], samira [3
 ```
 
 - Must show: `BUILD Jhin: Infinity Edge, Last Whisper, Deathblade.`
-- Must not show: any line containing `MOVE`
+- Must show: `STRATEGY: Move Infinity Edge from Samira to Jhin as soon as you get a Reforger` (non-clickable advisory)
+- Must not show: any ACTIONS line of the form `MOVE <item> off <unit> onto <unit>` (no clickable MOVE without a Reforger)
 - Callout: STRATEGY
+
+### Case 4b — `advise-items-to-jhin-without-reforger`
+
+```text
+set: set19
+strategy: jhin
+stage: 2-1
+level: 5
+gold: 63
+hp: 100
+players: 8
+stars: jhin 1, katarina 1, samira 1, nasus 1, renata 1, lucian 1, ksante 1, thresh 1, galio 1
+comps: none
+worn: samira: ie, lw; katarina: db; nasus: gargoyle
+reforger: 0, then 1, then 2
+bench: none
+hexes: nasus [0,3], thresh [0,4], katarina [3,2], samira [3,3], jhin [3,4]
+```
+
+- Reforger 0 must show (STRATEGY, non-clickable): `STRATEGY: Move Infinity Edge and Last Whisper from Samira to Jhin as soon as you get a Reforger`, `STRATEGY: Move Deathblade from Katarina to Jhin as soon as you get a Reforger`, `STRATEGY: Move Gargoyle Stoneplate from Nasus to Thresh as soon as you get a Reforger`
+- Reforger 1 must show: clickable `MOVE Infinity Edge off Samira onto Jhin`, and STRATEGY advisories (`... as soon as you get another Reforger`) for Last Whisper, Deathblade and the Gargoyle
+- Reforger 2 must show: clickable `MOVE Infinity Edge off Samira onto Jhin` and `MOVE Last Whisper off Samira onto Jhin`; advisories for Deathblade and the Gargoyle
+- Must not show: any advice when Jhin is not owned, when the items already sit on Jhin, or when Jhin has no free slot; never an advice to move items off Jhin or Thresh
+- Callout: ACTIONS (clickable MOVEs) and STRATEGY (advisories)
 
 ### Case 5 — `no-move-off-jhin`
 
@@ -583,7 +652,7 @@ bench: none
 hexes: galio [0,1], nasus [0,2], ksante [0,4], mel [3,5], lucian [3,4], katarina [3,2]
 ```
 
-- Must show: `ORDER` line `Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.`
+- Must show: the `ORDER` step `Leveling:` with only its Level 7 sub-line (the player is at level 6; see §9 “Step 1 shape”)
 - Must not show: a line starting `BUY XP to level 7` and a line starting `LEVEL up to 7`
 - Callout: ORDER
 
@@ -772,7 +841,7 @@ bench: none
 hexes: nasus [0,2]
 ```
 
-- Must show: `ORDER` line `Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.`
+- Must show: the `ORDER` step `Leveling:` with only its Level 7 sub-line (the player is at level 6; see §9 “Step 1 shape”)
 - Must not show: any line starting `PIVOT` and the line `STRATEGY: Jazz Jhin opener is dead`
 - Callout: ORDER
 
@@ -818,7 +887,89 @@ hexes: thresh [0,4], ksante [2,1], nasus [2,2], vladimir [2,3], galio [2,4], mel
 - Must not show: a PLACE, MOVE or BUILD line naming Smeech
 - Callout: ORDER
 
-### Case 19 — `vladimir-solo-front-layout`
+### Case 19 — `early-katarina-front`
+
+```text
+set: set19
+strategy: jhin
+stage: 2-1
+level: 3
+gold: 30
+hp: 80
+players: 6
+stars: nasus 1, katarina 1, renata 1
+comps: none
+worn: none
+bench: none
+hexes: none (call suggestPositions on the owned units)
+```
+
+- Must show: nasus [0,3], katarina [0,4], renata [3,6].
+- Must not show: Katarina in row 3.
+- Callout: none (this is the positions result, not a callout)
+
+### Case 20 — `samira-items-back`
+
+```text
+set: set19
+strategy: jhin
+stage: 3-2
+level: 5
+gold: 30
+hp: 80
+players: 6
+stars: nasus 1, katarina 1, samira 1, renata 1
+comps: none
+worn: samira ie, lw
+bench: none
+hexes: none (call suggestPositions on the owned units)
+```
+
+- Must show: nasus [0,3], katarina [0,4], samira [3,6], renata [3,5].
+- Callout: none (this is the positions result, not a callout)
+
+### Case 21 — `level-6-mixed`
+
+```text
+set: set19
+strategy: jhin
+stage: 3-2
+level: 6
+gold: 30
+hp: 80
+players: 6
+stars: jhin 1, thresh 1, nasus 1, mel 1, katarina 1, samira 1
+comps: none
+worn: none
+bench: none
+hexes: none (call suggestPositions on the owned units)
+```
+
+- Must show: thresh [0,3], nasus [0,4], katarina [0,2], jhin [3,6], mel [3,5], samira [3,4].
+- Callout: none (this is the positions result, not a callout)
+
+### Case 22 — `level-7-no-quest-rule`
+
+```text
+set: set19
+strategy: jhin
+stage: 3-7
+level: 7
+gold: 30
+hp: 80
+players: 6
+stars: jhin 1, thresh 1, mel 1, nasus 1, ksante 1, galio 1, lucian 1
+comps: none
+worn: none
+bench: none
+hexes: none (call suggestPositions on the owned units)
+```
+
+- Must show: thresh [0,3], nasus [0,4], ksante [0,2], galio [0,5], jhin [3,6], mel [3,5], lucian [3,4].
+- Must not show: Any unit in row 2.
+- Callout: none (this is the positions result, not a callout)
+
+### Case 23 — `level-8-quest-rule`
 
 ```text
 set: set19
@@ -828,39 +979,113 @@ level: 8
 gold: 30
 hp: 80
 players: 6
-stars: jhin 1, thresh 1, mel 1, nasus 2, ksante 1, galio 1, lucian 1
+stars: jhin 1, thresh 1, mel 1, nasus 1, ksante 1, galio 1, lucian 1, katarina 1
 comps: none
 worn: none
 bench: none
 hexes: none (call suggestPositions on the owned units)
 ```
 
-- Must show: `suggestPositions` returns exactly thresh [0,4], ksante [2,1], nasus [2,2], galio [2,4], mel [3,0], lucian [3,4], jhin [3,6].
-- Must not show: any unit other than Thresh in row 0 or row 1; any unit on [2,3] (Vladimir is not owned).
+- Must show: thresh [0,3], nasus [2,3], ksante [2,4], galio [2,2], katarina [2,5], jhin [3,6], mel [3,5], lucian [3,4]; exactly one unit in rows 0-1.
 - Callout: none (this is the positions result, not a callout)
 
-### Case 20 — `layout-2-below-level-8`
+### Case 24 — `level-8-seven-units`
 
 ```text
 set: set19
 strategy: jhin
-stage: 3-5
-level: 7
+stage: 4-2
+level: 8
 gold: 30
 hp: 80
-players: 7
-stars: jhin 1, thresh 1, mel 1, nasus 2, ksante 1, galio 1, lucian 1
+players: 6
+stars: jhin 1, thresh 1, mel 1, nasus 1, ksante 1, galio 1, lucian 1
 comps: none
 worn: none
 bench: none
 hexes: none (call suggestPositions on the owned units)
 ```
 
-- Must show: `suggestPositions` returns exactly galio [0,1], nasus [0,2], thresh [0,3], ksante [0,4], lucian [3,4], mel [3,5], jhin [3,6].
-- Must not show: any unit at row 2.
+- Must show: thresh [0,3], nasus [2,3], ksante [2,4], galio [2,2], jhin [3,6], mel [3,5], lucian [3,4].
+- Must not show: Any unit other than Thresh in rows 0-1.
 - Callout: none (this is the positions result, not a callout)
 
-(Covered above: first item slam = Cases 1 and 2, wrong-holder MOVE = Cases 3 and 5, level gate before and after = Cases 7 and 8, roll gate = Cases 9, 10, 11 and 12, pivot that fires = Cases 14 and 15, pivot that stays hidden = Case 16, quest unit not recommended before unlock = Case 13, emblem = Case 17, unlock line = Case 18, both layouts = Cases 19 and 20.)
+### Case 25 — `level-8-no-thresh`
+
+```text
+set: set19
+strategy: jhin
+stage: 4-2
+level: 8
+gold: 30
+hp: 80
+players: 6
+stars: jhin 1, mel 1, nasus 1, ksante 1, galio 1, lucian 1
+comps: none
+worn: none
+bench: none
+hexes: none (call suggestPositions on the owned units)
+```
+
+- Must show: nasus [0,3] alone in rows 0-1, ksante [2,3], galio [2,4], jhin [3,6], mel [3,5], lucian [3,4].
+- Callout: none (this is the positions result, not a callout)
+
+### Case 26 — `level-8-vladimir-owned`
+
+```text
+set: set19
+strategy: jhin
+stage: 4-2
+level: 8
+gold: 30
+hp: 80
+players: 6
+stars: jhin 1, thresh 1, mel 1, vladimir 1, nasus 1, ksante 1, galio 1, lucian 1
+comps: none
+worn: none
+bench: none
+hexes: none (call suggestPositions on the owned units)
+```
+
+- Must show: thresh [0,3], nasus [0,4], ksante [0,2], galio [0,5], jhin [3,6], mel [3,5], vladimir [3,4], lucian [3,3].
+- Callout: none (this is the positions result, not a callout)
+
+### Case 27 — `level-9-full-board`
+
+```text
+set: set19
+strategy: jhin
+stage: 5-1
+level: 9
+gold: 30
+hp: 80
+players: 6
+stars: jhin 1, thresh 1, mel 1, vladimir 1, nasus 1, ksante 1, galio 1, lucian 1, smeech 1
+comps: none
+worn: none
+bench: none
+hexes: none (call suggestPositions on the owned units)
+```
+
+- Must show: thresh [0,3], nasus [0,4], ksante [0,2], galio [0,5], smeech [0,1], jhin [3,6], mel [3,5], vladimir [3,4], lucian [3,3].
+- Callout: none (this is the positions result, not a callout)
+
+### Case 28 — `positions-stable`
+
+- Board: Case 21 (level 6). Must show: the same hexes when the input array is reversed, when the input hexes are scrambled, and on a second call. Adding `ksante` (level 7) leaves the back-group hexes (jhin, mel, samira) unchanged.
+- Callout: none
+
+### Case 29 — `role-rule`
+
+- Boards: Cases 19 to 27 and a level 10 board with Rell. Must show: every unit with range 1 or less is in row 0, 1 or (quest rule only) 2, never row 3; every unit with range 2 or more is in row 3.
+- Callout: none
+
+### Case 30 — `placement-notes-melee-in-back`
+
+- Board: level 4, nasus [0,3], katarina [3,2], renata [3,6]. Must show: `MOVE Katarina to the front row` and Katarina flagged in `bad`. With Katarina on [0,4] there is no MOVE note.
+- Callout: none (placement note)
+
+(Covered above: first item slam = Cases 1 and 2, wrong-holder MOVE = Cases 3 and 5, level gate before and after = Cases 7 and 8, roll gate = Cases 9, 10, 11 and 12, pivot that fires = Cases 14 and 15, pivot that stays hidden = Case 16, quest unit not recommended before unlock = Case 13, emblem = Case 17, unlock line = Case 18, computed positions = Cases 19 to 30.)
 
 ---
 
@@ -885,7 +1110,7 @@ hexes: none (call suggestPositions on the owned units)
 | §1 identity | `class` `id` / `name`, `registerStrategy("<setId>", { … })` |
 | §1 dropdown order | `<script>` order in `src/index.html` (build copies it to `out/`). First strategy for that set is the default. |
 | §2 new units / traits | `src/sets/<n>/set.ts` `units` and `traits` |
-| §3 board, §4 holders, §7 hexes | `BOARD_PRIO`, `ITEM_PRIO`, `STAR3`, `FRONT`, `TANK_IDS`, `CARRY_IDS`, `POS_FRONT`, `POS_STD`, `targetTraits` |
+| §3 board, §4 holders, §7 hexes | `BOARD_PRIO`, `ITEM_PRIO`, `STAR3`, `FRONT`, `TANK_IDS`, `CARRY_IDS`, `targetTraits` |
 | §4 algorithm | Item policy: `suggestBuilds`, `itemDest`, `relocateDest`, `itemNotes` |
 | §5 components | Component policy and preferred-component picks |
 | §6 emblems | Emblem PLACE / PARK branch inside `suggestedActions` |
@@ -942,14 +1167,14 @@ Most frequent single items in the cluster (per game): Gargoyle Stoneplate 1.07, 
 - Level 4 / 5 / 6 / 7 at 2-1 / 2-5 / 3-2 / 3-7 and level 8 at 4-2: Blitz Fast 9 checkpoints in the current code; TFT Academy confirms level 8 at 4-1 or 4-2. The roll at level 8 for 2★ Jhin and Thresh, then level 9, is Jacob's research summary plus TFT Academy's stage 4 tip. The 10-gold roll floor is the current code's floor (TFT Flow, as used in the Juggernaut Vayne spec).
 - Item lists: Jhin ie, lw, db from TFT Academy and MetaTFT (both list IE and LW; db from TFT Academy; the emblem from MetaTFT); Thresh gargoyle, visage, crown from TFT Academy with Gargoyle first because it is the most frequent MetaTFT item and Nasus wears the first one; Vladimir blue, morello from both; Mel morello, shojin, void from MetaTFT. Samira and Katarina holding Jhin's items early: TFT Academy (Samira), the current code (Katarina).
 - Unlocks: Thresh (275 seconds Captivated by Classical), Vladimir (level 8, one champion in the front two rows), Smeech (level 9, non-unique trait count; Hitmaker tip), Samira (two items on a Classical, Renegade or Trickshot unit) and Galio: tft.ninja and TFT Flow notes in `req/set19-strategy.pbe-v1.bak.md` and `/workspace/tft/set19/starter_strategy.md`. tactics.tools unit data flags Thresh, Vladimir, Smeech and Samira as unlock units but not Galio; that disagreement is why Galio is in `questUnitIds` with an "in-game text wins" note. Renata is in the shop from the start and is not a quest unit.
-- Positions of Layout 1: TFT Academy board indexes (Jhin 27, Lucian 25, Mel 21, Galio 18, Vladimir 17, Nasus 16, K'Sante 15, Thresh 4), read as row = index / 7 and column = index mod 7 with row 0 as the front. That reading is an inference: it matches TFT Academy's own note that this board naturally unlocks Vladimir (only Thresh in the front two rows). Layout 2 is the current code's layout, no new source.
+- Positions: computed from the fielded units (§7). Unit range comes from the LoL Wiki Set 19 base statistics page (cross-checked on tft.tools and tft.ninja); the TFT Academy board only informed the quest-rule idea of one front unit at level 8+.
 - Augments: TFT Academy (ids resolved from the tactics.tools augment table: `DA_SwordSmith1` is Swordsmith, `DA_Swordsmith` is Swordsmith II, `DA_Classical19_CombatAugment` is Immortalized in Theater) plus Good FOURtune from the Blitz page.
 - Pivots: the current code, only renamed.
 
 **Assigned, not sourced** (say so if asked)
 
-- The exact Layout 1 column for Smeech ([2,5]) and for the flex and early units (the packing order in §7).
-- The rule that Layout 1 starts at level 8 and Layout 2 below it, and that Layout 1's stand-in tank is the first owned of nasus, galio, ksante.
+- The column packing orders (FRONT_COLS, BACK_COLS) and the group priority lists in §7.
+- The rule that the Vladimir quest positioning starts at level 8 while Vladimir is not owned, and that Vladimir is treated as a back-row caster despite range 2.
 - Level 9 requires only Jhin and Thresh at 2★ (and Thresh only once owned); TFT Academy says "Jhin 2, Thresh 2, and Mel", it is unclear whether it means 2★ Mel.
 - Level 7 timing 3-7 (kept from Blitz Fast 9); a Fast 8 comp could level at 3-5 (the Juggernaut Vayne spec uses 3-5). No source for this comp says 3-5.
 - Holder order Vladimir before Mel; `nasus`, `ksante`, `galio` item lists (no source, current `set.ts` order); Mel's fallback `blue`; Vladimir's fallbacks.
@@ -969,7 +1194,7 @@ Most frequent single items in the cluster (per game): Gargoyle Stoneplate 1.07, 
 | Vladimir, Mel | Vladimir blue, jg, dcap, arch, morello, void; Mel blue, morello, void | Vladimir blue, morello, then jg, dcap, arch, void; Mel morello, shojin, void, then blue |
 | `set.ts` `ranked` | as above | update `ranked` of jhin, thresh, vladimir, mel to Core + Fallbacks from §4 only if no other strategy reads those units' `ranked` (check `ionic.ts` and Hyperpop); otherwise keep the lists in this strategy's own tables |
 | `ITEM_PRIO`, `CARRY_IDS` | mel before vladimir; carries jhin only | vladimir before mel; carries jhin, vladimir, mel |
-| Board layout | one layout; Vladimir solo-front test only when level 8 and Vladimir not owned | Layout 1 from level 8 (TFT Academy board), Layout 2 below |
+| Board layout | static end-game hex tables (POS_STD, POS_L1) plus a flex list | positions computed from range, level, Vladimir ownership and items (§7); no tables |
 | Unlock text | STRATEGY reminders | ORDER lines in §9 |
 | Augment line | STRATEGY text naming three augments | AUGMENTS rail from §12; remove the old "Augments named on pages" STRATEGY line |
 | Emblems, artifacts | none | §6 |

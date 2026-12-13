@@ -28,4 +28,10 @@ interface CoachState {
   gear: GearTable;
   loot: Equip[];
   placed: PlacedUnit[];
+  /**
+   * First-obtained stage per unit: unitId → `st.stage` (e.g. "3-2") at the moment its stars first went 0 → ≥1.
+   * Optional and written ONLY when the active strategy sets `tracksAcquisition` (Jazz Jhin); absent otherwise.
+   * Never overwritten once set; cleared on RESET. Strategies that do not opt in never read it.
+   */
+  acquired?: Record<string, string>;
 }

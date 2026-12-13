@@ -249,8 +249,7 @@ describe("set19-hyperpop-actions", () => {
       label: "jhin",
       texts: [
         "Preferred components: sword → gloves → vest → cloak → belt",
-        "MOVE Thresh to row 1, column 5",
-        "MOVE Mel to row 4, column 1",
+        "MOVE Mel to row 4, column 6",
         "COMBINE Recurve Bow and Sparring Gloves to make Last Whisper, place it on Jhin (Jhin #2)",
         "SAVE to 50 gold.",
         "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
@@ -306,8 +305,8 @@ describe("set19-hyperpop-actions", () => {
     );
     assert.ok(!/PLACE .+ on Swain/i.test(all), `no PLACE on Swain: ${all}`);
     assert.ok(
-      texts.some((t) => /LEVEL to 8 now \(36 gold\), do not roll — spend everything to level/i.test(t)),
-      `expected level to 8 now (36 gold), do not roll — spend everything to level, got: ${all}`
+      texts.some((t) => /LEVEL to 8 now \(36 gold\), do not roll — drops you below 50 \(leaves 14 gold\)$/i.test(t)),
+      `expected level to 8 now (36 gold), do not roll — drops you below 50 (leaves 14 gold), got: ${all}`
     );
     assert.ok(!/spend (everything )?to stabilize/i.test(all), `no spend to stabilize: ${all}`);
   });

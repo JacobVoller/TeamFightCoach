@@ -24,4 +24,6 @@ interface GameState{
   readonly gear: Readonly<GearTable>;
   readonly loot: readonly Equip[];
   readonly placed: readonly PlacedUnit[];
+  /** First-obtained stage per unit (see CoachState.acquired). Key is omitted when empty. */
+  readonly acquired?: Readonly<Record<string, string>>;
 }

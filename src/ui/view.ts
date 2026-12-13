@@ -33,6 +33,10 @@ const VIEW_HEX_DEG = 60;
 const VIEW_HEX_DEG_OFFSET = 30;
 const VIEW_HEX_DEG_CIRCLE = 180;
 const VIEW_HEX_LETTER_INSET = 7.5;
+/** Opaque colour the Units cards sit on (.callout rgba(255,255,255,.04) over --fill-bg #161616). */
+const VIEW_CARD_BACKDROP_CH = 31;
+const VIEW_CARD_BACKDROP_RGB = [VIEW_CARD_BACKDROP_CH, VIEW_CARD_BACKDROP_CH, VIEW_CARD_BACKDROP_CH];
+const VIEW_RGBA_RE = /^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([\d.]+)\s*\)$/;
 const VIEW_ICON_RANK = 32;
 const VIEW_ICON_RECIPE = 36;
 const VIEW_ICON_CRAFT = 28;
@@ -261,10 +265,25 @@ class CoachView {
         : VIEW_GLYPH_W_FALLBACK;
     }
 
-    /** First-letter overlay on FRONT hex-board units when the active strategy opts in. */
-    hexLetterEnabled(): boolean {
-      const strat = activeStrategy();
-      return !!(strat && strat.showBoardHexLetters);
+    /** First character of the unit's display name, as shown over its board hex (all strategies). */
+    hexLetterOf(u: UnitDef): string {
+      return (Array.from(u.name || "")[0] || "").toUpperCase();
+    }
+
+    /**
+     * Board hex letter colour = how the unit's Units-section card background looks:
+     * the same unitBg(u) rgba, flattened over the card backdrop so the glyph is opaque.
+     */
+    hexLetterColor(u: UnitDef): string {
+      const m = VIEW_RGBA_RE.exec(unitBg(u));
+      if (!m)
+        return unitBg(u);
+
+      const a = parseFloat(m[4]);
+      const ch = [1, 2, 3].map((i) => Math.round(
+        parseInt(m[i], 10) * a + VIEW_CARD_BACKDROP_RGB[i - 1] * (1 - a)
+      ));
+      return `rgb(${  ch.join(",")  })`;
     }
 
     /**
@@ -558,7 +577,7 @@ class CoachView {
       }
     }
 
-    richLine(text: string, size: number | null | undefined, leadingPlay?: boolean, iconsOnly?: boolean): string {
+    richLine(text: string, size: number | null | undefined, leadingPlay?: boolean, iconsOnly?: boolean, compIconsOnly?: boolean, unitOwnership?: boolean): string {
       const icon = size == null
         ? VIEW_RICH_ICON
         : size;
@@ -572,6 +591,21 @@ class CoachView {
         if (tok.kind === "unit") {
           const u = UNIT[tok.id];
           const unitShown = tok.label || u.name;
+          // Opt-in (strategy.orderSlamUnitOwnership, Slam sub-lines only): green/red by live ownership
+          // (stars > 0, same as strategy owns()) with a non-color title/aria-label cue.
+
+          if (unitOwnership) {
+            const owned = ((coachApp
+              .st
+              .stars || {})[tok.id] || 0) > 0;
+            const tip = coachView.esc(`${unitShown} \u2014 ${owned
+              ? "owned"
+              : "not owned"}`);
+            return `<span class="tok"><strong class="${owned
+              ? "own"
+              : "miss"}" title="${tip}" aria-label="${tip}">${coachView.esc(unitShown)}</strong></span>`;
+          }
+
           const own = tok.playList
             ? coachView.unitOwnClass(tok.id)
             : "";
@@ -583,6 +617,10 @@ class CoachView {
         // ORDER steps: item and component references are icons only (tooltip keeps the name).
         if (iconsOnly && (tok.kind === "item" || tok.kind === "comp"))
           return coachView.entityIconOnly({ kind: tok.kind, id: tok.id, label: tok.label }, icon);
+
+        // Opt-in (strategy.actionCompIconsOnly): ACTIONS lines show components as icons only; items keep names.
+        if (compIconsOnly && tok.kind === "comp")
+          return coachView.entityIconOnly({ kind: "comp", id: tok.id, label: tok.label }, icon);
 
         if (tok.kind === "item") {
           const it = ITEM[tok.id];
@@ -767,7 +805,7 @@ class CoachView {
         : null;
     }
 
-    actionRichLine(text: string, size: number | null | undefined, why: string | null | undefined): string {
+    actionRichLine(text: string, size: number | null | undefined, why: string | null | undefined, compIconsOnly?: boolean): string {
       const s = String(text || "");
       let whyHtml = "";
       const whyText = String(why || "").trim();
@@ -780,7 +818,7 @@ class CoachView {
       }
 
       if (/^<strong[\s>]/i.test(s))
-        return coachView.richLine(s, size) + whyHtml;
+        return coachView.richLine(s, size, false, false, compIconsOnly) + whyHtml;
 
       // Preferred components tip: no STRATEGY verb — "Preferred components — [icons]".
       const preferredLine = coachView.preferredComponentsIcons(s, size);
@@ -800,7 +838,7 @@ class CoachView {
           .replace(/^\s+/, "");
       const m = first.match(/^([A-Za-z]+)([.,:;!?]*)$/);
       if (!m)
-        return coachView.richLine(s, size) + whyHtml;
+        return coachView.richLine(s, size, false, false, compIconsOnly) + whyHtml;
 
       const key = m[1].toUpperCase();
       const shown = coachView.ACTION_VERBS[key]
@@ -838,7 +876,7 @@ class CoachView {
       }
 
       const body = coachView
-        .richLine(rest, size, key === "PLAY")
+        .richLine(rest, size, key === "PLAY", false, compIconsOnly)
         .replace(/^<span class="richline">/, "")
         .replace(/<\/span>$/, "");
       // Wrap separator in .rl-text so flex doesn't discard the spaces around the emdash.
@@ -944,7 +982,6 @@ class CoachView {
           .dragging
           .join(",")
         : "";
-      const letterGate = coachView.hexLetterEnabled();
       let cells = "";
       for (let r = 0; r < g.rows; r++) {
         for (let c = 0; c < g.cols; c++) {
@@ -981,11 +1018,12 @@ class CoachView {
           let inner = "";
 
           if (p && u) {
-            // Hyperpop Reroll only; monogram (fallback) portraits already show the letter.
-            const first = Array.from(u.name || "")[0] || "";
-            const letterOn = letterGate && !u.fallback && first !== "";
+            // Every strategy: first letter of the unit name, coloured like its Units card.
+            // (Monogram/fallback portraits hide their own glyph in CSS so the letter is not doubled.)
+            const first = coachView.hexLetterOf(u);
+            const letterOn = first !== "";
             const letterHtml = letterOn
-              ? `<span class="hex-letter" aria-hidden="true" style="--letter-cqw:${  coachView.hexLetterCqw(first, size, g.R - VIEW_HEX_LETTER_INSET)  }">${  coachView.esc(first)  }</span>`
+              ? `<span class="hex-letter" aria-hidden="true" style="--letter-cqw:${  coachView.hexLetterCqw(first, size, g.R - VIEW_HEX_LETTER_INSET)  };--letter-bg:${  unitBg(u)  };--letter-fg:${  coachView.hexLetterColor(u)  }">${  coachView.esc(first)  }</span>`
               : "";
             inner =
               `<defs><clipPath id="${  coachView.esc(clip)  }"><polygon points="${  g.hex(x, y, g.R - 6)  }" /></clipPath></defs>` +
@@ -1744,7 +1782,7 @@ class CoachView {
         : "");
 
       let moveIdx = 0;
-      const renderActionItems = function(list: SuggestedAction[], plain?: boolean): string {
+      const renderActionItems = function(list: SuggestedAction[], plain?: boolean, compIconsOnly?: boolean): string {
         return list
           .map((a) => {
           // ORDER steps are numbered by the <ol>; drop the ORDER: prefix and skip the verb-head split.
@@ -1763,11 +1801,14 @@ class CoachView {
             : coachView.actionLabel(a);
           const line = plain
             ? coachView.richLine(orderText, VIEW_ACTION_ICON, false, true)
-            : coachView.actionRichLine(a.text, VIEW_ACTION_ICON, a.why);
+            : coachView.actionRichLine(a.text, VIEW_ACTION_ICON, a.why, compIconsOnly);
+          // Opt-in (strategy.orderSlamUnitOwnership): only the "Slam:" step's sub-lines get ownership colors.
+          const slamOwn = !!(plain && orderParts && /^Slam:?\s*$/i.test(orderText.trim())
+            && activeStrategy() && activeStrategy().orderSlamUnitOwnership);
           const subList = orderParts && orderParts.length > 1
             ? `<ul class="action-list">${  orderParts
               .slice(1)
-              .map((s) => `<li>${  coachView.richLine(s.trim(), VIEW_ACTION_ICON, false, true)  }</li>`)
+              .map((s) => `<li>${  coachView.richLine(s.trim(), VIEW_ACTION_ICON, false, true, false, slamOwn)  }</li>`)
               .join("")  }</ul>`
             : "";
 
@@ -1823,7 +1864,7 @@ class CoachView {
           ? "No strategy notes."
           : "No immediate actions.";
         const body = list.length
-          ? `<ol class="action-list">${  renderActionItems(list, id === "order")  }</ol>`
+          ? `<ol class="action-list">${  renderActionItems(list, id === "order", id === "actions" && !!(activeStrategy() && activeStrategy().actionCompIconsOnly))  }</ol>`
           : `<p class="action-empty">${  empty  }</p>`;
         return foldCallout(id, title, body, extraClass);
       }
@@ -1832,7 +1873,7 @@ class CoachView {
       const strategyItems = actions.filter((a) => coachView.actionSection(a.text) === "strategy");
       // Render order (and move data-i indices) must match movesInDisplayOrder: ACTIONS, ORDER, STRATEGY.
       const actionsCallout = sectionCallout("actions", "ACTIONS", actionItems, tone)
-        + sectionCallout("order", "ORDER", orderItems, "")
+        + sectionCallout("order", "ORDER", orderItems, "order-callout")
         + sectionCallout("strategy", "STRATEGY", strategyItems, "");
 
       let picker = "";

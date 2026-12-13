@@ -559,29 +559,34 @@ class SetRegistry {
   itemNotes(st: CoachState): CoachNote[] {
     const s = this.strategyFor(st);
     return s
-      ? s.itemNotes(st)
+      ? s.itemNotes(normalizeBench(st))
       : [];
   }
 
   decide(st: CoachState): DecideResult {
     const s = this.strategyFor(st);
     return s
-      ? s.decide(st)
+      ? s.decide(normalizeBench(st))
       : emptyDecide();
   }
 
   suggestBuilds(st: CoachState, eclipse: EclipsePlan): SuggestBuildsResult {
     const s = this.strategyFor(st);
     return s
-      ? s.suggestBuilds(st, eclipse)
+      ? s.suggestBuilds(normalizeBench(st), eclipse)
       : emptyBuilds();
   }
 
-  suggestedActions(st: CoachState, focus: DecideResult, spots: PlacementNotes, mistakes: CoachNote[], built: SuggestBuildsResult): SuggestedAction[] {
+  suggestedActions(raw: CoachState, focus: DecideResult, spots: PlacementNotes, mistakes: CoachNote[], built: SuggestBuildsResult): SuggestedAction[] {
+    // A component sitting on the loot strip is read as a bench component by every strategy.
+    const st = normalizeBench(raw);
     const s = this.strategyFor(st);
-    const actions = s
-      ? s.suggestedActions(st, focus, spots, mistakes, built)
+    // Shared slot rule: no PLACE / COMBINE / MOVE onto a unit with no free slot (replayed in batch order).
+    const guarded = s
+      ? actionCapacity.guard(st, focus, built, s.suggestedActions(st, focus, spots, mistakes, built), s)
       : [];
+    // Shared craft rule: a COMBINE that pulls a component off another unit is preceded by "REMOVE <component> from <unit>".
+    const actions = craftRemoval.annotate(st, built, guarded);
     // Universal STRATEGY #1: preferred component icons (left = most valuable).
     const tip = preferredComponentsLine(st, s);
     if (!tip)

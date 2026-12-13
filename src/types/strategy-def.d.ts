@@ -47,12 +47,19 @@ interface StrategyDef{
   /** Optional strategy-owned component picks for the Preferred components tip (left = most valuable). */
   preferredComponentIds?: (st: CoachState, limit?: number) => string[];
   artifacts?: ArtifactTip[];
-  /** When true, show first-letter overlays on board hex portraits. */
-  showBoardHexLetters?: boolean;
   /** ORDER: lines hidden when hideOptionalOrderSteps is on (RegExp sources). */
   hideableOrderPatterns?: string[];
   /** ACTIONS lines hidden when hideOptionalOrderSteps is on (RegExp sources). */
   hideableActionPatterns?: string[];
+  /** When true, ACTIONS lines render component references as icons only (display-only; text/aria keep names). */
+  actionCompIconsOnly?: boolean;
+  /** When true, unit names in the ORDER "Slam:" sub-lines render green/red by live ownership (display-only). */
+  orderSlamUnitOwnership?: boolean;
+  /**
+   * When true, GameEngine records `CoachState.acquired[unitId] = stage` the first time a unit's stars go 0 → ≥1.
+   * Opt-in: strategies without this flag never get the field written (state, saves and game files stay unchanged).
+   */
+  tracksAcquisition?: boolean;
   /**
    * Optional: augment ids from the active set catalog, highest priority first.
    * Presence enables the AUGMENTS rail icon / modal.

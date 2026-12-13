@@ -1,6 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { loadCoach, type CoachVm } from "../harness";
+import fs from "node:fs";
+import path from "node:path";
+import { loadCoach, ROOT, type CoachVm } from "../harness";
 
 class ViewSuite {
   ctx: CoachVm;
@@ -533,7 +535,7 @@ describe("CoachView HTML helpers", () => {
     const focus: DecideResult = { action: "HOLD", reasons: [], eclipse: true, traits: [] };
     const spots: PlacementNotes = { notes: [], bad: {} };
     const boardPrio = ["jhin", "thresh", "mel", "vladimir", "nasus", "ksante", "galio", "lucian", "smeech"];
-    const early = ["renata", "katarina", "samira"];
+    const strip = ["katarina", "samira", "nasus", "renata", "lucian", "ksante", "thresh", "galio", "jhin", "mel", "vladimir", "smeech"];
     const gridIds = (html: string): string[] => {
       const grid = html.slice(html.indexOf('class="unit-grid"'));
       return (grid.match(/data-drop="unit" data-unit="[^"]+"/g) || []).map((m) => m
@@ -562,7 +564,7 @@ describe("CoachView HTML helpers", () => {
       .ctx
       .coachApp!.pick = null;
     const grid = gridIds(suite.view.page([], focus, spots, []));
-    assert.deepEqual(grid, boardPrio.concat(early));
+    assert.deepEqual(grid, strip);
 
     // Smeech has no recommended items: his chip keeps invisible spacer rows so the portrait aligns with the others.
     const chipOf = (html: string, id: string): string => {
@@ -590,7 +592,7 @@ describe("CoachView HTML helpers", () => {
     suite
       .ctx
       .coachApp!.pick = null;
-    assert.deepEqual(picker, boardPrio.concat(early));
+    assert.deepEqual(picker, strip);
 
     const ranks = suite
       .view
@@ -605,7 +607,7 @@ describe("CoachView HTML helpers", () => {
       .sets
       .strategiesForSet("set19")
       .find((s) => s.id === "jhin")));
-    assert.deepEqual(jhin.rankOrder, boardPrio.concat(early));
+    assert.deepEqual(jhin.rankOrder, strip);
     assert.deepEqual(
       JSON.parse(JSON.stringify(suite
         .ctx
@@ -623,9 +625,15 @@ describe("CoachView HTML helpers", () => {
 
     // ORDER steps show item references as icons only (names stay in the tooltip, never as visible text).
     const orderActs: SuggestedAction[] = [
-      { text: "ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.", craft: null, place: null, move: null, why: null },
       {
-        text: "ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.",
+        text: "ORDER: Leveling:\n- Level 4 at 2-1 — natural XP\n- Level 5 at 2-5 — buy XP (~4 gold)\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
+        craft: null,
+        place: null,
+        move: null,
+        why: null
+      },
+      {
+        text: "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
         craft: null,
         place: null,
         move: null,
@@ -636,12 +644,51 @@ describe("CoachView HTML helpers", () => {
       .view
       .page([], focus, spots, orderActs);
     const orderBlock = (orderHtml.match(/data-id="order"[\s\S]*?<\/ol>/) || [""])[0];
-    const second = (orderBlock.match(/<li>[\s\S]*?<\/li>/g) || [])[1] || "";
-    assert.ok(second.length > 0, "ORDER step #2 renders");
-    assert.equal((second.match(/<img|class="item-icon|sprite/g) || []).length > 0, true, "item icons render");
-    assert.doesNotMatch(second.replace(/title="[^"]*"/g, "").replace(/alt="[^"]*"/g, "").replace(/aria-label="[^"]*"/g, ""), /Infinity Edge|Last Whisper|Gargoyle Stoneplate/);
-    assert.match(second, /Samira/);
-    assert.match(second, /Nasus/);
+    // Step #1 is a "Leveling:" header plus a nested <ul> with four indented per-level sub-lines.
+    const levelingAt = orderBlock.indexOf("Leveling:");
+    assert.ok(levelingAt > 0, "ORDER step #1 renders the Leveling: header");
+    const levelingEnd = orderBlock.indexOf("</ul></li>", levelingAt);
+    const levelingSubs = (orderBlock
+      .slice(levelingAt, levelingEnd)
+      .match(/<li>[\s\S]*?<\/li>/g) || [])
+      .map((h) => h.replace(/<[^>]+>/g, ""));
+    assert.deepEqual(levelingSubs, [
+      "Level 4 at 2-1 — natural XP",
+      "Level 5 at 2-5 — buy XP (~4 gold)",
+      "Level 6 at 3-2 — buy XP (~12 gold)",
+      "Level 7 at 3-7 — buy XP (~24 gold)"
+    ]);
+    // Step #2 is a header ("Slam:") plus a nested <ul> with two indented sub-lines.
+    const slamAt = orderBlock.indexOf("Slam:");
+    assert.ok(slamAt > 0, "ORDER step #2 renders the Slam: header");
+    const stepStart = orderBlock.lastIndexOf("<li>", slamAt);
+    const stepEnd = orderBlock.indexOf("</ul></li>", slamAt) + "</ul></li>".length;
+    const second = orderBlock.slice(stepStart, stepEnd);
+    const stripNames = (h: string): string => h
+      .replace(/title="[^"]*"/g, "")
+      .replace(/alt="[^"]*"/g, "")
+      .replace(/aria-label="[^"]*"/g, "");
+    const head = second.slice(0, second.indexOf("<ul"));
+    assert.match(head, /Slam:/);
+    assert.doesNotMatch(head, /<img|item-icon|sprite/, "header carries no icons");
+    const subs = second.match(/<ul class="action-list">([\s\S]*)<\/ul>/);
+    assert.ok(subs, "sub-lines render in a nested action-list <ul>");
+    const subItems = (subs![1].match(/<li>[\s\S]*?<\/li>/g) || []);
+    assert.equal(subItems.length, 2, "exactly two indented sub-lines");
+    const [first, last] = subItems;
+    // Line 1: <item> + <item> on Samira or Katarina (icons only, " + " and " or " joins).
+    assert.equal((first.match(/<img|class="item-icon|sprite/g) || []).length >= 2, true, "item icons render");
+    assert.doesNotMatch(stripNames(first), /Infinity Edge|Last Whisper/);
+    assert.match(first, /<span class="rl-text"> \+ <\/span>/);
+    assert.match(first, /Samira/);
+    assert.match(first, /<span class="rl-text"> or <\/span>/);
+    assert.match(first, /Katarina/);
+    assert.doesNotMatch(first, /Nasus/);
+    // Line 2: <item> on Nasus.
+    assert.equal((last.match(/<img|class="item-icon|sprite/g) || []).length >= 1, true, "item icon renders");
+    assert.doesNotMatch(stripNames(last), /Gargoyle Stoneplate/);
+    assert.match(last, /Nasus/);
+    assert.doesNotMatch(last, /Samira|Katarina|\+/);
 
     // Regression: other Set 19 strategies keep their own strip and order.
     use("hyperpop-reroll");
@@ -658,6 +705,387 @@ describe("CoachView HTML helpers", () => {
         .map((s) => s.id))),
       ["hyperpop-reroll", "ionic", "jhin"]
     );
+  });
+
+  it("Set 19 Jhin ORDER Slam sub-lines color unit names green/red by live ownership; nothing else recolored", () => {
+    const focus: DecideResult = { action: "HOLD", reasons: [], eclipse: true, traits: [] };
+    const spots: PlacementNotes = { notes: [], bad: {} };
+    const use = (strategy: string, stars: Record<string, number>): void => {
+      suite
+        .ctx
+        .coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), { set: "set19", strategy });
+      suite
+        .ctx
+        .coach
+        .sets
+        .applyActiveFromState({ set: "set19", strategy });
+      suite
+        .ctx
+        .coachApp!
+        .st
+        .stars = Object.assign(suite.ctx.coach.state.emptyStars(), stars);
+    };
+    const act = (text: string): SuggestedAction => ({ text, craft: null, place: null, move: null, why: null });
+    const slam = "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus";
+    const acts = [
+      act(slam),
+      act("ORDER: Level to 8 at 4-2, then roll for 2★ Jhin and Thresh."),
+      act("ORDER: Other:\n- Samira or Katarina")
+    ];
+    const orderOf = (html: string): string => (html.match(/data-id="order"[\s\S]*?<\/ol>/) || [""])[0];
+    const slamSubs = (html: string): string[] => {
+      const o = orderOf(html);
+      const at = o.indexOf("Slam:");
+      const end = o.indexOf("</ul></li>", at);
+      return o
+        .slice(at, end)
+        .match(/<li>[\s\S]*?<\/li>/g) || [];
+    };
+    const tag = (cls: "own" | "miss", name: string, state: string): string =>
+      `<strong class="${cls}" title="${name} \u2014 ${state}" aria-label="${name} \u2014 ${state}">${name}</strong>`;
+
+    use("jhin", { samira: 1, nasus: 2 });
+    const html1 = suite
+      .view
+      .page([], focus, spots, acts);
+    const [l1, l2] = slamSubs(html1);
+    assert.ok(l1.includes(tag("own", "Samira", "owned")), "Samira owned is green");
+    assert.ok(l1.includes(tag("miss", "Katarina", "not owned")), "Katarina not owned is red");
+    assert.ok(l2.includes(tag("own", "Nasus", "owned")), "Nasus owned is green");
+
+    // Ownership flips with state (colors are computed at render time, not baked into the text).
+    use("jhin", { katarina: 1 });
+    const html2 = suite
+      .view
+      .page([], focus, spots, acts);
+    const [m1, m2] = slamSubs(html2);
+    assert.ok(m1.includes(tag("miss", "Samira", "not owned")));
+    assert.ok(m1.includes(tag("own", "Katarina", "owned")));
+    assert.ok(m2.includes(tag("miss", "Nasus", "not owned")));
+
+    // Wording unchanged: visible text of the Slam sub-lines is identical regardless of ownership.
+    const plain = (h: string): string => h.replace(/<[^>]+>/g, "");
+    assert.equal(plain(l1), plain(m1));
+    assert.equal(plain(l2), plain(m2));
+
+    // Nothing outside the Slam sub-lines is recolored (Jhin's other ORDER lines).
+    const o1 = orderOf(html1);
+    const slamStart = o1.indexOf("Slam:");
+    const slamEnd = o1.indexOf("</ul></li>", slamStart) + "</ul></li>".length;
+    const rest = o1.slice(0, slamStart) + o1.slice(slamEnd);
+    assert.doesNotMatch(rest, /<strong class="(own|miss)"/);
+    assert.doesNotMatch(rest, /— (owned|not owned)/);
+    assert.match(rest, /Samira/, "other ORDER sub-list still shows unit names uncolored");
+
+    // Hyperpop's ORDER rendering is unchanged (no ownership markers on the same text).
+    use("hyperpop-reroll", { samira: 1, nasus: 2 });
+    const hyper = orderOf(suite.view.page([], focus, spots, acts));
+    assert.doesNotMatch(hyper, /<strong class="(own|miss)"/);
+    assert.doesNotMatch(hyper, /— (owned|not owned)/);
+    assert.match(hyper, /<strong>Samira<\/strong>/);
+  });
+
+  it("Set 19 Jhin rendered ORDER drops Leveling bullets at or below the level; numbering stays automatic", () => {
+    const ctx = suite.ctx;
+    const render = (level: string): string => {
+      const st = Object.assign(ctx.coach.state.defaultState(), {
+        set: "set19", strategy: "jhin", stage: "3-5", level, gold: "80", hp: "100", players: "8", xp: "0"
+      });
+      st.stars = Object.assign(ctx.coach.state.emptyStars(), { nasus: 1, samira: 1, katarina: 1 });
+      ctx.coachApp!.st = st;
+      ctx
+        .coach
+        .sets
+        .applyActiveFromState({ set: "set19", strategy: "jhin" });
+      const focus = ctx
+        .coach
+        .sets
+        .decide(st);
+      const spots = ctx
+        .coach
+        .sets
+        .placementNotes(st.placed, st);
+      const mistakes = ctx
+        .coach
+        .sets
+        .itemNotes(st);
+      const built = ctx
+        .coach
+        .sets
+        .suggestBuilds(st, focus.eclipse);
+      const acts = ctx
+        .coach
+        .sets
+        .suggestedActions(st, focus, spots, mistakes, built);
+      return suite
+        .view
+        .page([], focus, spots, acts);
+    };
+    const orderOf = (html: string): string => (html.match(/data-id="order"[\s\S]*?<\/ol>/) || [""])[0];
+    const topSteps = (order: string): string[] => {
+      // Strip nested <ul> sub-lists, then take the remaining top-level <li> step heads.
+      const flat = order.replace(/<ul class="action-list">[\s\S]*?<\/ul>/g, "");
+      return (flat.match(/<li>[\s\S]*?<\/li>/g) || []).map((h) => h
+        .replace(/<[^>]+>/g, "")
+        .trim());
+    };
+    const bullets = (order: string): string[] => {
+      const at = order.indexOf("Leveling:");
+      if (at < 0)
+        return [];
+
+      const end = order.indexOf("</ul></li>", at);
+      return (order
+        .slice(at, end)
+        .match(/<li>[\s\S]*?<\/li>/g) || [])
+        .map((h) => h.replace(/<[^>]+>/g, ""));
+    };
+    const all = [
+      "Level 4 at 2-1 — natural XP",
+      "Level 5 at 2-5 — buy XP (~4 gold)",
+      "Level 6 at 3-2 — buy XP (~12 gold)",
+      "Level 7 at 3-7 — buy XP (~24 gold)"
+    ];
+    // Rendered in this order, so the same page is re-rendered with a changed level each time.
+    ["3", "4", "5", "6", "7", "5"].forEach((lvl) => {
+      const order = orderOf(render(lvl));
+      const want = all.slice(Math.max(0, Number(lvl) - 3));
+      assert.deepEqual(bullets(order), want, `level ${lvl}: bullets`);
+      const steps = topSteps(order);
+
+      if (want.length > 0) {
+        assert.match(steps[0], /^Leveling:/, `level ${lvl}: Leveling is the first step`);
+        assert.match(steps[1] || "", /^Slam:/, `level ${lvl}: Slam follows`);
+      } else {
+        assert.doesNotMatch(order, /Leveling:/, `level ${lvl}: step omitted`);
+        assert.ok(steps.length > 0, `level ${lvl}: ORDER still has other steps`);
+      }
+
+      // Numbering comes from the browser (<ol>), never from hard-coded numbers in the markup.
+      assert.match(order, /<ol class="action-list">/);
+      assert.doesNotMatch(topSteps(order).join("\n"), /^\s*\d+[.)]\s/m);
+      assert.doesNotMatch(order, /\bvalue="\d+"|<ol[^>]*\bstart=/);
+    });
+    const at5 = orderOf(render("5"));
+    assert.doesNotMatch(at5, /Level 4 at 2-1/);
+    assert.doesNotMatch(at5, /Level 5 at 2-5/);
+  });
+
+  it("Set 19 Jhin ORDER unlock lines render as one inline line (no nested list/block wrapper, name + colon adjacent)", () => {
+    const ctx = suite.ctx;
+    const render = (strategy: string, stage: string, level: string, stars: Record<string, number>): string => {
+      const st = Object.assign(ctx.coach.state.defaultState(), {
+        set: "set19", strategy, stage, level, gold: "80", hp: "100", players: "8", xp: "0"
+      });
+      st.stars = Object.assign(ctx.coach.state.emptyStars(), stars);
+      ctx.coachApp!.st = st;
+      ctx
+        .coach
+        .sets
+        .applyActiveFromState({ set: "set19", strategy });
+      const focus = ctx
+        .coach
+        .sets
+        .decide(st);
+      const spots = ctx
+        .coach
+        .sets
+        .placementNotes(st.placed, st);
+      const mistakes = ctx
+        .coach
+        .sets
+        .itemNotes(st);
+      const built = ctx
+        .coach
+        .sets
+        .suggestBuilds(st, focus.eclipse);
+      const acts = ctx
+        .coach
+        .sets
+        .suggestedActions(st, focus, spots, mistakes, built);
+      return suite
+        .view
+        .page([], focus, spots, acts);
+    };
+    const orderOf = (html: string): string => (html.match(/data-id="order"[\s\S]*?<\/ol>/) || [""])[0];
+    const lisOf = (order: string): string[] => order.match(/<li>[\s\S]*?<\/li>/g) || [];
+    const text = (h: string): string => h
+      .replace(/<[^>]+>/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    const unlocks: Array<[string, string]> = [
+      ["Thresh", "Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives."],
+      ["Galio", "Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active."],
+      ["Vladimir", "Unlock Vladimir: at level 8, fight once with only 1 champion in your front two rows."],
+      ["Smeech", "Unlock Smeech: at level 9, have 9 or more non-unique traits active; field Miss Fortune with Lucian for one combat, then swap in Smeech."]
+    ];
+    const order = orderOf(render("jhin", "4-5", "9", {}));
+    const lis = lisOf(order);
+
+    unlocks.forEach(([name, want]) => {
+      const li = lis.find((h) => h.includes(`Unlock </span><span class="tok"><strong>${name}</strong>`));
+      assert.ok(li, `${name}: unlock line renders`);
+      // No header/sub-list shape and no block-level wrapper: one <li> holding one inline .richline.
+      assert.doesNotMatch(li!, /<ul|<ol|<div|<p[ >]|<br|<table/, `${name}: no nested list/block element`);
+      assert.equal((li!.match(/<li>/g) || []).length, 1, `${name}: single <li>`);
+      assert.match(li!, /^<li><span class="richline">[\s\S]*<\/span><\/li>$/, `${name}: li holds only the richline`);
+      // Visible text is exactly the plain one-line text (name directly followed by the colon).
+      assert.equal(text(li!), want, `${name}: visible text`);
+      assert.match(li!, new RegExp(`<strong>${name}</strong></span><span class="rl-text">: `), `${name}: colon directly after name`);
+      // Unit name is a bare inline <strong> inside .tok: no ownership class, no inline style, no block markup.
+      assert.match(li!, new RegExp(`<span class="tok"><strong>${name}</strong></span>`));
+      assert.doesNotMatch(li!, /style=|class="(own|miss)"/, `${name}: no inline style / ownership coloring outside Slam`);
+    });
+    assert.ok(lis.some((h) => text(h) === "Unlock Galio: at level 7, have enough Bodyguard, Frontman or Juggernaut traits active."));
+
+    // Slam sub-lines keep ownership coloring and the nested list; the header itself is one line.
+    const slamOrder = orderOf(render("jhin", "2-5", "5", { samira: 1 }));
+    const slamAt = slamOrder.indexOf("Slam:");
+    assert.ok(slamAt > 0, "Slam header renders");
+    const slamStep = slamOrder.slice(slamOrder.lastIndexOf("<li>", slamAt), slamOrder.indexOf("</ul></li>", slamAt) + "</ul></li>".length);
+    assert.match(slamStep, /^<li><span class="richline"><span class="rl-text">Slam:<\/span><\/span><ul class="action-list">/);
+    assert.equal((slamStep.match(/<ul/g) || []).length, 1);
+    assert.match(slamStep, /<strong class="own" title="Samira \u2014 owned"/);
+    assert.match(slamStep, /<strong class="miss" title="Katarina \u2014 not owned"/);
+
+    // Header + sub-lines is triggered only by the exact "\n- " shape: Hyperpop's Items-style step is unchanged,
+    // and a mid-line colon (or a trailing colon without sub-lines) never becomes a header.
+    const act = (t: string): SuggestedAction => ({ text: t, craft: null, place: null, move: null, why: null });
+    const focus: DecideResult = { action: "HOLD", reasons: [], eclipse: true, traits: [] };
+    const spots: PlacementNotes = { notes: [], bad: {} };
+    render("hyperpop-reroll", "2-1", "4", {});
+    const hyper = orderOf(suite.view.page([], focus, spots, [
+      act("ORDER: Items:\n- Samira on Jhin\n- Nasus on Garen"),
+      act("ORDER: Unlock Galio: at level 7, keep going."),
+      act("ORDER: Note:")
+    ]));
+    const itemsAt = hyper.indexOf("Items:");
+    const itemsStep = hyper.slice(hyper.lastIndexOf("<li>", itemsAt), hyper.indexOf("</ul></li>", itemsAt) + "</ul></li>".length);
+    assert.match(itemsStep, /^<li><span class="richline"><span class="rl-text">Items:<\/span><\/span><ul class="action-list"><li><span class="richline">/);
+    assert.equal((itemsStep.match(/<li>/g) || []).length, 3, "header + two sub-lines");
+    const galioAt = hyper.indexOf("Galio");
+    const galioStep = hyper.slice(hyper.lastIndexOf("<li>", galioAt), hyper.indexOf("</li>", galioAt) + "</li>".length);
+    assert.doesNotMatch(galioStep, /<ul/);
+    assert.equal(text(galioStep), "Unlock Galio: at level 7, keep going.");
+    const noteAt = hyper.indexOf("Note:");
+    const noteStep = hyper.slice(hyper.lastIndexOf("<li>", noteAt), hyper.indexOf("</li>", noteAt) + "</li>".length);
+    assert.doesNotMatch(noteStep, /<ul/);
+    assert.equal(text(noteStep), "Note:");
+  });
+
+  it("ORDER callout CSS flows .richline inline (the global flex-wrap rule is what split name / colon / text)", () => {
+    const css = fs.readFileSync(path.join(ROOT, "src", "styles.css"), "utf8");
+    const rule = (sel: string): string => {
+      const at = css.indexOf(`${sel} {`);
+      assert.ok(at >= 0, `rule ${sel} exists`);
+      return css.slice(at, css.indexOf("}", at));
+    };
+    // Root cause: base .richline is a wrapping flex row; each lexer segment is a flex item.
+    assert.match(rule(".richline"), /display:\s*inline-flex/);
+    assert.match(rule(".richline"), /flex-wrap:\s*wrap/);
+    // ORDER overrides it to plain inline flow so text + unit names are one wrapped line.
+    assert.match(rule(".order-callout .richline"), /display:\s*inline;/);
+    assert.doesNotMatch(rule(".order-callout .richline > .rl-text"), /display:\s*(block|flex)/);
+    assert.doesNotMatch(rule(".order-callout .richline .tok"), /display:\s*(block|flex)/);
+    // The hook class is only on the ORDER callout; other callouts keep the base layout.
+    const html = suite
+      .view
+      .page([], { action: "HOLD", reasons: [], eclipse: true, traits: [] }, { notes: [], bad: {} }, [
+      { text: "ORDER: Unlock Galio: x", craft: null, place: null, move: null, why: null },
+      { text: "PLAY Samira", craft: null, place: null, move: null, why: null }
+    ]);
+    assert.equal((html.match(/class="callout fold[^"]*order-callout"/g) || []).length, 1);
+    assert.match(html, /class="callout fold order-callout"[^>]*><button[^>]*data-id="order"/);
+  });
+
+  it("Set 19 Jhin ACTIONS show components as icons only (names stay in aria-label); Hyperpop unchanged", () => {
+    const focus: DecideResult = { action: "HOLD", reasons: [], eclipse: true, traits: [] };
+    const spots: PlacementNotes = { notes: [], bad: {} };
+    const use = (strategy: string): void => {
+      suite
+        .ctx
+        .coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), { set: "set19", strategy });
+      suite
+        .ctx
+        .coach
+        .sets
+        .applyActiveFromState({ set: "set19", strategy });
+    };
+    const compName = (id: string): string => {
+      const c = suite
+        .ctx
+        .COMPS
+        .find((x) => x.id === id)!;
+      return c.full || c.name;
+    };
+    const rod = compName("rod");
+    const bow = compName("bow");
+    const gloves = compName("gloves");
+    const actions = (a: string, b: string): SuggestedAction[] => [
+      { text: `PLACE ${rod} on ${a}`, why: "for Crownguard", craft: null, place: { comp: "rod", unit: "nasus" }, move: null },
+      {
+        text: `MOVE ${rod} off ${b} onto ${a}`,
+        why: "better fit; Crownguard",
+        craft: null,
+        place: { comp: "rod", unit: "nasus", from: "renata" },
+        move: null
+      },
+      { text: `COMBINE ${bow} and ${gloves} to make Last Whisper, place it on Jhin`, why: null, craft: 0, place: null, move: null }
+    ];
+    const visibleOf = (html: string): string => html
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ");
+    const block = (html: string): string => (html.match(/data-id="actions"[\s\S]*?<\/ol>/) || [""])[0];
+
+    use("jhin");
+    const jhinBlock = block(suite.view.page([], focus, spots, actions("Nasus", "Renata")));
+    assert.ok(jhinBlock.length > 0, "ACTIONS block renders");
+    const jhinButtons = jhinBlock.match(/<button type="button" class="craft-btn"[\s\S]*?<\/button>/g) || [];
+    assert.equal(jhinButtons.length, 3, "place / move-place / craft buttons render");
+    const jhinVisible = visibleOf(jhinBlock);
+    [rod, bow, gloves].forEach((name) => {
+      assert.ok(!jhinVisible.includes(name), `${name} is not visible text`);
+    });
+    // Icons (with tooltip + role=img label) replace the names inside every button.
+    jhinButtons.forEach((btn) => {
+      assert.match(btn, /<span class="tok" title="[^"]+"><span class="sprite" role="img" aria-label="[^"]+"/);
+    });
+    assert.match(jhinButtons[0], /<span class="tok" title="Needlessly Large Rod">/);
+    assert.match(jhinButtons[0], /aria-label="PLACE Needlessly Large Rod on Nasus \(for Crownguard\)"/);
+    assert.match(jhinButtons[1], /aria-label="MOVE Needlessly Large Rod off Renata onto Nasus \(better fit; Crownguard\)"/);
+    assert.match(jhinButtons[2], new RegExp(`aria-label="COMBINE ${bow} and ${gloves} to make Last Whisper, place it on Jhin"`));
+    // Verb, unit names, completed item name and the why stay as visible text.
+    assert.match(visibleOf(jhinButtons[0]), /PLACE\b.*Nasus.*\(for Crownguard\)/);
+    assert.match(visibleOf(jhinButtons[1]), /MOVE\b.*Renata.*Nasus.*\(better fit; Crownguard\)/);
+    assert.match(visibleOf(jhinButtons[2]), /COMBINE\b.*Last Whisper.*Jhin/);
+    assert.equal(
+      suite.view.actionLabel({ text: `PLACE ${rod} on Nasus`, why: "for Crownguard" }),
+      `PLACE ${rod} on Nasus (for Crownguard)`,
+      "plain text label keeps full names"
+    );
+
+    // Non-button ACTIONS line (no click payload) also shows the icon only.
+    const plain = block(suite.view.page([], focus, spots, [{ text: `PLACE ${rod} on Nasus`, craft: null, place: null, move: null, why: null }]));
+    assert.ok(!visibleOf(plain).includes(rod));
+    assert.match(plain, /role="img" aria-label="Needlessly Large Rod"/);
+
+    // Other sections stay unchanged (STRATEGY names are not touched by this opt-in).
+    const strat = suite
+      .view
+      .actionRichLine(`PLACE ${rod} on Nasus`, 18, null);
+    assert.ok(visibleOf(strat).includes(rod), "actionRichLine default still shows the name");
+
+    // Hyperpop Reroll renders the same kind of line exactly as before: icon + visible component name.
+    use("hyperpop-reroll");
+    const hypBlock = block(suite.view.page([], focus, spots, actions("Ziggs", "Teemo")));
+    const hypVisible = visibleOf(hypBlock);
+    [rod, bow, gloves].forEach((name) => {
+      assert.ok(hypVisible.includes(name), `${name} stays visible in Hyperpop`);
+    });
+    assert.match(hypBlock, /<span class="tok"><span class="sprite"[^>]*><\/span><strong>Needlessly Large Rod<\/strong><\/span>/);
+    assert.doesNotMatch(hypBlock, /<span class="tok" title="Needlessly Large Rod">/);
+
+    use("jhin");
   });
 
   it("ITEM EFFECTS modal lists finished items by stat, icons only", () => {
@@ -851,11 +1279,26 @@ describe("CoachView HTML helpers", () => {
     assert.match(modal, /augment-col--gold[\s\S]*?<strong class="augment-n">1\.<\/strong>[\s\S]*?reroll\.exe/i);
   });
 
-  it("hex board shows the first-letter overlay only for Set 19 Hyperpop Reroll", () => {
+  it("hex board shows the first-letter overlay for every strategy, colored like the Units card", () => {
     const focus: DecideResult = { action: "HOLD", reasons: [], eclipse: true, traits: [] };
     const spots: PlacementNotes = { notes: [], bad: {} };
     const hexPortraits = (html: string): string[] =>
       html.match(/<div[^>]*class="hex-portrait[^"]*"[^>]*>[\s\S]*?<\/div>/g) || [];
+    /** unit id -> inline `background:` of its Units-section card (the unitBg(u) source of truth). */
+    const cardBgs = (html: string): Record<string, string> => {
+      const out: Record<string, string> = {};
+      html
+        .split('<div class="chip" data-drop="unit"')
+        .slice(1)
+        .forEach((part) => {
+        const id = (part.match(/data-unit="([^"]+)"/) || [])[1];
+        const bg = (part.match(/style="background:([^;]+);/) || [])[1];
+        if (id && bg)
+          out[id] = bg;
+      });
+      return out;
+    };
+    let lastCardBgs: Record<string, string> = {};
     const render = (set: string, strategy: string, placed: PlacedUnit[]): string[] => {
       suite
         .ctx
@@ -868,13 +1311,42 @@ describe("CoachView HTML helpers", () => {
         .coach
         .sets
         .applyActiveFromState({ set, strategy });
-      return hexPortraits(suite.view.page(placed, focus, spots, []));
+      const html = suite
+        .view
+        .page(placed, focus, spots, []);
+      lastCardBgs = cardBgs(html);
+      return hexPortraits(html);
     };
     const letterOf = (hex: string): string | null => {
-      const m = hex.match(/<span class="hex-letter" aria-hidden="true" style="--letter-cqw:(\d+(?:\.\d+)?)">([^<]*)<\/span>/);
+      const m = hex.match(/<span class="hex-letter" aria-hidden="true" style="--letter-cqw:(\d+(?:\.\d+)?);--letter-bg:([^;]+);--letter-fg:([^"]+)">([^<]*)<\/span>/);
       return m
-        ? m[2]
+        ? m[4]
         : null;
+    };
+    const letterColors = (hex: string): { bg: string; fg: string } => {
+      const m = hex.match(/--letter-bg:([^;]+);--letter-fg:([^"]+)">/);
+      assert.ok(m, "hex letter carries --letter-bg / --letter-fg");
+      return { bg: m![1], fg: m![2] };
+    };
+    /** Every placed hex has the letter, and its colour traces back to the unit's card background. */
+    const assertLetters = (label: string, hexes: string[], placed: PlacedUnit[], expectCards: string[]): void => {
+      assert.equal(hexes.length, placed.length, label);
+      placed.forEach((p, i) => {
+        const u = suite.ctx.UNIT[p.id];
+        const first = Array.from(u.name)[0].toUpperCase();
+        assert.match(hexes[i], /hex-portrait--letter/, `${label} ${p.id}`);
+        assert.equal(letterOf(hexes[i]), suite.view.esc(first), `${label} ${p.id}`);
+        assert.equal(suite.view.hexLetterOf(u), first);
+        const { bg, fg } = letterColors(hexes[i]);
+        // Same source of truth as the card: unitBg(u), and the opaque fill derived from it.
+        assert.equal(bg, suite.ctx.coach.state.unitBg(u), `${label} ${p.id} --letter-bg`);
+        assert.equal(fg, suite.view.hexLetterColor(u), `${label} ${p.id} --letter-fg`);
+        assert.match(fg, /^rgb\(\d+,\d+,\d+\)$/);
+        if (expectCards.includes(p.id))
+          assert.equal(bg, lastCardBgs[p.id], `${label} ${p.id}: letter bg equals Units card background`);
+      });
+      for (const id of expectCards)
+        assert.ok(lastCardBgs[id], `${label}: ${id} has a Units card`);
     };
 
     // Row-major board order (hexes render by row, then column).
@@ -883,12 +1355,7 @@ describe("CoachView HTML helpers", () => {
       { id: "ziggs", pos: [3, 4], stars: 1 }
     ];
     const hyperpop = render("set19", "hyperpop-reroll", placed19);
-    assert.equal(hyperpop.length, 2);
-    placed19.forEach((p, i) => {
-      const name = suite.ctx.UNIT[p.id].name;
-      assert.match(hyperpop[i], /hex-portrait--letter/);
-      assert.equal(letterOf(hyperpop[i]), suite.view.esc(Array.from(name)[0]), p.id);
-    });
+    assertLetters("hyperpop", hyperpop, placed19, ["ziggs"]);
     assert.equal(letterOf(hyperpop[0]), "L");
     assert.equal(letterOf(hyperpop[1]), "Z");
     // Sizing is per glyph: wide letters shrink so they stay inside the hex.
@@ -896,19 +1363,52 @@ describe("CoachView HTML helpers", () => {
     assert.ok(cqw("W") < cqw("Z"), "wider glyphs get a smaller font so they stay inside the hex");
     assert.ok(cqw("Z") <= 100, "font never exceeds the portrait box");
 
-    for (const strategy of ["ionic", "jhin"]) {
-      const hexes = render("set19", strategy, placed19);
-      assert.equal(hexes.length, 2, strategy);
-      for (const hex of hexes) {
-        assert.equal(letterOf(hex), null, strategy);
-        assert.doesNotMatch(hex, /hex-portrait--letter|hex-letter/, strategy);
-      }
-    }
+    // Jazz Jhin: Jhin, Thresh, Mel, Vladimir, Nasus, Galio all have distinct Units-card colors.
+    const jhinPlaced: PlacedUnit[] = [
+      { id: "vladimir", pos: [1, 2], stars: 1 },
+      { id: "nasus", pos: [1, 4], stars: 1 },
+      { id: "galio", pos: [2, 1], stars: 1 },
+      { id: "thresh", pos: [2, 5], stars: 1 },
+      { id: "mel", pos: [3, 2], stars: 1 },
+      { id: "jhin", pos: [3, 4], stars: 1 }
+    ];
+    const jhin = render("set19", "jhin", jhinPlaced);
+    assertLetters("jhin", jhin, jhinPlaced, jhinPlaced.map((p) => p.id));
+    assert.deepEqual(jhin.map((h) => letterOf(h)), ["V", "N", "G", "T", "M", "J"]);
 
-    const set18 = render("set18", "eclipse", [{ id: "kayle", pos: [3, 4], stars: 1 }]);
-    assert.equal(set18.length, 1);
-    assert.equal(letterOf(set18[0]), null);
-    assert.doesNotMatch(set18[0], /hex-portrait--letter|hex-letter/);
+    const ionicPlaced: PlacedUnit[] = [
+      { id: "shyvana", pos: [1, 3], stars: 1 },
+      { id: "jinx", pos: [3, 3], stars: 1 }
+    ];
+    assertLetters("ionic", render("set19", "ionic", ionicPlaced), ionicPlaced, ionicPlaced.map((p) => p.id));
+
+    const set18Placed: PlacedUnit[] = [
+      { id: "leona", pos: [1, 3], stars: 1 },
+      { id: "varus", pos: [3, 2], stars: 1 },
+      { id: "kayle", pos: [3, 4], stars: 1 }
+    ];
+    const set18 = render("set18", "eclipse", set18Placed);
+    assertLetters("eclipse", set18, set18Placed, set18Placed.map((p) => p.id));
+    assert.deepEqual(set18.map((h) => letterOf(h)), ["L", "V", "K"]);
+  });
+
+  it("hex letter color is the Units card background (rgba flattened over the card backdrop)", () => {
+    const u = suite
+      .ctx
+      .UNIT
+      .kayle;
+    const bg = suite
+      .ctx
+      .coach
+      .state
+      .unitBg(u);
+    const m = bg.match(/^rgba\((\d+),(\d+),(\d+),([\d.]+)\)$/);
+    assert.ok(m, bg);
+    const a = parseFloat(m![4]);
+    const expected = [m![1], m![2], m![3]].map((c) => Math.round(parseInt(c, 10) * a + 31 * (1 - a)));
+    assert.equal(suite.view.hexLetterColor(u), `rgb(${expected.join(",")})`);
+    const bare = Object.assign({}, u, { traits: [] });
+    assert.equal(suite.view.hexLetterColor(bare), suite.view.hexLetterColor(Object.assign({}, u, { traits: ["no-such-trait"] })));
   });
 
   it("XP stepper wires + / +2 / +4 / RESET with stat-delta and caps", () => {

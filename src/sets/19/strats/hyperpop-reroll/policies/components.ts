@@ -43,6 +43,43 @@ class HyperpopComponentsPolicy {
     return soonest || first;
   }
 
+  /**
+   * True when an auto-combine into `iid` on `uid` is what the plan wants: a BiS item the unit still needs, or any
+   * finished item while Ziggs banks the Kobuko unlock craft. Anything else (emblems, off-build items) is a bad merge.
+   */
+  isIntendedResult(st: CoachState, uid: string, iid: string): boolean {
+    const it = ITEM[iid];
+    if (!it || it.emblem)
+      return false;
+
+    const items = hyperpopItemsPolicy;
+    const unlockBank = uid === "ziggs" && items.needsKobukoUnlockItem(st) && it.role !== "SPECIAL" && it.id !== "tg";
+    return unlockBank
+      || (items.itemInHolderBuild(uid, iid) && !items.holdsItemAtCap(st, uid, iid));
+  }
+
+  /**
+   * Auto-combine guard: the worn (or same-pass `pending`) component on `uid` that merges with `compId` into an
+   * item the plan does not want, or null when placing `compId` there is safe.
+   */
+  placeClash(st: CoachState, uid: string, compId: string, pending?: Record<string, string[]> | null): { resident: string; result: string } | null {
+    const resident = set19AutoCombine.residentComps(st, uid, pending);
+    return set19AutoCombine.clash(compId, resident, (iid) => hyperpopComponentsPolicy.isIntendedResult(st, uid, iid));
+  }
+
+  /** STRATEGY reason a component is held because its BiS holder would auto-combine it wrongly. */
+  clashHoldWhy(st: CoachState, uid: string, compId: string, clash: { resident: string; result: string }): string {
+    const target = hyperpopComponentsPolicy.compBuildsAnyBis(st, uid, compId);
+    const made = ITEM[clash.result];
+    const who = UNIT[uid].name;
+    const goal = target && ITEM[target]
+      ? `for ${ITEM[target].name} on ${who} — `
+      : "";
+    return `${goal}${who} holds ${compFull(clash.resident)}, would auto-combine into ${made
+      ? made.name
+      : "an unintended item"}`;
+  }
+
   compBuildsNextBis(st: CoachState, uid: string, compId: string): string | null {
     return hyperpopComponentsPolicy.compBuildsAnyBis(st, uid, compId);
   }
@@ -101,7 +138,7 @@ class HyperpopComponentsPolicy {
       + slot;
   }
 
-  bestHolder(compId: string, st: CoachState, _eclipse: EclipsePlan, slots: SlotMap | null | undefined): string | null {
+  bestHolder(compId: string, st: CoachState, _eclipse: EclipsePlan, slots: SlotMap | null | undefined, pending?: Record<string, string[]> | null): string | null {
     const strat = set19HyperpopRerollStrategy;
     function holdsComp(uid: string): boolean {
       return worn(st, uid).some((e) => e.kind === "comp" && e.id === compId);
@@ -119,6 +156,9 @@ class HyperpopComponentsPolicy {
       return (!onBoard(uid))
         ? false
         : (holdsComp(uid))
+        ? false
+        // Never beside a resident component that would auto-combine into an unintended item.
+        : (hyperpopComponentsPolicy.placeClash(st, uid, compId, pending))
         ? false
         : (slots)
         ? (slots[uid] || 0) > 0
@@ -212,6 +252,10 @@ class HyperpopComponentsPolicy {
         return;
 
       if (!strat.compBuildsAnyBis(st, uid, compId))
+        return;
+
+      // A MOVE lands beside the destination's resident components exactly like a PLACE does.
+      if (hyperpopComponentsPolicy.placeClash(st, uid, compId))
         return;
 
       const sc = strat.compHolderScore(st, uid, compId);
@@ -419,6 +463,7 @@ class HyperpopComponentsPolicy {
       give(rec.unit, ITEM[rec.item], rec.note || `${UNIT[rec.unit].name} craft`, false, !!rec.temporary);
     });
     const places: PlaceRow[] = [];
+    const pendingComps: Record<string, string[]> = {};
     function addPlace(compId: string, unitId: string | null | undefined, why: string, lootIndex?: number): void {
       if (!compId || !unitId || !UNIT[unitId])
         return;
@@ -438,14 +483,20 @@ class HyperpopComponentsPolicy {
       if (_cb35)
         return;
 
+      // Never put a component beside a resident / same-pass one that would auto-combine into an unintended item.
+      if (hyperpopComponentsPolicy.placeClash(st, unitId, compId, pendingComps))
+        return;
+
       const row: PlaceRow = { comp: compId, unit: unitId, why: why || "" };
       if (lootIndex != null)
         row.loot = lootIndex;
 
       places.push(row);
+      pendingComps[unitId] = (pendingComps[unitId] || []).concat([compId]);
       slots[unitId] = (slots[unitId] || 0) - 1;
     }
     const heldComps: string[] = [];
+    const heldWhy: Record<string, string> = {};
     const stratSb = set19HyperpopRerollStrategy;
     function rankedPlaceDests(c: string): string[] {
       const out: string[] = [];
@@ -457,7 +508,7 @@ class HyperpopComponentsPolicy {
         seen[uid] = true;
         out.push(uid);
       };
-      tryAdd(stratSb.bestHolder(c, st, null, slots));
+      tryAdd(stratSb.bestHolder(c, st, null, slots, pendingComps));
       stratSb
         .compHolderPrio(st, c)
         .concat(stratSb.HOLDER_TIEBREAK)
@@ -481,6 +532,9 @@ class HyperpopComponentsPolicy {
           return;
 
         if (!stratSb.compBuildsAnyBis(st, uid, c))
+          return;
+
+        if (hyperpopComponentsPolicy.placeClash(st, uid, c, pendingComps))
           return;
 
         tryAdd(uid);
@@ -514,8 +568,32 @@ class HyperpopComponentsPolicy {
         addPlace(c, dest, why, lootIndex);
         placed = true;
       }
-      if (!placed && (lootIndex != null || (st.comps[c] || 0) > 0))
+
+      if (!placed && (lootIndex != null || (st.comps[c] || 0) > 0)) {
         heldComps.push(c);
+        const why = clashReason(c);
+        if (why && !heldWhy[c])
+          heldWhy[c] = why;
+      }
+
+    }
+    /** Why a held component stayed on the bench when the only thing stopping its BiS holder is an auto-combine. */
+    function clashReason(c: string): string {
+      const holders = stratSb
+        .compHolderPrio(st, c)
+        .concat(stratSb.HOLDER_TIEBREAK);
+      for (let i = 0; i < holders.length; i++) {
+        const uid = holders[i];
+        const live = stratSb.isPrimaryItemHolder(uid) && (st.stars[uid] || 0) > 0
+          && stratSb.onSuggestedBoard(st, uid) && !holdsTg(st, uid) && (slots[uid] || 0) > 0;
+        if (!live || !stratSb.compBuildsAnyBis(st, uid, c))
+          continue;
+
+        const clash = hyperpopComponentsPolicy.placeClash(st, uid, c, pendingComps);
+        if (clash)
+          return hyperpopComponentsPolicy.clashHoldWhy(st, uid, c, clash);
+      }
+      return "";
     }
     COMP8
       .concat(["spatula", "pan"])
@@ -532,7 +610,9 @@ class HyperpopComponentsPolicy {
       if (alreadyHeld)
         return;
 
-      places.push({ comp: c, unit: "", why: "HOLD on bench" });
+      places.push({ comp: c, unit: "", why: heldWhy[c]
+        ? `HOLD on bench: ${heldWhy[c]}`
+        : "HOLD on bench" });
     });
     let pickLine: string | null = null;
     const leftoverIds = COMP8.filter((c) => pool[c] > 0);

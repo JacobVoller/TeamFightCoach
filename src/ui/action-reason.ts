@@ -66,6 +66,58 @@ function splitSwapPrefix(text: string): { prefix: string | null; rest: string } 
     : { prefix: null, rest: String(text || "") };
 }
 
+/** Optional " — spend everything to level" / " — only buy XP down to N gold" tail (one capture group). */
+const LEVEL_SPEND_RE = "(?: — (spend everything to level|only buy XP down to \\d+ gold))?";
+
+/** Where a gold spend leaves the player relative to the interest floor (see formatGoldFloorNote). */
+type GoldFloorKind = "above" | "at" | "below" | "already";
+
+const GOLD_FLOOR_PHRASE: Record<GoldFloorKind, string> = {
+  above: "stays above",
+  at: "stays at",
+  below: "drops you below",
+  already: "already below"
+};
+
+/** Optional " — <phrase> 50 (leaves [~]N gold)" tail (three capture groups: phrase, approx, gold). */
+const GOLD_FLOOR_NOTE_RE = "(?: — (stays above|stays at|drops you below|already below) \\d+ \\(leaves (~?)(\\d+) gold\\))?";
+
+/**
+ * Interest-floor note appended to gold-spending lines, e.g. "drops you below 50 (leaves 14 gold)".
+ * Single text authority: the Hyperpop policy picks the kind, this formats it.
+ */
+function formatGoldFloorNote(kind: GoldFloorKind, leaves: number, approx?: boolean): string {
+  return `${GOLD_FLOOR_PHRASE[kind]} ${GOLD_INTEREST} (leaves ${approx
+    ? "~"
+    : ""}${leaves} gold)`;
+}
+
+function parseLevelSpend(tail: string | undefined): string {
+  return (tail)
+    ? (/spend everything/i.test(tail)
+      ? "all"
+      : "interest")
+    : "";
+}
+
+/** Reads the GOLD_FLOOR_NOTE_RE groups starting at `at`; empty params when the note is absent. */
+function parseGoldFloorNote(m: RegExpExecArray, at: number): ActionParams {
+  const phrase = m[at];
+
+  if (!phrase)
+    return {};
+
+  const kinds = Object.keys(GOLD_FLOOR_PHRASE) as GoldFloorKind[];
+  const kind = kinds.filter((k) => GOLD_FLOOR_PHRASE[k] === phrase)[0];
+  return { floorNote: kind, leaves: Number(m[at + 2]), approx: m[at + 1] === "~" };
+}
+
+function formatGoldFloorBit(p: ActionParams): string {
+  return (p.floorNote)
+    ? ` — ${formatGoldFloorNote(String(p.floorNote) as GoldFloorKind, Number(p.leaves || 0), !!p.approx)}`
+    : "";
+}
+
 function inferWhy(why: string | null | undefined): { whyCode?: string; whyParams?: ActionParams } {
   const w = why
     ? String(why).trim()
@@ -269,6 +321,24 @@ function inferReasonFromSuggested(a: SuggestedAction, kind: RecommendedActionKin
     }, whyFields);
   }
 
+  // "REMOVE <component> [and <component>] from <unit>": informational, precedes a COMBINE that pulls a worn component off that unit.
+  const removeComp = /^REMOVE (.+) from (.+)$/.exec(text);
+  const removeUnit = removeComp
+    ? findUnitIdByName(removeComp[2])
+    : null;
+  const removeIds = removeComp
+    ? removeComp[1]
+      .split(" and ")
+      .map((x) => findCompIdByLabel(x))
+    : [];
+
+  if (removeComp && removeUnit && removeIds.length && removeIds.every(Boolean)) {
+    return Object.assign({
+      reasonCode: "remove.comp",
+      params: { compIds: removeIds.join(","), unitId: removeUnit }
+    }, whyFields);
+  }
+
   const combine = /^COMBINE (.+) and (.+) to make (.+?)( \(\+1 board slot\))?, place it on (.+)$/.exec(body);
 
   if (combine || (kind === "combine" && /^COMBINE/.test(body))) {
@@ -350,15 +420,6 @@ function inferReasonFromSuggested(a: SuggestedAction, kind: RecommendedActionKin
     }, whyFields);
   }
 
-  const parkTg = /^PARK (.+) on the bench — no empty carry on board for Thief's Gloves$/.exec(body);
-
-  if (parkTg) {
-    return Object.assign({
-      reasonCode: "park.no_carry_tg",
-      params: { itemId: findItemIdByName(parkTg[1]) || parkTg[1] }
-    }, whyFields);
-  }
-
   const parkHolder = /^PARK (.+) on the bench — no board holder yet$/.exec(body);
 
   if (parkHolder) {
@@ -368,16 +429,12 @@ function inferReasonFromSuggested(a: SuggestedAction, kind: RecommendedActionKin
     }, whyFields);
   }
 
-  const putWhen = /^PUT (.+) on (.+) when (.+)$/.exec(body);
+  const placeUnit = /^PLACE (.+) on the board$/.exec(body);
 
-  if (putWhen) {
+  if (placeUnit) {
     return Object.assign({
-      reasonCode: "put.when",
-      params: {
-        itemId: findItemIdByName(putWhen[1]) || putWhen[1],
-        unitId: findUnitIdByName(putWhen[2]) || putWhen[2],
-        when: putWhen[3]
-      }
+      reasonCode: "place.unit",
+      params: { unitId: findUnitIdByName(placeUnit[1]) || placeUnit[1] }
     }, whyFields);
   }
 
@@ -455,18 +512,21 @@ function inferReasonFromSuggested(a: SuggestedAction, kind: RecommendedActionKin
     return Object.assign({ reasonCode: "save.gold", params: { target: Number(save[1]) } }, whyFields);
   }
 
-  const rollSpend = /^ROLL for (.+)\. Spend all gold$/.exec(body);
+  const rollSpend = new RegExp(`^ROLL for (.+)\\. Spend all gold${GOLD_FLOOR_NOTE_RE}$`).exec(body);
 
   if (rollSpend) {
-    return Object.assign({ reasonCode: "roll.spend_all", params: { unitName: rollSpend[1] } }, whyFields);
+    return Object.assign({
+      reasonCode: "roll.spend_all",
+      params: Object.assign({ unitName: rollSpend[1] }, parseGoldFloorNote(rollSpend, 2))
+    }, whyFields);
   }
 
-  const rollUntil = /^ROLL for (.+) until (\d+) gold$/.exec(body);
+  const rollUntil = new RegExp(`^ROLL for (.+) until (\\d+) gold${GOLD_FLOOR_NOTE_RE}$`).exec(body);
 
   if (rollUntil) {
     return Object.assign({
       reasonCode: "roll.until",
-      params: { unitName: rollUntil[1], floor: Number(rollUntil[2]) }
+      params: Object.assign({ unitName: rollUntil[1], floor: Number(rollUntil[2]) }, parseGoldFloorNote(rollUntil, 3))
     }, whyFields);
   }
 
@@ -479,7 +539,7 @@ function inferReasonFromSuggested(a: SuggestedAction, kind: RecommendedActionKin
     }, whyFields);
   }
 
-  const levelFree = /^LEVEL to (\d+) now(, do not roll)?( — (?:spend everything to level|only buy XP down to \d+ gold))?$/.exec(body);
+  const levelFree = new RegExp(`^LEVEL to (\\d+) now(, do not roll)?${LEVEL_SPEND_RE}$`).exec(body);
 
   if (levelFree) {
     return Object.assign({
@@ -487,48 +547,36 @@ function inferReasonFromSuggested(a: SuggestedAction, kind: RecommendedActionKin
       params: {
         goal: Number(levelFree[1]),
         noRoll: !!levelFree[2],
-        spend: levelFree[4]
-          ? (/spend everything/i.test(levelFree[4])
-            ? "all"
-            : "interest")
-          : ""
+        spend: parseLevelSpend(levelFree[3])
       }
     }, whyFields);
   }
 
-  const levelCost = /^LEVEL to (\d+) now \((\d+) gold\)(, do not roll)?( — (?:spend everything to level|only buy XP down to \d+ gold))?$/.exec(body);
+  const levelCost = new RegExp(`^LEVEL to (\\d+) now \\((\\d+) gold\\)(, do not roll)?${LEVEL_SPEND_RE}${GOLD_FLOOR_NOTE_RE}$`).exec(body);
 
   if (levelCost) {
     return Object.assign({
       reasonCode: "level.now_cost",
-      params: {
+      params: Object.assign({
         goal: Number(levelCost[1]),
         cost: Number(levelCost[2]),
         noRoll: !!levelCost[3],
-        spend: levelCost[5]
-          ? (/spend everything/i.test(levelCost[5])
-            ? "all"
-            : "interest")
-          : ""
-      }
+        spend: parseLevelSpend(levelCost[4])
+      }, parseGoldFloorNote(levelCost, 5))
     }, whyFields);
   }
 
-  const buyXp = /^BUY XP to level (\d+) \((\d+) gold\)(\. Do not roll)?( — (?:spend everything to level|only buy XP down to \d+ gold))?$/.exec(body);
+  const buyXp = new RegExp(`^BUY XP to level (\\d+) \\((\\d+) gold\\)(\\. Do not roll)?${LEVEL_SPEND_RE}${GOLD_FLOOR_NOTE_RE}$`).exec(body);
 
   if (buyXp) {
     return Object.assign({
       reasonCode: "buy_xp",
-      params: {
+      params: Object.assign({
         goal: Number(buyXp[1]),
         cost: Number(buyXp[2]),
         noRoll: buyXp[3] != null,
-        spend: buyXp[5]
-          ? (/spend everything/i.test(buyXp[5])
-            ? "all"
-            : "interest")
-          : ""
-      }
+        spend: parseLevelSpend(buyXp[4])
+      }, parseGoldFloorNote(buyXp, 5))
     }, whyFields);
   }
 
@@ -641,6 +689,10 @@ function formatRecommendedActionText(rec: RecommendedAction): string {
     return `PLACE ${compFull(String(p.compId || ""))} on ${unitDisplayName(String(p.unitId || ""))}`;
   }
 
+  if (code === "place.unit") {
+    return `PLACE ${unitDisplayName(String(p.unitId || ""))} on the board`;
+  }
+
   if (code === "place.item") {
     return `PLACE ${itemDisplayName(String(p.itemId || ""))} on ${unitDisplayName(String(p.unitId || ""))}`;
   }
@@ -653,16 +705,8 @@ function formatRecommendedActionText(rec: RecommendedAction): string {
     return `PARK ${itemDisplayName(String(p.itemId || ""))} on the bench — no unit on your board can use it yet`;
   }
 
-  if (code === "park.no_carry_tg") {
-    return `PARK ${itemDisplayName(String(p.itemId || ""))} on the bench — no empty carry on board for Thief's Gloves`;
-  }
-
   if (code === "park.no_holder") {
     return `PARK ${itemDisplayName(String(p.itemId || ""))} on the bench — no board holder yet`;
-  }
-
-  if (code === "put.when") {
-    return `PUT ${itemDisplayName(String(p.itemId || ""))} on ${unitDisplayName(String(p.unitId || ""))} when ${String(p.when || "")}`;
   }
 
   if (code === "combine.item") {
@@ -689,6 +733,14 @@ function formatRecommendedActionText(rec: RecommendedAction): string {
         .craft
         .craftLine(item, unit, swap)
       : "";
+  }
+
+  if (code === "remove.comp") {
+    return coach
+      .craft
+      .removeCompLine(String(p.compIds || "")
+        .split(",")
+        .filter(Boolean), unitDisplayName(String(p.unitId || "")));
   }
 
   if (code === "hold.bench") {
@@ -734,9 +786,9 @@ function formatRecommendedActionText(rec: RecommendedAction): string {
     : (code === "save.gold")
     ? `SAVE to ${p.target} gold.`
     : (code === "roll.spend_all")
-    ? `ROLL for ${String(p.unitName || "")}. Spend all gold`
+    ? `ROLL for ${String(p.unitName || "")}. Spend all gold${formatGoldFloorBit(p)}`
     : (code === "roll.until")
-    ? `ROLL for ${String(p.unitName || "")} until ${p.floor} gold`
+    ? `ROLL for ${String(p.unitName || "")} until ${p.floor} gold${formatGoldFloorBit(p)}`
     : (code === "roll.stop_below")
     ? `ROLL for ${String(p.unitName || "")}. Stop below ${p.floor} gold.`
     : (code === "level.now")
@@ -746,11 +798,11 @@ function formatRecommendedActionText(rec: RecommendedAction): string {
     : (code === "level.now_cost")
     ? `LEVEL to ${p.goal} now (${p.cost} gold)${p.noRoll
       ? ", do not roll"
-      : ""}${formatLevelSpendBit(p.spend)}`
+      : ""}${formatLevelSpendBit(p.spend)}${formatGoldFloorBit(p)}`
     : (code === "buy_xp")
     ? `BUY XP to level ${p.goal} (${p.cost} gold)${p.noRoll
       ? ". Do not roll"
-      : ""}${formatLevelSpendBit(p.spend)}`
+      : ""}${formatLevelSpendBit(p.spend)}${formatGoldFloorBit(p)}`
     : (code === "stay.level")
     ? `STAY at level ${p.level}. ${String(p.note || "")}`
     : (code === "build.bis")

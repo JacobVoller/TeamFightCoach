@@ -7,10 +7,19 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
   STAR3: string[] = [];
   BOARD_PRIO: string[] = ["jhin", "thresh", "mel", "vladimir", "nasus", "ksante", "galio", "lucian", "smeech"];
   EARLY_BODIES: string[] = ["renata", "katarina", "samira"];
-  /* Units strip / picker / ranks modal: the final board, then the early Classical bodies. Fielding order stays BOARD_PRIO. */
-  STRIP_ORDER: string[] = this
-    .BOARD_PRIO
-    .concat(this.EARLY_BODIES);
+  /* Units strip / picker / ranks modal: the order a Fast 8 Jazz Jhin game most likely obtains the units
+     (display only; fielding order stays BOARD_PRIO). Shop odds by level (1c..5c): L4 55/30/15, L6 30/40/25/5,
+     L7 19/30/40/10/1, L8 17/24/32/24/3. Quest units rank by when they unlock.
+     1. katarina (1c): in every stage 2 shop.
+     2. samira (2c quest): unlocks as soon as two items sit on a Classical unit (first slam, stage 2).
+     3. nasus, renata, lucian (2c shop): level 4 at 2-1 shows 2-costs; Classical bodies first, Jazz Lucian is needed last.
+     4. ksante (3c shop): level 6 at 3-2, 25% of the shop.
+     5. thresh (4c quest): Classical for 275s Captivated, mid stage 3 at best, realistically 3-7 to 4-2.
+     6. galio (3c quest): level 7 at 3-7, once the Bodyguard/Frontman/Juggernaut count is met.
+     7. jhin, mel (4c shop): first shown at level 7 (10%), found by the level 8 roll-down at 4-2 (24%); Jhin first.
+     8. vladimir (5c quest): level 8 and one fight with 1 unit in the front two rows (4-2 or later).
+     9. smeech (7c quest): level 9 with 9 non-unique traits and a Hitmaker. */
+  STRIP_ORDER: string[] = ["katarina", "samira", "nasus", "renata", "lucian", "ksante", "thresh", "galio", "jhin", "mel", "vladimir", "smeech"];
   FLEX_HIGH: string[] = ["missfortune", "rell"];
   FLEX_TEN: string[] = ["rell", "missfortune"];
   ITEM_PRIO: string[] = ["jhin", "thresh", "vladimir", "mel", "nasus", "ksante", "galio"];
@@ -58,31 +67,15 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
     { name: "Arcanist", ids: ["mel", "vladimir"], need: 2 }
   ];
 
-  // Layout 2 (level 7 and below) is the original wall; Layout 1 (level 8+) is the TFT Academy board.
-  POS_FRONT: PosMap = { galio: [0, 1], nasus: [0, 2], thresh: [0, 3], ksante: [0, 4] };
-  POS_STD: PosMap = Object.assign({
-    smeech: [2, 5],
-    vladimir: [3, 3],
-    lucian: [3, 4],
-    mel: [3, 5],
-    jhin: [3, 6]
-  }, this.POS_FRONT);
-  POS_L1: PosMap = {
-    thresh: [0, 4],
-    ksante: [2, 1],
-    nasus: [2, 2],
-    vladimir: [2, 3],
-    galio: [2, 4],
-    smeech: [2, 5],
-    mel: [3, 0],
-    lucian: [3, 4],
-    jhin: [3, 6]
-  };
-  FLEX_ORDER: string[] = ["samira", "katarina", "renata", "rell", "missfortune"];
-  FLEX_HEXES: PosCoord[] = [[3, 2], [3, 1], [3, 0], [2, 3], [2, 4]];
-  STAND_IN_TANKS: string[] = ["nasus", "galio", "ksante"];
-  STAND_IN_HEX: PosCoord = [0, 4];
-
+  /* Positions are computed from the fielded units, level and Vladimir ownership (spec §7); there is no end-game layout table.
+     Role comes from UnitDef.range: range <= 1 plays the front, anything else (or no range) plays the back. */
+  TANK_PRIO: string[] = ["thresh", "nasus", "ksante", "galio", "rell"];
+  MELEE_PRIO: string[] = ["katarina", "smeech"];
+  RANGED_PRIO: string[] = ["jhin", "mel", "vladimir", "lucian", "samira", "renata", "missfortune"];
+  FRONT_COLS: number[] = [3, 4, 2, 5, 1, 6, 0];
+  BACK_COLS: number[] = [6, 5, 4, 3, 2, 1, 0];
+  QUEST_LEVEL = 8;
+  GROUP_STEP = 100;
   saveLine(gold: number, floor: number): string | null {
     const target = Math.min(GOLD_INTEREST, Math.max(0, num(floor, 0)));
     return (!(target > 0) || gold >= target)
@@ -109,6 +102,14 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       ? `BUY XP to level ${goal} (${cost} gold)${tail}`
       : set19JhinStrategy.saveLine(gold, cost);
   }
+
+  /** ORDER "Leveling:" milestones (level-3 plan); a bullet is shown only while the player is below its level. */
+  readonly LEVELING_MILESTONES: ReadonlyArray<{ level: number; label: string }> = [
+    { level: 4, label: "Level 4 at 2-1 — natural XP" },
+    { level: 5, label: "Level 5 at 2-5 — buy XP (~4 gold)" },
+    { level: 6, label: "Level 6 at 3-2 — buy XP (~12 gold)" },
+    { level: 7, label: "Level 7 at 3-7 — buy XP (~24 gold)" }
+  ];
 
   levelOf(st: CoachState): number {
     return Math.min(10, Math.max(3, num(st.level, 3)));
@@ -240,9 +241,70 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       : !!board[id];
   }
 
-  /** Layout 1 applies from level 8 on; Layout 2 below. */
-  layoutOne(st: CoachState | null | undefined): boolean {
-    return !!st && set19JhinStrategy.levelOf(st) >= 8;
+  /** Front group = range <= 1. A unit with no range value is treated as back group. */
+  isFront(id: string): boolean {
+    const range = UNIT[id]
+      ? UNIT[id].range
+      : undefined;
+    return typeof range === "number" && range <= 1;
+  }
+
+  /** Sort key inside a group: priority list index first, then the fallback offset, then unit id. */
+  groupRank(id: string, lists: string[][]): number {
+    for (let i = 0; i < lists.length; i++) {
+      const at = lists[i].indexOf(id);
+      if (at >= 0)
+        return i * set19JhinStrategy.GROUP_STEP + at;
+    }
+    return lists.length * set19JhinStrategy.GROUP_STEP;
+  }
+
+  orderGroup(ids: string[], lists: string[][]): string[] {
+    const s = set19JhinStrategy;
+    return ids
+      .slice()
+      .sort((a, b) => (s.groupRank(a, lists) - s.groupRank(b, lists)) || (a < b
+        ? -1
+        : a > b
+        ? 1
+        : 0));
+  }
+
+  /** Vladimir unlock: only 1 champion in the front two rows. Active at level 8+ while he is not owned. */
+  questRuleActive(st: CoachState | null | undefined): boolean {
+    return !!st && set19JhinStrategy.levelOf(st) >= set19JhinStrategy.QUEST_LEVEL && !((st
+      .stars
+      .vladimir || 0) > 0);
+  }
+
+  damageItemCount(st: CoachState, id: string): number {
+    return worn(st, id)
+      .filter((e) => e && e.kind === "item" && set19JhinStrategy
+      .DAMAGE_ITEMS
+      .indexOf(e.id) >= 0)
+      .length;
+  }
+
+  /** Back-row carry: Jhin, else the back unit holding the most damage items (ties: RANGED_PRIO), else the first. */
+  pickCarry(back: string[], st: CoachState | null | undefined): string | undefined {
+    const s = set19JhinStrategy;
+    if (back.indexOf("jhin") >= 0)
+      return "jhin";
+
+    let best: string | undefined;
+    let most = -1;
+    back.forEach((id) => {
+      const n = st
+        ? s.damageItemCount(st, id)
+        : 0;
+
+      if (n > most) {
+        most = n;
+        best = id;
+      }
+
+    });
+    return best;
   }
 
   suggestPositions(placed: PlacedUnit[], st: CoachState | null | undefined): PlacedUnit[] {
@@ -256,49 +318,48 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
     const selected = st
       ? s.selectForBoard(pool, boardCap(st), prefer)
       : pool;
-    const layoutOne = s.layoutOne(st);
-    const table = layoutOne
-      ? s.POS_L1
-      : s.POS_STD;
+    const byId: Record<string, PlacedUnit> = {};
+    selected.forEach((p) => { byId[p.id] = p; });
     const ids = selected.map((p) => p.id);
-    const standIn = (layoutOne && ids.indexOf("thresh") < 0)
-      ? s.STAND_IN_TANKS.filter((id) => ids.indexOf(id) >= 0)[0]
-      : undefined;
-    const out: PlacedUnit[] = [];
+    const front = s.orderGroup(ids.filter((id) => s.isFront(id)), [s.TANK_PRIO, s.MELEE_PRIO]);
+    const back = s.orderGroup(ids.filter((id) => !s.isFront(id)), [s.RANGED_PRIO]);
     const used: Record<string, boolean> = {};
-    function put(p: PlacedUnit, pos: PosCoord): void {
-      used[`${pos[0]},${pos[1]}`] = true;
-      out.push(Object.assign({}, p, { pos: [pos[0], pos[1]] }));
+    const out: PlacedUnit[] = [];
+    function free(row: number, cols: number[]): PosCoord | undefined {
+      const col = cols.filter((c) => !used[`${row},${c}`])[0];
+      return (col === undefined)
+        ? undefined
+        : [row, col];
     }
-    const flex: PlacedUnit[] = [];
-    selected.forEach((p) => {
-      const own = (p.id === standIn)
-        ? s.STAND_IN_HEX
-        : table[p.id];
-      if (own && !used[`${own[0]},${own[1]}`])
-        put(p, own);
-      else
-        flex.push(p);
+    function put(id: string, pos: PosCoord | undefined): boolean {
+      if (!pos)
+        return false;
+
+      used[`${pos[0]},${pos[1]}`] = true;
+      out.push(Object.assign({}, byId[id], { pos: [pos[0], pos[1]] }));
+      return true;
+    }
+
+    // Front group: Vladimir quest rule keeps exactly one unit in rows 0–1; otherwise a contiguous row 0 (overflow row 1).
+    front.forEach((id, i) => {
+      const pos = s.questRuleActive(st)
+        ? (i === 0
+          ? free(0, [3])
+          : free(2, s.FRONT_COLS) || free(1, s.FRONT_COLS))
+        : (free(0, s.FRONT_COLS) || free(1, s.FRONT_COLS));
+      put(id, pos);
     });
-    const rank = function(p: PlacedUnit): number {
-      const i = s
-        .FLEX_ORDER
-        .indexOf(p.id);
-      return (i < 0)
-        ? s.NO_ORDER
-        : i;
-    };
-    flex.sort((a, b) => rank(a) - rank(b));
-    flex.forEach((p) => {
-      const hex = s
-        .FLEX_HEXES
-        .filter((h) => !used[`${h[0]},${h[1]}`])[0];
-      if (hex)
-        put(p, hex);
+
+    // Back group: the carry takes the bottom-right corner, the rest follow along row 3 (overflow row 2).
+    const carry = s.pickCarry(back, st);
+    const backOrder = (carry === undefined)
+      ? back
+      : [carry].concat(back.filter((id) => id !== carry));
+    backOrder.forEach((id) => {
+      put(id, free(3, s.BACK_COLS) || free(2, s.FRONT_COLS));
     });
     return out;
   }
-
   placementNotes(placed: PlacedUnit[], st: CoachState | number): PlacementNotes {
     const s = set19JhinStrategy;
     const byId: Record<string, PlacedUnit | undefined> = {};
@@ -332,30 +393,21 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
         : " units"}. Board only has ${cap} slots`);
     }
 
-    ["jhin", "mel", "lucian", "vladimir"].forEach((id) => {
-      const p = byId[id];
+    // Role rule: ranged units never stand in row 0 and melee units never stand in row 3.
+    placed.forEach((p) => {
+      if (!UNIT[p.id] || bad[p.id] || s.isFront(p.id) || p.pos[0] !== 0)
+        return;
 
-      if (p && p.pos[0] === 0) {
-        notes.push(`MOVE ${UNIT[id].name} to the back row`);
-        bad[id] = true;
-      }
-
+      notes.push(`MOVE ${UNIT[p.id].name} to the back row`);
+      bad[p.id] = true;
     });
+    placed.forEach((p) => {
+      if (!UNIT[p.id] || bad[p.id] || !s.isFront(p.id) || p.pos[0] !== 3)
+        return;
 
-    if (!s.layoutOne(full)) {
-      s
-        .FRONT
-        .forEach((id) => {
-        const p = byId[id];
-
-        if (p && p.pos[0] !== 0 && !bad[id]) {
-          notes.push(`MOVE ${UNIT[id].name} to the front row`);
-          bad[id] = true;
-        }
-
-      });
-    }
-
+      notes.push(`MOVE ${UNIT[p.id].name} to the front row`);
+      bad[p.id] = true;
+    });
     Object
       .keys(idealById)
       .forEach((id) => {
@@ -371,6 +423,56 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       bad[id] = true;
     });
     return { notes: notes, bad: bad };
+  }
+
+  /**
+   * Board lines for units obtained for the first time THIS round (`st.acquired[id] === st.stage`, spec §3 / §10).
+   * `PLACE <Unit> on the board` when the suggested board wants the unit and it is not on the hex board yet, plus a
+   * `BENCH <Other>` (with the reason) for every fielded unit the suggested board drops to make room.
+   * Both disappear once the unit is on the board / the other unit is off it, or when the stage string changes.
+   * Pure function of `st`; empty when `acquired` is absent, so older saves and untracked games are unaffected.
+   */
+  newUnitBoardLines(st: CoachState): { place: Array<{ text: string; why: string }>; bench: Array<{ text: string; why: string }> } {
+    const s = set19JhinStrategy;
+    const out = { place: [] as Array<{ text: string; why: string }>, bench: [] as Array<{ text: string; why: string }> };
+    const acq = st.acquired;
+    if (!acq)
+      return out;
+
+    const board = st.placed || [];
+    const fresh = activeUnits()
+      .map((u) => u.id)
+      .filter((id) => acq[id] === st.stage && s.owns(st, id));
+    if (!fresh.length)
+      return out;
+
+    const ideal: Record<string, PlacedUnit | undefined> = {};
+    s
+      .suggestPositions(board, st)
+      .forEach((p) => { ideal[p.id] = p; });
+    const adds = fresh.filter((id) => !!ideal[id] && !board.some((p) => p.id === id));
+    if (!adds.length)
+      return out;
+
+    adds.forEach((id) => {
+      const pos = (ideal[id] as PlacedUnit).pos;
+      out
+        .place
+        .push({ text: `PLACE ${UNIT[id].name} on the board`, why: `row ${pos[0] + 1}, column ${pos[1] + 1}` });
+    });
+    const who = adds
+      .map((id) => UNIT[id].name)
+      .join(" and ");
+    board
+      .filter((p) => !ideal[p.id] && !!UNIT[p.id])
+      .forEach((p) => {
+        out
+          .bench
+          .push({ text: `BENCH ${UNIT[p.id].name}`, why: `${who} ${adds.length === 1
+          ? "takes"
+          : "take"} the slot` });
+      });
+    return out;
   }
 
   /* ---------- item rules (spec §4) ---------- */
@@ -565,7 +667,7 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
   }
 
   /** Rule 7: where a worn item may move (null when no legal target). */
-  moveTarget(st: CoachState, fromId: string, iid: string, claimed: ClaimMap): string | null {
+  moveTarget(st: CoachState, fromId: string, iid: string, claimed: ClaimMap, virt?: Record<string, string[]>): string | null {
     const s = set19JhinStrategy;
     const fromLists = s.lists(fromId, iid);
     const fromOrder = s.holderOrder(fromId);
@@ -575,7 +677,7 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
     const ok = function(id: string): boolean {
       const higher = s.holderOrder(id) < fromOrder || !fromLists;
       const free = freeSlots(st, id) > 0;
-      return id !== fromId && !claimed[id] && higher && free && s.holderAllowed(st, id, iid);
+      return id !== fromId && !claimed[id] && higher && free && s.holderAllowed(st, id, iid, virt);
     };
     return order.filter(ok)[0] || null;
   }
@@ -589,11 +691,19 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
     const thresh = s.starsOf(st, "thresh");
     const both2 = jhin >= 2 && thresh >= 2;
 
-    if (level <= 6)
-      lines.push("ORDER: Level 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 3-7.");
+    // Only milestones above the current level are listed; labels (incl. "~N gold" figures, which are
+    // relative to the previous milestone of the full level-3 plan) stay stable as earlier ones drop off.
+    const levelingBullets = s
+      .LEVELING_MILESTONES
+      .filter((m) => m.level > level)
+      .map((m) => `\n- ${  m.label}`);
+    if (levelingBullets.length > 0)
+      lines.push(`ORDER: Leveling:${  levelingBullets.join("")}`);
 
     if (level <= 6 && (jhin <= 0 || thresh <= 0))
-      lines.push("ORDER: Slam Infinity Edge and Last Whisper on Samira or Katarina, Gargoyle Stoneplate on Nasus.");
+      lines.push(
+        "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus"
+      );
 
     if (thresh <= 0 && stageGe(stage, "2-5"))
       lines.push("ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.");
@@ -853,6 +963,42 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
           hand[e.id] = (hand[e.id] || 0) + 1;
       });
     });
+    // Loot strip: loose components are in hand; finished items there will be placed, so each covers one need.
+    const lootItems: Record<string, number> = {};
+    sanitizeLoot(st.loot).forEach((eq) => {
+      if (!eq)
+        return;
+
+      if (eq.kind === "comp")
+        hand[eq.id] = (hand[eq.id] || 0) + 1;
+      else if (eq.kind === "item")
+        lootItems[eq.id] = (lootItems[eq.id] || 0) + 1;
+    });
+    // Items a temporary holder already wears are earmarked for the real holder (spec rule 9): they cover that need
+    // while he is not owned, or while a Reforger can move the item onto him.
+    const movable = num(st.reforger, 0) >= 1;
+    const tempCover: Record<string, Record<string, number>> = {};
+    function earmarked(uid: string): Record<string, number> {
+      if (tempCover[uid])
+        return tempCover[uid];
+
+      const bag: Record<string, number> = {};
+      const sources = (uid === "jhin")
+        ? s.TEMP_HOLDERS
+        : (uid === "thresh")
+        ? ["nasus"]
+        : [];
+      if (!s.owns(st, uid) || movable)
+        sources.forEach((src) => {
+          worn(st, src).forEach((e) => {
+            if (e.kind === "item" && s.lists(uid, e.id))
+              bag[e.id] = (bag[e.id] || 0) + 1;
+          });
+        });
+
+      tempCover[uid] = bag;
+      return bag;
+    }
     const want: string[] = [];
     const order = s.PREFERRED_COMP_ORDER;
     const byOrder = function(a: string, b: string): number {
@@ -862,7 +1008,22 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       const gargoyle = uid === "thresh" && iid === "gargoyle";
       const live = s.owns(st, uid) || uid === "jhin" || gargoyle;
       const open = s.itemTotal(st, uid) < s.ITEM_CAP;
-      return live && open && !s.wearsItem(st, uid, iid);
+      if (!live || !open || s.wearsItem(st, uid, iid))
+        return false;
+
+      const bag = earmarked(uid);
+
+      if ((bag[iid] || 0) > 0) {
+        bag[iid] -= 1;
+        return false;
+      }
+
+      if ((lootItems[iid] || 0) > 0) {
+        lootItems[iid] -= 1;
+        return false;
+      }
+
+      return true;
     }
     function score(ids: string[], uid: string): void {
       ids.forEach((iid) => {
@@ -913,7 +1074,22 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
 
   /* ---------- builds ---------- */
 
-  bestHolder(compId: string, st: CoachState, slots: SlotMap | null | undefined, virt: Record<string, string[]>): string | null {
+  /** Completed item (recipe result) two components auto-combine into on one unit, or null when the pair makes nothing. */
+  combinesInto(a: string, b: string): string | null {
+    return set19AutoCombine.combinesInto(a, b);
+  }
+
+  /** True when putting compId on a unit that already holds `resident` components would auto-combine into an item. */
+  wouldAutoCombine(compId: string, resident: string[]): boolean {
+    return set19AutoCombine.wouldAutoCombine(compId, resident);
+  }
+
+  /** Components resident on a unit: worn in the board state plus any pending PLACEs from the same pass. */
+  residentComps(st: HasGear, uid: string, pending?: Record<string, string[]> | null): string[] {
+    return set19AutoCombine.residentComps(st, uid, pending);
+  }
+
+  bestHolder(compId: string, st: CoachState, slots: SlotMap | null | undefined, virt: Record<string, string[]>, pending?: Record<string, string[]> | null): string | null {
     const s = set19JhinStrategy;
     const holders = s
       .ITEM_PRIO
@@ -932,7 +1108,7 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       const room = slots
         ? (slots[uid] || 0) > 0
         : freeSlots(st, uid) > 0;
-      return s.holderGate(st, uid) && !holdsComp(uid) && room;
+      return s.holderGate(st, uid) && !holdsComp(uid) && room && !s.wouldAutoCombine(compId, s.residentComps(st, uid, pending));
     }
 
     if ((st.comps[compId] || 0) <= 0) {
@@ -1085,6 +1261,7 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
     }
 
     const places: PlaceRow[] = [];
+    const pendingComps: Record<string, string[]> = {};
     function addPlace(compId: string, unitId: string | null | undefined, lootIndex?: number): void {
       if (!compId || !unitId || !UNIT[unitId])
         return;
@@ -1097,24 +1274,29 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       if (onUnit || dup)
         return;
 
+      // Never put a component beside a resident/pending one that would auto-combine into an unintended item.
+      if (s.wouldAutoCombine(compId, s.residentComps(st, unitId, pendingComps)))
+        return;
+
       const row: PlaceRow = { comp: compId, unit: unitId, why: "" };
       if (lootIndex != null)
         row.loot = lootIndex;
 
       places.push(row);
+      pendingComps[unitId] = (pendingComps[unitId] || []).concat([compId]);
       slots[unitId] = (slots[unitId] || 0) - 1;
     }
     COMP8.forEach((c) => {
       if (!(pool[c] > 0))
         return;
 
-      addPlace(c, s.bestHolder(c, st, slots, planned));
+      addPlace(c, s.bestHolder(c, st, slots, planned, pendingComps));
     });
     sanitizeLoot(st.loot).forEach((eq, i) => {
       if (!eq || eq.kind !== "comp")
         return;
 
-      addPlace(eq.id, s.bestHolder(eq.id, st, slots, planned), i);
+      addPlace(eq.id, s.bestHolder(eq.id, st, slots, planned, pendingComps), i);
     });
     return { builds: builds, places: places, pickLine: null };
   }
@@ -1153,6 +1335,14 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
         : `for ${label}`;
     }
     return "park until pair";
+  }
+  /** Reason for relocating a component that is already worn by another unit: "better fit; <item it builds toward>". */
+  betterFitWhy(compId: string, unitId: string, st: CoachState): string {
+    const why = set19JhinStrategy.placeCompWhy(compId, unitId, "", st);
+    const m = /^for (?:BiS )?(.+)$/.exec(why);
+    return m
+      ? `better fit; ${m[1]}`
+      : "better fit";
   }
   combineWhy(note: string | null | undefined, item: ItemDef | null | undefined, unitId: string | null | undefined): string {
     const n = String(note || "").trim();
@@ -1204,15 +1394,15 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
 
   /* ---------- item mistakes (MOVE needs Reforger >= 1) ---------- */
 
-  itemNotes(st: CoachState): CoachNote[] {
+  /**
+   * Every MOVE rule 7 allows if Reforgers were unlimited, in priority order: destination holder order
+   * (Jhin, Thresh, ...), then the item's rank in that holder's BiS list (ie, lw, db ...), then the source order.
+   * The source unit only has to be owned (an item worn by a benched Samira is still wasted); the destination
+   * must pass `holderGate`. A destination takes as many moves as it has free slots.
+   */
+  itemMovePlan(st: CoachState): Array<{ from: string; to: string; item: string }> {
     const s = set19JhinStrategy;
-    const notes: CoachNote[] = [];
-    const claimed: ClaimMap = {};
-    const moved: Record<string, boolean> = {};
-
-    if (num(st.reforger, 0) < 1)
-      return notes;
-
+    const found: Array<{ from: string; item: string; key: number[] }> = [];
     activeUnits().forEach((u) => {
       if (!s.owns(st, u.id))
         return;
@@ -1222,23 +1412,277 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
           return;
 
         const it = ITEM[e.id];
-        if (it.emblem || it.role === "SPECIAL" || moved[it.id])
+        if (it.emblem || it.role === "SPECIAL")
           return;
 
-        const dest = s.moveTarget(st, u.id, it.id, claimed);
-        if (!dest)
+        const first = s.moveTarget(st, u.id, it.id, {});
+        if (!first)
           return;
 
-        moved[it.id] = true;
-        claimed[dest] = true;
-        notes.push({
-          text: `MOVE ${it.name} off ${u.name} onto ${UNIT[dest].name}`,
-          why: s.moveItemWhy(it, u.id, dest),
-          move: { kind: "item", from: u.id, to: dest, item: it.id }
-        });
+        found.push({ from: u.id, item: it.id, key: [s.holderOrder(first), s
+          .bisOf(first)
+          .indexOf(it.id), s.holderOrder(u.id)] });
       });
     });
-    return notes;
+    found.sort((a, b) => (a.key[0] - b.key[0]) || (a.key[1] - b.key[1]) || (a.key[2] - b.key[2]));
+
+    const plan: Array<{ from: string; to: string; item: string }> = [];
+    const claimed: ClaimMap = {};
+    const moved: Record<string, boolean> = {};
+    const virt: Record<string, string[]> = {};
+    found.forEach((c) => {
+      if (moved[c.item])
+        return;
+
+      const dest = s.moveTarget(st, c.from, c.item, claimed, virt);
+      if (!dest)
+        return;
+
+      moved[c.item] = true;
+      virt[dest] = (virt[dest] || []).concat(c.item);
+      if (freeSlots(st, dest) - virt[dest].length <= 0)
+        claimed[dest] = true;
+
+      plan.push({ from: c.from, to: dest, item: c.item });
+    });
+    return plan;
+  }
+
+  /** "A", "A and B", "A, B and C" (item display names). */
+  itemNameList(ids: string[]): string {
+    const names = ids.map((iid) => ITEM[iid].name);
+    return (names.length <= 1)
+      ? names.join("")
+      : `${names
+        .slice(0, -1)
+        .join(", ")} and ${names[names.length - 1]}`;
+  }
+
+  /**
+   * MOVEs the player cannot afford yet: one non-clickable STRATEGY line per source → destination.
+   * Wording avoids "MOVE … off … onto" so no ACTIONS line promises a move the Reforger count forbids (spec Case 4).
+   */
+  reforgerAdvice(plan: Array<{ from: string; to: string; item: string }>, have: number): CoachNote[] {
+    const s = set19JhinStrategy;
+    const groups: Array<{ from: string; to: string; items: string[] }> = [];
+    plan.forEach((p) => {
+      const g = groups.filter((x) => x.from === p.from && x.to === p.to)[0];
+      if (g)
+        g
+          .items
+          .push(p.item);
+      else
+        groups.push({ from: p.from, to: p.to, items: [p.item] });
+    });
+    return groups.map((g) => ({
+      text: `STRATEGY: Move ${s.itemNameList(g.items)} from ${UNIT[g.from].name} to ${UNIT[g.to].name} as soon as you get ${have < 1
+        ? "a"
+        : "another"} Reforger`,
+      why: have < 1
+        ? "needs a Reforger, you have 0"
+        : "needs another Reforger"
+    }));
+  }
+
+  itemNotes(st: CoachState): CoachNote[] {
+    const s = set19JhinStrategy;
+    const have = Math.max(0, Math.floor(num(st.reforger, 0)));
+    const plan = s.itemMovePlan(st);
+    const notes: CoachNote[] = plan
+      .slice(0, have)
+      .map((p) => ({
+      text: `MOVE ${ITEM[p.item].name} off ${UNIT[p.from].name} onto ${UNIT[p.to].name}`,
+      why: s.moveItemWhy(ITEM[p.item], p.from, p.to),
+      move: { kind: "item" as const, from: p.from, to: p.to, item: p.item }
+    }));
+    // Advisory only for moves onto a real holder (Jhin, Thresh, ...); a temp -> temp shuffle is not worth a Reforger.
+    const later = plan
+      .slice(have)
+      .filter((p) => s
+        .TEMP_HOLDERS
+        .indexOf(p.to) < 0);
+    return notes.concat(s.reforgerAdvice(later, have));
+  }
+
+  /** Why `uid` cannot take one more of these BiS items right now (null when nothing blocks it). */
+  holderBlock(st: CoachState, virt: CoachState, uid: string, iids: string[], compId: string | null): string | null {
+    const s = set19JhinStrategy;
+    const who = UNIT[uid].name;
+    const open = iids.filter((iid) => s.holderAllowed(st, uid, iid));
+
+    if (!open.length) {
+      const have = iids.filter((iid) => s.wearsItem(st, uid, iid))[0];
+      return have
+        ? `${who} already has ${ITEM[have].name}`
+        : `${who} waits for its priority holder`;
+    }
+
+    const holdsOne = !!compId && worn(st, uid).some((e) => e.kind === "comp" && e.id === compId);
+    if (holdsOne)
+      return `${who} already holds one`;
+
+    if (freeSlots(virt, uid) <= 0)
+      return `${who} has no free slot`;
+
+    if (compId) {
+      const clash = s
+        .residentComps(virt, uid)
+        .filter((r) => s.combinesInto(compId, r) != null)[0];
+
+      if (clash) {
+        const made = ITEM[String(s.combinesInto(compId, clash))];
+        return `${who} holds ${compFull(clash)}, would auto-combine into ${made
+          ? made.name
+          : "an unintended item"}`;
+      }
+
+    }
+
+    return null;
+  }
+
+  /**
+   * The BiS item and holder a benched piece is being kept for: the first holder (owned and on the board first,
+   * then any listing holder) whose BiS list uses the piece and does not wear that item yet. null when no
+   * holder's list can use it.
+   */
+  holdTarget(st: CoachState, compId: string | null, itemId: string | null): { item: ItemDef; unit: string } | null {
+    const s = set19JhinStrategy;
+    const holders = s
+      .ITEM_PRIO
+      .concat(s.TEMP_HOLDERS);
+    const hits: Array<{ item: ItemDef; unit: string; rank: number }> = [];
+    holders.forEach((uid) => {
+      if (!UNIT[uid])
+        return;
+
+      s
+        .bisOf(uid)
+        .forEach((iid) => {
+        const row = ITEM[iid];
+        const wants = compId
+          ? (!!row && (row.a === compId || row.b === compId))
+          : iid === itemId;
+
+        if (!row || row.emblem || !wants || s.wearsItem(st, uid, iid))
+          return;
+
+        // 0: on the board with a free slot, 1: not on the board yet (waiting for the unit), 2: on the board but full.
+        const onBoard = s.holderGate(st, uid);
+        const rank = !onBoard
+          ? 1
+          : (freeSlots(st, uid) > 0)
+          ? 0
+          : 2;
+        hits.push({ item: row, unit: uid, rank: rank });
+      });
+    });
+    const best = hits.filter((h) => h.rank === 0)[0] || hits.filter((h) => h.rank === 1)[0] || hits[0];
+    return best
+      ? { item: best.item, unit: best.unit }
+      : null;
+  }
+
+  /** HOLD line reason: what the piece is kept for ("for Gargoyle Stoneplate on Nasus") plus what is blocking it right now. */
+  holdWhy(st: CoachState, virt: CoachState, compId: string | null, itemId: string | null): string {
+    const s = set19JhinStrategy;
+    const blocker = s.holdBlocker(st, virt, compId, itemId);
+    const target = s.holdTarget(st, compId, itemId);
+    return (!target || !blocker || blocker.indexOf("for ") === 0)
+      ? blocker
+      : `for ${target
+        .item
+        .name} on ${UNIT[target.unit].name} — ${blocker}`;
+  }
+
+  /** What stops a bench component or finished item from being placed right now (no PLACE/COMBINE line covers it). */
+  holdBlocker(st: CoachState, virt: CoachState, compId: string | null, itemId: string | null): string {
+    const s = set19JhinStrategy;
+    const fallback = "no valid holder yet — keep it for the next BiS item";
+    const holders = s
+      .ITEM_PRIO
+      .concat(s.TEMP_HOLDERS);
+    const it = itemId
+      ? ITEM[itemId]
+      : null;
+
+    if (it && it.emblem)
+      return (it.id === "s19-slayer")
+        ? "for Slayer Emblem on Jhin — Jhin takes it once he wears Infinity Edge + Last Whisper (or Vladimir with Blue Buff + Morellonomicon)"
+        : `no use yet — this comp only uses the Slayer Emblem, keep the ${it.name} for another comp`;
+
+    if (it && it.artifact)
+      return "no use yet — this comp's artifact plan is Gold Collector or Fishbones on Jhin";
+
+    if (it && s
+      .TACT_ITEMS
+      .indexOf(it.id) >= 0)
+      return "no owned holder on your board has a free slot";
+
+    if (compId === "spatula" || compId === "pan") {
+      const pieces = (st
+        .comps
+        .spatula || 0) + (st
+        .comps
+        .pan || 0);
+      return (pieces >= 2)
+        ? "no owned holder on your board has a free slot for the Tactician's item"
+        : "waiting for a second Spatula / Frying Pan for a Tactician's item";
+    }
+
+    const usable = (iid: string): boolean => {
+      const row = ITEM[iid];
+      return !!row && !row.emblem && (compId
+        ? (row.a === compId || row.b === compId)
+        : row.id === itemId);
+    };
+    const listing = holders.filter((uid) => !!UNIT[uid] && s
+      .bisOf(uid)
+      .some(usable));
+
+    const anyHolder = holders.some((uid) => s.holderGate(st, uid));
+    if (!anyHolder)
+      return "no unit that can carry items is on your board yet";
+
+    if (!listing.length)
+      return compId
+        ? "no use yet — no BiS item for your current holders uses it"
+        : "no use yet — no holder on your board lists it as BiS";
+
+    const target = s.holdTarget(st, compId, itemId);
+
+    if (target && s.holderGate(st, target.unit)) {
+      const block = s.holderBlock(st, virt, target.unit, [target
+        .item
+        .id], compId);
+      return block || fallback;
+    }
+
+    if (target)
+      return s.owns(st, target.unit)
+        ? `${UNIT[target.unit].name} is not on your board yet`
+        : `waiting for ${UNIT[target.unit].name}`;
+
+    const live = listing.filter((uid) => s.holderGate(st, uid));
+
+    if (!live.length) {
+      const next = listing[0];
+      return s.owns(st, next)
+        ? `${UNIT[next].name} is not on your board yet`
+        : `waiting for ${UNIT[next].name}`;
+    }
+
+    const reasons: string[] = [];
+    live.forEach((uid) => {
+      const why = s.holderBlock(st, virt, uid, s.bisOf(uid).filter(usable), compId);
+      if (why && reasons.indexOf(why) < 0)
+        reasons.push(why);
+    });
+    return reasons.length
+      ? reasons
+        .slice(0, 2)
+        .join("; ")
+      : fallback;
   }
 
   suggestedActions(
@@ -1271,7 +1715,7 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       return (/Under \d+ HP|spend everything|spend to stabilize/i.test(t))
         ? "hp"
         : (/^BENCH\b/.test(t) || /^MOVE .+ to (the )?(front|back) row/.test(t)
-        || /^MOVE .+ to row \d/.test(t))
+        || /^MOVE .+ to row \d/.test(t) || /^PLACE .+ on the board$/.test(t))
         ? "board"
         : (/^MOVE .+ off .+ onto /.test(t) || /^MOVE .+ off .+ to the bench/.test(t)
         || /^REMOVE /.test(t))
@@ -1305,6 +1749,11 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       return craftLine(b.item, b.unitName, null);
     }
     const reservedGear = sanitizeGear(st.gear);
+    /** Copies of each bench piece ("comp:id" / "item:id") that a PLACE / COMBINE line already covers; any other copy gets a HOLD line. */
+    const accounted: Record<string, number> = {};
+    function cover(key: string): void {
+      accounted[key] = (accounted[key] || 0) + 1;
+    }
     function reserveSlot(unitId: string, eq: Equip | null | undefined): void {
       const row = reservedGear[unitId];
       if (!row || !eq)
@@ -1319,10 +1768,20 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
         return;
 
       add(craftText(b), i, null, null, s.combineWhy(b.note, b.item, b.unit));
-      if (b.item)
+
+      if (b.item) {
+        const rec = recipeOf(b.item) || { a: b
+          .item
+          .a, b: b
+          .item
+          .b };
+        cover(`comp:${rec.a}`);
+        cover(`comp:${rec.b}`);
         reserveSlot(b.unit, { kind: "item", id: b
           .item
           .id });
+      }
+
     });
     (built.places || []).forEach((p) => {
       if (!p.unit || !s.holderGate(st, p.unit))
@@ -1344,8 +1803,28 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       if (onUnit)
         return;
 
+      // Defensive: reservedGear holds worn comps plus comps already advised in this pass; never pair two that auto-combine.
+      const resident = (reservedGear[p.unit] || [])
+        .filter((e): e is Equip => !!e && e.kind === "comp")
+        .map((e) => e.id);
+      if (s.wouldAutoCombine(p.comp, resident))
+        return;
+
+      if (!fromBench && !fromLoot) {
+        // The component is already worn by another unit. Relocating it is a MOVE and needs a Reforger; with none, say nothing.
+        const holder = activeUnits().filter((u) => u.id !== p.unit && worn(st, u.id).some((e) => e.kind === "comp" && e.id === p.comp))[0];
+        if (!holder || num(st.reforger, 0) < 1)
+          return;
+
+        add(`MOVE ${full} off ${UNIT[holder.id].name} onto ${UNIT[p.unit].name}`, null,
+          { comp: p.comp, unit: p.unit, from: holder.id }, null, s.betterFitWhy(p.comp, p.unit, st));
+        reserveSlot(p.unit, { kind: "comp", id: p.comp });
+        return;
+      }
+
       add(`PLACE ${full} on ${UNIT[p.unit].name}`, null, place, null, s.placeCompWhy(p.comp, p.unit, p.why, st));
       reserveSlot(p.unit, { kind: "comp", id: p.comp });
+      cover(`comp:${p.comp}`);
     });
     const virt = Object.assign({}, st, { gear: reservedGear });
     sanitizeLoot(st.loot).forEach((eq, i) => {
@@ -1365,8 +1844,56 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
 
       add(`PLACE ${it.name} on ${UNIT[dest].name}`, null, { loot: i, unit: dest }, null, s.placeItemWhy(it, dest, st));
       reserveSlot(dest, { kind: "item", id: it.id });
+      cover(`item:${it.id}`);
+    });
+    // Every benched component / loot piece gets an action above or an explicit HOLD line here (STRATEGY section).
+    const benchPieces: Array<{ kind: "comp" | "item"; id: string; copies: number }> = [];
+    function benchPiece(kind: "comp" | "item", id: string, copies: number): void {
+      const row = benchPieces.filter((p) => p.kind === kind && p.id === id)[0];
+
+      if (row)
+        row.copies += copies;
+      else
+        benchPieces.push({ kind: kind, id: id, copies: copies });
+
+    }
+    COMPS.forEach((c) => {
+      if ((st.comps[c.id] || 0) > 0)
+        benchPiece("comp", c.id, st.comps[c.id]);
+    });
+    sanitizeLoot(st.loot).forEach((eq) => {
+      if (eq && (eq.kind === "comp" || ITEM[eq.id]))
+        benchPiece(eq.kind, eq.id, 1);
+    });
+    benchPieces.forEach((piece) => {
+      // A PLACE / COMBINE line covers one copy; every copy left over gets a HOLD line (one line per distinct id).
+      const spare = piece.copies - (accounted[`${piece.kind}:${piece.id}`] || 0);
+      if (spare <= 0)
+        return;
+
+      const isComp = piece.kind === "comp";
+      const label = isComp
+        ? compFull(piece.id)
+        : ITEM[piece.id].name;
+      const reason = s.holdWhy(st, virt, isComp
+        ? piece.id
+        : null, isComp
+        ? null
+        : piece.id);
+      const covered = spare < piece.copies;
+      add(`HOLD ${label} on bench`, null, null, null, covered
+        ? `extra copy — ${reason}`
+        : reason);
     });
     (mistakes || []).forEach((raw) => { add(noteText(raw), null, null, noteMove(raw), noteWhy(raw)); });
+    // First obtained this round: BENCH (make room) then PLACE on the board; added before the plain BENCH notes so the reason wins.
+    const fresh = s.newUnitBoardLines(st);
+    fresh
+      .bench
+      .forEach((row) => { add(row.text, null, null, null, row.why); });
+    fresh
+      .place
+      .forEach((row) => { add(row.text, null, null, null, row.why); });
     ((spots && spots.notes) || []).forEach((line) => { add(line, null); });
     (focus.reasons || []).forEach((line) => { add(line, null); });
     return buckets
@@ -1394,14 +1921,15 @@ registerStrategy("set19", {
   id: "jhin",
   name: "Jazz Jhin",
   hideableOrderPatterns: ["^\\s*ORDER:\\s*Unlock (Galio|Smeech)\\b"],
+  actionCompIconsOnly: true,
+  orderSlamUnitOwnership: true,
+  tracksAcquisition: true,
   rankOrder: set19JhinStrategy.STRIP_ORDER,
   itemPrio: set19JhinStrategy.ITEM_PRIO,
   star3: set19JhinStrategy.STAR3,
   front: set19JhinStrategy.FRONT,
   tankIds: set19JhinStrategy.TANK_IDS,
   carryIds: set19JhinStrategy.CARRY_IDS,
-  posFront: set19JhinStrategy.POS_FRONT,
-  posStd: set19JhinStrategy.POS_STD,
   targetTraits: set19JhinStrategy.TARGET_TRAITS,
   decide: set19JhinStrategy.decide,
   suggestBuilds: set19JhinStrategy.suggestBuilds,

@@ -29,10 +29,17 @@ class HyperpopLevelingPolicy {
     if (rem <= 0)
       return `LEVEL to ${goal} now${noRollBit}`;
 
-    // Can finish (or must dump): tell them to spend for the level, not stop at 50.
+    // Can finish (or must dump): say plainly whether the buy leaves the 50-gold interest floor intact.
 
     if (gold >= cost || slam) {
-      return `LEVEL to ${goal} now (${cost} gold)${noRollBit}${spendAllBit}`;
+      // Slam (bleed / all-in / interest off) ignores the floor; otherwise the note is the only gold tail.
+      const spendBit = slam
+        ? spendAllBit
+        : "";
+      const noteBit = st.interestDisabled
+        ? ""
+        : ` — ${hyperpopLevelingPolicy.floorNote(gold, cost)}`;
+      return `LEVEL to ${goal} now (${cost} gold)${noRollBit}${spendBit}${noteBit}`;
     }
 
     // Not enough to finish: buy XP with excess above interest only.
@@ -47,13 +54,34 @@ class HyperpopLevelingPolicy {
     return hyperpopLevelingPolicy.saveLine(gold, GOLD_INTEREST);
   }
 
-  rollUntilLine(unitName: string, floor: number, gold: number): string | null {
+  /**
+   * Interest-floor note for a gold spend: does buying `spend` gold (leaving `gold - spend`) stay at 50+?
+   * Wording lives in formatGoldFloorNote (src/ui/action-reason.ts). `approx` marks a rolled-down-to-floor estimate.
+   */
+  floorNote(gold: number, spend: number, approx?: boolean): string {
+    const leaves = Math.max(0, gold - spend);
+    const kind: GoldFloorKind = gold < GOLD_INTEREST
+      ? "already"
+      : leaves > GOLD_INTEREST
+      ? "above"
+      : leaves === GOLD_INTEREST
+      ? "at"
+      : "below";
+    return formatGoldFloorNote(kind, leaves, approx);
+  }
 
-    return (gold > floor)
-      ? (!(floor > 0))
-        ? `ROLL for ${  unitName  }. Spend all gold`
-        : `ROLL for ${  unitName  } until ${  floor  } gold`
-      : hyperpopLevelingPolicy.saveLine(gold, floor);
+  rollUntilLine(unitName: string, floor: number, gold: number, interestOff?: boolean): string | null {
+
+    if (!(gold > floor))
+      return hyperpopLevelingPolicy.saveLine(gold, floor);
+
+    const line = (!(floor > 0))
+      ? `ROLL for ${  unitName  }. Spend all gold`
+      : `ROLL for ${  unitName  } until ${  floor  } gold`;
+    // Rolling to a floor of 50+ keeps interest (the line already names the floor); below that, say so.
+    return (interestOff || floor >= GOLD_INTEREST)
+      ? line
+      : `${line} — ${hyperpopLevelingPolicy.floorNote(gold, gold - floor, floor > 0)}`;
   }
 
   orderLines(st: CoachState, stage: string, level: number, opts: { noXpGate: boolean }): string[] {
@@ -394,13 +422,13 @@ class HyperpopLevelingPolicy {
 
       if (bleed) {
         reasons.unshift(stay);
-        reasons.unshift(hyperpopLevelingPolicy.rollUntilLine(who, 0, gold) || "ROLL. Spend to stabilize");
+        reasons.unshift(hyperpopLevelingPolicy.rollUntilLine(who, 0, gold, noInterest) || "ROLL. Spend to stabilize");
         return pack("ROLL", reasons);
       }
 
       if (gold > rollCut || allIn) {
         reasons.unshift(stay);
-        reasons.unshift(hyperpopLevelingPolicy.rollUntilLine(who, rollCut, gold));
+        reasons.unshift(hyperpopLevelingPolicy.rollUntilLine(who, rollCut, gold, noInterest));
         return pack("ROLL", reasons);
       }
 
@@ -443,7 +471,7 @@ class HyperpopLevelingPolicy {
       if (gold > rollCut || bleed || allIn) {
         reasons.unshift(hyperpopLevelingPolicy.rollUntilLine(who, bleed || allIn
           ? 0
-          : rollCut, gold));
+          : rollCut, gold, noInterest));
         return pack("ROLL", reasons);
       }
 
@@ -519,8 +547,11 @@ class HyperpopLevelingPolicy {
       }
 
       if ((allIn || bleed) && gold > 0) {
+        const spendAllNote = noInterest
+          ? ""
+          : ` — ${hyperpopLevelingPolicy.floorNote(gold, gold)}`;
         reasons.unshift(allIn
-          ? "ROLL. Spend all gold"
+          ? `ROLL. Spend all gold${spendAllNote}`
           : "ROLL. Spend to stabilize");
         return pack("ROLL", reasons);
       }

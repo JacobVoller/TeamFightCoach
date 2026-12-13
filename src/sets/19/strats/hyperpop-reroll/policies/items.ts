@@ -887,6 +887,17 @@ class HyperpopItemsPolicy {
       };
     }
 
+    // Thief's Gloves needs a carrier with ALL slots empty. The state is known here, so never tell the player to wait:
+    // either a unit has 3 empty slots now (PLACE above) or the gloves stay on the bench with the reason.
+
+    if (it.id === "tg") {
+      return {
+        text: `HOLD ${it.name} on bench`,
+        why: strat.thiefGlovesHoldWhy(st),
+        place: null
+      };
+    }
+
     if (dest && (st.stars[dest] > 0) && set19HyperpopRerollStrategy.canReceiveItems(st, dest) && !holdsTg(st, dest)) {
       return {
         text: `PUT ${it.name} on ${UNIT[dest].name} — no free slot, swap out the weakest item first`,
@@ -895,40 +906,72 @@ class HyperpopItemsPolicy {
       };
     }
 
-    if (it.id === "tg") {
-      const carry = hyperpopRerollConstants
-        .CARRY_IDS
-        .find((id: string) => (st.stars[id] > 0)
-        && set19HyperpopRerollStrategy.onSuggestedBoard(st, id));
-
-      return (carry)
-        ? {
-          text: `PUT ${it.name} on ${UNIT[carry].name} when ${carry === "tristana"
-            ? "she"
-            : "they"} have 3 empty slots`,
-          why: "Thief's Gloves needs 3 free item slots",
-          place: null
-        }
-        : {
-        text: `PARK ${it.name} on the bench — no empty carry on board for Thief's Gloves`,
-        why: "needs a carry with 3 open slots",
-        place: null
-      };
-    }
-
+    // relocateDest only returns a unit that has a free slot right now, so this is a real PLACE, not a "when a slot opens" wait.
     const holder = strat.relocateDest(st, it, null, eclipse, {});
 
     return (holder)
       ? {
-        text: `PUT ${it.name} on ${UNIT[holder].name} when a slot opens`,
+        text: `PLACE ${it.name} on ${UNIT[holder].name}`,
         why: strat.placeItemWhy(it, holder, st),
-        place: null
+        place: { loot: lootIndex, unit: holder }
       }
       : {
       text: `PARK ${it.name} on the bench — no board holder yet`,
       why: "wait for a comp unit",
       place: null
     };
+  }
+
+  /** Thief's Gloves carriers in preference order: the damage carries (Kobuko/tanks, Ziggs's unlock bank and Lulu's Teemo park never take it). */
+  thiefGlovesHolders(): string[] {
+    return hyperpopRerollConstants
+      .CARRY_IDS
+      .slice();
+  }
+
+  /** Thief's Gloves carriers that are owned and on the suggested board (empty or not). */
+  thiefGlovesPresent(st: CoachState): string[] {
+    return hyperpopItemsPolicy
+      .thiefGlovesHolders()
+      .filter((id) => (st.stars[id] > 0) && set19HyperpopRerollStrategy.onSuggestedBoard(st, id));
+  }
+
+  /** "Tristana has 2 of 3 slots filled" / "Tristana holds Thief's Gloves" for the HOLD reason. */
+  thiefGlovesUnitState(st: CoachState, uid: string): string {
+    return holdsTg(st, uid)
+      ? `${UNIT[uid].name} holds Thief's Gloves`
+      : `${UNIT[uid].name} has ${worn(st, uid).length} of ${GEAR_SLOTS} slots filled`;
+  }
+
+  /** Why the gloves stay on the bench: which carriers are in play and what fills their slots. */
+  thiefGlovesHoldWhy(st: CoachState): string {
+    const present = hyperpopItemsPolicy.thiefGlovesPresent(st);
+    const names = hyperpopItemsPolicy
+      .thiefGlovesHolders()
+      .map((id) => UNIT[id].name);
+    const last = names.pop();
+    const base = (present.length)
+      ? `no unit has ${GEAR_SLOTS} free slots — ${present
+        .map((id) => hyperpopItemsPolicy.thiefGlovesUnitState(st, id))
+        .join(", ")}`
+      : `no ${names.join(", ")} or ${last} on your board`;
+    const spare = activeUnits().some((u) => holdsTg(st, u.id));
+    return spare
+      ? `extra copy — ${base}`
+      : base;
+  }
+
+  /** PLACE reason for the gloves: a unit that is empty now, and which fuller carriers were skipped. */
+  thiefGlovesPlaceWhy(st: CoachState, dest: string): string {
+    const present = hyperpopItemsPolicy.thiefGlovesPresent(st);
+    const skipped = present
+      .slice(0, Math.max(0, present.indexOf(dest)))
+      .map((id) => hyperpopItemsPolicy.thiefGlovesUnitState(st, id));
+    return (skipped.length)
+      ? `${UNIT[dest].name} is the next carrier with ${GEAR_SLOTS} empty slots — ${skipped.join(", ")}`
+      : (present.length === 1)
+      ? `only carrier with ${GEAR_SLOTS} empty slots`
+      : `${GEAR_SLOTS} empty slots`;
   }
 
   emblemWhy(it: ItemDef, dest: string): string {
@@ -1111,7 +1154,7 @@ class HyperpopItemsPolicy {
       .kobuko > 0) && hyperpopItemsPolicy.ziggsCompletedCount(st) === 0)
       ? "Kobuko unlock craft"
       : (it.id === "tg")
-      ? "empty carry for TG"
+      ? hyperpopItemsPolicy.thiefGlovesPlaceWhy(st, dest)
       : (it.role === "SPECIAL")
       ? "+1 board slot"
       : (it.role === "TANK" && dest === "kobuko")

@@ -10,6 +10,10 @@ export interface CoachVm {
       emptyGear: () => GearTable;
       sanitizeGear: (raw: unknown, placedRaw?: unknown) => GearTable;
       sanitizeLoot: (raw: unknown) => Equip[];
+      benchEquipOf: (id: unknown) => Equip | null;
+      benchSectionOf: (eq: { id: string }) => BenchSection;
+      benchAdd: (bench: BenchFields, eq: Equip) => BenchFields;
+      normalizeBench: <T extends BenchFields>(st: T) => T;
       sanitizePlaced: (raw: unknown) => PlacedUnit[];
       starsFromPlaced: (placed: PlacedUnit[]) => StarMap;
       syncBoard: (st: CoachState, placed: PlacedUnit[]) => CoachState;
@@ -36,6 +40,7 @@ export interface CoachVm {
       traitTint: (hex: string) => string;
       sanitizeStars: (raw: unknown) => StarMap;
       sanitizeExtras: (raw: unknown) => ExtrasMap;
+      sanitizeAcquired: (raw: unknown) => Record<string, string>;
       isolateRoster: (st: CoachState) => CoachState;
       [key: string]: unknown;
     };
@@ -328,7 +333,8 @@ export interface CoachVm {
     setSelect: () => string;
     strategySelect: () => string;
     hexGeom: () => HexGeom;
-    hexLetterEnabled: () => boolean;
+    hexLetterOf: (u: UnitDef) => string;
+    hexLetterColor: (u: UnitDef) => string;
     hexLetterCqw: (letter: string, boxPx: number, hexR: number) => string;
     renderHexBoard: (placed: PlacedUnit[], bad: Record<string, boolean>) => string;
     renderRanks: () => string;

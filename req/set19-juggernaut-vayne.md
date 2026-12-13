@@ -20,8 +20,6 @@ Reference implementation: Set 19 Hyperpop Reroll (`src/sets/19/strats/hyperpop-r
 | Sources | `wiltstorm#NA1 ranked Set 19 match history (MetaTFT profile and match files), 12 games of this comp; MetaTFT comp cluster 430002 "Juggernaut Vayne Graves" (247,835 games, 4.31 avg place, levelling label Fast 8) and MetaTFT Set 19 data lookup (unlock quests, traits, recipes); guides: PivotTFT, Mobalytics, TFT Flow, TFT Academy, EmblemComp, Blitz, metabot. Appendix C says which parts come from his games and which from guides.` |
 | Provisional | yes. If yes, the date to refresh: `Dec 15 2026 (patch 19.2)` |
 | Dropdown order | `4` (integer; lower registers first). `src/index.html` currently registers hyperpop-reroll, ionic, jhin in that order, so Hyperpop Reroll stays the default. |
-| Board hex letters | no (`showBoardHexLetters`) |
-
 ---
 
 ## 2. Units

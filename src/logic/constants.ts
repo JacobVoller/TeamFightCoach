@@ -40,6 +40,8 @@ var EXTRAS_SCORE_BASE = 50;
 var CRAFT_SCORE_NONE = 9999;
 /** Bench loot / inventory hard cap. */
 var LOOT_CAP = 40;
+/** Max copies of one component on the bench. */
+var COMP_BENCH_CAP = 10;
 /** 8-bit channel mask (RGB parse). */
 var BYTE_MASK = 255;
 /** Bit shift for red channel in 0xRRGGBB. */
@@ -93,5 +95,7 @@ var PLAYERS_MIN = 2;
 var PLAYERS_MAX = 8;
 /** Finished-item / component gear slot indexes (0..GEAR_SLOT_MAX). */
 var GEAR_SLOT_MAX = 2;
+/** Pieces one unit can wear (items, emblems, artifacts and components all count; Thief's Gloves fills every slot). */
+var GEAR_SLOTS = 3;
 /** parseInt radix for stage/round tokens. */
 var PARSE_INT_RADIX = 10;

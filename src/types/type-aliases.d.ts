@@ -23,6 +23,10 @@ type StarMap = Record<string, number>;
 /** Extra 1★-equivalent bench copies per unit id (0–5 in UI/state). */
 type ExtrasMap = Record<string, number>;
 type CompBag = Record<string, number>;
+/** The two Bench sections: components (`comps` bag) and completed items / emblems / artifacts (`loot` strip). */
+type BenchSection = "comps" | "loot";
+/** The Bench as stored in state: a component bag plus a loot strip. */
+type BenchFields = { comps: CompBag; loot: Equip[] };
 type GearTable = Record<string, (Equip | null)[]>;
 type SlotMap = Record<string, number>;
 type TraitBonus = Record<string, number>;
@@ -65,6 +69,9 @@ type HoldAction = RecommendedAction & { readonly kind: "hold" };
 type BuyXpAction = RecommendedAction & { readonly kind: "buyXp" };
 type RollAction = RecommendedAction & { readonly kind: "roll" };
 type LevelAction = RecommendedAction & { readonly kind: "level" };
+
+/** ActionCapacity replay result for one action: fits, has no free slot, or cannot be simulated (kept as is). */
+type CapacityVerdict = "ok" | "full" | "skip";
 
 /** Formatter / classify parameter bag. */
 type ActionParams = Record<string, string | number | boolean | null>;

@@ -310,7 +310,40 @@ class GameEngine implements IGameEngine {
         break;
     }
 
+    this.recordAcquired(state, draft);
     return gameStateFactory.fromCoachState(draft);
+  }
+
+  /**
+   * First-obtained tracking (opt-in via StrategyDef.tracksAcquisition). A unit whose stars go 0 → ≥1 gets
+   * `acquired[id] = draft.stage` unless it already has an entry (first time in the game wins; RESET clears it).
+   * No-op for strategies that do not opt in, so their state, saves and game files never gain the field.
+   */
+  recordAcquired(prev: GameState, draft: CoachState): void {
+    const strat = coach
+      .sets
+      .strategyFor(draft);
+    if (!strat || !strat.tracksAcquisition)
+      return;
+
+    const known = draft.acquired || {};
+    const next: Record<string, string> = Object.assign({}, known);
+    let changed = false;
+    Object
+      .keys(draft.stars || {})
+      .forEach((id) => {
+
+      const nowOwned = (draft.stars[id] || 0) > 0;
+      const wasOwned = (prev.stars[id] || 0) > 0;
+
+      if (nowOwned && !wasOwned && !known[id]) {
+        next[id] = String(draft.stage);
+        changed = true;
+      }
+
+    });
+    if (changed)
+      draft.acquired = next;
   }
 }
 

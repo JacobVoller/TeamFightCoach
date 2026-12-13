@@ -103,6 +103,21 @@ class CoachStateStore {
     return o;
   }
 
+  /** Sanitize the first-obtained map: active-set unit ids with a non-empty stage string. Missing/invalid → {}. */
+  sanitizeAcquired(raw: unknown): Record<string, string> {
+    const o: Record<string, string> = {};
+    if (!raw || typeof raw !== "object" || Array.isArray(raw))
+      return o;
+
+    const table = raw as Record<string, unknown>;
+    activeUnits().forEach(u => {
+      const v = table[u.id];
+      if (typeof v === "string" && v.trim())
+        o[u.id] = v.trim();
+    });
+    return o;
+  }
+
   defaultState(): CoachState {
     const resolved = resolveSetAndStrategy("", "");
     applyActiveFromState(resolved);
@@ -122,6 +137,63 @@ class CoachStateStore {
         .filter(isEquip)
         .map(e => ({ kind: e.kind, id: e.id }))
         .slice(0, LOOT_CAP);
+  }
+
+  /**
+   * The bench piece an id IS: a component id is a comp, any other known id (completed item, emblem,
+   * artifact, Tactician item) is an item. null when the id is unknown. The drag payload's kind label is
+   * never trusted, so a component can not be filed as an item (or the reverse) by a mislabeled drop.
+   */
+  benchEquipOf(id: unknown): Equip | null {
+    const key = String(id || "");
+    const kind: EquipKind = (benchSectionOf({ id: key }) === "comps")
+      ? "comp"
+      : "item";
+    const eq: Equip = { kind: kind, id: key };
+    return isEquip(eq)
+      ? eq
+      : null;
+  }
+
+  /** Bench section a piece belongs to: components live in the `comps` bag, everything else on the `loot` strip. */
+  benchSectionOf(eq: { id: string }): BenchSection {
+    const isComp = COMPS.some(c => c.id === eq.id);
+    return isComp
+      ? "comps"
+      : "loot";
+  }
+
+  /** Add one piece to the section it belongs to (never mutates `bench`). */
+  benchAdd(bench: BenchFields, eq: Equip): BenchFields {
+    const comps = Object.assign({}, bench.comps);
+    const loot = sanitizeLoot(bench.loot);
+
+    if (benchSectionOf(eq) === "comps") {
+      comps[eq.id] = Math.min(COMP_BENCH_CAP, (comps[eq.id] || 0) + 1);
+      return { comps: comps, loot: loot };
+    }
+
+    loot.push({ kind: eq.kind, id: eq.id });
+    return { comps: comps, loot: loot.slice(0, LOOT_CAP) };
+  }
+
+  /**
+   * Self-heal a mis-sectioned bench: any component sitting on the loot strip (saved by an older build,
+   * an imported game file, or a worn piece stripped to the bench) moves into the comps bag. Returns the
+   * same object when nothing is out of place.
+   */
+  normalizeBench<T extends BenchFields>(st: T): T {
+    const strip = Array.isArray(st.loot)
+      ? st.loot
+      : [];
+    const stray = strip.filter(e => !!e && benchSectionOf(e) === "comps");
+    if (!stray.length)
+      return st;
+
+    const comps = Object.assign({}, st.comps);
+    stray.forEach((e) => { comps[e.id] = Math.min(COMP_BENCH_CAP, (comps[e.id] || 0) + 1); });
+    const loot = strip.filter(e => !e || benchSectionOf(e) !== "comps");
+    return Object.assign({}, st, { comps: comps, loot: loot });
   }
 
   /**

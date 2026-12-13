@@ -88,8 +88,8 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       "epoch"
     ];
   }
-  rollUntilLine(unitName: string, floor: number, gold: number) {
-    return hyperpopLevelingPolicy.rollUntilLine(unitName, floor, gold);
+  rollUntilLine(unitName: string, floor: number, gold: number, interestOff?: boolean) {
+    return hyperpopLevelingPolicy.rollUntilLine(unitName, floor, gold, interestOff);
   }
   orderLines(st: CoachState, stage: string, level: number, opts: { noXpGate: boolean }) {
     return hyperpopLevelingPolicy.orderLines(st, stage, level, opts);
@@ -136,8 +136,8 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
   compHolderScore(st: CoachState, uid: string, compId: string) {
     return hyperpopComponentsPolicy.compHolderScore(st, uid, compId);
   }
-  bestHolder(compId: string, st: CoachState, _eclipse: EclipsePlan, slots: SlotMap | null | undefined) {
-    return hyperpopComponentsPolicy.bestHolder(compId, st, _eclipse, slots);
+  bestHolder(compId: string, st: CoachState, _eclipse: EclipsePlan, slots: SlotMap | null | undefined, pending?: Record<string, string[]> | null) {
+    return hyperpopComponentsPolicy.bestHolder(compId, st, _eclipse, slots, pending);
   }
   compMoveDest(compId: string, fromId: string, st: CoachState) {
     return hyperpopComponentsPolicy.compMoveDest(compId, fromId, st);
@@ -591,7 +591,8 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
     }
     function classify(text: string, craft: number | null | undefined, place: PlaceAction | null | undefined): string {
       const t = String(text || "").replace(/^\s+/, "");
-      return (/Under \d+ HP|spend everything|spend to stabilize/i.test(t))
+      // A priced LEVEL (with its 50-gold floor note) keeps the top-of-ACTIONS slot it had when it said "spend everything to level".
+      return (/Under \d+ HP|spend everything|spend to stabilize/i.test(t) || /^LEVEL to \d+ now \(\d+ gold\)/.test(t))
         ? "hp"
         : (/^BENCH\b/.test(t) || /^MOVE .+ to (the )?(front|back) row/.test(t)
         || /^MOVE .+ to row \d/.test(t))
@@ -702,13 +703,21 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
           .item
           .id });
     });
+    /** Components itemNotes MOVEs onto each unit this pass (a MOVE is a component arrival like a PLACE). */
+    const movingIn: Record<string, string[]> = {};
+    (mistakes || []).forEach((raw) => {
+      const mv = noteMove(raw);
+      if (mv && mv.kind === "item" && mv.to && !ITEM[mv.item])
+        movingIn[mv.to] = (movingIn[mv.to] || []).concat([mv.item]);
+    });
     (built.places || []).forEach((p) => {
       const full = compFull(p.comp);
       // No valid BiS target — HOLD the component on the bench (never PLACE on leftovers).
 
       if (!p.unit) {
-        if (p.why && /HOLD on bench/i.test(p.why))
-          add(`HOLD ${  full  } on bench`, null);
+        const held = /^HOLD on bench(?:: (.+))?$/i.exec(p.why || "");
+        if (held)
+          add(`HOLD ${  full  } on bench`, null, null, null, held[1] || null);
 
         return;
       }
@@ -737,6 +746,27 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       const fromLoot = p.loot != null;
       if (holders.indexOf(p.unit) >= 0)
         return;
+
+      // Defensive auto-combine guard: reservedGear holds worn comps plus comps already advised in this pass,
+      // and component MOVEs from itemNotes (added later in this function) also land beside them.
+      const inbound = (movingIn[p.unit] || []).slice();
+      const selfMove = inbound.indexOf(p.comp);
+      // A worn component relocating here is the same MOVE itemNotes already lists; it is not its own neighbour.
+      if (selfMove >= 0 && !fromBench && !fromLoot)
+        inbound.splice(selfMove, 1);
+
+      const resident = (reservedGear[p.unit] || [])
+        .filter((e): e is Equip => !!e && e.kind === "comp")
+        .map((e) => e.id)
+        .concat(inbound);
+      const clash = set19AutoCombine.clash(p.comp, resident, (iid) => hyperpopComponentsPolicy.isIntendedResult(st, p.unit, iid));
+
+      if (clash) {
+        if (fromBench || fromLoot)
+          add(`HOLD ${  full  } on bench`, null, null, null, hyperpopComponentsPolicy.clashHoldWhy(st, p.unit, p.comp, clash));
+
+        return;
+      }
 
       const doneSameLine = worn(st, p.unit).some((e) => {
         if (e.kind !== "item" || !ITEM[e.id])
@@ -829,7 +859,6 @@ const set19HyperpopRerollStrategy = new Set19HyperpopRerollStrategy();
 registerStrategy("set19", {
   id: "hyperpop-reroll",
   name: "Hyperpop Reroll",
-  showBoardHexLetters: true,
   hideableOrderPatterns: ["^\\s*ORDER:\\s*Unlock Seraphine\\b"],
   hideableActionPatterns: ["\\bunlock Seraphine\\b"],
   rankOrder: set19HyperpopRerollStrategy.BOARD_PRIO,

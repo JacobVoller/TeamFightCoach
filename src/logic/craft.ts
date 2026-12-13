@@ -29,6 +29,17 @@ class ItemCraft {
       : make;
   }
 
+  /**
+   * "REMOVE Negatron Cloak from Kobuko": the component(s) a COMBINE needs that a unit other than the destination wears.
+   * Informational (no payload): the COMBINE click itself takes the component off, see craftAttempt.
+   * UI renders component icons (actionCompIconsOnly) and the unit name; parsed back by action-reason `remove.comp`.
+   */
+  removeCompLine(compIds: string[], unitName: string): string {
+    return `REMOVE ${compIds
+      .map((id) => compFull(id))
+      .join(" and ")} from ${unitName}`;
+  }
+
   /** HOLD coaching line for a two-component recipe. UI renders icons only (comp + comp → item). */
   holdRecipeLine(aId: string, bId: string, itemId: string): string {
     const item = ITEM[itemId];
@@ -173,7 +184,16 @@ class ItemCraft {
     pool[b] -= 1;
   }
 
+  /**
+   * What clicking a COMBINE does. Components come from the bench first; when that leaves the target with no free
+   * slot (and no `offId` swap), retry using the target's own worn components first — dragging a component onto a unit
+   * that already wears its partner merges them in place, so a full unit can still take the product.
+   */
   craftResult(st: CoachState, item: ItemDef | null | undefined, unitId: string | null | undefined, offId: string | null | undefined): CraftResult | null {
+    return this.craftAttempt(st, item, unitId, offId, false) || this.craftAttempt(st, item, unitId, offId, true);
+  }
+
+  craftAttempt(st: CoachState, item: ItemDef | null | undefined, unitId: string | null | undefined, offId: string | null | undefined, wornFirst: boolean): CraftResult | null {
     if (!item || !unitId || !UNIT[unitId])
       return null;
 
@@ -205,16 +225,8 @@ class ItemCraft {
     // Prefer bench, then the named target's worn comps, then other units' worn comps.
     // (suggestBuilds can plan COMBINE using components parked on anyone; click must match.)
     const ids = Object.keys(need);
-    ids.forEach(id => {
-      const take = Math.min(need[id], comps[id] || 0);
-
-      if (take > 0) {
-        comps[id] -= take;
-        need[id] -= take;
-      }
-
-    });
-    const stripWorn = function(row: (Equip | null)[] | null | undefined): void {
+    const taken: CraftTake[] = [];
+    const stripWorn = function(row: (Equip | null)[] | null | undefined, rowUnitId: string): void {
       if (!row)
         return;
 
@@ -225,9 +237,22 @@ class ItemCraft {
 
         need[e.id] -= 1;
         row[i] = null;
+        taken.push({ unit: rowUnitId, comp: e.id });
       }
     }
-    stripWorn(slots);
+    if (wornFirst)
+      stripWorn(slots, unitId);
+
+    ids.forEach(id => {
+      const take = Math.min(need[id], comps[id] || 0);
+
+      if (take > 0) {
+        comps[id] -= take;
+        need[id] -= take;
+      }
+
+    });
+    stripWorn(slots, unitId);
     activeUnits().forEach((u) => {
       if (u.id === unitId)
         return;
@@ -236,7 +261,7 @@ class ItemCraft {
       if (needMet)
         return;
 
-      stripWorn(gear[u.id]);
+      stripWorn(gear[u.id], u.id);
     });
     for (let k = 0; k < ids.length; k++) {
       if (need[ids[k]] > 0)
@@ -291,7 +316,7 @@ class ItemCraft {
       slots[empty] = { kind: "item", id: item.id };
     }
 
-    return { comps: comps, gear: gear, lootAdd: lootAdd };
+    return { comps: comps, gear: gear, lootAdd: lootAdd, taken: taken };
   }
 
   isWordChar(ch: string | undefined): boolean {

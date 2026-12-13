@@ -1240,6 +1240,24 @@ button.fold-head {
   flex: none;
   align-self: center;
 }
+/* ORDER steps are prose: text, unit names and icons flow as ONE inline wrapped line. The flex-wrap
+   .richline above makes every lexer segment a flex item, so a long text segment (": at level 7, ...")
+   wraps whole onto its own row below the unit name. Header + "- " sub-lines stay a block <ul> sibling. */
+.order-callout .richline {
+  display: inline;
+}
+.order-callout .richline > .rl-text {
+  white-space: normal;
+  line-height: inherit;
+}
+.order-callout .richline .tok {
+  line-height: inherit;
+  margin: 0;
+}
+.order-callout .richline .tok:has(.sprite, .emblem-mark, .comp-mark) {
+  margin: 0 1px;
+  vertical-align: middle;
+}
 
 .board-col { min-width: 0; }
 .board-actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
@@ -1253,10 +1271,13 @@ button.fold-head {
 .hex-wrap { width: 100%; user-select: none; }
 .hex-wrap svg { width: 100%; height: auto; touch-action: none; display: block; }
 .hex-portrait { width: 100%; height: 100%; overflow: hidden; cursor: grab; pointer-events: none; }
-/* Set 19 Hyperpop Reroll only (view.ts hexLetterEnabled): first letter of the unit name.
+/* All strategies (view.ts renderHexBoard): first letter of the unit name over each placed hex.
+   --letter-fg is the Units-card background (unitBg) flattened to opaque (view.ts hexLetterColor).
    --letter-cqw is per-glyph (view.ts hexLetterCqw): the largest font size, in cqw of the
    portrait box, whose glyph box fits inside the hex clip (hex narrows toward the points). */
 .hex-portrait--letter { position: relative; container-type: inline-size; }
+/* Monogram (fallback) portraits draw their own glyph; hide it so only the hex letter shows. */
+.hex-portrait--letter > .unit-mono { color: transparent; }
 .hex-portrait--letter > .hex-letter {
   position: absolute;
   inset: 0;
@@ -1270,10 +1291,23 @@ button.fold-head {
   font-weight: 700;
   letter-spacing: 0;
   font-kerning: none;
-  color: var(--text-primary);
+  color: var(--letter-fg, var(--text-primary));
   /* Cap letters sit ~0.06em below the line-box centre; nudge to optical centre. */
   transform: translateY(-0.06em);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 3px rgba(0, 0, 0, 0.75);
+  /* Readability: the fill must stay the dark Units-card colour, so the glyph gets a solid light
+     halo (two stacked rings, radii 0.07em / 0.035em, scales with the font size) + a soft dark
+     outer edge. The dark fill on the near-white halo is >= 7:1 for every card colour, whatever
+     portrait sits behind. Do not remove the halo or lighten the fill instead. */
+  text-shadow:
+    0.07em 0 0 var(--letter-halo, #fff), -0.07em 0 0 var(--letter-halo, #fff),
+    0 0.07em 0 var(--letter-halo, #fff), 0 -0.07em 0 var(--letter-halo, #fff),
+    0.0606em 0.035em 0 var(--letter-halo, #fff), -0.0606em 0.035em 0 var(--letter-halo, #fff),
+    0.0606em -0.035em 0 var(--letter-halo, #fff), -0.0606em -0.035em 0 var(--letter-halo, #fff),
+    0.035em 0.0606em 0 var(--letter-halo, #fff), -0.035em 0.0606em 0 var(--letter-halo, #fff),
+    0.035em -0.0606em 0 var(--letter-halo, #fff), -0.035em -0.0606em 0 var(--letter-halo, #fff),
+    0.035em 0 0 var(--letter-halo, #fff), -0.035em 0 0 var(--letter-halo, #fff),
+    0 0.035em 0 var(--letter-halo, #fff), 0 -0.035em 0 var(--letter-halo, #fff),
+    0 0 0.12em rgba(0, 0, 0, 0.85);
   pointer-events: none;
   user-select: none;
 }

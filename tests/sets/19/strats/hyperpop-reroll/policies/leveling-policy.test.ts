@@ -5,7 +5,7 @@ import { loadCoach, type CoachVm } from "../../../../../harness";
 type LevelingPolicy = {
   saveLine: (gold: number, floor: number) => string | null;
   buyXpLine: (st: CoachState, target: number, opts?: BuyXpOpts) => string | null;
-  rollUntilLine: (unitName: string, floor: number, gold: number) => string | null;
+  rollUntilLine: (unitName: string, floor: number, gold: number, interestOff?: boolean) => string | null;
   orderLines: (st: CoachState, stage: string, level: number, opts: { noXpGate: boolean }) => string[];
 };
 
@@ -35,16 +35,16 @@ describe("hyperpop-leveling-policy (direct)", () => {
     assert.match(String(line || ""), /SAVE to \d+ gold/);
   });
 
-  it("buyXpLine spend-everything when slam or can afford", () => {
-    const afford = Object.assign(base(), { gold: 60, level: 3, xp: 0, stage: "2-3" });
+  it("buyXpLine states the 50-gold floor when it can afford, spend-everything when slam", () => {
+    const afford = Object.assign(base(), { gold: 55, level: 3, xp: 0, stage: "2-3" });
     assert.match(
       String(leveling.buyXpLine(afford, 4) || ""),
-      /LEVEL to 4 now \(\d+ gold\), do not roll — spend everything to level/
+      /LEVEL to 4 now \(\d+ gold\), do not roll — drops you below 50 \(leaves \d+ gold\)$/
     );
     const slam = Object.assign(base(), { gold: 20, level: 3, xp: 0, stage: "2-3" });
     assert.match(
       String(leveling.buyXpLine(slam, 4, { spendAll: true }) || ""),
-      /spend everything to level/
+      /spend everything to level — already below 50 \(leaves \d+ gold\)$/
     );
   });
 
@@ -57,8 +57,17 @@ describe("hyperpop-leveling-policy (direct)", () => {
     );
   });
 
-  it("rollUntilLine spend-all at floor 0", () => {
-    assert.equal(leveling.rollUntilLine("Ziggs 3", 0, 44), "ROLL for Ziggs 3. Spend all gold");
+  it("rollUntilLine spend-all at floor 0 states the 50-gold floor (silent when interest is off)", () => {
+    assert.equal(
+      leveling.rollUntilLine("Ziggs 3", 0, 44),
+      "ROLL for Ziggs 3. Spend all gold — already below 50 (leaves 0 gold)"
+    );
+    assert.equal(leveling.rollUntilLine("Ziggs 3", 0, 44, true), "ROLL for Ziggs 3. Spend all gold");
+    assert.equal(leveling.rollUntilLine("Ziggs 3", 50, 62), "ROLL for Ziggs 3 until 50 gold");
+    assert.equal(
+      leveling.rollUntilLine("Ziggs 3", 30, 62),
+      "ROLL for Ziggs 3 until 30 gold — drops you below 50 (leaves ~30 gold)"
+    );
   });
 
   it("orderLines includes level 4 gate before 2-3", () => {

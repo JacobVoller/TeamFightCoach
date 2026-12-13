@@ -43,7 +43,13 @@ class GameStateFactory {
         throw new Error(`GameState: unit ${uid} holds more than 3 items`);
     });
 
-    const gs: GameState = {
+    // Self-heal: a component on the loot strip belongs in the comps bag (older saves, imports, stripped gear).
+    const bench = normalizeBench({ comps: Object.assign({}, st.comps || emptyComps()), loot: sanitizeLoot(st.loot) });
+    const acquired = sanitizeAcquired(st.acquired);
+    const hasAcquired = Object
+      .keys(acquired)
+      .length > 0;
+    const core: GameState = {
       setId: setId,
       strategyId: strategyId,
       stage: stage,
@@ -59,21 +65,27 @@ class GameStateFactory {
       hideOptionalOrderSteps: !!st.hideOptionalOrderSteps,
       stars: Object.assign({}, sanitizeStars(st.stars)),
       extras: Object.assign({}, sanitizeExtras(st.extras)),
-      comps: Object.assign({}, st.comps || emptyComps()),
+      comps: bench.comps,
       gear: gear,
-      loot: sanitizeLoot(st.loot).map((e) => ({ kind: e.kind, id: e.id })),
+      loot: bench
+        .loot
+        .map((e) => ({ kind: e.kind, id: e.id })),
       placed: sanitizePlaced(st.placed).map((p) => ({
         id: p.id,
         pos: [p.pos[0], p.pos[1]] as PosCoord,
         stars: p.stars
       }))
     };
+    // `acquired` is written only when non-empty so states / saves / game files that never use it stay unchanged.
+    const gs: GameState = hasAcquired
+      ? Object.assign({}, core, { acquired: acquired })
+      : core;
     return this.freeze(gs);
   }
 
   /** Convert GameState back to mutable CoachState for legacy pipeline / UI. */
   toCoachState(gs: GameState): CoachState {
-    return {
+    const out: CoachState = {
       set: gs.setId,
       strategy: gs.strategyId,
       stage: gs.stage,
@@ -98,12 +110,19 @@ class GameStateFactory {
         stars: p.stars
       }))
     };
+    if (gs.acquired)
+      out.acquired = Object.assign({}, gs.acquired);
+
+    return out;
   }
 
   /** Deep-freeze a GameState (tests may call this to assert recommend purity). */
   freeze(gs: GameState): GameState {
     Object.freeze(gs.stars);
     Object.freeze(gs.extras);
+    if (gs.acquired)
+      Object.freeze(gs.acquired);
+
     Object.freeze(gs.comps);
     Object
       .keys(gs.gear || {})
