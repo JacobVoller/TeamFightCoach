@@ -57,6 +57,28 @@ const STORE_ITEM_GROUP_LABEL: Record<StoreItemGroup, string> = {
   hybrid: "Hybrid",
   tank: "Tank"
 };
+/* ITEM EFFECTS modal: stat groups, in display order. A finished item grants the stat of each of its
+   two components, so it is listed under every effect its components give (Gargoyle: Armor and MR). */
+const ITEM_EFFECT_ORDER: Array<{ id: string; label: string }> = [
+  { id: "ad", label: "Attack Damage" },
+  { id: "ap", label: "Ability Power" },
+  { id: "as", label: "Attack Speed" },
+  { id: "crit", label: "Crit" },
+  { id: "mana", label: "Mana" },
+  { id: "hp", label: "Health" },
+  { id: "armor", label: "Armor" },
+  { id: "mr", label: "Magic Resist" }
+];
+const COMP_EFFECT: Record<string, string> = {
+  sword: "ad",
+  rod: "ap",
+  bow: "as",
+  gloves: "crit",
+  tear: "mana",
+  belt: "hp",
+  vest: "armor",
+  cloak: "mr"
+};
 /**
  * Store group pill backgrounds — theme-adjacent, not the primary gold accent.
  * Foreground is chosen for contrast in `contrastInk`.
@@ -1131,6 +1153,39 @@ class CoachView {
         }</div>${  rows  }</div>`;
     }
 
+    /** Finished items of the active set grouped by the stats they grant (an item may appear in several groups). */
+    itemEffectGroups(): Array<{ id: string; label: string; items: ItemDef[] }> {
+      const items = activeStoreOrders()
+        .items
+        .map((id) => ITEM[id])
+        .filter((it) => it && !it.emblem && it.role !== "SPECIAL" && it.a && it.b && it.sprite != null);
+      return ITEM_EFFECT_ORDER
+        .map((eff) => ({
+        id: eff.id,
+        label: eff.label,
+        items: items.filter((it) => COMP_EFFECT[it.a as string] === eff.id || COMP_EFFECT[it.b as string] === eff.id)
+      }))
+        .filter((g) => g
+          .items
+          .length > 0);
+    }
+
+    /** ITEM EFFECTS modal: one row per stat, item icons only (names stay in the hover tooltip). */
+    renderEffects(): string {
+      const rows = coachView
+        .itemEffectGroups()
+        .map((g) => {
+        const icons = g
+          .items
+          .map((it) => `<span class="effect-item" title="${  coachView.esc(it.name)  }" aria-label="${  coachView.esc(it.name)  }">${ 
+            coachView.itemIcon(it.sprite, VIEW_ICON_RANK, it.name)  }</span>`)
+          .join("");
+        return `<div class="effect-row" data-effect="${  g.id  }"><div class="effect-label">${  coachView.esc(g.label)  }</div><div class="effect-items">${  icons  }</div></div>`;
+      })
+        .join("");
+      return `<div class="effects">${  rows  }</div>`;
+    }
+
     renderCraftGrid(): string {
       const axes = COMPS.map((c) => c.id);
       const heads = axes
@@ -1384,10 +1439,9 @@ class CoachView {
           if (e.kind === "comp")
             wornCompIds.push(e.id);
         });
-        // Artifacts never appear in the recommended strip; each equipped artifact
-        // consumes one BiS slot (premium gear), so the next ranked items show instead.
+        // The recommended strip is the unit's top ranked items and never changes with gear: an
+        // equipped artifact is not in it and does not shift or consume a recommended slot.
         // Duplicate BiS ids (e.g. Kobuko Spirit Visage + 2× Gargoyle) consume one worn copy each.
-        let bisCredit = artifactBisCredit(coachApp.st, u.id);
         const recSlots: Array<{ iid: string; have: boolean }> = [];
         (u.ranked || []).forEach((iid) => {
           if (recSlots.length >= 3)
@@ -1399,11 +1453,6 @@ class CoachView {
           if ((wornItemLeft[iid] || 0) > 0) {
             wornItemLeft[iid] -= 1;
             recSlots.push({ iid: iid, have: true });
-            return;
-          }
-
-          if (bisCredit > 0) {
-            bisCredit -= 1;
             return;
           }
 
@@ -1836,7 +1885,8 @@ class CoachView {
 
       const railTabs = [
         { id: "ranks", label: "SUGGESTED ITEMS", icon: "../assets/rail-list.png" },
-        { id: "grid", label: "RECIPES", icon: "../assets/rail-grid.png?v=2" }
+        { id: "grid", label: "RECIPES", icon: "../assets/rail-grid.png?v=2" },
+        { id: "effects", label: "ITEM EFFECTS", icon: "../assets/rail-effects.png" }
       ];
       if (showAugments)
         railTabs.push({ id: "augments", label: "AUGMENTS", icon: "../assets/rail-augments.png?v=2" });
@@ -1891,7 +1941,9 @@ class CoachView {
           ? "SUGGESTED ITEMS"
           : coachApp.refTab === "augments"
             ? "AUGMENTS"
-            : "RECIPES";
+            : coachApp.refTab === "effects"
+              ? "ITEM EFFECTS"
+              : "RECIPES";
         const craftLegend = coachApp.refTab === "grid"
           ? '<div class="craft-legend"><span class="craft-legend-chip carry">CARRY</span><span class="craft-legend-chip tank">TANK</span><span class="craft-legend-chip special">SPECIAL</span></div>'
           : "";
@@ -1899,7 +1951,9 @@ class CoachView {
           ? coachView.renderRanks()
           : coachApp.refTab === "augments"
             ? coachView.renderAugments()
-            : coachView.renderCraftGrid();
+            : coachApp.refTab === "effects"
+              ? coachView.renderEffects()
+              : coachView.renderCraftGrid();
         modal = `<div class="modal-scrim" data-act="close-modal" aria-hidden="true"></div>` +
           `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="${  modalTitle  }">` +
           `<div class="modal-head"><h2 class="modal-h">${  modalTitle  }</h2>${  craftLegend  }</div>` +

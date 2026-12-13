@@ -55,7 +55,7 @@ Offline **Eclipse Coach** for TFT Set 18 (Enchanted Wilds). TypeScript under `sr
 | **Units** | Team chips by Solar / Inferno / Lunar / Fallback (Xayah). Toggle own, set 1/2/3★ (bronze / silver / gold), three item slots per unit |
 | **BENCH** | Component + completed-item **inventory** (not champions). Drag store → bench; drag bench → unit slots; drag off to remove. Reforger can reforge equipped completed items |
 | **Store** | Catalog: components, completed items, emblems — drag onto bench or unit slots |
-| **Left rail modals** | **SUGGESTED ITEMS**, **RECEPIES** (spelling as in UI), **TRAITS** |
+| **Left rail modals** | **SUGGESTED ITEMS**, **RECEPIES** (spelling as in UI), **ITEM EFFECTS** (finished items of the active set grouped by stat: Attack Damage, Ability Power, Attack Speed, Crit, Mana, Health, Armor, Magic Resist; icons only, name in the tooltip; an item appears under every stat its two components give), **TRAITS** |
 
 ### Key files for season / meta updates
 

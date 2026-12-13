@@ -1631,6 +1631,30 @@ a.rail-btn { text-decoration: none; }
 }
 .rank-item.open { background: var(--fill-accent-subtle); }
 
+/* ITEM EFFECTS modal: one row per stat, icons only. */
+.effects { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; width: min(720px, 92vw); max-width: 100%; }
+.effect-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 10px;
+  align-items: center;
+}
+.effect-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.effect-items { display: flex; flex-wrap: wrap; gap: 6px; }
+.effect-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+}
+
 .craft-wrap { width: fit-content; max-width: 100%; }
 .craft-legend {
   display: flex;

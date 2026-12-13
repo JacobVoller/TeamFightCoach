@@ -660,6 +660,50 @@ describe("CoachView HTML helpers", () => {
     );
   });
 
+  it("ITEM EFFECTS modal lists finished items by stat, icons only", () => {
+    const focus: DecideResult = { action: "HOLD", reasons: [], eclipse: true, traits: [] };
+    const spots: PlacementNotes = { notes: [], bad: {} };
+    ["set19", "set18"].forEach((setId) => {
+      const strategy = setId === "set19"
+        ? "jhin"
+        : "eclipse";
+      suite
+        .ctx
+        .coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), { set: setId, strategy });
+      suite
+        .ctx
+        .coach
+        .sets
+        .applyActiveFromState({ set: setId, strategy });
+      suite
+        .ctx
+        .coachApp!.refTab = "effects";
+      const html = suite
+        .view
+        .page([], focus, spots, []);
+      suite
+        .ctx
+        .coachApp!.refTab = null;
+      assert.match(html, /data-act="rail" data-id="effects"/);
+      assert.match(html, /<h2 class="modal-h">ITEM EFFECTS<\/h2>/);
+      const rowIds = (html.match(/class="effect-row" data-effect="[a-z]+"/g) || []).map((m) => m.replace(/^.*data-effect="|"$/g, ""));
+      assert.deepEqual(rowIds, ["ad", "ap", "as", "crit", "mana", "hp", "armor", "mr"]);
+      const row = (id: string): string => (html.match(new RegExp(`class="effect-row" data-effect="${id}"[\\s\\S]*?</div></div>`)) || [""])[0];
+      const names = (id: string): string[] => (row(id).match(/class="effect-item" title="[^"]*"/g) || []).map((m) => m.replace(/^.*title="|"$/g, ""));
+      assert.ok(names("ad").includes("Infinity Edge"));
+      assert.ok(names("armor").includes("Gargoyle Stoneplate"));
+      assert.ok(names("mr").includes("Gargoyle Stoneplate"));
+      assert.ok(!names("hp").includes("Infinity Edge"));
+      // Icons only: no item name as visible text anywhere in the effects body.
+      const body = (html.match(/<div class="effects">[\s\S]*?<\/div><\/div><\/div>/) || [""])[0];
+      const visible = body
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ");
+      assert.doesNotMatch(visible, /Infinity Edge|Gargoyle|Deathblade|Last Whisper/);
+      assert.ok((body.match(/class="effect-item"/g) || []).length > 20);
+    });
+  });
+
   it("Set 19 unit cards overlay the display name; Set 18 cards do not", () => {
     const focus: DecideResult = { action: "HOLD", reasons: [], eclipse: true, traits: [] };
     const spots: PlacementNotes = { notes: [], bad: {} };
@@ -1152,15 +1196,29 @@ describe("CoachView HTML helpers", () => {
       html,
       /data-act="equip-rec"[^>]*data-unit="kayle"[^>]*data-item="artifact"/
     );
-    // BiS #1 (Rageblade) is satisfied by the artifact credit — strip starts at #2.
-    assert.doesNotMatch(
-      html,
-      /data-act="equip-rec"[^>]*data-unit="kayle"[^>]*data-item="rb"/
-    );
-    assert.match(
-      html,
-      /data-act="equip-rec"[^>]*data-unit="kayle"[^>]*data-item="jg"/
-    );
+    // An equipped artifact must not change the recommended strip: it is the same with and without it.
+    const recIds = (h: string): string[] => (h.match(/data-act="equip-rec"[^>]*data-unit="kayle"[^>]*data-item="[^"]+"/g) || [])
+      .map((m) => m.replace(/^.*data-item="|"$/g, ""));
+    const withArtifact = recIds(html);
+    suite
+      .ctx
+      .coachApp!
+      .st
+      .gear = suite
+        .ctx
+        .coach
+        .state
+        .emptyGear();
+    const without = recIds(suite
+      .view
+      .page(
+      [{ id: "kayle", pos: [3, 6], stars: 2 }],
+      { action: "HOLD", reasons: [], eclipse: true, traits: [] },
+      { notes: [], bad: {} },
+      []
+    ));
+    assert.deepEqual(withArtifact, without);
+    assert.deepEqual(withArtifact, JSON.parse(JSON.stringify(kayle.ranked!.slice(0, 3))));
   });
 
   it("Set 19 store emblem strip renders Bodyguard, K/DA, Hyperpop, Frontman emblems", () => {
