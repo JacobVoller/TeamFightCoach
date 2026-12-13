@@ -588,14 +588,6 @@
       },
       {
         "craft": null,
-        "label": "MOVE Ziggs to row 4, column 7",
-        "move": null,
-        "place": null,
-        "text": "MOVE Ziggs to row 4, column 7",
-        "why": ""
-      },
-      {
-        "craft": null,
         "label": "HOLD Tear of the Goddess on bench (for Spirit Visage on Thresh — no unit that can carry items is on your board yet)",
         "move": null,
         "place": null,
@@ -702,12 +694,8 @@
     },
     "itemNotes": [],
     "pickLine": null,
-    "placementBad": [
-      "ziggs"
-    ],
-    "placementNotes": [
-      "MOVE Ziggs to row 4, column 7"
-    ],
+    "placementBad": [],
+    "placementNotes": [],
     "places": []
   },
   "game-case:hyperpop-tg-bench__set19__hyperpop-reroll": {
@@ -1023,14 +1011,6 @@
       },
       {
         "craft": null,
-        "label": "MOVE Ziggs to row 4, column 7",
-        "move": null,
-        "place": null,
-        "text": "MOVE Ziggs to row 4, column 7",
-        "why": ""
-      },
-      {
-        "craft": null,
         "label": "HOLD B.F. Sword on bench (for Infinity Edge on Jhin — no unit that can carry items is on your board yet)",
         "move": null,
         "place": null,
@@ -1155,12 +1135,8 @@
     },
     "itemNotes": [],
     "pickLine": null,
-    "placementBad": [
-      "ziggs"
-    ],
-    "placementNotes": [
-      "MOVE Ziggs to row 4, column 7"
-    ],
+    "placementBad": [],
+    "placementNotes": [],
     "places": []
   },
   "game-case:hyperpop-vest-ziggs-seraphine-flip__set19__hyperpop-reroll": {
@@ -1323,6 +1299,14 @@
       },
       {
         "craft": null,
+        "label": "MOVE Ziggs to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
         "label": "MOVE Tristana to row 4, column 2",
         "move": null,
         "place": null,
@@ -1335,14 +1319,6 @@
         "move": null,
         "place": null,
         "text": "MOVE Seraphine to row 4, column 3",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "MOVE Lulu to row 4, column 5",
-        "move": null,
-        "place": null,
-        "text": "MOVE Lulu to row 4, column 5",
         "why": ""
       },
       {
@@ -1404,15 +1380,15 @@
     "pickLine": "Need Complete: Chain Vest; Pick: Negatron Cloak → B.F. Sword → Needlessly Large Rod",
     "placementBad": [
       "kobuko",
-      "lulu",
       "seraphine",
-      "tristana"
+      "tristana",
+      "ziggs"
     ],
     "placementNotes": [
       "MOVE Kobuko to row 4, column 4",
+      "MOVE Ziggs to row 4, column 1",
       "MOVE Tristana to row 4, column 2",
-      "MOVE Seraphine to row 4, column 3",
-      "MOVE Lulu to row 4, column 5"
+      "MOVE Seraphine to row 4, column 3"
     ],
     "places": []
   },
@@ -1424,14 +1400,6 @@
         "move": null,
         "place": null,
         "text": "GUIDANCE\n- Components: sword → gloves → bow → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "MOVE Ziggs to row 4, column 7",
-        "move": null,
-        "place": null,
-        "text": "MOVE Ziggs to row 4, column 7",
         "why": ""
       },
       {
@@ -1448,14 +1416,6 @@
         "move": null,
         "place": null,
         "text": "MOVE Seraphine to row 4, column 5",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "MOVE Tristana to row 4, column 4",
-        "move": null,
-        "place": null,
-        "text": "MOVE Tristana to row 4, column 4",
         "why": ""
       },
       {
@@ -1579,15 +1539,11 @@
     "pickLine": null,
     "placementBad": [
       "lulu",
-      "seraphine",
-      "tristana",
-      "ziggs"
+      "seraphine"
     ],
     "placementNotes": [
-      "MOVE Ziggs to row 4, column 7",
       "MOVE Lulu to row 4, column 6",
-      "MOVE Seraphine to row 4, column 5",
-      "MOVE Tristana to row 4, column 4"
+      "MOVE Seraphine to row 4, column 5"
     ],
     "places": []
   },
@@ -1871,22 +1827,6 @@
       },
       {
         "craft": null,
-        "label": "MOVE Ziggs to row 4, column 7",
-        "move": null,
-        "place": null,
-        "text": "MOVE Ziggs to row 4, column 7",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "MOVE Seraphine to row 4, column 6",
-        "move": null,
-        "place": null,
-        "text": "MOVE Seraphine to row 4, column 6",
-        "why": ""
-      },
-      {
-        "craft": null,
         "label": "SAVE to 8 gold.",
         "move": null,
         "place": null,
@@ -1977,14 +1917,8 @@
     },
     "itemNotes": [],
     "pickLine": null,
-    "placementBad": [
-      "seraphine",
-      "ziggs"
-    ],
-    "placementNotes": [
-      "MOVE Ziggs to row 4, column 7",
-      "MOVE Seraphine to row 4, column 6"
-    ],
+    "placementBad": [],
+    "placementNotes": [],
     "places": []
   },
   "game-case:hyperpop-ziggs-trist-rb-flip__set19__hyperpop-reroll": {
@@ -2179,14 +2113,6 @@
       },
       {
         "craft": null,
-        "label": "MOVE Seraphine to row 4, column 5",
-        "move": null,
-        "place": null,
-        "text": "MOVE Seraphine to row 4, column 5",
-        "why": ""
-      },
-      {
-        "craft": null,
         "label": "BUY XP to level 6 (16 gold). Do not roll",
         "move": null,
         "place": null,
@@ -2254,7 +2180,6 @@
     "placementBad": [
       "kobuko",
       "lulu",
-      "seraphine",
       "tristana",
       "ziggs"
     ],
@@ -2262,8 +2187,7 @@
       "MOVE Ziggs to row 4, column 4",
       "MOVE Kobuko to row 4, column 1",
       "MOVE Lulu to row 4, column 2",
-      "MOVE Tristana to row 4, column 3",
-      "MOVE Seraphine to row 4, column 5"
+      "MOVE Tristana to row 4, column 3"
     ],
     "places": []
   },
@@ -2279,10 +2203,26 @@
       },
       {
         "craft": null,
+        "label": "MOVE Seraphine to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
         "label": "MOVE Lulu to row 4, column 6",
         "move": null,
         "place": null,
         "text": "MOVE Lulu to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Tristana to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Tristana to row 4, column 5",
         "why": ""
       },
       {
@@ -2405,10 +2345,14 @@
     "pickLine": null,
     "placementBad": [
       "lulu",
+      "seraphine",
+      "tristana",
       "ziggs"
     ],
     "placementNotes": [
+      "MOVE Seraphine to row 4, column 7",
       "MOVE Lulu to row 4, column 6",
+      "MOVE Tristana to row 4, column 5",
       "MOVE Ziggs to row 4, column 4"
     ],
     "places": []
@@ -2441,42 +2385,42 @@
       },
       {
         "craft": null,
-        "label": "MOVE Kobuko to row 1, column 3",
+        "label": "MOVE Swain to row 2, column 4",
         "move": null,
         "place": null,
-        "text": "MOVE Kobuko to row 1, column 3",
+        "text": "MOVE Swain to row 2, column 4",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Lulu to row 4, column 3",
+        "label": "MOVE Ziggs to row 4, column 7",
         "move": null,
         "place": null,
-        "text": "MOVE Lulu to row 4, column 3",
+        "text": "MOVE Ziggs to row 4, column 7",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Tristana to row 4, column 5",
+        "label": "MOVE Tristana to row 4, column 1",
         "move": null,
         "place": null,
-        "text": "MOVE Tristana to row 4, column 5",
+        "text": "MOVE Tristana to row 4, column 1",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Teemo to row 4, column 6",
+        "label": "MOVE Seraphine to row 4, column 6",
         "move": null,
         "place": null,
-        "text": "MOVE Teemo to row 4, column 6",
+        "text": "MOVE Seraphine to row 4, column 6",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Swain to row 1, column 4",
+        "label": "MOVE Teemo to row 4, column 5",
         "move": null,
         "place": null,
-        "text": "MOVE Swain to row 1, column 4",
+        "text": "MOVE Teemo to row 4, column 5",
         "why": ""
       },
       {
@@ -2582,19 +2526,19 @@
     "pickLine": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Recurve Bow → Needlessly Large Rod → Negatron Cloak",
     "placementBad": [
       "garen",
-      "kobuko",
-      "lulu",
+      "seraphine",
       "swain",
       "teemo",
-      "tristana"
+      "tristana",
+      "ziggs"
     ],
     "placementNotes": [
       "BENCH Garen",
-      "MOVE Kobuko to row 1, column 3",
-      "MOVE Lulu to row 4, column 3",
-      "MOVE Tristana to row 4, column 5",
-      "MOVE Teemo to row 4, column 6",
-      "MOVE Swain to row 1, column 4"
+      "MOVE Swain to row 2, column 4",
+      "MOVE Ziggs to row 4, column 7",
+      "MOVE Tristana to row 4, column 1",
+      "MOVE Seraphine to row 4, column 6",
+      "MOVE Teemo to row 4, column 5"
     ],
     "places": [
       {
@@ -2957,10 +2901,18 @@
       },
       {
         "craft": null,
-        "label": "MOVE Lulu to row 4, column 3",
+        "label": "MOVE Ziggs to row 4, column 7",
         "move": null,
         "place": null,
-        "text": "MOVE Lulu to row 4, column 3",
+        "text": "MOVE Ziggs to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 6",
         "why": ""
       },
       {
@@ -3097,10 +3049,12 @@
     "itemNotes": [],
     "pickLine": null,
     "placementBad": [
-      "lulu"
+      "lulu",
+      "ziggs"
     ],
     "placementNotes": [
-      "MOVE Lulu to row 4, column 3"
+      "MOVE Ziggs to row 4, column 7",
+      "MOVE Lulu to row 4, column 6"
     ],
     "places": []
   },
@@ -3372,10 +3326,18 @@
       },
       {
         "craft": null,
-        "label": "MOVE Lulu to row 4, column 3",
+        "label": "MOVE Ziggs to row 4, column 7",
         "move": null,
         "place": null,
-        "text": "MOVE Lulu to row 4, column 3",
+        "text": "MOVE Ziggs to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 6",
         "why": ""
       },
       {
@@ -3524,11 +3486,13 @@
     "itemNotes": [],
     "pickLine": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Recurve Bow → Tear of the Goddess",
     "placementBad": [
-      "lulu",
-      "tristana"
+      "seraphine",
+      "tristana",
+      "ziggs"
     ],
     "placementNotes": [
-      "MOVE Lulu to row 4, column 3",
+      "MOVE Ziggs to row 4, column 7",
+      "MOVE Seraphine to row 4, column 6",
       "MOVE Tristana to row 4, column 5"
     ],
     "places": [
@@ -3855,6 +3819,22 @@
       },
       {
         "craft": null,
+        "label": "MOVE Ziggs to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
         "label": "PLACE Chain Vest on Kobuko (for Gargoyle Stoneplate)",
         "move": null,
         "place": {
@@ -4008,8 +3988,14 @@
     },
     "itemNotes": [],
     "pickLine": "Need Complete: Chain Vest; Pick: Negatron Cloak → Needlessly Large Rod → Giant's Belt",
-    "placementBad": [],
-    "placementNotes": [],
+    "placementBad": [
+      "seraphine",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Ziggs to row 4, column 7",
+      "MOVE Seraphine to row 4, column 6"
+    ],
     "places": [
       {
         "comp": "vest",
@@ -4258,26 +4244,18 @@
       },
       {
         "craft": null,
-        "label": "MOVE Annie to row 4, column 4",
+        "label": "MOVE Annie to row 1, column 4",
         "move": null,
         "place": null,
-        "text": "MOVE Annie to row 4, column 4",
+        "text": "MOVE Annie to row 1, column 4",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Shyvana to row 4, column 1",
+        "label": "MOVE Shyvana to row 1, column 5",
         "move": null,
         "place": null,
-        "text": "MOVE Shyvana to row 4, column 1",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "MOVE Jinx to row 4, column 2",
-        "move": null,
-        "place": null,
-        "text": "MOVE Jinx to row 4, column 2",
+        "text": "MOVE Shyvana to row 1, column 5",
         "why": ""
       },
       {
@@ -4360,13 +4338,11 @@
     "pickLine": "Need Complete: Tear of the Goddess + Chain Vest + Negatron Cloak; Pick: Giant's Belt → Needlessly Large Rod → Negatron Cloak",
     "placementBad": [
       "annie",
-      "jinx",
       "shyvana"
     ],
     "placementNotes": [
-      "MOVE Annie to row 4, column 4",
-      "MOVE Shyvana to row 4, column 1",
-      "MOVE Jinx to row 4, column 2"
+      "MOVE Annie to row 1, column 4",
+      "MOVE Shyvana to row 1, column 5"
     ],
     "places": [
       {
@@ -4709,18 +4685,10 @@
       },
       {
         "craft": null,
-        "label": "MOVE Katarina to row 4, column 4",
+        "label": "MOVE Katarina to the front row",
         "move": null,
         "place": null,
-        "text": "MOVE Katarina to row 4, column 4",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "MOVE K'Sante to row 4, column 1",
-        "move": null,
-        "place": null,
-        "text": "MOVE K'Sante to row 4, column 1",
+        "text": "MOVE Katarina to the front row",
         "why": ""
       },
       {
@@ -4886,12 +4854,10 @@
     "itemNotes": [],
     "pickLine": null,
     "placementBad": [
-      "katarina",
-      "ksante"
+      "katarina"
     ],
     "placementNotes": [
-      "MOVE Katarina to row 4, column 4",
-      "MOVE K'Sante to row 4, column 1"
+      "MOVE Katarina to the front row"
     ],
     "places": []
   },
@@ -5814,10 +5780,10 @@
       },
       {
         "craft": null,
-        "label": "MOVE Katarina to row 4, column 4",
+        "label": "MOVE Katarina to the front row",
         "move": null,
         "place": null,
-        "text": "MOVE Katarina to row 4, column 4",
+        "text": "MOVE Katarina to the front row",
         "why": ""
       },
       {
@@ -5993,7 +5959,7 @@
       "katarina"
     ],
     "placementNotes": [
-      "MOVE Katarina to row 4, column 4"
+      "MOVE Katarina to the front row"
     ],
     "places": [
       {
@@ -6245,58 +6211,50 @@
       },
       {
         "craft": null,
-        "label": "MOVE Nasus to row 4, column 4",
+        "label": "MOVE Galio to row 1, column 4",
         "move": null,
         "place": null,
-        "text": "MOVE Nasus to row 4, column 4",
+        "text": "MOVE Galio to row 1, column 4",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Thresh to row 4, column 1",
+        "label": "MOVE K'Sante to row 1, column 5",
         "move": null,
         "place": null,
-        "text": "MOVE Thresh to row 4, column 1",
+        "text": "MOVE K'Sante to row 1, column 5",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Lucian to row 4, column 2",
+        "label": "MOVE Nasus to row 1, column 3",
         "move": null,
         "place": null,
-        "text": "MOVE Lucian to row 4, column 2",
+        "text": "MOVE Nasus to row 1, column 3",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE K'Sante to row 4, column 3",
+        "label": "MOVE Thresh to row 1, column 6",
         "move": null,
         "place": null,
-        "text": "MOVE K'Sante to row 4, column 3",
+        "text": "MOVE Thresh to row 1, column 6",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Galio to row 4, column 5",
+        "label": "MOVE Lucian to row 4, column 6",
         "move": null,
         "place": null,
-        "text": "MOVE Galio to row 4, column 5",
+        "text": "MOVE Lucian to row 4, column 6",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Jhin to row 4, column 6",
+        "label": "MOVE Mel to row 4, column 5",
         "move": null,
         "place": null,
-        "text": "MOVE Jhin to row 4, column 6",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "MOVE Mel to row 4, column 7",
-        "move": null,
-        "place": null,
-        "text": "MOVE Mel to row 4, column 7",
+        "text": "MOVE Mel to row 4, column 5",
         "why": ""
       },
       {
@@ -6355,7 +6313,6 @@
     "pickLine": null,
     "placementBad": [
       "galio",
-      "jhin",
       "ksante",
       "lucian",
       "mel",
@@ -6363,13 +6320,12 @@
       "thresh"
     ],
     "placementNotes": [
-      "MOVE Nasus to row 4, column 4",
-      "MOVE Thresh to row 4, column 1",
-      "MOVE Lucian to row 4, column 2",
-      "MOVE K'Sante to row 4, column 3",
-      "MOVE Galio to row 4, column 5",
-      "MOVE Jhin to row 4, column 6",
-      "MOVE Mel to row 4, column 7"
+      "MOVE Galio to row 1, column 4",
+      "MOVE K'Sante to row 1, column 5",
+      "MOVE Nasus to row 1, column 3",
+      "MOVE Thresh to row 1, column 6",
+      "MOVE Lucian to row 4, column 6",
+      "MOVE Mel to row 4, column 5"
     ],
     "places": []
   },
@@ -6713,58 +6669,58 @@
       },
       {
         "craft": null,
-        "label": "MOVE Nasus to row 4, column 4",
+        "label": "MOVE Galio to row 1, column 4",
         "move": null,
         "place": null,
-        "text": "MOVE Nasus to row 4, column 4",
+        "text": "MOVE Galio to row 1, column 4",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE K'Sante to row 4, column 1",
+        "label": "MOVE K'Sante to row 1, column 5",
         "move": null,
         "place": null,
-        "text": "MOVE K'Sante to row 4, column 1",
+        "text": "MOVE K'Sante to row 1, column 5",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Jhin to row 4, column 2",
+        "label": "MOVE Nasus to row 1, column 3",
         "move": null,
         "place": null,
-        "text": "MOVE Jhin to row 4, column 2",
+        "text": "MOVE Nasus to row 1, column 3",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Thresh to row 4, column 3",
+        "label": "MOVE Thresh to row 1, column 6",
         "move": null,
         "place": null,
-        "text": "MOVE Thresh to row 4, column 3",
+        "text": "MOVE Thresh to row 1, column 6",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Galio to row 4, column 6",
+        "label": "MOVE Lucian to row 4, column 6",
         "move": null,
         "place": null,
-        "text": "MOVE Galio to row 4, column 6",
+        "text": "MOVE Lucian to row 4, column 6",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Mel to row 4, column 7",
+        "label": "MOVE Mel to row 4, column 5",
         "move": null,
         "place": null,
-        "text": "MOVE Mel to row 4, column 7",
+        "text": "MOVE Mel to row 4, column 5",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Vladimir to row 1, column 1",
+        "label": "MOVE Vladimir to row 4, column 4",
         "move": null,
         "place": null,
-        "text": "MOVE Vladimir to row 1, column 1",
+        "text": "MOVE Vladimir to row 4, column 4",
         "why": ""
       },
       {
@@ -6823,21 +6779,21 @@
     "pickLine": null,
     "placementBad": [
       "galio",
-      "jhin",
       "ksante",
+      "lucian",
       "mel",
       "nasus",
       "thresh",
       "vladimir"
     ],
     "placementNotes": [
-      "MOVE Nasus to row 4, column 4",
-      "MOVE K'Sante to row 4, column 1",
-      "MOVE Jhin to row 4, column 2",
-      "MOVE Thresh to row 4, column 3",
-      "MOVE Galio to row 4, column 6",
-      "MOVE Mel to row 4, column 7",
-      "MOVE Vladimir to row 1, column 1"
+      "MOVE Galio to row 1, column 4",
+      "MOVE K'Sante to row 1, column 5",
+      "MOVE Nasus to row 1, column 3",
+      "MOVE Thresh to row 1, column 6",
+      "MOVE Lucian to row 4, column 6",
+      "MOVE Mel to row 4, column 5",
+      "MOVE Vladimir to row 4, column 4"
     ],
     "places": []
   },
@@ -7183,66 +7139,58 @@
       },
       {
         "craft": null,
-        "label": "MOVE Nasus to row 4, column 4",
+        "label": "MOVE Galio to row 1, column 4",
         "move": null,
         "place": null,
-        "text": "MOVE Nasus to row 4, column 4",
+        "text": "MOVE Galio to row 1, column 4",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Lucian to row 4, column 1",
+        "label": "MOVE K'Sante to row 1, column 5",
         "move": null,
         "place": null,
-        "text": "MOVE Lucian to row 4, column 1",
+        "text": "MOVE K'Sante to row 1, column 5",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE K'Sante to row 4, column 2",
+        "label": "MOVE Nasus to row 1, column 3",
         "move": null,
         "place": null,
-        "text": "MOVE K'Sante to row 4, column 2",
+        "text": "MOVE Nasus to row 1, column 3",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Galio to row 4, column 3",
+        "label": "MOVE Thresh to row 1, column 6",
         "move": null,
         "place": null,
-        "text": "MOVE Galio to row 4, column 3",
+        "text": "MOVE Thresh to row 1, column 6",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Jhin to row 4, column 5",
+        "label": "MOVE Lucian to row 4, column 6",
         "move": null,
         "place": null,
-        "text": "MOVE Jhin to row 4, column 5",
+        "text": "MOVE Lucian to row 4, column 6",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Thresh to row 4, column 6",
+        "label": "MOVE Mel to row 4, column 5",
         "move": null,
         "place": null,
-        "text": "MOVE Thresh to row 4, column 6",
+        "text": "MOVE Mel to row 4, column 5",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Mel to row 4, column 7",
+        "label": "MOVE Vladimir to row 4, column 4",
         "move": null,
         "place": null,
-        "text": "MOVE Mel to row 4, column 7",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "MOVE Vladimir to row 1, column 1",
-        "move": null,
-        "place": null,
-        "text": "MOVE Vladimir to row 1, column 1",
+        "text": "MOVE Vladimir to row 4, column 4",
         "why": ""
       },
       {
@@ -7301,7 +7249,6 @@
     "pickLine": null,
     "placementBad": [
       "galio",
-      "jhin",
       "ksante",
       "lucian",
       "mel",
@@ -7310,14 +7257,13 @@
       "vladimir"
     ],
     "placementNotes": [
-      "MOVE Nasus to row 4, column 4",
-      "MOVE Lucian to row 4, column 1",
-      "MOVE K'Sante to row 4, column 2",
-      "MOVE Galio to row 4, column 3",
-      "MOVE Jhin to row 4, column 5",
-      "MOVE Thresh to row 4, column 6",
-      "MOVE Mel to row 4, column 7",
-      "MOVE Vladimir to row 1, column 1"
+      "MOVE Galio to row 1, column 4",
+      "MOVE K'Sante to row 1, column 5",
+      "MOVE Nasus to row 1, column 3",
+      "MOVE Thresh to row 1, column 6",
+      "MOVE Lucian to row 4, column 6",
+      "MOVE Mel to row 4, column 5",
+      "MOVE Vladimir to row 4, column 4"
     ],
     "places": []
   },
@@ -7673,18 +7619,18 @@
       },
       {
         "craft": null,
-        "label": "MOVE Katarina to row 4, column 4",
+        "label": "MOVE Katarina to the front row",
         "move": null,
         "place": null,
-        "text": "MOVE Katarina to row 4, column 4",
+        "text": "MOVE Katarina to the front row",
         "why": ""
       },
       {
         "craft": null,
-        "label": "MOVE Nasus to row 4, column 1",
+        "label": "MOVE Nasus to row 1, column 5",
         "move": null,
         "place": null,
-        "text": "MOVE Nasus to row 4, column 1",
+        "text": "MOVE Nasus to row 1, column 5",
         "why": ""
       },
       {
@@ -7863,8 +7809,8 @@
       "nasus"
     ],
     "placementNotes": [
-      "MOVE Katarina to row 4, column 4",
-      "MOVE Nasus to row 4, column 1"
+      "MOVE Katarina to the front row",
+      "MOVE Nasus to row 1, column 5"
     ],
     "places": []
   },
@@ -8145,26 +8091,10 @@
       },
       {
         "craft": null,
-        "label": "MOVE Jhin to row 4, column 4",
+        "label": "MOVE Mel to row 4, column 6",
         "move": null,
         "place": null,
-        "text": "MOVE Jhin to row 4, column 4",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "MOVE Thresh to row 4, column 1",
-        "move": null,
-        "place": null,
-        "text": "MOVE Thresh to row 4, column 1",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "MOVE Mel to row 4, column 2",
-        "move": null,
-        "place": null,
-        "text": "MOVE Mel to row 4, column 2",
+        "text": "MOVE Mel to row 4, column 6",
         "why": ""
       },
       {
@@ -8238,14 +8168,10 @@
     "itemNotes": [],
     "pickLine": "Need Complete: Recurve Bow + Sparring Gloves; Pick: Needlessly Large Rod → Giant's Belt → B.F. Sword",
     "placementBad": [
-      "jhin",
-      "mel",
-      "thresh"
+      "mel"
     ],
     "placementNotes": [
-      "MOVE Jhin to row 4, column 4",
-      "MOVE Thresh to row 4, column 1",
-      "MOVE Mel to row 4, column 2"
+      "MOVE Mel to row 4, column 6"
     ],
     "places": [
       {

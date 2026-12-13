@@ -24,6 +24,35 @@ class HyperpopRerollConstants {
    * (Ziggs > Kobuko > Teemo > Seraphine > Tristana). Independent of ownership.
    */
   HOLDER_TIEBREAK: string[] = ["ziggs", "kobuko", "teemo", "seraphine", "tristana"];
+  /*
+   * Positioning tables (req/prompts/hyperpop-dynamic-positioning.md). Hex = [row, col], row 0 = front, cols 0-6.
+   * Guide: HP-ACADEMY and HP-BLITZ-COMPS (board indexes: Kobuko solo in row 0, Swain / Garen in row 1, Tristana
+   * alone in the far corner, carries bunched on the other side; the back row is mirrored here so Ziggs sits in
+   * [3,6]). HP-MOBALYTICS is cited by the prompt but was not fetched (HP-MOBALYTICS in req/set19-hyperpop-reroll-guides.md).
+   * Guides disagree on Kobuko solo (HP-ACADEMY, HP-BLITZ-COMPS) vs a flat three-tank wall (PivotTFT, Mobalytics per the
+   * prompt); solo Kobuko is followed (3-2 in the prompt's tally).
+   */
+  /** Tank slot order: the first fielded one is the row-0 anchor. */
+  TANK_ORDER: string[] = ["kobuko", "garen", "swain"];
+  /** Row-0 anchor hex (Guide: HP-ACADEMY / HP-BLITZ-COMPS Kobuko [0,3]). */
+  ANCHOR_HEX: PosCoord = [0, 3];
+  /** Fixed second-line hexes behind a Kobuko anchor. UNGUIDED: guides put Swain [1,2] / Garen [1,3] (unmirrored); the prompt swaps them. */
+  SECOND_LINE_HEX: Record<string, PosCoord> = { swain: [1, 3], garen: [1, 2] };
+  /** Row-0 filler cols, right of the anchor first. UNGUIDED. */
+  ROW0_FILL: number[] = [4, 2, 5, 1, 6, 0];
+  /** Overflow cols for rows 1 then 2. UNGUIDED. */
+  OVERFLOW_FRONT_COLS: number[] = [3, 2, 4, 1, 5, 0, 6];
+  /** Ziggs's corner (Guide: HP-ACADEMY mirrored; HP-MOBALYTICS per the prompt). */
+  CARRY_HEX: PosCoord = [3, 6];
+  /** Far-corner bait for Tristana (Guide: HP-ACADEMY / HP-BLITZ-COMPS). */
+  BAIT_HEX: PosCoord = [3, 0];
+  /** Back-group size at which Tristana leaves the compact line for the bait corner. UNGUIDED: no guide gives a count. */
+  BAIT_MIN_BACK = 5;
+  BACK_COLS: number[] = [6, 5, 4, 3, 2, 1, 0];
+  /** Carry-side order once Teemo is fielded (Guide: HP-ACADEMY mirrored: Seraphine, Teemo, Lulu from the corner). */
+  GOAL_BACK_ORDER: string[] = ["seraphine", "teemo", "lulu", "tristana"];
+  /** Tie-break before Teemo exists. UNGUIDED: the damage-item rule (Lulu next to Ziggs while she holds Teemo's items) has no guide. */
+  EARLY_BACK_ORDER: string[] = ["seraphine", "lulu", "tristana"];
   /** PROVISIONAL: refresh ~Dec 15 (patch 19.2). */
   BIS: Record<string, string[]> = {
     ziggs: ["rb", "jg", "flail"],

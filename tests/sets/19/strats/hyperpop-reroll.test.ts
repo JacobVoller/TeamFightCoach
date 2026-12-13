@@ -330,7 +330,8 @@ describe("set19-hyperpop-reroll", () => {
     assert.match(blob, /Swain|Garen|Teemo|Frontman|Hyperpop/i);
   });
 
-  it("positions: Kobuko off-center front; Ziggs/Seraphine opposite back corners", () => {
+  it("positions: level 8 full board (case F): solo Kobuko front, Swain / Garen behind him, Tristana bait, Ziggs in the corner", () => {
+    // Guide: HP-ACADEMY, HP-BLITZ-COMPS (Kobuko [0,3] alone in row 0, Tristana far corner); back row mirrored so Ziggs is [3,6].
     const s = suite.st({
       level: "8", stage: "5-2",
       stars: { ziggs: 3, kobuko: 3, lulu: 3, tristana: 2, seraphine: 2, teemo: 1, swain: 2, garen: 1 },
@@ -348,23 +349,12 @@ describe("set19-hyperpop-reroll", () => {
     const placed = suite
       .sets
       .suggestPositions(s.placed, s);
-    const kobuko = suite.posOf(placed, "kobuko");
-    const swain = suite.posOf(placed, "swain");
-    const garen = suite.posOf(placed, "garen");
-    const ziggs = suite.posOf(placed, "ziggs");
-    const sera = suite.posOf(placed, "seraphine");
-    const trist = suite.posOf(placed, "tristana");
-    assert.ok(kobuko && swain && garen && ziggs && sera && trist);
-    assert.equal(kobuko![0], 0, "Kobuko front");
-    assert.ok(kobuko![1] <= 2, "Kobuko off-center (not mid front)");
-    assert.equal(swain![0], 0);
-    assert.equal(garen![0], 0);
-    assert.ok(swain![1] >= 2 && swain![1] <= 4, "Swain toward front center");
-    assert.equal(ziggs![0], 3, "Ziggs back");
-    assert.equal(sera![0], 3, "Seraphine back");
-    assert.equal(ziggs![1], 0, "Ziggs left back corner");
-    assert.equal(sera![1], 6, "Seraphine opposite back corner");
-    assert.equal(trist![0], 3, "Tristana back (spread bait)");
+    const hexes: Record<string, PosCoord | null> = {};
+    placed.forEach((p) => { hexes[p.id] = suite.posOf(placed, p.id); });
+    assert.deepEqual(JSON.parse(JSON.stringify(hexes)), {
+      kobuko: [0, 3], swain: [1, 3], garen: [1, 2],
+      ziggs: [3, 6], seraphine: [3, 5], teemo: [3, 4], lulu: [3, 3], tristana: [3, 0]
+    });
   });
 
   it("builds: Tristana gets IE / LW / Shojin when primaries are full and comps allow", () => {
@@ -2312,7 +2302,7 @@ describe("set19-hyperpop-reroll", () => {
     });
   });
 
-  it("suggestPositions output is pinned (early, mid, level 8 boards) — unaffected by the Jhin positioning rewrite", () => {
+  it("suggestPositions output is pinned (early, mid, level 8 boards) — dynamic Hyperpop positioning", () => {
     const hexes = (s: CoachState): Record<string, PosCoord> => {
       const out: Record<string, PosCoord> = {};
       suite
@@ -2327,16 +2317,512 @@ describe("set19-hyperpop-reroll", () => {
 
     const early = { ziggs: 1, kobuko: 1, seraphine: 1 };
     assert.deepEqual(hexes(suite.st({ level: "4", stage: "2-5", stars: early, placed: board(early) })), {
-      ziggs: [3, 0], seraphine: [3, 6], kobuko: [0, 3]
+      ziggs: [3, 6], seraphine: [3, 5], kobuko: [0, 3]
     });
 
     const mid = { ziggs: 2, kobuko: 2, lulu: 1, tristana: 1, seraphine: 1, teemo: 1 };
     assert.deepEqual(hexes(suite.st({ level: "6", stage: "4-1", stars: mid, placed: board(mid) })), {
-      ziggs: [3, 0], seraphine: [3, 6], kobuko: [0, 3], lulu: [3, 2], tristana: [3, 4], teemo: [3, 5]
+      ziggs: [3, 6], seraphine: [3, 5], kobuko: [0, 3], lulu: [3, 3], tristana: [3, 0], teemo: [3, 4]
     });
 
     const late = { ziggs: 3, kobuko: 3, lulu: 3, tristana: 2, seraphine: 2, teemo: 1, swain: 2, garen: 1 };
     assert.deepEqual(hexes(suite.st({ level: "8", stage: "5-1", stars: late, placed: board(late) })), {
-      ziggs: [3, 0], seraphine: [3, 6], kobuko: [0, 2], lulu: [3, 2], tristana: [3, 4], teemo: [3, 5], swain: [0, 3], garen: [0, 4]
+      ziggs: [3, 6], seraphine: [3, 5], kobuko: [0, 3], lulu: [3, 3], tristana: [3, 0], teemo: [3, 4], swain: [1, 3], garen: [1, 2]
     });
   });});
+
+// Dynamic positioning: req/prompts/hyperpop-dynamic-positioning.md (hex = [row, col], row 0 = front, UI is 1-indexed).
+// Guide: HP-ACADEMY, HP-BLITZ-COMPS (solo Kobuko, Tristana far-corner bait); mirrored back row (Ziggs [3,6]) per the prompt.
+describe("set19-hyperpop-reroll dynamic positioning", () => {
+  const HYPERPOP = ["ziggs", "kobuko", "seraphine", "lulu", "tristana", "teemo", "swain", "garen"];
+  const COLS = 7;
+  const ROWS = 4;
+
+  type Hexes = Record<string, PosCoord>;
+  type Gear = Record<string, string[]>;
+
+  /** State at `level` with every id owned (1 star) and placed on [3,3]; `gear` maps unit id -> completed item ids / "comp:<id>". */
+  function board(level: number, ids: string[], gear?: Gear): CoachState {
+    const stars: Record<string, number> = {};
+    ids.forEach((id) => { stars[id] = 1; });
+    const rows = suite
+      .state
+      .emptyGear();
+    Object
+      .keys(gear || {})
+      .forEach((id) => {
+      const row: Array<Equip | null> = [null, null, null];
+      (gear as Gear)[id].forEach((g, i) => {
+        row[i] = (g.indexOf("comp:") === 0)
+          ? { kind: "comp", id: g.slice("comp:".length) }
+          : { kind: "item", id: g };
+      });
+      rows[id] = row;
+    });
+    return suite.st({
+      level: String(level), stage: "4-2", stars: stars, gear: rows,
+      placed: ids.map((id) => ({ id: id, pos: [3, 3] as PosCoord, stars: 1 }))
+    });
+  }
+
+  function suggest(s: CoachState, placed?: PlacedUnit[]): PlacedUnit[] {
+    return suite
+      .sets
+      .suggestPositions(placed || s.placed, s);
+  }
+
+  function hexes(out: PlacedUnit[]): Hexes {
+    const res: Hexes = {};
+    out.forEach((p) => { res[p.id] = [p.pos[0], p.pos[1]]; });
+    return JSON.parse(JSON.stringify(res));
+  }
+
+  function check(level: number, ids: string[], want: Hexes, gear?: Gear): void {
+    assert.deepEqual(hexes(suggest(board(level, ids, gear))), want);
+  }
+
+  /** VM objects have a foreign prototype; round-trip them before deepEqual. */
+  function plain<T>(v: T): T {
+    return JSON.parse(JSON.stringify(v));
+  }
+
+  const E_IDS = ["ziggs", "kobuko", "seraphine", "lulu", "tristana", "swain", "garen"];
+  const F_IDS = HYPERPOP;
+
+  it("A: level 3 Ziggs + Kobuko puts Ziggs in the corner and Kobuko front centre", () => {
+    check(3, ["ziggs", "kobuko"], { ziggs: [3, 6], kobuko: [0, 3] });
+  });
+
+  it("B1: level 4 Seraphine + Elise filler (Elise right of Kobuko)", () => {
+    check(4, ["ziggs", "kobuko", "seraphine", "elise"], { ziggs: [3, 6], seraphine: [3, 5], kobuko: [0, 3], elise: [0, 4] });
+  });
+
+  it("B2: level 4 no-roll Hyperpop opener (Ziggs, Kobuko, Lulu, Tristana) is a compact line, no bait corner", () => {
+    check(4, ["ziggs", "kobuko", "lulu", "tristana"], { ziggs: [3, 6], lulu: [3, 5], tristana: [3, 4], kobuko: [0, 3] });
+  });
+
+  it("C: level 5 two fillers fan out right then left of Kobuko", () => {
+    check(5, ["ziggs", "kobuko", "seraphine", "elise", "galio"], {
+      ziggs: [3, 6], seraphine: [3, 5], kobuko: [0, 3], elise: [0, 4], galio: [0, 2]
+    });
+  });
+
+  it("D1: level 6 Lulu + Tristana without Teemo: Tristana is NOT in the corner (only 4 back units)", () => {
+    check(6, ["ziggs", "kobuko", "seraphine", "lulu", "tristana", "elise"], {
+      ziggs: [3, 6], seraphine: [3, 5], lulu: [3, 4], tristana: [3, 3], kobuko: [0, 3], elise: [0, 4]
+    });
+  });
+
+  it("D2: Lulu holding Teemo's completed items takes the hex next to Ziggs; components do not count", () => {
+    const ids = ["ziggs", "kobuko", "seraphine", "lulu", "tristana", "elise"];
+    check(6, ids, {
+      lulu: [3, 5], seraphine: [3, 4], tristana: [3, 3], ziggs: [3, 6], kobuko: [0, 3], elise: [0, 4]
+    }, { lulu: ["nashor", "jg"] });
+    // Components (no completed item) leave D1 unchanged.
+    check(6, ids, {
+      ziggs: [3, 6], seraphine: [3, 5], lulu: [3, 4], tristana: [3, 3], kobuko: [0, 3], elise: [0, 4]
+    }, { lulu: ["comp:rod", "comp:tear", "comp:sword"] });
+    // A tank item is not a damage item.
+    check(6, ids, {
+      ziggs: [3, 6], seraphine: [3, 5], lulu: [3, 4], tristana: [3, 3], kobuko: [0, 3], elise: [0, 4]
+    }, { lulu: ["gargoyle", "visage"] });
+  });
+
+  it("D3: damage-item ties fall back to Seraphine, Lulu, Tristana; more items outrank the order", () => {
+    const ids = ["ziggs", "kobuko", "seraphine", "lulu", "tristana"];
+    check(5, ids, { ziggs: [3, 6], seraphine: [3, 5], lulu: [3, 4], tristana: [3, 3], kobuko: [0, 3] }, { lulu: ["nashor"], seraphine: ["shojin"] });
+    check(5, ids, { ziggs: [3, 6], tristana: [3, 5], seraphine: [3, 4], lulu: [3, 3], kobuko: [0, 3] }, { tristana: ["ie", "lw"], seraphine: ["shojin"] });
+  });
+
+  it("E: level 7 Swain + Garen sit behind Kobuko, row 0 holds only Kobuko", () => {
+    const out = hexes(suggest(board(7, E_IDS)));
+    assert.deepEqual(out, {
+      ziggs: [3, 6], seraphine: [3, 5], lulu: [3, 4], tristana: [3, 3], kobuko: [0, 3], swain: [1, 3], garen: [1, 2]
+    });
+    const row0 = Object
+      .keys(out)
+      .filter((id) => out[id][0] === 0);
+    assert.deepEqual(row0, ["kobuko"]);
+  });
+
+  it("F: level 8 full board; Lulu's damage items do not matter once Teemo is selected", () => {
+    const want: Hexes = {
+      ziggs: [3, 6], seraphine: [3, 5], teemo: [3, 4], lulu: [3, 3], tristana: [3, 0], kobuko: [0, 3], swain: [1, 3], garen: [1, 2]
+    };
+    check(8, F_IDS, want);
+    check(8, F_IDS, want, { lulu: ["nashor", "jg", "flail"] });
+  });
+
+  it("F2: level 7 with Teemo: Garen is cut by the board cap, everyone else is as in F", () => {
+    const out = hexes(suggest(board(7, F_IDS)));
+    assert.equal(out.garen, undefined);
+    assert.deepEqual(out, {
+      ziggs: [3, 6], seraphine: [3, 5], teemo: [3, 4], lulu: [3, 3], tristana: [3, 0], kobuko: [0, 3], swain: [1, 3]
+    });
+  });
+
+  it("G: no Ziggs yet: the top-ranked back unit takes the corner", () => {
+    check(4, ["kobuko", "seraphine", "lulu"], { seraphine: [3, 6], lulu: [3, 5], kobuko: [0, 3] });
+  });
+
+  it("H: an unranked ranged filler (Lux) follows the ranked back units", () => {
+    check(5, ["ziggs", "kobuko", "seraphine", "lux", "elise"], {
+      ziggs: [3, 6], seraphine: [3, 5], lux: [3, 4], kobuko: [0, 3], elise: [0, 4]
+    });
+  });
+
+  it("anchor and filler rules: without Kobuko the next tank anchors, Swain / Garen fan out; melee never reach row 3", () => {
+    check(5, ["ziggs", "garen", "swain", "elise", "annie"], {
+      ziggs: [3, 6], garen: [0, 3], swain: [0, 4], annie: [0, 2], elise: [0, 5]
+    });
+    // Seven melee: row 0 cols 3,4,2,5,1,6,0 order is by id after the tanks.
+    const melee = ["kobuko", "garen", "swain", "elise", "galio", "annie", "nasus"];
+    const out = hexes(suggest(board(10, melee)));
+    assert.deepEqual(out, {
+      kobuko: [0, 3], swain: [1, 3], garen: [1, 2], annie: [0, 4], elise: [0, 2], galio: [0, 5], nasus: [0, 1]
+    });
+  });
+
+  it("front overflow: row 0 fills right then left of the anchor, then row 1 starts at [1,3]", () => {
+    const ids = ["kobuko", "elise", "galio", "annie", "nasus", "ksante", "tibbers", "katarina", "renata", "lucian"];
+    const out = hexes(suggest(board(10, ids)));
+    const front = ids.filter((id) => ["renata", "lucian"].indexOf(id) < 0);
+    front.forEach((id) => { assert.ok(out[id][0] <= 2, `${id} in rows 0-2`); });
+    assert.deepEqual(out.kobuko, [0, 3]);
+    // Row 0 fills right of the anchor first: cols 4, 2, 5, 1, 6, 0 (ids ascending after Kobuko).
+    const row0 = front
+      .filter((id) => out[id][0] === 0)
+      .sort((a, b) => out[a][1] - out[b][1])
+      .map((id) => out[id][1]);
+    assert.deepEqual(row0, [0, 1, 2, 3, 4, 5, 6]);
+    // Overflow (row 1, [1,3] first since no Swain / Garen) happens only after row 0 is full.
+    const rest = front.filter((id) => out[id][0] > 0);
+    assert.equal(rest.length, 1);
+    assert.deepEqual(out[rest[0]], [1, 3]);
+  });
+
+  it("back overflow goes to row 2 when row 3 is full; ranged units are never in row 0", () => {
+    const ids = ["ziggs", "seraphine", "lulu", "tristana", "teemo", "lux", "yunara", "lucian", "renata"];
+    const out = hexes(suggest(board(10, ids)));
+    const row2 = ids.filter((id) => out[id][0] === 2);
+    assert.equal(ids
+      .filter((id) => out[id][0] === 3)
+      .length, COLS);
+    assert.equal(row2.length, ids.length - COLS);
+    ids.forEach((id) => { assert.ok(out[id][0] >= 2, `${id} not in the front rows`); });
+  });
+
+  it("Tristana is bait only with 5 or more back units (Ziggs included)", () => {
+    const four = hexes(suggest(board(6, ["ziggs", "kobuko", "seraphine", "lulu", "tristana"])));
+    assert.deepEqual(four.tristana, [3, 3]);
+    const five = hexes(suggest(board(6, ["ziggs", "kobuko", "seraphine", "lulu", "tristana", "lux"])));
+    assert.deepEqual(five.tristana, [3, 0]);
+    // Front units do not count toward the back group.
+    const fillers = hexes(suggest(board(8, ["ziggs", "kobuko", "seraphine", "lulu", "tristana", "elise", "galio", "annie"])));
+    assert.deepEqual(fillers.tristana, [3, 3]);
+  });
+
+  it("I: stability from level 7 (E) to level 8 (F): only Lulu and Tristana move, Teemo appears at [3,4]", () => {
+    const before = hexes(suggest(board(7, E_IDS)));
+    const after = hexes(suggest(board(8, F_IDS)));
+    ["ziggs", "kobuko", "seraphine", "swain", "garen"].forEach((id) => {
+      assert.deepEqual(after[id], before[id], `${id} stays`);
+    });
+    assert.deepEqual(before.lulu, [3, 4]);
+    assert.deepEqual(after.lulu, [3, 3]);
+    assert.deepEqual(before.tristana, [3, 3]);
+    assert.deepEqual(after.tristana, [3, 0]);
+    assert.deepEqual(after.teemo, [3, 4]);
+  });
+
+  it("I: adding Seraphine moves nobody else; adding Swain / Garen leaves the back group alone", () => {
+    const a = hexes(suggest(board(4, ["ziggs", "kobuko", "elise"])));
+    const b = hexes(suggest(board(5, ["ziggs", "kobuko", "elise", "seraphine"])));
+    ["ziggs", "kobuko", "elise"].forEach((id) => { assert.deepEqual(b[id], a[id], id); });
+    const c = hexes(suggest(board(6, ["ziggs", "kobuko", "seraphine", "lulu", "tristana"])));
+    const d = hexes(suggest(board(7, ["ziggs", "kobuko", "seraphine", "lulu", "tristana", "swain"])));
+    Object
+      .keys(c)
+      .forEach((id) => { assert.deepEqual(d[id], c[id], id); });
+    assert.deepEqual(d.swain, [1, 3]);
+  });
+
+  it("I: input order, input hexes and call history change nothing", () => {
+    const s = board(8, F_IDS);
+    const want = JSON.stringify(hexes(suggest(s)), Object.keys(hexes(suggest(s))).sort());
+    const key = (placed: PlacedUnit[]): string => {
+      const h = hexes(suggest(s, placed));
+      return JSON.stringify(h, Object.keys(h).sort());
+    };
+    assert.equal(key(s.placed.slice().reverse()), want, "reversed input");
+    assert.equal(key(s.placed.map((p, i) => Object.assign({}, p, { pos: [i % ROWS, (i * 3) % COLS] as PosCoord }))), want, "scrambled hexes");
+    assert.equal(key(s.placed), want, "second call");
+    assert.deepEqual(JSON.parse(JSON.stringify(suggest(s))), JSON.parse(JSON.stringify(suggest(s))), "deep-equal output");
+  });
+
+  it("output keeps stars, never mutates the input, and drops units over the board cap", () => {
+    const s = board(5, F_IDS);
+    s.placed = s
+      .placed
+      .map((p) => Object.assign({}, p, { stars: 2 }));
+    const snapshot = JSON.stringify(s.placed);
+    const out = suggest(s);
+    assert.equal(JSON.stringify(s.placed), snapshot, "input untouched");
+    assert.equal(out.length, 5);
+    out.forEach((p) => { assert.equal(p.stars, 2); });
+  });
+
+  it("without a coach state every placed unit is positioned from the same rules", () => {
+    const placed: PlacedUnit[] = ["ziggs", "kobuko", "seraphine"].map((id) => ({ id: id, pos: [3, 3] as PosCoord, stars: 1 }));
+    suite.activate();
+    assert.deepEqual(hexes(suite.sets.suggestPositions(placed, null)), { ziggs: [3, 6], seraphine: [3, 5], kobuko: [0, 3] });
+  });
+
+  it("J: role rule + no overlap + inside the board, for every board from level 3 to 10", () => {
+    const boards: Array<[number, string[]]> = [
+      [3, ["ziggs", "kobuko"]],
+      [4, ["ziggs", "kobuko", "seraphine", "elise"]],
+      [4, ["ziggs", "kobuko", "lulu", "tristana"]],
+      [5, ["ziggs", "kobuko", "seraphine", "elise", "galio"]],
+      [6, ["ziggs", "kobuko", "seraphine", "lulu", "tristana", "elise"]],
+      [7, E_IDS],
+      [7, F_IDS],
+      [8, F_IDS],
+      [9, F_IDS.concat(["elise"])],
+      [10, F_IDS.concat(["elise", "galio"])]
+    ];
+    boards.forEach((b) => {
+      const s = board(b[0], b[1]);
+      const out = suggest(s);
+      assertSane(out, `level ${b[0]}`);
+    });
+  });
+
+  function assertSane(out: PlacedUnit[], label: string): void {
+    const seen: Record<string, string> = {};
+    out.forEach((p) => {
+      const [r, c] = p.pos;
+      assert.ok(r >= 0 && r < ROWS && c >= 0 && c < COLS, `${label}: ${p.id} inside the 4x7 board`);
+      const k = `${r},${c}`;
+      assert.equal(seen[k], undefined, `${label}: ${p.id} overlaps ${seen[k]} at ${k}`);
+      seen[k] = p.id;
+      const range = suite.ctx.UNIT[p.id].range;
+      if (range !== undefined && range <= 1)
+        assert.ok(r <= 2, `${label}: melee ${p.id} never in row 3`);
+      else
+        assert.ok(r >= 2, `${label}: ranged ${p.id} never in row 0 or 1`);
+    });
+  }
+
+  it("sweep: every subset of the Hyperpop roster plus fillers, levels 3-10, keeps all invariants and is deterministic", () => {
+    const pool = HYPERPOP.concat(["elise", "galio", "lux"]);
+    const base = board(10, pool);
+    const total = 1 << pool.length;
+    let checked = 0;
+    for (let pass = 0; pass < 2; pass++) {
+    for (let mask = 1; mask < total; mask++) {
+      const ids = pool.filter((_id, i) => (mask & (1 << i)) !== 0);
+      const level = (pass === 0)
+        ? 3 + (mask % 8)
+        : 10;
+      const s = Object.assign({}, base, {
+        level: String(level),
+        stars: Object.assign(suite.state.emptyStars(), ids.reduce((acc: Record<string, number>, id) => { acc[id] = 1; return acc; }, {})),
+        placed: ids.map((id) => ({ id: id, pos: [3, 3] as PosCoord, stars: 1 }))
+      });
+      const out = suggest(s);
+      const cap = Math.min(ids.length, level);
+      assert.equal(out.length, cap, `mask ${mask}: selected count`);
+      assertSane(out, `mask ${mask}`);
+      out.forEach((p) => { assert.ok(ids.indexOf(p.id) >= 0, `${p.id} was owned`); });
+      const h = hexes(out);
+      if (h.ziggs)
+        assert.deepEqual(h.ziggs, [3, 6], `mask ${mask}: Ziggs corner`);
+
+      if (h.kobuko)
+        assert.deepEqual(h.kobuko, [0, 3], `mask ${mask}: Kobuko anchor`);
+
+      const rev = hexes(suggest(s, s.placed.slice().reverse()));
+      assert.deepEqual(rev, h, `mask ${mask}: reversed input`);
+      checked++;
+    }
+    }
+    assert.equal(checked, (total - 1) * 2);
+  });
+
+  it("K: placementNotes use the role rule and the new target hexes", () => {
+    const s = board(5, ["ziggs", "kobuko", "seraphine", "elise"]);
+    const placed: PlacedUnit[] = [
+      { id: "ziggs", pos: [3, 0], stars: 1 },
+      { id: "kobuko", pos: [0, 3], stars: 1 },
+      { id: "seraphine", pos: [0, 5], stars: 1 },
+      { id: "elise", pos: [0, 4], stars: 1 }
+    ];
+    const notes = suite
+      .sets
+      .placementNotes(placed, s);
+    assert.ok(notes
+      .notes
+      .indexOf("MOVE Seraphine to the back row") >= 0, notes.notes.join(" | "));
+    assert.ok(notes
+      .notes
+      .indexOf("MOVE Ziggs to row 4, column 7") >= 0, notes.notes.join(" | "));
+    assert.equal(notes
+      .bad
+      .seraphine, true);
+    assert.equal(notes
+      .bad
+      .ziggs, true);
+    assert.equal(notes
+      .bad
+      .kobuko, undefined);
+    assert.equal(notes
+      .bad
+      .elise, undefined);
+
+    const ideal = suggest(s);
+    assert.deepEqual(plain(suite
+      .sets
+      .placementNotes(ideal, s)
+      .notes), []);
+
+    // A front-group unit in row 3 is told to move to the front row.
+    const wrong = ideal.map((p) => (p.id === "elise"
+      ? Object.assign({}, p, { pos: [3, 0] as PosCoord })
+      : p));
+    assert.ok(suite
+      .sets
+      .placementNotes(wrong, s)
+      .notes
+      .indexOf("MOVE Elise to the front row") >= 0);
+  });
+
+  it("K: Swain / Garen in row 1 are correct and never get 'MOVE ... to the front row'", () => {
+    const s = board(8, F_IDS);
+    const ideal = suggest(s);
+    const notes = suite
+      .sets
+      .placementNotes(ideal, s);
+    assert.deepEqual(plain(notes.notes), []);
+    assert.deepEqual(plain(notes.bad), {});
+    assert.deepEqual(hexes(ideal).swain, [1, 3]);
+    // A stale old layout (Swain / Garen in row 0) is moved with the exact-hex note, not the row-only one.
+    const stale = ideal.map((p) => (p.id === "swain"
+      ? Object.assign({}, p, { pos: [0, 4] as PosCoord })
+      : p));
+    const blob = suite
+      .sets
+      .placementNotes(stale, s)
+      .notes
+      .join(" | ");
+    assert.match(blob, /MOVE Swain to row 2, column 4/);
+    assert.doesNotMatch(blob, /front row/);
+  });
+
+  it("K: units dropped by the board cap get a BENCH note each", () => {
+    const s = board(4, F_IDS);
+    const notes = suite
+      .sets
+      .placementNotes(s.placed, s);
+    const benched = notes
+      .notes
+      .filter((n) => /^BENCH /.test(n));
+    assert.equal(benched.length, F_IDS.length - 4);
+    benched.forEach((n) => { assert.ok(!/row/.test(n), n); });
+  });
+
+  it("the registered Hyperpop strategy no longer exposes the static end-game tables", () => {
+    suite.activate();
+    const def = suite
+      .sets
+      .activeStrategy();
+    assert.equal(def.id, "hyperpop-reroll");
+    assert.equal(def.posFront, undefined);
+    assert.equal(def.posStd, undefined);
+    const asMap = suite.strategy as unknown as Record<string, unknown>;
+    assert.equal(asMap.POS_STD, undefined);
+    assert.equal(asMap.POS_FRONT, undefined);
+  });
+});
+
+// Recorded from the code before the Hyperpop positioning rewrite; none of these strategies may move.
+describe("other strategies keep their positioning", () => {
+  function stateOf(set: string, strategy: string, over: Partial<CoachState>): CoachState {
+    suite
+      .state
+      .defaultState();
+    suite
+      .sets
+      .applyActiveFromState({ set: set, strategy: strategy });
+    const next = Object.assign({}, suite.state.defaultState(), { set: set, strategy: strategy }, over);
+    suite
+      .sets
+      .applyActiveFromState({ set: set, strategy: strategy });
+    next.stars = Object.assign(suite.state.emptyStars(), over.stars || {});
+    next.extras = suite
+      .state
+      .emptyExtras();
+    next.gear = suite
+      .state
+      .emptyGear();
+    return next;
+  }
+
+  function hexesOf(s: CoachState): Record<string, PosCoord> {
+    const out: Record<string, PosCoord> = {};
+    suite
+      .sets
+      .suggestPositions(s.placed || [], s)
+      .forEach((p) => { out[p.id] = [p.pos[0], p.pos[1]]; });
+    return JSON.parse(JSON.stringify(out));
+  }
+
+  function everyone(ids: string[]): { stars: Record<string, number>; placed: PlacedUnit[] } {
+    const stars: Record<string, number> = {};
+    ids.forEach((id) => { stars[id] = 1; });
+    return { stars: stars, placed: ids.map((id) => ({ id: id, pos: [3, 3] as PosCoord, stars: 1 })) };
+  }
+
+  it("Jazz Jhin level 6 mixed board (jhin.test.ts Case 21)", () => {
+    const b = everyone(["jhin", "thresh", "nasus", "mel", "katarina", "samira"]);
+    assert.deepEqual(hexesOf(stateOf("set19", "jhin", { stage: "4-2", level: "6", stars: b.stars, placed: b.placed })), {
+      thresh: [0, 3], nasus: [0, 4], katarina: [0, 2], jhin: [3, 6], mel: [3, 5], samira: [3, 4]
+    });
+  });
+
+  it("Jazz Jhin level 9 full board (jhin.test.ts Case 27)", () => {
+    const b = everyone(["jhin", "thresh", "mel", "vladimir", "nasus", "ksante", "galio", "lucian", "smeech"]);
+    assert.deepEqual(hexesOf(stateOf("set19", "jhin", { stage: "4-2", level: "9", stars: b.stars, placed: b.placed })), {
+      thresh: [0, 3], nasus: [0, 4], ksante: [0, 2], galio: [0, 5], smeech: [0, 1],
+      jhin: [3, 6], mel: [3, 5], vladimir: [3, 4], lucian: [3, 3]
+    });
+  });
+
+  it("Ionic Spark level 8 board (ionic.test.ts positions)", () => {
+    assert.deepEqual(hexesOf(stateOf("set19", "ionic", {
+      level: "8", stars: { shyvana: 2, jinx: 2, tibbers: 1, annie: 2, gwen: 1 },
+      placed: [
+        { id: "shyvana", pos: [3, 0], stars: 2 }, { id: "jinx", pos: [0, 0], stars: 2 }, { id: "tibbers", pos: [0, 4], stars: 1 },
+        { id: "annie", pos: [3, 6], stars: 2 }, { id: "gwen", pos: [3, 5], stars: 1 }
+      ]
+    })), { jinx: [3, 6], gwen: [3, 5], shyvana: [0, 2], tibbers: [0, 3], annie: [1, 3] });
+  });
+
+  it("Set 18 Eclipse level 6 board with Amumu as the sixth unit (eclipse.test.ts)", () => {
+    assert.deepEqual(hexesOf(stateOf("set18", "eclipse", {
+      level: "6", gold: "47", hp: "64", stage: "3-3", xp: "0",
+      stars: { kayle: 2, sejuani: 2, leona: 2, shen: 2, varus: 2, amumu: 2, diana: 2, aphelios: 2, alune: 2 },
+      placed: [
+        { id: "kayle", pos: [3, 6], stars: 2 }, { id: "sejuani", pos: [0, 3], stars: 2 }, { id: "leona", pos: [0, 2], stars: 2 },
+        { id: "shen", pos: [0, 4], stars: 2 }, { id: "varus", pos: [2, 6], stars: 2 }
+      ]
+    })), { kayle: [3, 6], varus: [2, 6], sejuani: [0, 3], leona: [0, 2], shen: [0, 4], amumu: [0, 1] });
+  });
+
+  it("Set 18 Teemo Reroll level 8 board (teemo.test.ts full board positions)", () => {
+    assert.deepEqual(hexesOf(stateOf("set18", "teemo", {
+      level: "8", stage: "5-1",
+      stars: { teemo18: 3, alistar: 3, leblanc: 2, kobuko18: 2, veigar: 2, hecarim: 1, morgana: 1 }
+    })), { teemo18: [3, 6], alistar: [0, 3], leblanc: [3, 5], kobuko18: [0, 2], veigar: [3, 3], hecarim: [0, 4], morgana: [3, 4] });
+  });
+});

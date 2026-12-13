@@ -40,6 +40,17 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
   get TANK_COMP_IDS() { return hyperpopRerollConstants.TANK_COMP_IDS; }
   get HOLDER_TIEBREAK() { return hyperpopRerollConstants.HOLDER_TIEBREAK; }
   get BIS() { return hyperpopRerollConstants.BIS; }
+  get TANK_ORDER() { return hyperpopRerollConstants.TANK_ORDER; }
+  get ANCHOR_HEX() { return hyperpopRerollConstants.ANCHOR_HEX; }
+  get SECOND_LINE_HEX() { return hyperpopRerollConstants.SECOND_LINE_HEX; }
+  get ROW0_FILL() { return hyperpopRerollConstants.ROW0_FILL; }
+  get OVERFLOW_FRONT_COLS() { return hyperpopRerollConstants.OVERFLOW_FRONT_COLS; }
+  get CARRY_HEX() { return hyperpopRerollConstants.CARRY_HEX; }
+  get BAIT_HEX() { return hyperpopRerollConstants.BAIT_HEX; }
+  get BAIT_MIN_BACK() { return hyperpopRerollConstants.BAIT_MIN_BACK; }
+  get BACK_COLS() { return hyperpopRerollConstants.BACK_COLS; }
+  get GOAL_BACK_ORDER() { return hyperpopRerollConstants.GOAL_BACK_ORDER; }
+  get EARLY_BACK_ORDER() { return hyperpopRerollConstants.EARLY_BACK_ORDER; }
 
   saveLine(gold: number, floor: number) {
     return hyperpopLevelingPolicy.saveLine(gold, floor);
@@ -318,15 +329,8 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
   CHOREOGRAPHER: string[] = this.traitIds("Choreographer");
   ARCANIST: string[] = this.traitIds("Arcanist");
 
-  // Positioning (PivotTFT / METAsrc Dec 2026, PROVISIONAL):
-  POS_FRONT: PosMap = { kobuko: [0, 1], swain: [0, 3], garen: [0, 4] };
-  POS_STD: PosMap = Object.assign({
-    ziggs: [3, 0],
-    seraphine: [3, 6],
-    lulu: [3, 2],
-    tristana: [3, 4],
-    teemo: [3, 5]
-  }, this.POS_FRONT);
+  // Positioning is computed (no layout table): see req/prompts/hyperpop-dynamic-positioning.md for the rules and sources
+  // (Blitz diagram, TFT Academy, Mobalytics, PivotTFT, TFT Desk, METAsrc); tables live in policies/constants.ts.
 
   TARGET_TRAITS: TargetTrait[] = [
     { name: "Hyperpop", ids: this.HYPERPOP, need: 5 },
@@ -383,127 +387,114 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
       : (st.placed || []).some((p) => p && p.id === id);
   }
 
+  /** Front group = range <= 1 (UnitDef.range). A unit with no range value is back group. Same rule as Jazz Jhin. */
+  isFront(id: string): boolean {
+    const range = UNIT[id]
+      ? UNIT[id].range
+      : undefined;
+    return typeof range === "number" && range <= 1;
+  }
+
+  /** Completed damage items worn (components do not count). */
+  damageItemCount(st: CoachState | null | undefined, id: string): number {
+    return st
+      ? worn(st, id)
+        .filter((e) => e && e.kind === "item" && set19HyperpopRerollStrategy
+        .DAMAGE_ITEM_IDS
+        .indexOf(e.id) >= 0)
+        .length
+      : 0;
+  }
+
+  /** Ids in `lead` order first (only those present), then every other id in the input order (callers pass id-sorted lists). */
+  leadFirst(ids: string[], lead: string[]): string[] {
+    return lead
+      .filter((id) => ids.indexOf(id) >= 0)
+      .concat(ids.filter((id) => lead.indexOf(id) < 0));
+  }
+
+  /**
+   * Dynamic positions (req/prompts/hyperpop-dynamic-positioning.md). Pure function of the selected unit ids,
+   * whether Teemo is selected, damage-item counts (only while Teemo is not selected) and boardCap (via selection).
+   * Front group: anchor [0,3] (Kobuko, Garen, Swain, then other melee by id); Swain / Garen behind Kobuko; fillers fan out.
+   * Back group: Ziggs [3,6]; Tristana bait [3,0] with >= BAIT_MIN_BACK back units; the rest fill row 3 from the corner.
+   */
   suggestPositions(placed: PlacedUnit[], st: CoachState | null | undefined): PlacedUnit[] {
+    const s = set19HyperpopRerollStrategy;
     const pool = st
       ? ownedPlacedPool(st, placed)
       : (placed || []).slice();
     const selected = st
-      ? set19HyperpopRerollStrategy.selectForBoard(pool, boardCap(st), set19HyperpopRerollStrategy.BOARD_PRIO)
+      ? s.selectForBoard(pool, boardCap(st), s.BOARD_PRIO)
       : pool;
-    const layout = set19HyperpopRerollStrategy.POS_STD;
-    const out: PlacedUnit[] = [];
+    const byId: Record<string, PlacedUnit> = {};
+    selected.forEach((p) => { byId[p.id] = p; });
+    const ids = Object
+      .keys(byId)
+      .sort();
+    const front = s.leadFirst(ids.filter((id) => s.isFront(id)), s.TANK_ORDER);
+    const back = ids.filter((id) => !s.isFront(id));
     const used: Record<string, boolean> = {};
-    function placeAt(p: PlacedUnit, pos: PosCoord | null | undefined): boolean {
-      if (!pos || used[`${pos[0]  },${  pos[1]}`])
-        return false;
-
-      used[`${pos[0]  },${  pos[1]}`] = true;
-      out.push(Object.assign({}, p, { pos: [pos[0], pos[1]] }));
-      return true;
+    const out: PlacedUnit[] = [];
+    function free(row: number, cols: number[]): PosCoord | undefined {
+      const col = cols.filter((c) => !used[`${row},${c}`])[0];
+      return (col === undefined)
+        ? undefined
+        : [row, col];
     }
-    const frontSelected = selected.filter((p) => set19HyperpopRerollStrategy
-      .FRONT
-      .indexOf(p.id) >= 0);
-    frontSelected.sort((a, b) => {
-      const ca = (set19HyperpopRerollStrategy.POS_FRONT[a.id] && set19HyperpopRerollStrategy.POS_FRONT[a.id][1]) || 3;
-      const cb = (set19HyperpopRerollStrategy.POS_FRONT[b.id] && set19HyperpopRerollStrategy.POS_FRONT[b.id][1]) || 3;
-      return ca - cb;
-    });
-    const frontCols = colsCentered(frontSelected.length);
-    const frontColById: Record<string, number> = {};
-    frontSelected.forEach((p, i) => { frontColById[p.id] = frontCols[i]; });
-    const backSelected = selected.filter((p) => set19HyperpopRerollStrategy
-      .FRONT
-      .indexOf(p.id) < 0);
-    backSelected.sort((a, b) => {
-      let ca = (layout[a.id] && layout[a.id][1]);
-      let cb = (layout[b.id] && layout[b.id][1]);
-      if (ca === undefined)
-        ca = 3;
-
-      if (cb === undefined)
-        cb = 3;
-
-      return cb - ca; // higher col first (back corner right)
-    });
-    const order = selected
-      .slice()
-      .sort((a, b) => {
-      let pa = set19HyperpopRerollStrategy
-        .BOARD_PRIO
-        .indexOf(a.id);
-      if (pa < 0)
-        pa = BOARD_PRIO_NONE;
-
-      let pb = set19HyperpopRerollStrategy
-        .BOARD_PRIO
-        .indexOf(b.id);
-      if (pb < 0)
-        pb = BOARD_PRIO_NONE;
-
-      return pa - pb;
-    });
-    order.forEach((p) => {
-      const ideal = layout[p.id];
-
-      if (set19HyperpopRerollStrategy
-        .FRONT
-        .indexOf(p.id) >= 0 && frontColById[p.id] !== undefined) {
-        if (placeAt(p, [0, frontColById[p.id]]))
-          return;
-      }
-
-      if (ideal && placeAt(p, ideal))
+    function put(id: string, pos: PosCoord | undefined): void {
+      if (!pos)
         return;
 
-      let row = set19HyperpopRerollStrategy
-        .FRONT
-        .indexOf(p.id) >= 0
-        ? 0
-        : 3;
-      if (ideal)
-        row = ideal[0];
+      used[`${pos[0]},${pos[1]}`] = true;
+      out.push(Object.assign({}, byId[id], { pos: [pos[0], pos[1]] }));
+    }
 
-      if (set19HyperpopRerollStrategy
-        .FRONT
-        .indexOf(p.id) >= 0)
-        row = 0;
+    // Front group: anchor, then Swain / Garen on their fixed second-line hexes behind a Kobuko anchor, then the fillers.
+    const anchor = front[0];
+    if (anchor !== undefined)
+      put(anchor, s.ANCHOR_HEX);
 
-      if (set19HyperpopRerollStrategy
-        .CARRY_IDS
-        .indexOf(p.id) >= 0 || set19HyperpopRerollStrategy
-        .EARLY_CARRY
-        .indexOf(p.id) >= 0) {
-        if (row === 0)
-          row = 3;
-      }
+    const fixed = (anchor === "kobuko")
+      ? front.filter((id) => !!s.SECOND_LINE_HEX[id])
+      : [];
+    fixed.forEach((id) => { put(id, s.SECOND_LINE_HEX[id]); });
+    front
+      .slice(1)
+      .filter((id) => fixed.indexOf(id) < 0)
+      .forEach((id) => {
+      put(id, free(0, s.ROW0_FILL) || free(1, s.OVERFLOW_FRONT_COLS) || free(2, s.OVERFLOW_FRONT_COLS));
+    });
 
-      let empty = firstEmpty(out, ideal || [row, 3]);
+    // Back group: Ziggs in the corner, Tristana as far-corner bait once the back is big enough, the rest ranked along row 3.
+    const hasTeemo = back.indexOf("teemo") >= 0;
+    const bait = back.indexOf("tristana") >= 0 && back.length >= s.BAIT_MIN_BACK;
+    if (back.indexOf("ziggs") >= 0)
+      put("ziggs", s.CARRY_HEX);
 
-      if (empty) {
+    if (bait)
+      put("tristana", s.BAIT_HEX);
 
-        if (set19HyperpopRerollStrategy
-          .FRONT
-          .indexOf(p.id) >= 0 && empty[0] !== 0) {
-          empty = firstEmpty(out, [0, ideal
-            ? ideal[1]
-            : 3]) || empty;
-        }
-
-        if ((set19HyperpopRerollStrategy
-          .CARRY_IDS
-          .indexOf(p.id) >= 0 || set19HyperpopRerollStrategy
-          .EARLY_CARRY
-          .indexOf(p.id) >= 0) && empty[0] === 0) {
-          empty = firstEmpty(out, [3, ideal
-            ? ideal[1]
-            : 3]) || empty;
-        }
-
-        placeAt(p, empty);
-      }
-
-      // No empty hex — leave unit owned via stars, do not stack on an occupied cell.
+    const rest = back.filter((id) => id !== "ziggs" && !(bait && id === "tristana"));
+    const damage: Record<string, number> = {};
+    rest.forEach((id) => { damage[id] = hasTeemo
+      ? 0
+      : s.damageItemCount(st, id); });
+    const ranked = hasTeemo
+      ? s.leadFirst(rest, s.GOAL_BACK_ORDER)
+      : s
+        .EARLY_BACK_ORDER
+        .filter((id) => rest.indexOf(id) >= 0)
+        .sort((a, b) => (damage[b] - damage[a]) || (s
+          .EARLY_BACK_ORDER
+          .indexOf(a) - s
+          .EARLY_BACK_ORDER
+          .indexOf(b)))
+        .concat(rest.filter((id) => s
+          .EARLY_BACK_ORDER
+          .indexOf(id) < 0));
+    ranked.forEach((id) => {
+      put(id, free(3, s.BACK_COLS) || free(2, s.BACK_COLS));
     });
     return out;
   }
@@ -537,28 +528,20 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
         : " units"  }. Board only has ${  cap  } slots`);
     }
 
-    set19HyperpopRerollStrategy
-      .CARRY_IDS
-      .concat(set19HyperpopRerollStrategy.EARLY_CARRY, ["lulu"])
-      .forEach((id) => {
-      const p = byId[id];
+    // Role rule (UnitDef.range): a back-group unit never stands in row 0 and a front-group unit never in row 3.
+    placed.forEach((p) => {
+      if (!UNIT[p.id] || bad[p.id] || set19HyperpopRerollStrategy.isFront(p.id) || p.pos[0] !== 0)
+        return;
 
-      if (p && p.pos[0] === 0) {
-        notes.push(`MOVE ${  UNIT[id].name  } to the back row`);
-        bad[id] = true;
-      }
-
+      notes.push(`MOVE ${  UNIT[p.id].name  } to the back row`);
+      bad[p.id] = true;
     });
-    set19HyperpopRerollStrategy
-      .FRONT
-      .forEach((id) => {
-      const p = byId[id];
+    placed.forEach((p) => {
+      if (!UNIT[p.id] || bad[p.id] || !set19HyperpopRerollStrategy.isFront(p.id) || p.pos[0] !== 3)
+        return;
 
-      if (p && p.pos[0] !== 0 && !bad[id]) {
-        notes.push(`MOVE ${  UNIT[id].name  } to the front row`);
-        bad[id] = true;
-      }
-
+      notes.push(`MOVE ${  UNIT[p.id].name  } to the front row`);
+      bad[p.id] = true;
     });
     Object
       .keys(idealById)
@@ -882,8 +865,6 @@ registerStrategy("set19", {
   front: set19HyperpopRerollStrategy.FRONT,
   tankIds: set19HyperpopRerollStrategy.TANK_IDS,
   carryIds: set19HyperpopRerollStrategy.CARRY_IDS,
-  posFront: set19HyperpopRerollStrategy.POS_FRONT,
-  posStd: set19HyperpopRerollStrategy.POS_STD,
   targetTraits: set19HyperpopRerollStrategy.TARGET_TRAITS,
   decide: set19HyperpopRerollStrategy.decide,
   preferredComponentIds: set19HyperpopRerollStrategy.preferredComponentIds,
