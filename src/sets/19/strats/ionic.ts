@@ -733,6 +733,9 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
         ? null
         : set19IonicStrategy.saveLine(amount, nextInterest(amount) || GOLD_INTEREST);
     }
+    // Structured STRATEGY-panel entries: the GUIDANCE finalizer turns them into the PLAY / Unlock bullets.
+    const play: PlayEntry[] = [];
+    const unlocks: UnlockHint[] = [];
     function pack(action: string, list: Array<string | null | undefined>): DecideResult {
       let body = (list || []).filter(Boolean);
       if (lobby)
@@ -754,9 +757,22 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       const r = lobby
         ? [lobby].concat(body)
         : body;
-      return { action: action, reasons: r.slice(0, lobby || hpLine
-        ? 5
-        : 4), eclipse: ecl, traits: traits };
+      const out: DecideResult = {
+        action: action,
+        reasons: r.slice(0, lobby || hpLine
+          ? 5
+          : 4),
+        eclipse: ecl,
+        traits: traits
+      };
+
+      if (play.length)
+        out.play = play.slice();
+
+      if (unlocks.length)
+        out.unlocks = unlocks.slice();
+
+      return out;
     }
     const reasons: Array<string | null> = [];
 
@@ -771,7 +787,8 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       return pack("PIVOT", reasons);
     }
 
-    reasons.push("STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest");
+    unlocks.push({ unit: "tibbers", how: "with a 2★ Annie holding 1 item" });
+    reasons.push("STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest");
 
     if (stageGe(stage, "3-2")) {
       reasons.push("STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II");
@@ -873,13 +890,13 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
         .length;
 
       if (tankN >= 3 || shyItems >= 3) {
-        reasons.push("STRATEGY: Jinx quest ready — level 7 with 3 items on an Ionic Spark or Hitmaker champion");
+        unlocks.push({ unit: "jinx", how: "ready: at level 7 with 3 items on an Ionic Spark or Hitmaker champion" });
       } else {
-        reasons.push("STRATEGY: Jinx quest needs level 7 and 3 items on an Ionic Spark or Hitmaker champion");
+        unlocks.push({ unit: "jinx", how: "at level 7 with 3 items on an Ionic Spark or Hitmaker champion" });
       }
 
       // PROVISIONAL: Gwen unlocks after fans cheer 250 times while Ionic stays active
-      reasons.push("STRATEGY: Keep Ionic Spark active — Gwen unlocks after fans cheer (in-game text wins)");
+      unlocks.push({ unit: "gwen", how: "after fans cheer while Ionic Spark stays active (in-game text wins)" });
     }
 
     // Level 8 at 4-2
@@ -940,7 +957,8 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
     }
 
     // Level 9+
-    reasons.push("PLAY Miss Fortune and Leona");
+    play.push({ unit: "missfortune", reason: "level 9 board" });
+    play.push({ unit: "leona19", reason: "level 9 board" });
 
     if (allIn && gold > 0) {
       reasons.unshift("ROLL. Spend all gold");
@@ -1215,6 +1233,7 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       addPlace(eq.id, set19IonicStrategy.bestHolder(eq.id, st, null, slots, pendingComps), "", i);
     });
     let pickLine: string | null = null;
+    let need: { held: string[]; picks: string[] } | undefined;
     const leftoverIds = COMP8.filter((c) => pool[c] > 0);
 
     if (leftoverIds.length) {
@@ -1259,9 +1278,15 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       });
       // Icon recipe line (Complete: held; Pick: a → b → c) — UI strips names.
       pickLine = needPairLine(leftoverIds, picks);
+      need = { held: leftoverIds.slice(), picks: picks.slice() };
     }
 
-    return { builds: builds, places: places, pickLine: pickLine };
+    const result: SuggestBuildsResult = { builds: builds, places: places, pickLine: pickLine };
+
+    if (need)
+      result.need = need;
+
+    return result;
   }
 
   rankedWhy(uid: string, iid: string): string {
@@ -1493,7 +1518,7 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
         ? "items"
         : (craft != null || place || /^COMBINE\b/.test(t) || /^PLACE\b/.test(t))
         ? "craft"
-        : (/^BUILD\b/.test(t) || /^STRATEGY:/i.test(t) || /^PIVOT to /i.test(t) || /^PLAY Miss/i.test(t))
+        : (/^BUILD\b/.test(t) || /^STRATEGY:/i.test(t) || /^PIVOT to /i.test(t))
         ? "later"
         : (/^(ROLL|BUY XP|LEVEL|SAVE|HOLD)\b/.test(t) || /^Play the board/i.test(t))
         ? "econ"
@@ -1609,9 +1634,6 @@ class Set19IonicStrategy extends StrategyBase implements Strategy {
       add(`PLACE ${it.name} on ${UNIT[dest].name}`, null, { loot: i, unit: dest }, null, set19IonicStrategy.placeItemWhy(it, dest, st));
       reserveSlot(dest, { kind: "item", id: it.id });
     });
-    if (built.pickLine)
-      add(built.pickLine, null);
-
     (mistakes || []).forEach((raw) => { add(noteText(raw), null, null, noteMove(raw), noteWhy(raw)); });
     ((spots && spots.notes) || []).forEach((line) => { add(line, null); });
     (focus.reasons || []).forEach((line) => { add(line, null); });

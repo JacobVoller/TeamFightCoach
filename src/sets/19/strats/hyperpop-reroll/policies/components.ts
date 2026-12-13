@@ -615,6 +615,7 @@ class HyperpopComponentsPolicy {
         : "HOLD on bench" });
     });
     let pickLine: string | null = null;
+    let need: { held: string[]; picks: string[] } | undefined;
     const leftoverIds = COMP8.filter((c) => pool[c] > 0);
 
     if (leftoverIds.length) {
@@ -658,9 +659,15 @@ class HyperpopComponentsPolicy {
       });
       // Icon recipe line (Complete: held; Pick: a → b → c) — UI strips names.
       pickLine = needPairLine(leftoverIds, picks);
+      need = { held: leftoverIds.slice(), picks: picks.slice() };
     }
 
-    return { builds: builds, places: places, pickLine: pickLine };
+    const result: SuggestBuildsResult = { builds: builds, places: places, pickLine: pickLine };
+
+    if (need)
+      result.need = need;
+
+    return result;
   }
 
   placeCompWhy(compId: string, unitId: string, hint: string, st: CoachState): string {

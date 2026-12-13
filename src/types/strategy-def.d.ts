@@ -44,8 +44,13 @@ interface StrategyDef{
   ) => string | null;
   saveLine?: (gold: number, floor: number) => string | null;
   buyXpLine?: (st: CoachState, target: number, opts?: BuyXpOpts) => string | null;
-  /** Optional strategy-owned component picks for the Preferred components tip (left = most valuable). */
+  /** Optional strategy-owned component picks for GUIDANCE Components (left = most valuable). */
   preferredComponentIds?: (st: CoachState, limit?: number) => string[];
+  /**
+   * Optional: missing completed items per holder for the STRATEGY panel GUIDANCE (strategy holder priority order, already
+   * filtered to exclude items the holder wears). Default: derived from itemPrio || rankOrder and UNIT[uid].ranked.
+   */
+  guidanceNeeds?: (st: CoachState) => GuidanceNeed[];
   artifacts?: ArtifactTip[];
   /** ORDER: lines hidden when hideOptionalOrderSteps is on (RegExp sources). */
   hideableOrderPatterns?: string[];

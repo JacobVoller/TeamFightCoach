@@ -99,7 +99,7 @@ describe("set19-hyperpop-gold-floor", () => {
     const actions = sets.suggestedActions(s, focus, { notes: [] } as unknown as PlacementNotes, [], { builds: [], places: [] } as unknown as SuggestBuildsResult);
     const texts = actions.map((a) => a.text);
     const iLevel = texts.findIndex((t) => /^LEVEL to 6 now \(20 gold\), do not roll — drops you below 50/.test(t));
-    const iPlay = texts.findIndex((t) => /^PLAY Swain/.test(t));
+    const iPlay = texts.findIndex((t) => /^PLAY\n- swain: Frontman 2 is Kobuko \+ Swain/.test(t));
     assert.ok(iLevel >= 0 && iPlay >= 0, texts.join(" | "));
     assert.ok(iLevel < iPlay, `LEVEL stays ahead of econ tips: ${texts.join(" | ")}`);
   });

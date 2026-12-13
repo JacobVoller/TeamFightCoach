@@ -263,11 +263,14 @@ describe("set19-hyperpop-component-picks", () => {
       .picks
       .length, 0);
     assert.equal(r.covered, true);
-    const line = ctx
-      .coach
-      .craft
-      .preferredComponentsLine(s, strat());
-    assert.equal(line, "Any component — builds are covered");
+    const guide = ctx
+      .guidance
+      .compute(s, strat(), null);
+    assert.equal(guide.componentsCovered, true);
+    assert.deepEqual(Array.from(guide.components), []);
+    assert.equal(guide
+      .items
+      .length, 10);
   });
 
   it("J. Determinism: 20 runs + shuffled board/bench order identical", () => {

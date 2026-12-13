@@ -381,7 +381,7 @@ describe("set18-eclipse", () => {
     assert.equal(placed.length, c.coach.board.boardCap(s)); // 7
   });
 
-  it("level 7 full Eclipse line + lunar emblem path: field Alune/Aphelios (not KEEP Shen); STRATEGY activates Eclipse", () => {
+  it("level 7 full Eclipse line + lunar emblem path: field Alune/Aphelios (not KEEP Shen); PLAY entries activate Eclipse", () => {
     // Screenshot repro: owns STAR3 + Diana/Aphelios/Alune and spat+tear (or worn emblem),
     // but ECLIPSE_PRIO used to keep Shen/Amumu and bench Lunars — coaching never activated Eclipse.
     const gear = c
@@ -444,7 +444,10 @@ describe("set18-eclipse", () => {
       .decide(s);
     assert.equal(focus.eclipse, true);
     const reasonBlob = (focus.reasons || []).join(" | ");
-    assert.match(reasonBlob, /activates Eclipse/i, reasonBlob);
+    const playBlob = (focus.play || [])
+      .map((e) => `${e.unit}: ${e.reason}`)
+      .join(" | ");
+    assert.match(playBlob, /aphelios: .*activates Eclipse/i, playBlob);
     assert.doesNotMatch(reasonBlob, /KEEP Shen/i);
 
     const built = c
@@ -528,7 +531,7 @@ describe("set18-eclipse", () => {
     );
   });
 
-  it("leftover comps emit Need Complete/Pick icon recipe line (not prose names)", () => {
+  it("leftover comps fill SuggestBuildsResult.need and the pickLine; the panel shows GUIDANCE instead of a Need line", () => {
     const s = fx.st({
       level: "7", gold: "40", stage: "4-1",
       stars: { kayle: 2, sejuani: 2, varus: 2, leona: 2 },
@@ -567,10 +570,21 @@ describe("set18-eclipse", () => {
       .coach
       .sets
       .suggestedActions(s, focus, c.coach.sets.placementNotes(s.placed, s), [], built);
-    const need = fx
+    assert.equal(fx
       .texts(actions)
-      .find((t) => /^Need\b/.test(t));
-    assert.equal(need, built.pickLine);
+      .filter((t) => /^Need\b/.test(t))
+      .length, 0, "no Need action line any more");
+    assert.deepEqual(Array.from(built
+      .need
+      .held), ["belt"]);
+    assert.deepEqual(Array.from(built
+      .need
+      .picks), pickIds);
+    const guide = c
+      .guidance
+      .decodeGuidance(actions[0].text);
+    assert.ok(guide, "GUIDANCE is the first STRATEGY line");
+    assert.equal(guide.components[0], pickIds[0], "Complete-first picks lead the Components sub-bullet");
   });
 
   it("Lunar Emblem goes to Varus; Eclipse is off if the emblem is only on a benched unit", () => {

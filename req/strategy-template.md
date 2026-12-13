@@ -6,6 +6,8 @@ Implement from the filled file only. Do not invent units, items, gold floors, he
 
 Reference implementation: Set 19 Hyperpop Reroll (`src/sets/19/strats/hyperpop-reroll/`). Smaller strategies are one file, as in `src/sets/19/strats/ionic.ts`.
 
+**Guides first (every new strategy).** Before filling this file, look up current guides for the strategy (web search, then fetch each page), write them into `req/<setId>-<strategyId>-guides.md` (URL, publisher, date fetched, what each is authoritative for, key claims) and base the recommendations on them. Any decision no guide supports is marked **unguided**. See §14 and `.cursor/rules/strategy-guides.mdc`. Existing strategies other than Set 19 Hyperpop Reroll and Jazz Jhin are not backfilled.
+
 ---
 
 ## 1. Identity
@@ -17,7 +19,8 @@ Reference implementation: Set 19 Hyperpop Reroll (`src/sets/19/strats/hyperpop-r
 | Display name | `____` (STRATEGY dropdown) |
 | One-line style | `____` (example: level-5 slow roll, fast 9) |
 | Patch / date the numbers come from | `____` |
-| Sources | `____` (site, guide, or “author”) |
+| Sources | `____` (site, guide, or “author”; name the guide ids from the guides doc) |
+| Guides doc | `req/<setId>-<strategyId>-guides.md` (required, see §14) |
 | Provisional | yes / no. If yes, the date to refresh: `____` |
 | Dropdown order | `____` (integer; lower registers first). The first strategy registered for the set is the default. |
 ---
@@ -164,6 +167,26 @@ Use item ids from the appendix, not display names.
 
 `____`
 
+### 5b. GUIDANCE (STRATEGY panel: Components and Items icon rows)
+
+Every strategy gets the first STRATEGY bullet, `GUIDANCE`, with two icon-only sub-bullets: **Components** (at most 5 component ids, the loose components to take next) and **Items** (exactly 10 distinct completed-item ids, best first). It is recomputed from the live `CoachState` on every call (no caching) by the shared finalizer (`src/logic/guidance.ts`, `guidance.finalize`), so a spec only supplies the *inputs*. A strategy with no hook still gets the generic ranking.
+
+Ranking (shared, deterministic): tier 0 = the strategy's `guidanceNeeds(st)` rows with `tier: 0` (each row `{ unitId, itemId, tier }`, in holder priority order then slot order; a full holder or an item already worn contributes nothing; items craftable right now from a bench or loot-strip component pair move to the end of tier 0); tier 1 = the rows with `tier: 1` (fallbacks); tier 2 = the generic ranked item score (`default` unless overridden below); tier 3 = completed catalog padding up to 10. Components come from `preferredComponentIds` when the strategy defines it, else from the first tier-0 / tier-1 recipes.
+
+**Holder priority list** (unit ids, most important first), or `default` (the strategy's `ITEM_PRIO` / carry ids):
+
+`____`
+
+**Tier-0 and tier-1 items per holder** (slot order, Appendix A ids). Only items the spec already names in §4.
+
+| Holder unit id | Tier 0 (slot order) | Tier 1 (fallbacks) | Always live? |
+|---|---|---|---|
+| | | | |
+
+**Generic tier-2 override**, or `default`:
+
+`____`
+
 ---
 
 ## 6. Emblems and artifacts
@@ -212,9 +235,9 @@ Board is 4 rows by 7 columns. Coordinates are `[row, col]`. Row `0` is the front
 
 Quest text the player must finish before the unit is in the shop. The coach does not track combat counters it cannot see; it shows the instruction until the unit is owned, then drops the line. If the coach *can* see the condition (stars, items, level, stage), say so and give both the locked sentence and the unlocked sentence.
 
-| Unit id | Visible in coach state? | ORDER line while locked | ORDER line once the visible condition is met | Drop the line when |
-|---|---|---|---|---|
-| | yes / no | | | owned |
+| Unit id | Visible in coach state? | ORDER line while locked | ORDER line once the visible condition is met | Drop the line when | Shown in |
+|---|---|---|---|---|---|
+| | yes / no | | | owned | ORDER (`ORDER: Unlock …`) / STRATEGY bullet (`Unlock <Unit> <how>`, see §10) / both |
 
 ---
 
@@ -272,8 +295,24 @@ The UI files a line by its wording (`actionSection` in `src/ui/view.ts`):
 | Callout | The line starts with |
 |---|---|
 | ORDER | `ORDER:` |
-| STRATEGY | `STRATEGY:`, `Preferred components`, `Do not buy XP`, `Do not push`, `SAVE`, `STAY`, `KEEP`, `HOLD`, `PIVOT`, `PLAY`, `BUILD`, `Need`, or a “Spend all gold” line that is not a `ROLL` |
+| STRATEGY | `STRATEGY:`, `GUIDANCE`, `PLAY`, `Unlock <Unit>`, `Do not buy XP`, `Do not push`, `SAVE`, `STAY`, `KEEP`, `HOLD`, `PIVOT`, `BUILD`, or a “Spend all gold” line that is not a `ROLL` |
 | ACTIONS | everything else, including `LEVEL`, `BUY XP`, `ROLL`, `PLACE`, `MOVE`, `REMOVE` |
+
+`GUIDANCE`, `PLAY` and `Unlock <Unit>` are structured lines built and parsed by one shared encoder / decoder (`guidance.encode*` / `decode*`): never write them as prose. A strategy fills `DecideResult.play` and `DecideResult.unlocks`; the finalizer (`guidance.finalize`) turns them into the lines below. The old `Preferred components` and `Need …` lines no longer exist.
+
+**STRATEGY panel order.** `GUIDANCE` first (always present), then the strategy's own lines in the order produced, except `Unlock` bullets sit directly after `PLAY` (no PLAY: directly after the last `HOLD`; no HOLD: directly after `GUIDANCE`). `STRATEGY: …` lines keep their place after them. Top-level bullets are one numbered `<ol>`; the PLAY entries are a nested numbered list; GUIDANCE rows are a nested bullet list. `GUIDANCE` is never clickable and never emits a MOVE.
+
+**PLAY entries** (`DecideResult.play = [{ unit, reason }]`, unit ids, one entry per unit; the finalizer merges every producer into one PLAY bullet, first reason per unit wins):
+
+| Condition | Unit id | Reason (exact, shown after the unit name and a colon) |
+|---|---|---|
+| | | |
+
+**Unlock bullets** (`DecideResult.unlocks = [{ unit, how }]`; shown as `Unlock <Unit name> <how>` and hidden once the unit is owned on the board or the bench). Quest checklists that live in ORDER (§8) stay in ORDER and do not need a bullet; use `none`:
+
+| Unit id | How (exact) | Shown while |
+|---|---|---|
+| | | |
 
 Write the exact sentence. Name the callout. Say when it appears and when it disappears.
 
@@ -367,6 +406,23 @@ Add more cases for: the first item slam, a wrong-holder MOVE, a level gate befor
 
 ---
 
+## 14. Reference guides (required for every new strategy)
+
+Recommendations must be backed by current outside guides, not by the author's memory. Complete this **before** §2–§13 and keep it current.
+
+1. **Look up.** Web search for the strategy's guides (tier-list sites, creator guides, wikis) and fetch each page. Prefer at least two independent publishers. A page that is JS-rendered, blocked or empty is recorded as **not fetched** with the reason; never invent its content.
+2. **Write `req/<setId>-<strategyId>-guides.md`** with one row per guide: id (short, stable, e.g. `HP-ACADEMY`), publisher and exact URL, **date fetched**, patch the guide covers, status (fetched / partial / not fetched), and **what it is authoritative for** (core units, item priorities and BiS, leveling and rolling timings, gold floors, positioning, augments, unlocks). Add a short summary of the key claims.
+3. **Base the spec on it.** Each decision in §2–§12 (carry, holders, BiS, STAR3, level curve, gold floor, hexes, unlocks, augments, pivots) is cross-checked in a "Guide cross-check" table (agree / partial / disagree / not covered). Cite guide ids in the code comment, spec cell and test comment that carry the decision.
+4. **Conflicts and gaps.** If guides conflict, note it and state the choice and why. A decision no guide supports is marked **unguided** (`// UNGUIDED: <reason>`) and called out in the PR/report; do not decide silently.
+5. **Mismatches.** List disagreements in "Possible mismatches to review". Do not change behaviour just to match a guide without the user's decision.
+6. **Refresh.** Update the file (rows and dates) when the patch changes, in the same change as any behaviour change.
+
+Not backfilled: only Set 19 Hyperpop Reroll (`req/set19-hyperpop-reroll-guides.md`) and Set 19 Jazz Jhin (`req/set19-jhin-guides.md`) have guides docs. Set 18 and the other Set 19 strategies (Ionic Spark, Juggernaut Vayne) do not, and nobody is required to add one unless the user asks.
+
+This is documentation for authors. It is unrelated to the in-app GUIDANCE panel bullet.
+
+---
+
 ## Appendix A — Ids the spec must use
 
 **Components:** `sword` `bow` `rod` `tear` `vest` `cloak` `belt` `gloves` `spatula` `pan`
@@ -391,6 +447,9 @@ Add more cases for: the first item slam, a wrong-holder MOVE, a level gate befor
 | §3 board, §4 holders, §7 hexes | `BOARD_PRIO`, `ITEM_PRIO`, `STAR3`, `FRONT`, `TANK_IDS`, `CARRY_IDS`, `POS_FRONT`, `POS_STD`, `targetTraits` |
 | §4 algorithm | Item policy: `suggestBuilds`, `itemDest`, `relocateDest`, `itemNotes` |
 | §5 components | Component policy and preferred-component picks |
+| §5b GUIDANCE data | `guidanceNeeds`, `preferredComponentIds` on the `StrategyDef` (shared ranking in `src/logic/guidance.ts`) |
+| §10 PLAY entries | `DecideResult.play` |
+| §10 / §8 Unlock bullets | `DecideResult.unlocks` |
 | §6 emblems | Emblem PLACE / PARK branch inside `suggestedActions` |
 | §6 artifacts | `artifacts` on the `registerStrategy` object |
 | §8 quests | `questUnitIds` plus ORDER copy |
@@ -399,6 +458,7 @@ Add more cases for: the first item slam, a wrong-holder MOVE, a level gate befor
 | §11 pivots | Pivot lines inside `decide` reasons. Do not change `state.strategy`. |
 | §12 augments | `rankAugments` returning the id list |
 | §13 cases | `tests/sets/<n>/strats/<strategyId>.test.ts` |
+| §14 guides | `req/<setId>-<strategyId>-guides.md`; guide ids cited in code comments, spec cells and test comments |
 
 A strategy that fits in one module lives at `src/sets/<n>/strats/<strategyId>.ts`, same shape as `ionic.ts`. Split into `policies/` only when the file is too large to keep the algorithm in one place, same shape as `hyperpop-reroll/`.
 
@@ -407,3 +467,4 @@ Wire-up after the code exists:
 1. Script tag in `src/index.html` in §1 dropdown order, after that set’s `set.js`.
 2. Unit test file from §13. Run `npm test`.
 3. One row in the strategy table in `req/site-requirements.md`.
+4. The guides doc from §14 exists and the new strategy's decisions cite it (unguided ones are marked).

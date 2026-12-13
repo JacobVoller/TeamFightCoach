@@ -18,7 +18,8 @@ const FORBIDDEN_PREFIXES = [
   "ORDER:",
   "STRATEGY:",
   "COMBINE ",
-  "Preferred components:"
+  "GUIDANCE",
+  "PLAY"
 ];
 
 function walkTsFiles(dir: string, out: string[]): void {

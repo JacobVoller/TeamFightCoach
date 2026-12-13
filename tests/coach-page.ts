@@ -20,6 +20,7 @@ export class CoachPage {
       "logic/craft.js",
       "logic/action-capacity.js",
       "logic/craft-removal.js",
+      "logic/guidance.js",
       "logic/sets.js",
       "logic/strategy-base.js",
       "logic/coach.js",

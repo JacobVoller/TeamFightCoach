@@ -242,6 +242,9 @@ class HyperpopLevelingPolicy {
         ? null
         : hyperpopLevelingPolicy.saveLine(amount, nextInterest(amount) || GOLD_INTEREST);
     }
+    // Structured STRATEGY-panel entries: GUIDANCE finalizer turns them into the PLAY / Unlock bullets.
+    const play: PlayEntry[] = [];
+    const unlocks: UnlockHint[] = [];
     function pack(action: string, list: Array<string | null | undefined>): DecideResult {
       // ORDER steps are a full checklist: keep them out of the reasons slice below, append after.
       const orderBody = (list || []).filter((line) => /^ORDER:/.test(String(line || "")));
@@ -273,11 +276,24 @@ class HyperpopLevelingPolicy {
       const r = lobby
         ? [lobby].concat(body)
         : body;
-      return { action: action, reasons: r
-        .slice(0, lobby || hpLine
-        ? 8
-        : 7)
-        .concat(orderBody as string[]), eclipse: ecl, traits: traits };
+      const out: DecideResult = {
+        action: action,
+        reasons: r
+          .slice(0, lobby || hpLine
+          ? 8
+          : 7)
+          .concat(orderBody as string[]),
+        eclipse: ecl,
+        traits: traits
+      };
+
+      if (play.length)
+        out.play = play.slice();
+
+      if (unlocks.length)
+        out.unlocks = unlocks.slice();
+
+      return out;
     }
     const reasons: Array<string | null> = [];
 
@@ -346,7 +362,7 @@ class HyperpopLevelingPolicy {
 
     if (hyperN && hyperN.n >= 3 && hyperN.n < 5 && stageGe(stage, "4-1")) {
       // PROVISIONAL: Mobalytics Dec 2 — Hyperpop 5 gives Teemo the 3x multiplier; refresh ~Dec 9 with live MetaTFT data
-      reasons.push("STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5) — unlock him with 900 Hype");
+      reasons.push("STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5)");
     }
 
     // Level 3 at 2-1 (keep 10+ gold, no XP buys); level 4 at 2-3
@@ -484,7 +500,9 @@ class HyperpopLevelingPolicy {
     // Ziggs / Kobuko / Lulu all 3★ — level 6 now (Mobalytics ~3-7; 4-1 is the latest allowed), 7 at 4-5, 8 at 5-2, 9 at 6-2 (PROVISIONAL)
 
     if (!miss) {
-      reasons.push("PLAY Swain and Garen — Frontman 2 is Kobuko + Swain (not Garen), Choreographer 2 is Lulu + Garen (Synthwave). Unlock Teemo with 900 Hype for Hyperpop 5");
+      play.push({ unit: "swain", reason: "Frontman 2 is Kobuko + Swain" });
+      play.push({ unit: "garen", reason: "Choreographer 2 is Lulu + Garen (Synthwave)" });
+      unlocks.push({ unit: "teemo", how: "with 900 Hype for Hyperpop 5" });
 
       if (level < 6) {
         const cost6 = goldToBuyXp(xpToReach(level, st.xp, 6, !!st.cheapLevels));

@@ -313,8 +313,8 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     return solar >= 3 && lunar >= 3;
   }
 
-  /** STRATEGY tip when pieces are ready but Eclipse is not yet fielded. */
-  eclipseActivateReason(st: CoachState, ecl: EclipsePlan, owned: string[], worn: boolean, haveSpatTear: boolean, nLunar: number): string | null {
+  /** PLAY entries when pieces are ready but Eclipse is not yet fielded. */
+  eclipseActivateReason(st: CoachState, ecl: EclipsePlan, owned: string[], worn: boolean, haveSpatTear: boolean, nLunar: number): PlayEntry[] | null {
     return (ecl !== true)
       ? null
       : (!eclipseStrategy.canFieldEclipse(st, owned, worn, haveSpatTear))
@@ -322,11 +322,11 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       : (eclipseStrategy.eclipseActiveOnBoard(st))
       ? null
       : (nLunar >= 3)
-      ? "PLAY Aphelios and Alune — activates Eclipse"
+      ? [{ unit: "aphelios", reason: "activates Eclipse" }, { unit: "alune", reason: "activates Eclipse" }]
       : (haveSpatTear && !worn)
-      ? "PLAY Aphelios with Lunar Emblem — activates Eclipse"
+      ? [{ unit: "aphelios", reason: "with Lunar Emblem, activates Eclipse" }]
       : (worn)
-      ? "PLAY Aphelios — Lunar Emblem activates Eclipse"
+      ? [{ unit: "aphelios", reason: "Lunar Emblem activates Eclipse" }]
       : null;
   }
 
@@ -1692,6 +1692,8 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         ? null
         : eclipseStrategy.saveLine(amount, nextInterest(amount) || GOLD_INTEREST);
     }
+    // Structured STRATEGY-panel entries: the GUIDANCE finalizer turns them into the PLAY bullet.
+    const play: PlayEntry[] = [];
     const pack = function(action: string, list: Array<string | null | undefined>): DecideResult {
       let body = (list || []).filter(Boolean);
       // Spend-all (lobby) and SAVE are mutually exclusive — prefer spend-all
@@ -1705,9 +1707,19 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       const r = lobby
         ? [lobby].concat(body)
         : body;
-      return { action: action, reasons: r.slice(0, lobby || hpLine
-        ? 5
-        : 4), eclipse: ecl, traits: traits };
+      const out: DecideResult = {
+        action: action,
+        reasons: r.slice(0, lobby || hpLine
+          ? 5
+          : 4),
+        eclipse: ecl,
+        traits: traits
+      };
+
+      if (play.length)
+        out.play = play.slice();
+
+      return out;
     }
     const reasons: Array<string | null> = [];
     const pushTeemoPivot = function(): void {
@@ -1804,7 +1816,7 @@ class EclipseStrategy extends StrategyBase implements Strategy {
     // Ready to field Eclipse (full Lunar line or emblem path) — do not bury under KEEP Shen / STAR3 hold.
     const activateTip = eclipseStrategy.eclipseActivateReason(st, ecl, owned, worn, haveSpatTear, nLunar);
     if (activateTip)
-      reasons.push(activateTip);
+      activateTip.forEach((e) => { play.push(e); });
 
     // Teemo pivot tip right after the main action line path starts — inserted before each pack().
     const withTeemoPivot = function(action: string, list: Array<string | null | undefined>): DecideResult {
@@ -1907,11 +1919,12 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       const tactBonus = tacticianCount(st);
       const dianaLv = Math.max(6, 7 - tactBonus);
       const lateLv = Math.max(6, 8 - tactBonus);
-      reasons.unshift(
-        tactBonus > 0
-          ? `PLAY Diana at level ${  dianaLv  }. Play Aphelios and Amumu at level ${  lateLv  } (+${  tactBonus  } board from Tactician)`
-          : "PLAY Diana at level 7. Play Aphelios and Amumu at level 8"
-      );
+      const tactNote = tactBonus > 0
+        ? ` (+${  tactBonus  } board from Tactician)`
+        : "";
+      play.push({ unit: "diana", reason: `level ${  dianaLv  }${  tactNote}` });
+      play.push({ unit: "aphelios", reason: `level ${  lateLv  }${  tactNote}` });
+      play.push({ unit: "amumu", reason: `level ${  lateLv  }${  tactNote}` });
       const nextCost = goldToBuyXp(xpToReach(level, st.xp, level + 1, !!st.cheapLevels));
 
       if (gold >= nextCost || bleed || allIn) {
@@ -2310,6 +2323,7 @@ class EclipseStrategy extends StrategyBase implements Strategy {
       addPlace(eq.id, eclipseStrategy.bestHolder(eq.id, st, eclipse, slots), "", i);
     });
     let pickLine = null;
+    let need: { held: string[]; picks: string[] } | undefined;
     const leftoverIds = COMP8.filter((c) => pool[c] > 0);
 
     if (leftoverIds.length) {
@@ -2358,9 +2372,15 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         });
       });
       pickLine = needPairLine(leftoverIds, picks);
+      need = { held: leftoverIds.slice(), picks: picks.slice() };
     }
 
-    return { builds: builds, places: places, pickLine: pickLine };
+    const result: SuggestBuildsResult = { builds: builds, places: places, pickLine: pickLine };
+
+    if (need)
+      result.need = need;
+
+    return result;
   }
 
   isCompUseful(compId: string, st: CoachState, eclipse: EclipsePlan): boolean {
@@ -2996,9 +3016,6 @@ class EclipseStrategy extends StrategyBase implements Strategy {
         eclipseStrategy.placeItemWhy(it, dest, st, focus.eclipse));
       reserveSlot(dest, { kind: "item", id: it.id });
     });
-    if (built.pickLine)
-      add(built.pickLine, null);
-
     const listNames = function(names: string[]): string {
       return (names.length <= 1)
         ? names[0] || ""

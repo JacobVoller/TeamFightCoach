@@ -1140,7 +1140,8 @@ button.fold-head {
 .action-list li::marker { font-weight: 700; }
 .action-list .action-list { margin-top: 4px; list-style-type: disc; }
 .action-list .action-list li + li { margin-top: 3px; }
-.action-list .craft-btn {
+/* PLAY entries: numbered sub-list (GUIDANCE keeps the disc sub-list). */
+.action-list .action-list.action-list--numbered { list-style-type: decimal; }.action-list .craft-btn {
   align-items: flex-start;
   font-weight: 400;
   line-height: 1.35;

@@ -229,18 +229,19 @@ describe("set19-hyperpop-actions", () => {
       .filter(Boolean);
   }
 
-  /** Pre-change ACTIONS baselines for ionic / jhin / eclipse (must stay identical). */
+  /** ACTIONS baselines for ionic / jhin / eclipse: only the GUIDANCE / PLAY / Unlock lines replaced the Preferred / Need / PLAY / unlock prose. */
   const OTHER_ACTIONS_SNAPSHOT = [
     {
       label: "ionic",
       texts: [
-        "Preferred components: belt → vest → cloak → gloves → bow",
+        "GUIDANCE\n- Components: belt → gloves → vest → cloak → bow\n- Items: visage → warmog → rb → ie → lw → eon → hoj → jg → gargoyle → crown",
+        "Unlock Tibbers with a 2★ Annie holding 1 item",
+        "Unlock Gwen after fans cheer while Ionic Spark stays active (in-game text wins)",
         "MOVE Annie to row 1, column 5",
         "COMBINE Chain Vest and Negatron Cloak to make Gargoyle Stoneplate, place it on Shyvana (BiS for Shyvana)",
         "PLACE Tear of the Goddess on Shyvana (for Spirit Visage)",
         "SAVE to 50 gold.",
-        "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Sparring Gloves",
-        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
         "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7"
       ]
@@ -248,11 +249,11 @@ describe("set19-hyperpop-actions", () => {
     {
       label: "jhin",
       texts: [
-        "Preferred components: sword → gloves → vest → cloak → belt",
+        "GUIDANCE\n- Components: sword → gloves → vest → cloak → belt\n- Items: ie → db → gargoyle → visage → crown → morello → shojin → void → lw → warmog",
         "MOVE Mel to row 4, column 6",
         "COMBINE Recurve Bow and Sparring Gloves to make Last Whisper, place it on Jhin (Jhin #2)",
         "SAVE to 50 gold.",
-        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "BUILD Jhin: Infinity Edge, Last Whisper, Deathblade.",
         "BUILD Thresh: Gargoyle Stoneplate, Spirit Visage, Crownguard.",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
@@ -264,7 +265,7 @@ describe("set19-hyperpop-actions", () => {
     {
       label: "eclipse",
       texts: [
-        "Preferred components: belt → rod → cloak → vest → bow",
+        "GUIDANCE\n- Components: belt → rod → cloak → vest → bow\n- Items: jg → dcap → gargoyle → warmog → visage → shojin → ie → db → spark → kraken",
         "COMBINE Recurve Bow and Needlessly Large Rod to make Guinsoo's Rageblade, place it on Kayle (BiS for Kayle)",
         "SAVE to 50 gold.",
         "STAY at level 6. Hold XP until 3-stars are done",

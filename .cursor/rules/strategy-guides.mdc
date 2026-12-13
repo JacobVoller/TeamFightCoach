@@ -1,0 +1,28 @@
+---
+description: Strategy recommendations must be backed by documented outside guides; new strategies must look up and link current guides (existing strategies are not backfilled except Hyperpop Reroll and Jazz Jhin)
+globs: src/sets/**/strats/**/*.ts,req/*.md,tests/sets/**/*.ts
+alwaysApply: false
+---
+
+# Strategy guides — recommendations need guidance
+
+Do not make or change a coaching recommendation (carry, item holder or BiS, level / roll timing, gold floor, position, augment, unlock text, pivot) without guidance.
+
+## New strategies (every set, going forward)
+
+When you create a strategy you MUST, before writing the spec or code:
+
+1. **Look up current guides**: web search, then fetch each page. Prefer two or more publishers.
+2. **Write `req/<setId>-<strategyId>-guides.md`** (see `req/strategy-template.md` §14): one row per guide with id, publisher, exact URL, **date fetched**, patch, status (fetched / partial / not fetched, with the reason; never invent the content of a page you could not read) and **what it is authoritative for**, plus a "Guide cross-check" table and "Possible mismatches to review".
+3. **Base the recommendations on those guides.** Cite guide ids in the code comment, spec cell and test comment of each decision. If guides conflict, say so and give the choice and why.
+4. **Any decision no guide supports is unguided.** Mark it (`// UNGUIDED: <reason>`) and flag it in the PR / report. Never decide silently.
+
+## Existing strategies
+
+- Guides docs exist only for Set 19 Hyperpop Reroll (`req/set19-hyperpop-reroll-guides.md`) and Set 19 Jazz Jhin (`req/set19-jhin-guides.md`). Consult the matching file before changing those strategies and update it in the same change.
+- **Other existing strategies (Set 18 Eclipse / Teemo, Set 19 Ionic Spark / Juggernaut Vayne) are NOT backfilled.** Do not add guides docs for them unless the user asks.
+- Do not change behaviour just to match a guide; list disagreements under "Possible mismatches to review" and let the user decide.
+
+## Do not confuse
+
+The in-app **GUIDANCE** bullet (`req/prompts/strategy-guidance-panel.md`) is a UI feature. The guides docs are design-time references and are never read by code.

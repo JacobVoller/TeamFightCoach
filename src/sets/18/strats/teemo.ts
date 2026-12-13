@@ -886,6 +886,8 @@ class TeemoStrategy extends StrategyBase implements Strategy {
         ? null
         : teemoStrategy.saveLine(amount, nextInterest(amount) || GOLD_INTEREST);
     };
+    // Structured STRATEGY-panel entries: the GUIDANCE finalizer turns them into the PLAY bullet.
+    const play: PlayEntry[] = [];
     const pack = function(action: string, list: Array<string | null | undefined>): DecideResult {
       let body = (list || []).filter(Boolean);
       if (lobby)
@@ -898,9 +900,19 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       const r = lobby
         ? [lobby].concat(body)
         : body;
-      return { action: action, reasons: r.slice(0, lobby || hpLine
-        ? 5
-        : 4), eclipse: plan, traits: traits };
+      const out: DecideResult = {
+        action: action,
+        reasons: r.slice(0, lobby || hpLine
+          ? 5
+          : 4),
+        eclipse: plan,
+        traits: traits
+      };
+
+      if (play.length)
+        out.play = play.slice();
+
+      return out;
     };
     const reasons: Array<string | null> = [];
 
@@ -914,7 +926,7 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     }
 
     reasons.push("KEEP collecting Teemo's mushrooms: red = 1 reroll, green = 1 HP, yellow = 2 XP");
-    reasons.push("PLAY Morgana as the utility holder only after Teemo, Alistar and LeBlanc have 3 items");
+    play.push({ unit: "morgana", reason: "utility holder only after Teemo, Alistar and LeBlanc have 3 items" });
 
     if (stage === "2-1" || stage === "3-2" || stage === "4-2") {
       teemoStrategy
@@ -1056,7 +1068,8 @@ class TeemoStrategy extends StrategyBase implements Strategy {
     }
 
     if (level === 7) {
-      reasons.push("PLAY Morgana and Sentinel at level 8 for Invoker 3");
+      play.push({ unit: "morgana", reason: "level 8 for Invoker 3" });
+      play.push({ unit: "sentinel", reason: "level 8 for Invoker 3" });
       const cost8 = goldToBuyXp(xpToReach(level, st.xp, 8, !!st.cheapLevels));
 
       if (gold >= cost8 || bleed || allIn) {
@@ -1075,7 +1088,7 @@ class TeemoStrategy extends StrategyBase implements Strategy {
 
       if (gold >= to9 || bleed || allIn) {
         reasons.unshift(teemoStrategy.buyXpLine(st, 9, { spendAll: bleed || allIn }) || "BUY XP to level 9");
-        reasons.push("PLAY Kog'Maw at level 9 for Invoker 4");
+        play.push({ unit: "kogmaw", reason: "level 9 for Invoker 4" });
         return pack("LEVEL", reasons);
       }
 
@@ -1439,6 +1452,7 @@ class TeemoStrategy extends StrategyBase implements Strategy {
       addPlace(eq.id, teemoStrategy.bestHolder(eq.id, st, eclipse, slots), "", i);
     });
     let pickLine: string | null = null;
+    let need: { held: string[]; picks: string[] } | undefined;
     const leftoverIds = COMP8.filter((c) => pool[c] > 0);
 
     if (leftoverIds.length) {
@@ -1516,9 +1530,15 @@ class TeemoStrategy extends StrategyBase implements Strategy {
         });
       });
       pickLine = needPairLine(leftoverIds, picks);
+      need = { held: leftoverIds.slice(), picks: picks.slice() };
     }
 
-    return { builds: builds, places: places, pickLine: pickLine };
+    const result: SuggestBuildsResult = { builds: builds, places: places, pickLine: pickLine };
+
+    if (need)
+      result.need = need;
+
+    return result;
   }
 
   itemNotes(st: CoachState): CoachNote[] {
@@ -1902,9 +1922,6 @@ class TeemoStrategy extends StrategyBase implements Strategy {
         teemoStrategy.placeItemWhy(it, dest, st, focus.eclipse));
       reserveSlot(dest, { kind: "item", id: it.id });
     });
-    if (built.pickLine)
-      add(built.pickLine, null);
-
     (mistakes || []).forEach((raw) => {
       add(noteText(raw), null, null, noteMove(raw), teemoStrategy.noteWhy(raw));
     });

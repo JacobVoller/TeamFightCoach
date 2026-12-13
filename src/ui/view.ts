@@ -370,13 +370,11 @@ class CoachView {
         ? "order"
         : (/^STRATEGY:/i.test(t))
         ? "strategy"
-        : (/^Preferred components\b/i.test(t))
+        : (guidance.kindOf(t) !== null)
         ? "strategy"
         : (/^Do not (buy XP|push)\b/i.test(t))
         ? "strategy"
         : (/^(SAVE|STAY|KEEP|HOLD|PIVOT|PLAY|BUILD)\b/.test(t))
-        ? "strategy"
-        : (/^Need\b/.test(t))
         ? "strategy"
         : (/Eclipse is already on/.test(t))
         ? "strategy"
@@ -682,85 +680,66 @@ class CoachView {
         }<span class="rl-text"> \u2192 </span>${  coachView.entityIconOnly(ents[2], icon)}`;
     }
 
-    /** Need "Complete: comps; Pick: comps": icons only after labels. */
+    /** Icon-only row: one `.tok` per id (component or completed item), tooltip = full name. */
 
-    needPairIcons(rest: string, size: number | null | undefined): string | null {
+    guidanceIcons(kind: "comp" | "item", ids: string[], size: number | null | undefined): string {
       const icon = size == null
         ? VIEW_RICH_ICON
         : size;
-      const m = /^Complete:\s*([^;]+?)(?:;\s*Pick:\s*(.+))?$/i.exec(String(rest || "").trim());
-      if (!m)
-        return null;
-
-      const compsOf = function(chunk: string): Array<{ kind: "comp" | "item"; id: string; label: string }> {
-        const out: Array<{ kind: "comp" | "item"; id: string; label: string }> = [];
-        lex(chunk).forEach((t) => {
-          if (t.kind === "comp")
-            out.push({ kind: t.kind, id: t.id, label: t.label });
-        });
-        return out;
-      }
-      const held = compsOf(m[1]);
-      if (!held.length)
-        return null;
-
-      let html = `<span class="rl-text">Complete: </span>${ 
-        held
-          .map((t) => coachView.entityIconOnly(t, icon))
-          .join('<span class="rl-text">+</span>')}`;
-      const picks = m[2]
-        ? compsOf(m[2])
-        : [];
-
-      if (picks.length) {
-        html += `<span class="rl-text">; Pick: </span>${ 
-          picks
-            .map((t) => coachView.entityIconOnly(t, icon))
-            .join('<span class="rl-text"> \u2192 </span>')}`;
-      }
-
-      return html;
+      return ids
+        .map((id) => coachView.entityIconOnly({ kind: kind, id: id, label: "" }, icon))
+        .join("");
     }
 
-    /**
-     * "Preferred components: id → id → …" (or full names): label + icons only.
-     * Renders as "Preferred components — [icons]" (left = most valuable). No STRATEGY verb.
-     */
+    /** Shared STRATEGY panel lines (GUIDANCE / PLAY / Unlock) as one <li> body; null for any other text. */
 
-    preferredComponentsIcons(text: string, size: number | null | undefined): string | null {
-      const icon = size == null
-        ? VIEW_RICH_ICON
-        : size;
-      const raw = String(text || "")
-        .trim()
-        .replace(/^\s*STRATEGY:\s*/i, "");
-      if (/^Any component — builds are covered$/i.test(raw))
-        return `<span class="rl-text">Any component — builds are covered</span>`;
+    structuredBullet(text: string, size: number | null | undefined, whyHtml: string): string | null {
+      const guide = guidance.decodeGuidance(text);
 
-      const m = /^Preferred components:\s*(.+)$/i.exec(raw);
-      if (!m)
-        return null;
+      if (guide) {
+        const comps = guide.componentsCovered
+          ? '<span class="rl-text">Any component \u2014 builds are covered</span>'
+          : coachView.guidanceIcons("comp", guide.components, size);
+        const row = function(label: string, icons: string): string {
+          return `<li><span class="richline"><span class="rl-text">${label}</span><span class="rl-text"> \u2014 </span>${icons}</span></li>`;
+        };
+        return `<span class="richline"><strong>GUIDANCE</strong><span class="rl-text"> \u2014</span>${whyHtml}</span>`
+          + `<ul class="action-list guidance-list">${row("Components", comps)}${row("Items", coachView.guidanceIcons("item", guide.items, size))}</ul>`;
+      }
 
-      const comps: Array<{ kind: "comp" | "item"; id: string; label: string }> = [];
-      String(m[1])
-        .split(/\s*(?:\u2192|->)\s*/)
-        .forEach((part) => {
-        const token = String(part || "").trim();
-        if (!token)
-          return;
+      const play = guidance.decodePlay(text);
 
-        const c = COMPS.find((x) => x.id === token || x.full === token || x.name === token);
-        if (!c)
-          return;
+      if (play) {
+        const items = play
+          .map((e) => {
+            const u = UNIT[e.unit];
+            const name = u
+              ? u.name
+              : e.unit;
+            const own = u && guidance.owns(coachApp.st, e.unit)
+              ? "own"
+              : "miss";
+            return `<li><span class="richline"><span class="tok"><strong class="${own}">${coachView.esc(name)}</strong></span>`
+              + `<span class="rl-text">: ${coachView.esc(e.reason)}</span></span></li>`;
+          })
+          .join("");
+        return `<span class="richline"><strong>PLAY</strong><span class="rl-text"> \u2014</span>${whyHtml}</span><ol class="action-list action-list--numbered">${items}</ol>`;
+      }
 
-        comps.push({ kind: "comp", id: c.id, label: c.full || c.name });
-      });
-      return (!comps.length)
-        ? null
-        : `<span class="rl-text">Preferred components</span><span class="rl-text"> \u2014 </span>${ 
-        comps
-          .map((t) => coachView.entityIconOnly(t, icon))
-          .join("")}`;
+      const unlock = guidance.decodeUnlock(text);
+
+      if (unlock) {
+        const u = UNIT[unlock.unit];
+        const own = guidance.owns(coachApp.st, unlock.unit)
+          ? "own"
+          : "miss";
+        return `<span class="richline"><strong>Unlock</strong><span class="rl-text"> </span><span class="tok"><strong class="${own}">${coachView.esc(u
+          ? u.name
+          : unlock.unit)}</strong></span>`
+          + `<span class="rl-text"> ${coachView.esc(unlock.how)}</span>${whyHtml}</span>`;
+      }
+
+      return null;
     }
 
     /** BUILD "item, item, and item for Unit": completed-item icons only; keep unit names. */
@@ -820,12 +799,10 @@ class CoachView {
       if (/^<strong[\s>]/i.test(s))
         return coachView.richLine(s, size, false, false, compIconsOnly) + whyHtml;
 
-      // Preferred components tip: no STRATEGY verb — "Preferred components — [icons]".
-      const preferredLine = coachView.preferredComponentsIcons(s, size);
+      const structured = coachView.structuredBullet(s, size, whyHtml);
 
-      if (preferredLine) {
-        return `<span class="richline">${  preferredLine  }${whyHtml  }</span>`;
-      }
+      if (structured !== null)
+        return structured;
 
       const i = s.search(/\s/);
       const first = i < 0
@@ -853,15 +830,6 @@ class CoachView {
 
         if (recipe) {
           return `<span class="richline">${  head  }<span class="rl-text"> \u2014 </span>${  recipe  }${whyHtml  }</span>`;
-        }
-
-      }
-
-      if (key === "NEED") {
-        const need = coachView.needPairIcons(rest, size);
-
-        if (need) {
-          return `<span class="richline">${  head  }<span class="rl-text"> \u2014 </span>${  need  }${whyHtml  }</span>`;
         }
 
       }

@@ -58,8 +58,8 @@ class StrategyBase implements Strategy {
     return null;
   }
   toDefinition(): StrategyDef {
-    const self = this;
-    return {
+    const self = this as StrategyBase & Partial<Strategy>;
+    const def: StrategyDef = {
       id: self.id,
       name: self.name,
       rankOrder: self.rankOrder,
@@ -74,5 +74,11 @@ class StrategyBase implements Strategy {
       relocateDest: (st, it, fromId, eclipse, claimed) => self.relocateDest(st, it, fromId, eclipse, claimed),
       itemDest: (it, fromId, st, eclipse, claimed) => self.itemDest(it, fromId, st, eclipse, claimed)
     };
+
+    // Optional GUIDANCE hook: only strategies that implement it carry it (the shared default covers the rest).
+    if (typeof self.guidanceNeeds === "function")
+      def.guidanceNeeds = (st) => self.guidanceNeeds!(st);
+
+    return def;
   }
 }

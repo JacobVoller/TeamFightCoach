@@ -165,7 +165,7 @@ describe("item craft helpers", () => {
     assert.equal(suite.craft.needPairLine(null as unknown as string[], null as unknown as string[]), "Need Complete: ");
   });
 
-  it("preferredComponentsLine ranks five comps for shared scorer strategies (pads to 5)", () => {
+  it("preferredComponentIds ranks five comps for shared scorer strategies (pads to 5)", () => {
     suite
       .sets
       .applyActiveFromState({ set: "set19", strategy: "ionic" });
@@ -188,13 +188,17 @@ describe("item craft helpers", () => {
     assert.equal(ids.length, 5);
     const known = ["sword", "bow", "rod", "tear", "vest", "cloak", "belt", "gloves"];
     ids.forEach((id) => assert.ok(known.indexOf(id) >= 0, id));
-    const line = suite
-      .craft
-      .preferredComponentsLine(st, strat);
-    assert.ok(line);
-    assert.match(line!, /^Preferred components:/);
-    assert.match(line!, /\u2192/);
-    assert.match(line!, new RegExp(`^Preferred components: ${ids[0]}(?: \u2192|$)`));
+    // The panel shows the same order: GUIDANCE Components start from preferredComponentIds.
+    const guide = suite
+      .ctx
+      .guidance
+      .compute(st, strat, null);
+    assert.ok(guide
+      .components
+      .length > 0 && guide
+      .components
+      .length <= 5);
+    assert.equal(guide.components[0], ids[0]);
   });
 
   it("holdRecipeLine falls back to raw item id", () => {

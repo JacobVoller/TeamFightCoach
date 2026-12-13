@@ -728,7 +728,7 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
 
   strategyLines(st: CoachState, level: number, stage: string, ecl: EclipsePlan): string[] {
     const s = set19JhinStrategy;
-    const lines: string[] = ["PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★."];
+    const lines: string[] = [];
     ["jhin", "thresh", "vladimir"].forEach((uid) => {
       const need = s.coreOf(uid);
       if (s.owns(st, uid) && !s.wearsAll(st, uid, need))
@@ -826,7 +826,13 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       const notes = s
         .strategyLines(st, level, stage, ecl)
         .concat(s.orderLines(st, level, stage));
-      return { action: action, reasons: head.concat(notes), eclipse: ecl, traits: traits };
+      return {
+        action: action,
+        reasons: head.concat(notes),
+        eclipse: ecl,
+        traits: traits,
+        play: [{ unit: "jhin", reason: "Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★" }]
+      };
     }
     const reasons: Array<string | null> = [];
 
@@ -950,6 +956,75 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
 
   /* ---------- components ---------- */
 
+  /**
+   * Items a temporary holder already wears are earmarked for the real holder (spec rule 9): they cover that need
+   * while he is not owned, or while a Reforger can move the item onto him. Fresh bag per call (callers decrement it).
+   */
+  earmarkBag(st: CoachState, uid: string): Record<string, number> {
+    const s = set19JhinStrategy;
+    const movable = num(st.reforger, 0) >= 1;
+    const bag: Record<string, number> = {};
+    const sources = (uid === "jhin")
+      ? s.TEMP_HOLDERS
+      : (uid === "thresh")
+      ? ["nasus"]
+      : [];
+
+    if (!s.owns(st, uid) || movable) {
+      sources.forEach((src) => {
+        worn(st, src).forEach((e) => {
+          if (e.kind === "item" && s.lists(uid, e.id))
+            bag[e.id] = (bag[e.id] || 0) + 1;
+        });
+      });
+    }
+
+    return bag;
+  }
+
+  /**
+   * GUIDANCE needs (spec §4/§5): Jhin always counts, Thresh's Gargoyle always counts, every other holder once owned.
+   * Items worn or earmarked by a temp holder are covered; fallbacks only once the holder's core list is covered.
+   */
+  guidanceNeeds(st: CoachState): GuidanceNeed[] {
+    const s = set19JhinStrategy;
+    const out: GuidanceNeed[] = [];
+    s
+      .PREFERRED_HOLDERS
+      .forEach((uid) => {
+        const owned = s.owns(st, uid);
+
+        if ((!owned && uid !== "jhin" && uid !== "thresh") || s.itemTotal(st, uid) >= s.ITEM_CAP)
+          return;
+
+        const bag = s.earmarkBag(st, uid);
+        const open = function(ids: string[]): string[] {
+          return ids.filter((iid) => {
+            const live = owned || uid === "jhin" || (uid === "thresh" && iid === "gargoyle");
+
+            if (!live || s.wearsItem(st, uid, iid))
+              return false;
+
+            if ((bag[iid] || 0) > 0) {
+              bag[iid] -= 1;
+              return false;
+            }
+
+            return true;
+          });
+        };
+        const core = open(s.coreOf(uid));
+        core.forEach((iid) => { out.push({ unitId: uid, itemId: iid, tier: 0 }); });
+
+        if (!core.length) {
+          open(s.fallbackOf(uid))
+            .forEach((iid) => { out.push({ unitId: uid, itemId: iid, tier: 1 }); });
+        }
+
+      });
+    return out;
+  }
+
   /** Spec §5: score holders jhin, thresh, vladimir, mel by their core items; fallbacks only once the cores are covered. */
   preferredComponentIds(st: CoachState, limit?: number): string[] {
     const s = set19JhinStrategy;
@@ -974,30 +1049,13 @@ class Set19JhinStrategy extends StrategyBase implements Strategy {
       else if (eq.kind === "item")
         lootItems[eq.id] = (lootItems[eq.id] || 0) + 1;
     });
-    // Items a temporary holder already wears are earmarked for the real holder (spec rule 9): they cover that need
-    // while he is not owned, or while a Reforger can move the item onto him.
-    const movable = num(st.reforger, 0) >= 1;
+    // Items a temporary holder wears are earmarked for the real holder (see earmarkBag).
     const tempCover: Record<string, Record<string, number>> = {};
     function earmarked(uid: string): Record<string, number> {
-      if (tempCover[uid])
-        return tempCover[uid];
+      if (!tempCover[uid])
+        tempCover[uid] = s.earmarkBag(st, uid);
 
-      const bag: Record<string, number> = {};
-      const sources = (uid === "jhin")
-        ? s.TEMP_HOLDERS
-        : (uid === "thresh")
-        ? ["nasus"]
-        : [];
-      if (!s.owns(st, uid) || movable)
-        sources.forEach((src) => {
-          worn(st, src).forEach((e) => {
-            if (e.kind === "item" && s.lists(uid, e.id))
-              bag[e.id] = (bag[e.id] || 0) + 1;
-          });
-        });
-
-      tempCover[uid] = bag;
-      return bag;
+      return tempCover[uid];
     }
     const want: string[] = [];
     const order = s.PREFERRED_COMP_ORDER;
@@ -1944,6 +2002,7 @@ registerStrategy("set19", {
   saveLine: set19JhinStrategy.saveLine,
   buyXpLine: set19JhinStrategy.buyXpLine,
   preferredComponentIds: set19JhinStrategy.preferredComponentIds,
+  guidanceNeeds: set19JhinStrategy.guidanceNeeds,
   rankAugments: set19JhinStrategy.rankAugments,
   /* Raw tactics.tools values (TFT Academy Jazz Jhin alternatives). No ranked order beyond Academy listing Gold Collector first. */
   artifacts: [

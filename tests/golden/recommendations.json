@@ -3,10 +3,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → rod → cloak → vest → bow",
+        "label": "GUIDANCE\n- Components: belt → rod → cloak → vest → bow\n- Items: jg → dcap → gargoyle → warmog → visage → shojin → ie → db → spark → kraken",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → rod → cloak → vest → bow",
+        "text": "GUIDANCE\n- Components: belt → rod → cloak → vest → bow\n- Items: jg → dcap → gargoyle → warmog → visage → shojin → ie → db → spark → kraken",
         "why": ""
       },
       {
@@ -149,10 +149,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: tear → belt → cloak → rod → vest",
+        "label": "GUIDANCE\n- Components: gloves → rod → belt → tear → vest\n- Items: jg → shojin → flail → gargoyle → warmog → visage → blue → dcap → helm → morello",
         "move": null,
         "place": null,
-        "text": "Preferred components: tear → belt → cloak → rod → vest",
+        "text": "GUIDANCE\n- Components: gloves → rod → belt → tear → vest\n- Items: jg → shojin → flail → gargoyle → warmog → visage → blue → dcap → helm → morello",
         "why": ""
       },
       {
@@ -197,14 +197,6 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → Needlessly Large Rod → B.F. Sword",
-        "move": null,
-        "place": null,
-        "text": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → Needlessly Large Rod → B.F. Sword",
-        "why": ""
-      },
-      {
-        "craft": null,
         "label": "KEEP collecting Teemo's mushrooms: red = 1 reroll, green = 1 HP, yellow = 2 XP",
         "move": null,
         "place": null,
@@ -213,10 +205,10 @@
       },
       {
         "craft": null,
-        "label": "PLAY Morgana as the utility holder only after Teemo, Alistar and LeBlanc have 3 items",
+        "label": "PLAY\n- morgana: utility holder only after Teemo, Alistar and LeBlanc have 3 items",
         "move": null,
         "place": null,
-        "text": "PLAY Morgana as the utility holder only after Teemo, Alistar and LeBlanc have 3 items",
+        "text": "PLAY\n- morgana: utility holder only after Teemo, Alistar and LeBlanc have 3 items",
         "why": ""
       }
     ],
@@ -227,8 +219,7 @@
       "reasons": [
         "SAVE to 50 gold.",
         "STAY at level 6. Slow roll above 50 until Teemo and Alistar are 3-star",
-        "KEEP collecting Teemo's mushrooms: red = 1 reroll, green = 1 HP, yellow = 2 XP",
-        "PLAY Morgana as the utility holder only after Teemo, Alistar and LeBlanc have 3 items"
+        "KEEP collecting Teemo's mushrooms: red = 1 reroll, green = 1 HP, yellow = 2 XP"
       ],
       "traits": [
         {
@@ -287,11 +278,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: rod → bow → gloves → belt (Toward Rageblade on Ziggs)",
+        "label": "GUIDANCE\n- Components: rod → bow → gloves → belt\n- Items: rb → jg → flail → gargoyle → visage → warmog → shojin → nashor → dcap → void",
         "move": null,
         "place": null,
-        "text": "Preferred components: rod → bow → gloves → belt",
-        "why": "Toward Rageblade on Ziggs"
+        "text": "GUIDANCE\n- Components: rod → bow → gloves → belt\n- Items: rb → jg → flail → gargoyle → visage → warmog → shojin → nashor → dcap → void",
+        "why": ""
       },
       {
         "craft": 0,
@@ -497,10 +488,18 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "label": "GUIDANCE\n- Components: cloak → belt → sword → gloves → rod\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "text": "GUIDANCE\n- Components: cloak → belt → sword → gloves → rod\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Unlock Tibbers with a 2★ Annie holding 1 item",
+        "move": null,
+        "place": null,
+        "text": "Unlock Tibbers with a 2★ Annie holding 1 item",
         "why": ""
       },
       {
@@ -529,18 +528,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: Tear of the Goddess + Chain Vest; Pick: Negatron Cloak → Giant's Belt → B.F. Sword",
+        "label": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "move": null,
         "place": null,
-        "text": "Need Complete: Tear of the Goddess + Chain Vest; Pick: Negatron Cloak → Giant's Belt → B.F. Sword",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
-        "move": null,
-        "place": null,
-        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "text": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "why": ""
       }
     ],
@@ -550,7 +541,7 @@
       "eclipse": null,
       "reasons": [
         "SAVE to 8 gold.",
-        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest"
+        "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest"
       ],
       "traits": [
         {
@@ -589,10 +580,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: sword → gloves → bow → cloak",
+        "label": "GUIDANCE\n- Components: sword → gloves → bow → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: sword → gloves → bow → cloak",
+        "text": "GUIDANCE\n- Components: sword → gloves → bow → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "why": ""
       },
       {
@@ -629,10 +620,10 @@
       },
       {
         "craft": null,
-        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "label": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "move": null,
         "place": null,
-        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "text": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "why": ""
       },
       {
@@ -666,7 +657,6 @@
       "eclipse": null,
       "reasons": [
         "SAVE to 8 gold.",
-        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
         "ORDER: Leveling:\n- Level 4 at 2-1 — natural XP\n- Level 5 at 2-5 — buy XP (~4 gold)\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus"
@@ -724,11 +714,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: rod → bow → gloves → belt (Toward Rageblade on Ziggs)",
+        "label": "GUIDANCE\n- Components: bow → rod → tear → gloves → belt\n- Items: rb → jg → flail → gargoyle → shojin → visage → nashor → warmog → dcap → void",
         "move": null,
         "place": null,
-        "text": "Preferred components: rod → bow → gloves → belt",
-        "why": "Toward Rageblade on Ziggs"
+        "text": "GUIDANCE\n- Components: bow → rod → tear → gloves → belt\n- Items: rb → jg → flail → gargoyle → shojin → visage → nashor → warmog → dcap → void",
+        "why": ""
       },
       {
         "craft": null,
@@ -763,14 +753,6 @@
         "move": null,
         "place": null,
         "text": "STAY at level 5. Hold XP until Ziggs, Kobuko, and Lulu are 3-star",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "Need Complete: B.F. Sword; Pick: Recurve Bow → Needlessly Large Rod → Tear of the Goddess",
-        "move": null,
-        "place": null,
-        "text": "Need Complete: B.F. Sword; Pick: Recurve Bow → Needlessly Large Rod → Tear of the Goddess",
         "why": ""
       },
       {
@@ -933,10 +915,18 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "label": "GUIDANCE\n- Components: gloves → vest → bow → belt → cloak\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "text": "GUIDANCE\n- Components: gloves → vest → bow → belt → cloak\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Unlock Tibbers with a 2★ Annie holding 1 item",
+        "move": null,
+        "place": null,
+        "text": "Unlock Tibbers with a 2★ Annie holding 1 item",
         "why": ""
       },
       {
@@ -957,18 +947,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: B.F. Sword; Pick: Sparring Gloves → Chain Vest → Recurve Bow",
+        "label": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "move": null,
         "place": null,
-        "text": "Need Complete: B.F. Sword; Pick: Sparring Gloves → Chain Vest → Recurve Bow",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
-        "move": null,
-        "place": null,
-        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "text": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "why": ""
       },
       {
@@ -994,7 +976,7 @@
       "eclipse": null,
       "reasons": [
         "BUY XP to level 6 (20 gold). Do not roll",
-        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
         "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7"
       ],
@@ -1033,10 +1015,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: gloves → bow → sword → vest → cloak",
+        "label": "GUIDANCE\n- Components: gloves → bow → sword → vest → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: gloves → bow → sword → vest → cloak",
+        "text": "GUIDANCE\n- Components: gloves → bow → sword → vest → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "why": ""
       },
       {
@@ -1073,10 +1055,10 @@
       },
       {
         "craft": null,
-        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "label": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "move": null,
         "place": null,
-        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "text": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "why": ""
       },
       {
@@ -1126,7 +1108,6 @@
       "eclipse": null,
       "reasons": [
         "BUY XP to level 6 (20 gold). Do not roll",
-        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "ORDER: Leveling:\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
@@ -1186,11 +1167,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → gloves → sword → tear → rod (Toward Striker's Flail on Ziggs)",
+        "label": "GUIDANCE\n- Components: cloak → belt → tear → gloves → sword\n- Items: shojin → morello → visage → flail → warmog → nashor → ie → lw → dcap → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → gloves → sword → tear → rod",
-        "why": "Toward Striker's Flail on Ziggs"
+        "text": "GUIDANCE\n- Components: cloak → belt → tear → gloves → sword\n- Items: shojin → morello → visage → flail → warmog → nashor → ie → lw → dcap → gs",
+        "why": ""
       },
       {
         "craft": null,
@@ -1198,14 +1179,6 @@
         "move": null,
         "place": null,
         "text": "LEVEL to 6 now (20 gold), do not roll — drops you below 50 (leaves 30 gold)",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "Need Complete: Chain Vest; Pick: Negatron Cloak → Giant's Belt → Tear of the Goddess",
-        "move": null,
-        "place": null,
-        "text": "Need Complete: Chain Vest; Pick: Negatron Cloak → Giant's Belt → Tear of the Goddess",
         "why": ""
       },
       {
@@ -1226,10 +1199,10 @@
       },
       {
         "craft": null,
-        "label": "STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5) — unlock him with 900 Hype",
+        "label": "STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5)",
         "move": null,
         "place": null,
-        "text": "STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5) — unlock him with 900 Hype",
+        "text": "STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5)",
         "why": ""
       },
       {
@@ -1289,7 +1262,7 @@
         "LEVEL to 6 now (20 gold), do not roll — drops you below 50 (leaves 30 gold)",
         "Level 6 deadline — do not burn gold finishing 3★ units",
         "STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later",
-        "STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5) — unlock him with 900 Hype",
+        "STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5)",
         "ORDER: Unlock Teemo — 900 Hype",
         "ORDER: Stage 4+ gold — hit level deadlines (6 by 4-1, 7 by 4-5, 8 by 5-2); do not burn gold finishing 3★ units",
         "ORDER: Level 6 by 4-1 — level deadline beats unfinished 3★ units",
@@ -1334,10 +1307,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "label": "GUIDANCE\n- Components: cloak → sword → rod → gloves → belt\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "text": "GUIDANCE\n- Components: cloak → sword → rod → gloves → belt\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
         "why": ""
       },
       {
@@ -1378,14 +1351,6 @@
         "move": null,
         "place": null,
         "text": "BUY XP to level 6 (20 gold). Do not roll",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "Need Complete: Chain Vest; Pick: Negatron Cloak → B.F. Sword → Needlessly Large Rod",
-        "move": null,
-        "place": null,
-        "text": "Need Complete: Chain Vest; Pick: Negatron Cloak → B.F. Sword → Needlessly Large Rod",
         "why": ""
       },
       {
@@ -1455,10 +1420,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: sword → gloves → bow → cloak",
+        "label": "GUIDANCE\n- Components: sword → gloves → bow → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: sword → gloves → bow → cloak",
+        "text": "GUIDANCE\n- Components: sword → gloves → bow → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "why": ""
       },
       {
@@ -1503,18 +1468,18 @@
       },
       {
         "craft": null,
-        "label": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "label": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "move": null,
         "place": null,
-        "text": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "text": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "why": ""
       },
       {
         "craft": null,
-        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "label": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
         "move": null,
         "place": null,
-        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "text": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
         "why": ""
       },
       {
@@ -1565,7 +1530,6 @@
       "reasons": [
         "BUY XP to level 6 (20 gold). Do not roll",
         "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
-        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
         "ORDER: Leveling:\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
@@ -1631,11 +1595,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: rod → bow → tear → sword (Completes Morello on Seraphine)",
+        "label": "GUIDANCE\n- Components: rod → gloves → tear → belt → bow\n- Items: rb → shojin → morello → void → jg → gargoyle → flail → visage → nashor → warmog",
         "move": null,
         "place": null,
-        "text": "Preferred components: rod → bow → tear → sword",
-        "why": "Completes Morello on Seraphine"
+        "text": "GUIDANCE\n- Components: rod → gloves → tear → belt → bow\n- Items: rb → shojin → morello → void → jg → gargoyle → flail → visage → nashor → warmog",
+        "why": ""
       },
       {
         "craft": null,
@@ -1651,14 +1615,6 @@
         "move": null,
         "place": null,
         "text": "2-star Ziggs + one item unlocks Kobuko",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Tear of the Goddess → Giant's Belt",
-        "move": null,
-        "place": null,
-        "text": "Need Complete: Giant's Belt; Pick: Sparring Gloves → Tear of the Goddess → Giant's Belt",
         "why": ""
       },
       {
@@ -1815,10 +1771,18 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "label": "GUIDANCE\n- Components: tear → belt → gloves → vest → cloak\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "text": "GUIDANCE\n- Components: tear → belt → gloves → vest → cloak\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Unlock Tibbers with a 2★ Annie holding 1 item",
+        "move": null,
+        "place": null,
+        "text": "Unlock Tibbers with a 2★ Annie holding 1 item",
         "why": ""
       },
       {
@@ -1847,18 +1811,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: Giant's Belt; Pick: Tear of the Goddess → Giant's Belt → Sparring Gloves",
+        "label": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "move": null,
         "place": null,
-        "text": "Need Complete: Giant's Belt; Pick: Tear of the Goddess → Giant's Belt → Sparring Gloves",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
-        "move": null,
-        "place": null,
-        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "text": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "why": ""
       }
     ],
@@ -1868,7 +1824,7 @@
       "eclipse": null,
       "reasons": [
         "SAVE to 8 gold.",
-        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest"
+        "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest"
       ],
       "traits": [
         {
@@ -1907,10 +1863,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: sword → gloves → bow → vest → cloak",
+        "label": "GUIDANCE\n- Components: sword → gloves → bow → vest → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: sword → gloves → bow → vest → cloak",
+        "text": "GUIDANCE\n- Components: sword → gloves → bow → vest → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "why": ""
       },
       {
@@ -1939,10 +1895,10 @@
       },
       {
         "craft": null,
-        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "label": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "move": null,
         "place": null,
-        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "text": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "why": ""
       },
       {
@@ -1976,7 +1932,6 @@
       "eclipse": null,
       "reasons": [
         "SAVE to 8 gold.",
-        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
         "ORDER: Leveling:\n- Level 4 at 2-1 — natural XP\n- Level 5 at 2-5 — buy XP (~4 gold)\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus"
@@ -2036,11 +1991,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: rod → tear → belt → gloves → bow (Toward Rageblade on Ziggs)",
+        "label": "GUIDANCE\n- Components: rod → tear → belt → gloves → bow\n- Items: rb → jg → visage → gargoyle → shojin → morello → ie → warmog → nashor → void",
         "move": null,
         "place": null,
-        "text": "Preferred components: rod → tear → belt → gloves → bow",
-        "why": "Toward Rageblade on Ziggs"
+        "text": "GUIDANCE\n- Components: rod → tear → belt → gloves → bow\n- Items: rb → jg → visage → gargoyle → shojin → morello → ie → warmog → nashor → void",
+        "why": ""
       },
       {
         "craft": null,
@@ -2176,10 +2131,18 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "label": "GUIDANCE\n- Components: belt → vest → cloak → gloves → tear\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "text": "GUIDANCE\n- Components: belt → vest → cloak → gloves → tear\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Unlock Tibbers with a 2★ Annie holding 1 item",
+        "move": null,
+        "place": null,
+        "text": "Unlock Tibbers with a 2★ Annie holding 1 item",
         "why": ""
       },
       {
@@ -2232,10 +2195,10 @@
       },
       {
         "craft": null,
-        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "label": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "move": null,
         "place": null,
-        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "text": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "why": ""
       },
       {
@@ -2261,7 +2224,7 @@
       "eclipse": null,
       "reasons": [
         "BUY XP to level 6 (16 gold). Do not roll",
-        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
         "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7"
       ],
@@ -2308,10 +2271,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: sword → gloves → bow → vest → cloak",
+        "label": "GUIDANCE\n- Components: sword → gloves → bow → vest → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: sword → gloves → bow → vest → cloak",
+        "text": "GUIDANCE\n- Components: sword → gloves → bow → vest → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "why": ""
       },
       {
@@ -2340,10 +2303,10 @@
       },
       {
         "craft": null,
-        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "label": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "move": null,
         "place": null,
-        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "text": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "why": ""
       },
       {
@@ -2393,7 +2356,6 @@
       "eclipse": null,
       "reasons": [
         "BUY XP to level 6 (16 gold). Do not roll",
-        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "ORDER: Leveling:\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
@@ -2455,11 +2417,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → gloves → bow (Toward Nashor's Tooth on Teemo)",
+        "label": "GUIDANCE\n- Components: gloves → bow → rod → cloak → belt\n- Items: nashor → flail → ie → visage → void → dcap → sterak → gs → db → crown",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → gloves → bow",
-        "why": "Toward Nashor's Tooth on Teemo"
+        "text": "GUIDANCE\n- Components: gloves → bow → rod → cloak → belt\n- Items: nashor → flail → ie → visage → void → dcap → sterak → gs → db → crown",
+        "why": ""
       },
       {
         "craft": null,
@@ -2534,14 +2496,6 @@
         "move": null,
         "place": null,
         "text": "HOLD Negatron Cloak on bench",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Recurve Bow → Needlessly Large Rod → Negatron Cloak",
-        "move": null,
-        "place": null,
-        "text": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Recurve Bow → Needlessly Large Rod → Negatron Cloak",
         "why": ""
       },
       {
@@ -2659,10 +2613,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "label": "GUIDANCE\n- Components: vest → gloves → bow → cloak → belt\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "text": "GUIDANCE\n- Components: vest → gloves → bow → cloak → belt\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
         "why": ""
       },
       {
@@ -2727,14 +2681,6 @@
         "move": null,
         "place": null,
         "text": "MOVE Swain to row 4, column 7",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Chain Vest → Sparring Gloves → Recurve Bow",
-        "move": null,
-        "place": null,
-        "text": "Need Complete: B.F. Sword + Negatron Cloak; Pick: Chain Vest → Sparring Gloves → Recurve Bow",
         "why": ""
       },
       {
@@ -2811,10 +2757,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: gloves → bow → sword → vest",
+        "label": "GUIDANCE\n- Components: gloves → bow → sword → vest\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: gloves → bow → sword → vest",
+        "text": "GUIDANCE\n- Components: gloves → bow → sword → vest\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "why": ""
       },
       {
@@ -2875,18 +2821,18 @@
       },
       {
         "craft": null,
-        "label": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "label": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "move": null,
         "place": null,
-        "text": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "text": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "why": ""
       },
       {
         "craft": null,
-        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "label": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
         "move": null,
         "place": null,
-        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "text": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
         "why": ""
       },
       {
@@ -2936,7 +2882,6 @@
       "eclipse": false,
       "reasons": [
         "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
-        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
         "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
@@ -3004,11 +2949,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → gloves → tear → vest → cloak (Toward Spirit Visage on Kobuko)",
+        "label": "GUIDANCE\n- Components: belt → gloves → tear → vest → cloak\n- Items: jg → flail → visage → gargoyle → rb → shojin → nashor → warmog → void → dcap",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → gloves → tear → vest → cloak",
-        "why": "Toward Spirit Visage on Kobuko"
+        "text": "GUIDANCE\n- Components: belt → gloves → tear → vest → cloak\n- Items: jg → flail → visage → gargoyle → rb → shojin → nashor → warmog → void → dcap",
+        "why": ""
       },
       {
         "craft": null,
@@ -3052,10 +2997,10 @@
       },
       {
         "craft": null,
-        "label": "STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5) — unlock him with 900 Hype",
+        "label": "STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5)",
         "move": null,
         "place": null,
-        "text": "STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5) — unlock him with 900 Hype",
+        "text": "STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5)",
         "why": ""
       },
       {
@@ -3115,7 +3060,7 @@
         "SAVE to 50 gold.",
         "Still finishing Ziggs 3★ — only spend gold above 50; level deadlines come first",
         "STRATEGY: Lock Hyperpop by 4-1 — craft remaining components; hold Teemo comps or strip via Hype removers later",
-        "STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5) — unlock him with 900 Hype",
+        "STRATEGY: Need Hyperpop 5 for Teemo (3x multiplier at 5)",
         "ORDER: Unlock Tristana — 5 Hyperpop kills",
         "ORDER: Unlock Teemo — 900 Hype",
         "ORDER: Stage 4+ gold — hit level deadlines (6 by 4-1, 7 by 4-5, 8 by 5-2); do not burn gold finishing 3★ units",
@@ -3163,10 +3108,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "label": "GUIDANCE\n- Components: gloves → sword → vest → belt → cloak\n- Items: gargoyle → visage → warmog → ie → lw → eon → hoj → jg → rb → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "text": "GUIDANCE\n- Components: gloves → sword → vest → belt → cloak\n- Items: gargoyle → visage → warmog → ie → lw → eon → hoj → jg → rb → gs",
         "why": ""
       },
       {
@@ -3191,14 +3136,6 @@
         "move": null,
         "place": null,
         "text": "MOVE Lulu to row 4, column 2",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → B.F. Sword → Chain Vest",
-        "move": null,
-        "place": null,
-        "text": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → B.F. Sword → Chain Vest",
         "why": ""
       },
       {
@@ -3265,10 +3202,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: sword → gloves → vest → cloak",
+        "label": "GUIDANCE\n- Components: sword → gloves → vest → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: sword → gloves → vest → cloak",
+        "text": "GUIDANCE\n- Components: sword → gloves → vest → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "why": ""
       },
       {
@@ -3305,18 +3242,18 @@
       },
       {
         "craft": null,
-        "label": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "label": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "move": null,
         "place": null,
-        "text": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "text": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "why": ""
       },
       {
         "craft": null,
-        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "label": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
         "move": null,
         "place": null,
-        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "text": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
         "why": ""
       },
       {
@@ -3366,7 +3303,6 @@
       "eclipse": false,
       "reasons": [
         "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
-        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
         "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
@@ -3428,11 +3364,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → gloves → rod → bow → tear (Completes Spirit Visage on Kobuko)",
+        "label": "GUIDANCE\n- Components: belt → bow → sword → tear → gloves\n- Items: jg → flail → visage → gargoyle → void → lw → shojin → nashor → dcap → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → gloves → rod → bow → tear",
-        "why": "Completes Spirit Visage on Kobuko"
+        "text": "GUIDANCE\n- Components: belt → bow → sword → tear → gloves\n- Items: jg → flail → visage → gargoyle → void → lw → shojin → nashor → dcap → gs",
+        "why": ""
       },
       {
         "craft": null,
@@ -3475,14 +3411,6 @@
         "move": null,
         "place": null,
         "text": "STAY at level 5. Hold XP until Ziggs, Kobuko, and Lulu are 3-star",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Recurve Bow → Tear of the Goddess",
-        "move": null,
-        "place": null,
-        "text": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Recurve Bow → Tear of the Goddess",
         "why": ""
       },
       {
@@ -3615,10 +3543,18 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "label": "GUIDANCE\n- Components: belt → gloves → vest → cloak → tear\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "text": "GUIDANCE\n- Components: belt → gloves → vest → cloak → tear\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Unlock Tibbers with a 2★ Annie holding 1 item",
+        "move": null,
+        "place": null,
+        "text": "Unlock Tibbers with a 2★ Annie holding 1 item",
         "why": ""
       },
       {
@@ -3671,18 +3607,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Sparring Gloves",
+        "label": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "move": null,
         "place": null,
-        "text": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Sparring Gloves",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
-        "move": null,
-        "place": null,
-        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "text": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "why": ""
       },
       {
@@ -3708,7 +3636,7 @@
       "eclipse": null,
       "reasons": [
         "BUY XP to level 6 (20 gold). Do not roll",
-        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
         "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7"
       ],
@@ -3755,10 +3683,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: sword → gloves → bow → vest → cloak",
+        "label": "GUIDANCE\n- Components: sword → gloves → bow → vest → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: sword → gloves → bow → vest → cloak",
+        "text": "GUIDANCE\n- Components: sword → gloves → bow → vest → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "why": ""
       },
       {
@@ -3803,10 +3731,10 @@
       },
       {
         "craft": null,
-        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "label": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "move": null,
         "place": null,
-        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "text": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "why": ""
       },
       {
@@ -3856,7 +3784,6 @@
       "eclipse": null,
       "reasons": [
         "BUY XP to level 6 (20 gold). Do not roll",
-        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "ORDER: Leveling:\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
@@ -3920,11 +3847,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → cloak → gloves → rod → tear (Toward Spirit Visage on Kobuko)",
+        "label": "GUIDANCE\n- Components: cloak → rod → belt → gloves → tear\n- Items: jg → flail → visage → gargoyle → morello → void → warmog → nashor → dcap → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → cloak → gloves → rod → tear",
-        "why": "Toward Spirit Visage on Kobuko"
+        "text": "GUIDANCE\n- Components: cloak → rod → belt → gloves → tear\n- Items: jg → flail → visage → gargoyle → morello → void → warmog → nashor → dcap → gs",
+        "why": ""
       },
       {
         "craft": null,
@@ -3943,14 +3870,6 @@
         "move": null,
         "place": null,
         "text": "SAVE to 10 gold.",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "Need Complete: Chain Vest; Pick: Negatron Cloak → Needlessly Large Rod → Giant's Belt",
-        "move": null,
-        "place": null,
-        "text": "Need Complete: Chain Vest; Pick: Negatron Cloak → Needlessly Large Rod → Giant's Belt",
         "why": ""
       },
       {
@@ -4103,10 +4022,18 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "label": "GUIDANCE\n- Components: cloak → sword → rod → gloves → belt\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "text": "GUIDANCE\n- Components: cloak → sword → rod → gloves → belt\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Unlock Tibbers with a 2★ Annie holding 1 item",
+        "move": null,
+        "place": null,
+        "text": "Unlock Tibbers with a 2★ Annie holding 1 item",
         "why": ""
       },
       {
@@ -4143,18 +4070,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: Chain Vest; Pick: Negatron Cloak → B.F. Sword → Needlessly Large Rod",
+        "label": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "move": null,
         "place": null,
-        "text": "Need Complete: Chain Vest; Pick: Negatron Cloak → B.F. Sword → Needlessly Large Rod",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
-        "move": null,
-        "place": null,
-        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "text": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "why": ""
       }
     ],
@@ -4164,7 +4083,7 @@
       "eclipse": null,
       "reasons": [
         "SAVE to 8 gold.",
-        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest"
+        "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest"
       ],
       "traits": [
         {
@@ -4205,10 +4124,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: sword → gloves → bow → cloak",
+        "label": "GUIDANCE\n- Components: sword → gloves → bow → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: sword → gloves → bow → cloak",
+        "text": "GUIDANCE\n- Components: sword → gloves → bow → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "why": ""
       },
       {
@@ -4237,10 +4156,10 @@
       },
       {
         "craft": null,
-        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "label": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "move": null,
         "place": null,
-        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "text": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "why": ""
       },
       {
@@ -4274,7 +4193,6 @@
       "eclipse": null,
       "reasons": [
         "SAVE to 8 gold.",
-        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
         "ORDER: Leveling:\n- Level 4 at 2-1 — natural XP\n- Level 5 at 2-5 — buy XP (~4 gold)\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus"
@@ -4332,11 +4250,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: rod → bow → gloves → belt (Toward Rageblade on Ziggs)",
+        "label": "GUIDANCE\n- Components: belt → rod → cloak → bow → gloves\n- Items: rb → jg → flail → gargoyle → shojin → visage → nashor → warmog → void → ie",
         "move": null,
         "place": null,
-        "text": "Preferred components: rod → bow → gloves → belt",
-        "why": "Toward Rageblade on Ziggs"
+        "text": "GUIDANCE\n- Components: belt → rod → cloak → bow → gloves\n- Items: rb → jg → flail → gargoyle → shojin → visage → nashor → warmog → void → ie",
+        "why": ""
       },
       {
         "craft": null,
@@ -4384,14 +4302,6 @@
         "move": null,
         "place": null,
         "text": "HOLD Negatron Cloak on bench",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "Need Complete: Tear of the Goddess + Chain Vest + Negatron Cloak; Pick: Giant's Belt → Needlessly Large Rod → Negatron Cloak",
-        "move": null,
-        "place": null,
-        "text": "Need Complete: Tear of the Goddess + Chain Vest + Negatron Cloak; Pick: Giant's Belt → Needlessly Large Rod → Negatron Cloak",
         "why": ""
       },
       {
@@ -4480,10 +4390,26 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → vest → cloak → gloves → bow",
+        "label": "GUIDANCE\n- Components: belt → gloves → vest → cloak → bow\n- Items: visage → warmog → rb → ie → lw → eon → hoj → jg → gargoyle → crown",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → vest → cloak → gloves → bow",
+        "text": "GUIDANCE\n- Components: belt → gloves → vest → cloak → bow\n- Items: visage → warmog → rb → ie → lw → eon → hoj → jg → gargoyle → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Unlock Tibbers with a 2★ Annie holding 1 item",
+        "move": null,
+        "place": null,
+        "text": "Unlock Tibbers with a 2★ Annie holding 1 item",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Unlock Gwen after fans cheer while Ionic Spark stays active (in-game text wins)",
+        "move": null,
+        "place": null,
+        "text": "Unlock Gwen after fans cheer while Ionic Spark stays active (in-game text wins)",
         "why": ""
       },
       {
@@ -4523,18 +4449,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Sparring Gloves",
+        "label": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "move": null,
         "place": null,
-        "text": "Need Complete: Tear of the Goddess; Pick: Giant's Belt → Sparring Gloves",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
-        "move": null,
-        "place": null,
-        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "text": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "why": ""
       },
       {
@@ -4568,7 +4486,7 @@
       "eclipse": true,
       "reasons": [
         "SAVE to 50 gold.",
-        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
         "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7"
       ],
@@ -4613,10 +4531,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: sword → gloves → bow",
+        "label": "GUIDANCE\n- Components: sword → gloves → bow\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: sword → gloves → bow",
+        "text": "GUIDANCE\n- Components: sword → gloves → bow\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "why": ""
       },
       {
@@ -4661,18 +4579,18 @@
       },
       {
         "craft": null,
-        "label": "PIVOT to Ionic Spark: Jazz Jhin opener is dead (switch STRATEGY to Ionic Spark)",
+        "label": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "move": null,
         "place": null,
-        "text": "PIVOT to Ionic Spark: Jazz Jhin opener is dead (switch STRATEGY to Ionic Spark)",
+        "text": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "why": ""
       },
       {
         "craft": null,
-        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "label": "PIVOT to Ionic Spark: Jazz Jhin opener is dead (switch STRATEGY to Ionic Spark)",
         "move": null,
         "place": null,
-        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "text": "PIVOT to Ionic Spark: Jazz Jhin opener is dead (switch STRATEGY to Ionic Spark)",
         "why": ""
       },
       {
@@ -4722,7 +4640,6 @@
       "eclipse": false,
       "reasons": [
         "PIVOT to Ionic Spark: Jazz Jhin opener is dead (switch STRATEGY to Ionic Spark)",
-        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
         "ORDER: Unlock Thresh: keep Classical active until enemies have spent 275 seconds Captivated; itemize him as soon as he arrives.",
@@ -4784,11 +4701,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: rod → bow → gloves → belt (Toward Rageblade on Ziggs)",
+        "label": "GUIDANCE\n- Components: rod → bow → gloves → belt\n- Items: rb → jg → flail → gargoyle → shojin → visage → nashor → warmog → void → ie",
         "move": null,
         "place": null,
-        "text": "Preferred components: rod → bow → gloves → belt",
-        "why": "Toward Rageblade on Ziggs"
+        "text": "GUIDANCE\n- Components: rod → bow → gloves → belt\n- Items: rb → jg → flail → gargoyle → shojin → visage → nashor → warmog → void → ie",
+        "why": ""
       },
       {
         "craft": null,
@@ -4982,10 +4899,18 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "label": "GUIDANCE\n- Components: belt → vest → cloak → gloves → tear\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "text": "GUIDANCE\n- Components: belt → vest → cloak → gloves → tear\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Unlock Tibbers with a 2★ Annie holding 1 item",
+        "move": null,
+        "place": null,
+        "text": "Unlock Tibbers with a 2★ Annie holding 1 item",
         "why": ""
       },
       {
@@ -5006,10 +4931,10 @@
       },
       {
         "craft": null,
-        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "label": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "move": null,
         "place": null,
-        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "text": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "why": ""
       },
       {
@@ -5034,7 +4959,7 @@
       "action": "HOLD",
       "eclipse": null,
       "reasons": [
-        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
         "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7"
       ],
@@ -5075,10 +5000,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: sword → gloves → bow → vest → cloak",
+        "label": "GUIDANCE\n- Components: sword → gloves → bow → vest → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → gs → crown → blue → morello",
         "move": null,
         "place": null,
-        "text": "Preferred components: sword → gloves → bow → vest → cloak",
+        "text": "GUIDANCE\n- Components: sword → gloves → bow → vest → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → gs → crown → blue → morello",
         "why": ""
       },
       {
@@ -5099,10 +5024,10 @@
       },
       {
         "craft": null,
-        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "label": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "move": null,
         "place": null,
-        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "text": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "why": ""
       },
       {
@@ -5159,7 +5084,6 @@
       "action": "HOLD",
       "eclipse": true,
       "reasons": [
-        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Classical still off — buy Katarina / Nasus / Renata / Samira so Thresh can open",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "ORDER: Leveling:\n- Level 7 at 3-7 — buy XP (~24 gold)",
@@ -5222,11 +5146,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: rod → belt → bow → gloves → tear (Toward Rageblade on Ziggs)",
+        "label": "GUIDANCE\n- Components: rod → belt → bow → gloves → tear\n- Items: rb → jg → flail → visage → gargoyle → shojin → warmog → nashor → dcap → void",
         "move": null,
         "place": null,
-        "text": "Preferred components: rod → belt → bow → gloves → tear",
-        "why": "Toward Rageblade on Ziggs"
+        "text": "GUIDANCE\n- Components: rod → belt → bow → gloves → tear\n- Items: rb → jg → flail → visage → gargoyle → shojin → warmog → nashor → dcap → void",
+        "why": ""
       },
       {
         "craft": null,
@@ -5362,10 +5286,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "label": "GUIDANCE\n- Components: belt → vest → cloak → gloves → tear\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "text": "GUIDANCE\n- Components: belt → vest → cloak → gloves → tear\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
         "why": ""
       },
       {
@@ -5433,10 +5357,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: sword → gloves → bow → vest → cloak",
+        "label": "GUIDANCE\n- Components: sword → gloves → bow → vest → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: sword → gloves → bow → vest → cloak",
+        "text": "GUIDANCE\n- Components: sword → gloves → bow → vest → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "why": ""
       },
       {
@@ -5449,18 +5373,18 @@
       },
       {
         "craft": null,
-        "label": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "label": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "move": null,
         "place": null,
-        "text": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
+        "text": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "why": ""
       },
       {
         "craft": null,
-        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "label": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
         "move": null,
         "place": null,
-        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "text": "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
         "why": ""
       },
       {
@@ -5519,7 +5443,6 @@
       "reasons": [
         "SAVE to 36 gold.",
         "PIVOT to Hyperpop Reroll: Jazz Jhin opener is dead (switch STRATEGY to Hyperpop Reroll)",
-        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
         "ORDER: Leveling:\n- Level 7 at 3-7 — buy XP (~24 gold)",
@@ -5576,11 +5499,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: rod → bow → gloves → belt (Toward Rageblade on Ziggs)",
+        "label": "GUIDANCE\n- Components: rod → bow → gloves → belt\n- Items: rb → jg → flail → gargoyle → shojin → visage → nashor → warmog → void → ie",
         "move": null,
         "place": null,
-        "text": "Preferred components: rod → bow → gloves → belt",
-        "why": "Toward Rageblade on Ziggs"
+        "text": "GUIDANCE\n- Components: rod → bow → gloves → belt\n- Items: rb → jg → flail → gargoyle → shojin → visage → nashor → warmog → void → ie",
+        "why": ""
       },
       {
         "craft": null,
@@ -5653,10 +5576,18 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → vest → cloak → tear → gloves",
+        "label": "GUIDANCE\n- Components: belt → vest → cloak → tear → gloves\n- Items: gargoyle → warmog → visage → rb → ie → lw → eon → hoj → jg → crown",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → vest → cloak → tear → gloves",
+        "text": "GUIDANCE\n- Components: belt → vest → cloak → tear → gloves\n- Items: gargoyle → warmog → visage → rb → ie → lw → eon → hoj → jg → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Unlock Tibbers with a 2★ Annie holding 1 item",
+        "move": null,
+        "place": null,
+        "text": "Unlock Tibbers with a 2★ Annie holding 1 item",
         "why": ""
       },
       {
@@ -5669,10 +5600,10 @@
       },
       {
         "craft": null,
-        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "label": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "move": null,
         "place": null,
-        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "text": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "why": ""
       },
       {
@@ -5698,7 +5629,7 @@
       "eclipse": true,
       "reasons": [
         "SAVE to 36 gold.",
-        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
         "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7"
       ],
@@ -5733,10 +5664,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: sword → gloves → bow → vest → cloak",
+        "label": "GUIDANCE\n- Components: sword → gloves → bow → vest → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: sword → gloves → bow → vest → cloak",
+        "text": "GUIDANCE\n- Components: sword → gloves → bow → vest → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → blue → morello → crown → gs",
         "why": ""
       },
       {
@@ -5749,18 +5680,18 @@
       },
       {
         "craft": null,
-        "label": "PIVOT to Ionic Spark: Jazz Jhin opener is dead (switch STRATEGY to Ionic Spark)",
+        "label": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "move": null,
         "place": null,
-        "text": "PIVOT to Ionic Spark: Jazz Jhin opener is dead (switch STRATEGY to Ionic Spark)",
+        "text": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "why": ""
       },
       {
         "craft": null,
-        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "label": "PIVOT to Ionic Spark: Jazz Jhin opener is dead (switch STRATEGY to Ionic Spark)",
         "move": null,
         "place": null,
-        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "text": "PIVOT to Ionic Spark: Jazz Jhin opener is dead (switch STRATEGY to Ionic Spark)",
         "why": ""
       },
       {
@@ -5819,7 +5750,6 @@
       "reasons": [
         "SAVE to 36 gold.",
         "PIVOT to Ionic Spark: Jazz Jhin opener is dead (switch STRATEGY to Ionic Spark)",
-        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "STRATEGY: Jazz Jhin opener is dead — switch to Ionic Spark or Hyperpop Reroll if you hold that opener",
         "ORDER: Leveling:\n- Level 7 at 3-7 — buy XP (~24 gold)",
@@ -5876,11 +5806,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: rod → bow → belt → gloves (Completes Jeweled Gant. on Ziggs)",
+        "label": "GUIDANCE\n- Components: rod → belt → bow → gloves\n- Items: rb → jg → flail → gargoyle → shojin → visage → nashor → warmog → void → ie",
         "move": null,
         "place": null,
-        "text": "Preferred components: rod → bow → belt → gloves",
-        "why": "Completes Jeweled Gant. on Ziggs"
+        "text": "GUIDANCE\n- Components: rod → belt → bow → gloves\n- Items: rb → jg → flail → gargoyle → shojin → visage → nashor → warmog → void → ie",
+        "why": ""
       },
       {
         "craft": null,
@@ -5928,14 +5858,6 @@
         "move": null,
         "place": null,
         "text": "2-star Ziggs + one item unlocks Kobuko",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "Need Complete: B.F. Sword + Sparring Gloves; Pick: Needlessly Large Rod → Giant's Belt → Recurve Bow",
-        "move": null,
-        "place": null,
-        "text": "Need Complete: B.F. Sword + Sparring Gloves; Pick: Needlessly Large Rod → Giant's Belt → Recurve Bow",
         "why": ""
       },
       {
@@ -6090,10 +6012,18 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "label": "GUIDANCE\n- Components: bow → vest → tear → rod → belt\n- Items: gargoyle → visage → warmog → rb → lw → eon → hoj → jg → ie → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "text": "GUIDANCE\n- Components: bow → vest → tear → rod → belt\n- Items: gargoyle → visage → warmog → rb → lw → eon → hoj → jg → ie → gs",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Unlock Tibbers with a 2★ Annie holding 1 item",
+        "move": null,
+        "place": null,
+        "text": "Unlock Tibbers with a 2★ Annie holding 1 item",
         "why": ""
       },
       {
@@ -6114,18 +6044,10 @@
       },
       {
         "craft": null,
-        "label": "Need Complete: B.F. Sword + Sparring Gloves; Pick: Recurve Bow → Chain Vest → Tear of the Goddess",
+        "label": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "move": null,
         "place": null,
-        "text": "Need Complete: B.F. Sword + Sparring Gloves; Pick: Recurve Bow → Chain Vest → Tear of the Goddess",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
-        "move": null,
-        "place": null,
-        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "text": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "why": ""
       }
     ],
@@ -6135,7 +6057,7 @@
       "eclipse": null,
       "reasons": [
         "BUY XP to level 5 (12 gold). Do not roll",
-        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest"
+        "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest"
       ],
       "traits": [
         {
@@ -6172,10 +6094,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: gloves → bow → sword → vest → cloak",
+        "label": "GUIDANCE\n- Components: gloves → bow → sword → vest → cloak\n- Items: lw → db → gargoyle → ie → warmog → visage → gs → blue → morello → rb",
         "move": null,
         "place": null,
-        "text": "Preferred components: gloves → bow → sword → vest → cloak",
+        "text": "GUIDANCE\n- Components: gloves → bow → sword → vest → cloak\n- Items: lw → db → gargoyle → ie → warmog → visage → gs → blue → morello → rb",
         "why": ""
       },
       {
@@ -6204,10 +6126,10 @@
       },
       {
         "craft": null,
-        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "label": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "move": null,
         "place": null,
-        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "text": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "why": ""
       },
       {
@@ -6257,7 +6179,6 @@
       "eclipse": true,
       "reasons": [
         "BUY XP to level 5 (12 gold). Do not roll",
-        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2",
         "ORDER: Leveling:\n- Level 5 at 2-5 — buy XP (~4 gold)\n- Level 6 at 3-2 — buy XP (~12 gold)\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
@@ -6316,11 +6237,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: rod → bow → gloves → belt (Toward Rageblade on Ziggs)",
+        "label": "GUIDANCE\n- Components: rod → bow → gloves → belt\n- Items: rb → jg → flail → gargoyle → shojin → visage → nashor → warmog → void → ie",
         "move": null,
         "place": null,
-        "text": "Preferred components: rod → bow → gloves → belt",
-        "why": "Toward Rageblade on Ziggs"
+        "text": "GUIDANCE\n- Components: rod → bow → gloves → belt\n- Items: rb → jg → flail → gargoyle → shojin → visage → nashor → warmog → void → ie",
+        "why": ""
       },
       {
         "craft": null,
@@ -6456,10 +6377,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "label": "GUIDANCE\n- Components: belt → vest → cloak → gloves → tear\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "text": "GUIDANCE\n- Components: belt → vest → cloak → gloves → tear\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
         "why": ""
       },
       {
@@ -6590,10 +6511,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: sword → gloves → bow → vest → cloak",
+        "label": "GUIDANCE\n- Components: sword → gloves → bow → vest → cloak\n- Items: ie → lw → db → gargoyle → visage → crown → morello → shojin → void → warmog",
         "move": null,
         "place": null,
-        "text": "Preferred components: sword → gloves → bow → vest → cloak",
+        "text": "GUIDANCE\n- Components: sword → gloves → bow → vest → cloak\n- Items: ie → lw → db → gargoyle → visage → crown → morello → shojin → void → warmog",
         "why": ""
       },
       {
@@ -6646,10 +6567,10 @@
       },
       {
         "craft": null,
-        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "label": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "move": null,
         "place": null,
-        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "text": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "why": ""
       },
       {
@@ -6715,7 +6636,6 @@
       "eclipse": true,
       "reasons": [
         "ROLL for 2★ Jhin and Thresh. Stop below 10 gold.",
-        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "BUILD Jhin: Infinity Edge, Last Whisper, Deathblade.",
         "BUILD Thresh: Gargoyle Stoneplate, Spirit Visage, Crownguard.",
         "Do not buy XP to level 9 while Jhin or Thresh is not 2★. Roll at level 8.",
@@ -6785,11 +6705,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: rod → bow → gloves → belt (Toward Rageblade on Ziggs)",
+        "label": "GUIDANCE\n- Components: rod → bow → gloves → belt\n- Items: rb → jg → flail → gargoyle → shojin → visage → nashor → warmog → void → ie",
         "move": null,
         "place": null,
-        "text": "Preferred components: rod → bow → gloves → belt",
-        "why": "Toward Rageblade on Ziggs"
+        "text": "GUIDANCE\n- Components: rod → bow → gloves → belt\n- Items: rb → jg → flail → gargoyle → shojin → visage → nashor → warmog → void → ie",
+        "why": ""
       },
       {
         "craft": null,
@@ -6925,10 +6845,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "label": "GUIDANCE\n- Components: belt → vest → cloak → gloves → tear\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "text": "GUIDANCE\n- Components: belt → vest → cloak → gloves → tear\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
         "why": ""
       },
       {
@@ -7059,10 +6979,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: sword → gloves → bow → vest → cloak",
+        "label": "GUIDANCE\n- Components: sword → gloves → bow → vest → cloak\n- Items: ie → lw → db → gargoyle → visage → crown → blue → morello → shojin → void",
         "move": null,
         "place": null,
-        "text": "Preferred components: sword → gloves → bow → vest → cloak",
+        "text": "GUIDANCE\n- Components: sword → gloves → bow → vest → cloak\n- Items: ie → lw → db → gargoyle → visage → crown → blue → morello → shojin → void",
         "why": ""
       },
       {
@@ -7131,10 +7051,10 @@
       },
       {
         "craft": null,
-        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "label": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "move": null,
         "place": null,
-        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "text": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "why": ""
       },
       {
@@ -7184,7 +7104,6 @@
       "eclipse": true,
       "reasons": [
         "ROLL for 2★ Jhin, Thresh and Vladimir. Stop below 10 gold.",
-        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "BUILD Jhin: Infinity Edge, Last Whisper, Deathblade.",
         "BUILD Thresh: Gargoyle Stoneplate, Spirit Visage, Crownguard.",
         "BUILD Vladimir: Blue Buff, Morellonomicon.",
@@ -7256,11 +7175,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: rod → bow → gloves → belt (Toward Rageblade on Ziggs)",
+        "label": "GUIDANCE\n- Components: rod → bow → gloves → belt\n- Items: rb → jg → flail → gargoyle → shojin → visage → nashor → warmog → void → ie",
         "move": null,
         "place": null,
-        "text": "Preferred components: rod → bow → gloves → belt",
-        "why": "Toward Rageblade on Ziggs"
+        "text": "GUIDANCE\n- Components: rod → bow → gloves → belt\n- Items: rb → jg → flail → gargoyle → shojin → visage → nashor → warmog → void → ie",
+        "why": ""
       },
       {
         "craft": null,
@@ -7406,10 +7325,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "label": "GUIDANCE\n- Components: belt → vest → cloak → gloves → tear\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "text": "GUIDANCE\n- Components: belt → vest → cloak → gloves → tear\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
         "why": ""
       },
       {
@@ -7550,10 +7469,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: sword → gloves → bow → vest → cloak",
+        "label": "GUIDANCE\n- Components: sword → gloves → bow → vest → cloak\n- Items: ie → lw → db → gargoyle → visage → crown → blue → morello → shojin → void",
         "move": null,
         "place": null,
-        "text": "Preferred components: sword → gloves → bow → vest → cloak",
+        "text": "GUIDANCE\n- Components: sword → gloves → bow → vest → cloak\n- Items: ie → lw → db → gargoyle → visage → crown → blue → morello → shojin → void",
         "why": ""
       },
       {
@@ -7622,10 +7541,10 @@
       },
       {
         "craft": null,
-        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "label": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "move": null,
         "place": null,
-        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "text": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "why": ""
       },
       {
@@ -7675,7 +7594,6 @@
       "eclipse": true,
       "reasons": [
         "Play the board",
-        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "BUILD Jhin: Infinity Edge, Last Whisper, Deathblade.",
         "BUILD Thresh: Gargoyle Stoneplate, Spirit Visage, Crownguard.",
         "BUILD Vladimir: Blue Buff, Morellonomicon.",
@@ -7747,11 +7665,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: rod → bow → gloves → belt (Toward Rageblade on Ziggs)",
+        "label": "GUIDANCE\n- Components: rod → bow → gloves → belt\n- Items: rb → jg → flail → gargoyle → shojin → visage → nashor → warmog → void → ie",
         "move": null,
         "place": null,
-        "text": "Preferred components: rod → bow → gloves → belt",
-        "why": "Toward Rageblade on Ziggs"
+        "text": "GUIDANCE\n- Components: rod → bow → gloves → belt\n- Items: rb → jg → flail → gargoyle → shojin → visage → nashor → warmog → void → ie",
+        "why": ""
       },
       {
         "craft": null,
@@ -7954,10 +7872,18 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "label": "GUIDANCE\n- Components: belt → vest → cloak → gloves → tear\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "text": "GUIDANCE\n- Components: belt → vest → cloak → gloves → tear\n- Items: gargoyle → visage → warmog → rb → ie → lw → eon → hoj → jg → gs",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Unlock Tibbers with a 2★ Annie holding 1 item",
+        "move": null,
+        "place": null,
+        "text": "Unlock Tibbers with a 2★ Annie holding 1 item",
         "why": ""
       },
       {
@@ -7986,10 +7912,10 @@
       },
       {
         "craft": null,
-        "label": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "label": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "move": null,
         "place": null,
-        "text": "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "text": "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "why": ""
       },
       {
@@ -8015,7 +7941,7 @@
       "eclipse": null,
       "reasons": [
         "BUY XP to level 7 (36 gold). Do not roll",
-        "STRATEGY: 2-star Annie + one item unlocks Tibbers; slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
+        "STRATEGY: Slam three tank items on Shyvana (or Ionic/Hitmaker) for the Jinx quest",
         "STRATEGY: Augment — prefer Light up the Sky; named conditions include Ionic Spark Emblem / Rolling For Days / Slice of Life / Epic Rolldown / Knowledge Download II",
         "STRATEGY: If Jazz pieces are open and 7 Ionic is far, prefer Jazz Jinx splash over forcing a weak vertical 7"
       ],
@@ -8056,10 +7982,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: sword → gloves → bow → vest → cloak",
+        "label": "GUIDANCE\n- Components: sword → gloves → bow → vest → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → gs → crown → blue → morello",
         "move": null,
         "place": null,
-        "text": "Preferred components: sword → gloves → bow → vest → cloak",
+        "text": "GUIDANCE\n- Components: sword → gloves → bow → vest → cloak\n- Items: ie → lw → db → gargoyle → warmog → visage → gs → crown → blue → morello",
         "why": ""
       },
       {
@@ -8096,10 +8022,10 @@
       },
       {
         "craft": null,
-        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "label": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "move": null,
         "place": null,
-        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "text": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "why": ""
       },
       {
@@ -8150,7 +8076,6 @@
       "reasons": [
         "SAVE to 50 gold.",
         "Stabilize — stay above 20 gold until ready to level",
-        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
         "ORDER: Leveling:\n- Level 7 at 3-7 — buy XP (~24 gold)",
         "ORDER: Slam:\n- Infinity Edge + Last Whisper on Samira or Katarina\n- Gargoyle Stoneplate on Nasus",
@@ -8212,11 +8137,11 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: rod → belt → gloves (Completes Rageblade on Ziggs)",
+        "label": "GUIDANCE\n- Components: rod → belt → sword → gloves\n- Items: rb → jg → flail → gargoyle → shojin → visage → nashor → warmog → void → ie",
         "move": null,
         "place": null,
-        "text": "Preferred components: rod → belt → gloves",
-        "why": "Completes Rageblade on Ziggs"
+        "text": "GUIDANCE\n- Components: rod → belt → sword → gloves\n- Items: rb → jg → flail → gargoyle → shojin → visage → nashor → warmog → void → ie",
+        "why": ""
       },
       {
         "craft": null,
@@ -8256,14 +8181,6 @@
         "move": null,
         "place": null,
         "text": "HOLD Sparring Gloves on bench",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "Need Complete: Recurve Bow + Sparring Gloves; Pick: Needlessly Large Rod → Giant's Belt → B.F. Sword",
-        "move": null,
-        "place": null,
-        "text": "Need Complete: Recurve Bow + Sparring Gloves; Pick: Needlessly Large Rod → Giant's Belt → B.F. Sword",
         "why": ""
       },
       {
@@ -8347,10 +8264,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → vest → cloak → gloves → tear",
+        "label": "GUIDANCE\n- Components: rod → sword → tear → belt → vest\n- Items: gargoyle → visage → warmog → rb → ie → eon → hoj → jg → lw → gs",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → vest → cloak → gloves → tear",
+        "text": "GUIDANCE\n- Components: rod → sword → tear → belt → vest\n- Items: gargoyle → visage → warmog → rb → ie → eon → hoj → jg → lw → gs",
         "why": ""
       },
       {
@@ -8375,14 +8292,6 @@
         "move": null,
         "place": null,
         "text": "MOVE Mel to row 4, column 2",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "Need Complete: Recurve Bow + Sparring Gloves; Pick: Needlessly Large Rod → B.F. Sword → Tear of the Goddess",
-        "move": null,
-        "place": null,
-        "text": "Need Complete: Recurve Bow + Sparring Gloves; Pick: Needlessly Large Rod → B.F. Sword → Tear of the Goddess",
         "why": ""
       },
       {
@@ -8449,10 +8358,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: sword → gloves → vest → cloak → belt",
+        "label": "GUIDANCE\n- Components: sword → gloves → vest → cloak → belt\n- Items: ie → db → gargoyle → visage → crown → morello → shojin → void → lw → warmog",
         "move": null,
         "place": null,
-        "text": "Preferred components: sword → gloves → vest → cloak → belt",
+        "text": "GUIDANCE\n- Components: sword → gloves → vest → cloak → belt\n- Items: ie → db → gargoyle → visage → crown → morello → shojin → void → lw → warmog",
         "why": ""
       },
       {
@@ -8481,10 +8390,10 @@
       },
       {
         "craft": null,
-        "label": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "label": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "move": null,
         "place": null,
-        "text": "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
+        "text": "PLAY\n- jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★",
         "why": ""
       },
       {
@@ -8550,7 +8459,6 @@
       "eclipse": true,
       "reasons": [
         "SAVE to 50 gold.",
-        "PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★.",
         "BUILD Jhin: Infinity Edge, Last Whisper, Deathblade.",
         "BUILD Thresh: Gargoyle Stoneplate, Spirit Visage, Crownguard.",
         "STRATEGY: Rageblade is not ideal on Jhin but playable early for tempo — prefer IE / LW / DB",
@@ -8611,10 +8519,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → cloak → rod → vest → sword",
+        "label": "GUIDANCE\n- Components: gloves → rod → cloak → sword → bow\n- Items: jg → dcap → gargoyle → warmog → visage → shojin → ie → db → spark → kraken",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → cloak → rod → vest → sword",
+        "text": "GUIDANCE\n- Components: gloves → rod → cloak → sword → bow\n- Items: jg → dcap → gargoyle → warmog → visage → shojin → ie → db → spark → kraken",
         "why": ""
       },
       {
@@ -8663,14 +8571,6 @@
         "move": null,
         "place": null,
         "text": "HOLD Spatula + Tear of the Goddess → Lunar Emblem",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → Needlessly Large Rod → B.F. Sword",
-        "move": null,
-        "place": null,
-        "text": "Need Complete: Recurve Bow + Needlessly Large Rod; Pick: Sparring Gloves → Needlessly Large Rod → B.F. Sword",
         "why": ""
       },
       {
@@ -8767,10 +8667,10 @@
     "actions": [
       {
         "craft": null,
-        "label": "Preferred components: belt → tear → cloak → vest → rod",
+        "label": "GUIDANCE\n- Components: belt → tear → cloak → vest → rod\n- Items: jg → shojin → flail → gargoyle → warmog → visage → blue → dcap → helm → morello",
         "move": null,
         "place": null,
-        "text": "Preferred components: belt → tear → cloak → vest → rod",
+        "text": "GUIDANCE\n- Components: belt → tear → cloak → vest → rod\n- Items: jg → shojin → flail → gargoyle → warmog → visage → blue → dcap → helm → morello",
         "why": ""
       },
       {
@@ -8807,6 +8707,14 @@
       },
       {
         "craft": null,
+        "label": "PLAY\n- morgana: utility holder only after Teemo, Alistar and LeBlanc have 3 items",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- morgana: utility holder only after Teemo, Alistar and LeBlanc have 3 items",
+        "why": ""
+      },
+      {
+        "craft": null,
         "label": "BUILD Jeweled Gauntlet, Spear of Shojin, and Striker's Flail for Teemo",
         "move": null,
         "place": null,
@@ -8819,14 +8727,6 @@
         "move": null,
         "place": null,
         "text": "KEEP collecting Teemo's mushrooms: red = 1 reroll, green = 1 HP, yellow = 2 XP",
-        "why": ""
-      },
-      {
-        "craft": null,
-        "label": "PLAY Morgana as the utility holder only after Teemo, Alistar and LeBlanc have 3 items",
-        "move": null,
-        "place": null,
-        "text": "PLAY Morgana as the utility holder only after Teemo, Alistar and LeBlanc have 3 items",
         "why": ""
       }
     ],
@@ -8845,8 +8745,7 @@
       "reasons": [
         "SAVE to 50 gold.",
         "STAY at level 6. Slow roll above 50 until Teemo and Alistar are 3-star",
-        "KEEP collecting Teemo's mushrooms: red = 1 reroll, green = 1 HP, yellow = 2 XP",
-        "PLAY Morgana as the utility holder only after Teemo, Alistar and LeBlanc have 3 items"
+        "KEEP collecting Teemo's mushrooms: red = 1 reroll, green = 1 HP, yellow = 2 XP"
       ],
       "traits": [
         {

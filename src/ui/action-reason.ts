@@ -194,12 +194,6 @@ function formatWhy(rec: RecommendedAction): string | undefined {
     : undefined;
 }
 
-function isPreferredComponentsTip(text: string): boolean {
-  const t = String(text || "");
-  return /^Preferred components\b/i.test(t)
-    || /^Any component — builds are covered$/i.test(t);
-}
-
 function inferReasonFromSuggested(a: SuggestedAction, kind: RecommendedActionKind): {
   reasonCode: string;
   params: ActionParams;
@@ -211,25 +205,37 @@ function inferReasonFromSuggested(a: SuggestedAction, kind: RecommendedActionKin
   const body = split.rest;
   const whyFields = inferWhy(a.why);
 
-  if (isPreferredComponentsTip(text)) {
+  // Shared STRATEGY panel lines: decoded by the one decoder in logic/guidance.ts.
+  const guide = guidance.decodeGuidance(text);
 
-    if (/^Any component — builds are covered$/i.test(text)) {
-      return Object.assign({
-        reasonCode: "preferred.components.covered",
-        params: {}
-      }, whyFields);
-    }
-
-    const m = /^Preferred components:\s*(.+)$/i.exec(text);
-    const raw = m
-      ? m[1]
-      : "";
-    const compIds = raw
-      .split(/\s*\u2192\s*/)
-      .map((x) => x.trim());
+  if (guide) {
     return Object.assign({
-      reasonCode: "preferred.components",
-      params: { compIds: compIds.join(",") }
+      reasonCode: "guidance",
+      params: { components: guide
+        .components
+        .join(","), items: guide
+        .items
+        .join(",") }
+    }, whyFields);
+  }
+
+  const play = guidance.decodePlay(text);
+
+  if (play) {
+    return Object.assign({
+      reasonCode: "play.entries",
+      params: { entries: play
+        .map((e) => `${e.unit}: ${e.reason}`)
+        .join("\n") }
+    }, whyFields);
+  }
+
+  const unlock = guidance.decodeUnlock(text);
+
+  if (unlock) {
+    return Object.assign({
+      reasonCode: "unlock.hint",
+      params: { unit: unlock.unit, how: unlock.how }
     }, whyFields);
   }
 
@@ -241,7 +247,7 @@ function inferReasonFromSuggested(a: SuggestedAction, kind: RecommendedActionKin
     if (/^ORDER:/i.test(text))
       return Object.assign({ reasonCode: "order.unknown", params: {} }, whyFields);
 
-    if (/^STRATEGY:/i.test(text) || /^Preferred components\b/i.test(text))
+    if (/^STRATEGY:/i.test(text))
       return Object.assign({ reasonCode: "strategy.unknown", params: {} }, whyFields);
   }
 
@@ -380,22 +386,6 @@ function inferReasonFromSuggested(a: SuggestedAction, kind: RecommendedActionKin
         compB: findCompIdByLabel(holdRecipe[2]) || holdRecipe[2],
         itemId: findItemIdByName(holdRecipe[3]) || holdRecipe[3]
       }
-    }, whyFields);
-  }
-
-  if (/^Need Complete:/.test(body)) {
-    const parts = body.split("; Pick: ");
-    const held = parts[0]
-      .replace(/^Need Complete:\s*/, "")
-      .split(" + ")
-      .map((x) => findCompIdByLabel(x.trim()) || x.trim());
-    const picks = (parts[1] || "")
-      .split(/\s*\u2192\s*/)
-      .map((x) => findCompIdByLabel(x.trim()) || x.trim())
-      .filter(Boolean);
-    return Object.assign({
-      reasonCode: "need.pair",
-      params: { held: held.join(","), picks: picks.join(",") }
     }, whyFields);
   }
 
@@ -667,15 +657,29 @@ function formatRecommendedActionText(rec: RecommendedAction): string {
   if (code === "buy.every")
     return `BUY every ${String(p.unitName || "")}`;
 
-  if (code === "preferred.components") {
-    const ids = String(p.compIds || "")
-      .split(",")
-      .filter(Boolean);
-    return `Preferred components: ${ids.join(" \u2192 ")}`;
+  if (code === "guidance") {
+    return guidance.encodeGuidance({
+      components: String(p.components || "")
+        .split(",")
+        .filter(Boolean),
+      items: String(p.items || "")
+        .split(",")
+        .filter(Boolean),
+      componentsCovered: !p.components
+    });
   }
 
-  if (code === "preferred.components.covered")
-    return "Any component — builds are covered";
+  if (code === "play.entries") {
+    return guidance.encodePlay(String(p.entries || "")
+      .split("\n")
+      .map((line) => {
+      const at = line.indexOf(": ");
+      return { unit: line.slice(0, at), reason: line.slice(at + 2) };
+    }));
+  }
+
+  if (code === "unlock.hint")
+    return guidance.encodeUnlock({ unit: String(p.unit || ""), how: String(p.how || "") });
 
   if (code === "preferred.comp.completes") {
     return `Completes ${itemShortName(String(p.itemId || ""))} on ${unitDisplayName(String(p.unitId || ""))}`;
@@ -751,18 +755,6 @@ function formatRecommendedActionText(rec: RecommendedAction): string {
     return coach
       .craft
       .holdRecipeLine(String(p.compA || ""), String(p.compB || ""), String(p.itemId || ""));
-  }
-
-  if (code === "need.pair") {
-    const held = String(p.held || "")
-      .split(",")
-      .filter(Boolean);
-    const picks = String(p.picks || "")
-      .split(",")
-      .filter(Boolean);
-    return coach
-      .craft
-      .needPairLine(held, picks);
   }
 
   if (code === "move.item_bench") {

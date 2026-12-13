@@ -60,27 +60,8 @@ class StrategyFacade implements IStrategy {
       .suggestedActions(st, focus, spots, mistakes, built) || [], this.def);
     // Shared craft rule: a COMBINE that pulls a component off another unit is preceded by "REMOVE <component> from <unit>".
     raw = craftRemoval.annotate(st, built, raw);
-    // Set-level Preferred components tip (formerly SetRegistry.suggestedActions wrapper).
-    const tip = preferredComponentsLine(st, this.def);
-
-    if (tip) {
-      let why: string | null = null;
-
-      if (this
-        .def
-        .id === "hyperpop-reroll" && typeof coachFormatter !== "undefined") {
-        const ranked = hyperpopComponentPicksPolicy.rank(st);
-        why = ranked
-          .picks
-          .length
-          ? coachFormatter.formatHyperpopComponentPickWhy(ranked.picks[0])
-          : null;
-      }
-
-      const row: SuggestedAction = { text: tip, craft: null, place: null, move: null, why: why };
-      const withoutDup = raw.filter((a) => !isPreferredComponentsTip(String(a.text || "")));
-      raw = [row].concat(withoutDup);
-    }
+    // Shared STRATEGY panel lines (GUIDANCE / PLAY / Unlock): same finalizer as SetRegistry.suggestedActions.
+    raw = guidance.finalize(st, this.def, focus, raw, built);
 
     const classified = raw.map((a) => this.classify(a));
     const actions = classified.filter((a) => a.kind !== "order" && a.kind !== "strategy");
@@ -108,7 +89,7 @@ class StrategyFacade implements IStrategy {
     let kind: RecommendedActionKind = "other";
     if (/^ORDER:/i.test(text))
       kind = "order";
-    else if (/^STRATEGY:/i.test(text) || /^Preferred components\b/i.test(text))
+    else if (/^STRATEGY:/i.test(text) || guidance.kindOf(text) !== null)
       kind = "strategy";
     else if (/^PLACE .+ on the board$/.test(text))
       kind = "board";

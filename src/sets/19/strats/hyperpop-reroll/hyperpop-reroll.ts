@@ -97,6 +97,26 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
   decide(st: CoachState) {
     return hyperpopLevelingPolicy.decide(st);
   }
+  /** Base order of GUIDANCE Components: the live component-picks policy (completes-an-item weighted x3). */
+  preferredComponentIds(st: CoachState, limit?: number) {
+    return hyperpopComponentPicksPolicy.preferredComponentIds(st, limit);
+  }
+  /** GUIDANCE needs: missing BiS per counted holder (slot order, worn copies and full holders already removed). */
+  guidanceNeeds(st: CoachState): GuidanceNeed[] {
+    const out: GuidanceNeed[] = [];
+    hyperpopComponentPicksPolicy
+      .countedHolders(st)
+      .forEach((uid) => {
+        hyperpopComponentPicksPolicy
+          .missingRecipes(st, uid)
+          .forEach((m) => {
+            out.push({ unitId: uid, itemId: m.itemId, tier: m.fallback
+              ? 1
+              : 0 });
+          });
+      });
+    return out;
+  }
   ionicOpenerReady(st: CoachState) {
     return hyperpopPivotPolicy.ionicOpenerReady(st);
   }
@@ -624,8 +644,6 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
         ? "econ"
         : (/^Field Kobuko/i.test(t))
         ? "econ"
-        : (/^PLAY Swain/i.test(t))
-        ? "econ"
         : (/^Do not (push|buy XP)/i.test(t))
         ? "econ"
         : (/^Stabilize at/i.test(t))
@@ -840,9 +858,6 @@ class Set19HyperpopRerollStrategy extends StrategyBase implements Strategy {
           .place
           .unit, { kind: "item", id: it.id });
     });
-    if (built.pickLine)
-      add(built.pickLine, null);
-
     (mistakes || []).forEach((raw) => {
       add(noteText(raw), null, null, noteMove(raw), noteWhy(raw));
     });
@@ -871,6 +886,8 @@ registerStrategy("set19", {
   posStd: set19HyperpopRerollStrategy.POS_STD,
   targetTraits: set19HyperpopRerollStrategy.TARGET_TRAITS,
   decide: set19HyperpopRerollStrategy.decide,
+  preferredComponentIds: set19HyperpopRerollStrategy.preferredComponentIds,
+  guidanceNeeds: set19HyperpopRerollStrategy.guidanceNeeds,
   suggestBuilds: set19HyperpopRerollStrategy.suggestBuilds,
   placementNotes: set19HyperpopRerollStrategy.placementNotes,
   itemNotes: set19HyperpopRerollStrategy.itemNotes,

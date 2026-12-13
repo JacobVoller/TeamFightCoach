@@ -33,8 +33,10 @@ interface Strategy {
   ): string | null;
   saveLine?(gold: number, floor: number): string | null;
   buyXpLine?(st: CoachState, target: number, opts?: BuyXpOpts): string | null;
-  /** Optional: strategy-owned component picks for the Preferred components tip. */
+  /** Optional: strategy-owned component picks for GUIDANCE Components. */
   preferredComponentIds?(st: CoachState, limit?: number): string[];
+  /** Optional: missing completed items per holder for the STRATEGY panel GUIDANCE (see StrategyDef.guidanceNeeds). */
+  guidanceNeeds?(st: CoachState): GuidanceNeed[];
   /** Optional: augment ids from the set catalog, highest priority first. */
   rankAugments?(st: CoachState): string[];
   toDefinition(): StrategyDef;

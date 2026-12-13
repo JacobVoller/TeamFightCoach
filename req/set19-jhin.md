@@ -19,7 +19,7 @@ Reference implementation: Set 19 Hyperpop Reroll (`src/sets/19/strats/hyperpop-r
 | Display name | `Jazz Jhin` (was "Classical Jhin"; MetaTFT calls the comp "Classical Jazz Jhin", TFT Academy calls it "Jazz Jhin") |
 | One-line style | `Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★ (Classical 4, Jazz 3)` |
 | Patch / date the numbers come from | `19.1c, Dec 12 2026 (MetaTFT Silver+Gold data of the last 3 days on 19.1c; TFT Academy guide updated Dec 10 2026)` |
-| Sources | `MetaTFT comps_stats / comps_data (cluster 430000 "Virtuosos Jhin", levelling label Fast 8; Silver+Gold and all-rank cluster builds); TFT Academy "Jazz Jhin" guide (tier A, 4-Cost Fast 8, updated Dec 10 2026); tactics.tools Set 19 data (unit traits, unlock flags, artifact values); tft.ninja and TFT Flow notes already in req/set19-strategy.pbe-v1.bak.md (unlock quests, Classical-by-2-5 tip); Blitz Classical Jhin page (level 4 to 8 timings, kept from the current code); the repo's own `jhin.ts` for everything not re-sourced. Appendix C says which part comes from where.` |
+| Sources | `MetaTFT comps_stats / comps_data (cluster 430000 "Virtuosos Jhin", levelling label Fast 8; Silver+Gold and all-rank cluster builds); TFT Academy "Jazz Jhin" guide (tier A, 4-Cost Fast 8, updated Dec 10 2026); tactics.tools Set 19 data (unit traits, unlock flags, artifact values); tft.ninja and TFT Flow notes already in req/set19-strategy.pbe-v1.bak.md (unlock quests, Classical-by-2-5 tip); Blitz Classical Jhin page (level 4 to 8 timings, kept from the current code); the repo's own `jhin.ts` for everything not re-sourced. Appendix C says which part comes from where. Verified guide list, cross-check and mismatches: `req/set19-jhin-guides.md`.` |
 | Provisional | yes. If yes, the date to refresh: `Dec 15 2026 (patch 19.2; TFTips lists the expected 19.2 release as Wed Dec 16)` |
 | Dropdown order | `3` (integer; lower registers first). `src/index.html` already registers hyperpop-reroll, ionic, jhin in that order and this strategy keeps the `jhin` slot, so Hyperpop Reroll stays the first registered strategy and the default. The Juggernaut Vayne spec takes order 4. |
 **Provisional caveats (patch 19.1c numbers; refresh after 19.2).**
@@ -223,6 +223,21 @@ The HOLD reason says **what the piece is held for**, then what blocks it: `for <
 
 `none`
 
+### 5b. GUIDANCE (STRATEGY panel: Components and Items icon rows)
+
+Implemented by `guidanceNeeds` and `preferredComponentIds` in `jhin.ts` plus the shared ranking in `src/logic/guidance.ts` (see `req/strategy-template.md` §5b). Recomputed from the live state on every update.
+
+**Holder priority list:** `jhin, thresh, vladimir, mel` (the §5 pick order; Jhin and the Gargoyle Stoneplate (`gargoyle`) of Thresh always count, the rest only once owned).
+
+| Holder unit id | Tier 0 (slot order) | Tier 1 (fallbacks) | Always live? |
+|---|---|---|---|
+| jhin | ie, lw, db | flail, gs, rb | yes (counted owned or not; an item worn by Samira / Katarina counts as covered) |
+| thresh | gargoyle, visage, crown | warmog, steadfast, claw | `gargoyle` only; the rest once Thresh is owned |
+| vladimir | blue, morello | jg, dcap, arch, void | once owned |
+| mel | morello, shojin, void | blue | once owned |
+
+**Generic tier-2 override:** `default`.
+
 ---
 
 ## 6. Emblems and artifacts
@@ -398,18 +413,28 @@ The UI files a line by its wording (`actionSection` in `src/ui/view.ts`):
 | Callout | The line starts with |
 |---|---|
 | ORDER | `ORDER:` |
-| STRATEGY | `STRATEGY:`, `Preferred components`, `Do not buy XP`, `Do not push`, `SAVE`, `STAY`, `KEEP`, `HOLD`, `PIVOT`, `PLAY`, `BUILD`, `Need`, or a “Spend all gold” line that is not a `ROLL` |
+| STRATEGY | `STRATEGY:`, `GUIDANCE`, `PLAY`, `Unlock <Unit>`, `Do not buy XP`, `Do not push`, `SAVE`, `STAY`, `KEEP`, `HOLD`, `PIVOT`, `BUILD`, or a “Spend all gold” line that is not a `ROLL` |
 | ACTIONS | everything else, including `LEVEL`, `BUY XP`, `ROLL`, `PLACE`, `MOVE`, `REMOVE` |
+
+`GUIDANCE`, `PLAY` and `Unlock <Unit>` are structured STRATEGY bullets (shared encoder / decoder; see `req/strategy-template.md` §10). Panel order: GUIDANCE first, then the strategy's lines in order, with `Unlock` bullets directly after PLAY.
+
+**PLAY entries** (`DecideResult.play`):
+
+| Condition | Unit id | Reason |
+|---|---|---|
+| this strategy is selected | jhin | Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★ |
+
+**Unlock bullets** (`DecideResult.unlocks`): `none`. Thresh, Galio, Vladimir and Smeech stay in ORDER (§8, §9) as `ORDER: Unlock …` lines.
 
 Write the exact sentence. Name the callout. Say when it appears and when it disappears.
 
 | Callout | Exact sentence | Show when | Hide when |
 |---|---|---|---|
-| STRATEGY | PLAY Jazz Jhin: Fast 8, roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★. | this strategy is selected | never |
+| STRATEGY | PLAY (numbered sub-item) Jhin: Fast 8: roll at level 8 for 2★ Jhin and Thresh, level 9 once both are 2★ | this strategy is selected | never |
 | STRATEGY | BUILD Jhin: Infinity Edge, Last Whisper, Deathblade. | Jhin is owned and does not wear all three of ie, lw, db | Jhin wears all three, or Jhin is not owned |
 | STRATEGY | BUILD Thresh: Gargoyle Stoneplate, Spirit Visage, Crownguard. | Thresh is owned and does not wear all three of gargoyle, visage, crown | Thresh wears all three, or Thresh is not owned |
 | STRATEGY | BUILD Vladimir: Blue Buff, Morellonomicon. | Vladimir is owned and does not wear both blue and morello | Vladimir wears both, or Vladimir is not owned |
-| STRATEGY | Preferred components: <up to 5 component display names from §5, in §5 order>. | the §5 pick returns at least one component | the §5 pick returns none |
+| STRATEGY | GUIDANCE: Components row (up to 5 component icons from §5 / §5b) and Items row (exactly 10 completed-item icons) | always (first STRATEGY bullet) | never; Components shows "Any component — builds are covered" when the §5 pick returns none |
 | STRATEGY | SAVE to N gold. (N is the next interest step above current gold, at most 50; existing wording from `saveLine`) | level is 4, 5 or 6, the level gate from §9 has not been met yet, interest is not disabled and gold is below N | gold is N or more, or level is 7 or higher |
 | STRATEGY | Do not buy XP to level 9 while Jhin or Thresh is not 2★. Roll at level 8. | level is 8 and Jhin is not owned or is 1★, or Thresh is owned and is 1★ | Jhin is 2★ and Thresh is 2★ (or not owned), or level is 9 or higher |
 | STRATEGY | STRATEGY: Play 2 Classical ASAP (Katarina / Nasus) — need Classical active by 2-5 for a realistic Thresh unlock by 4-2 | fewer than 2 Classical units are owned (nasus, katarina, renata, samira, jhin, thresh, vladimir) and stage is before 3-1 | 2 or more Classical units are owned, or stage is 3-1 or later |

@@ -587,25 +587,8 @@ class SetRegistry {
       : [];
     // Shared craft rule: a COMBINE that pulls a component off another unit is preceded by "REMOVE <component> from <unit>".
     const actions = craftRemoval.annotate(st, built, guarded);
-    // Universal STRATEGY #1: preferred component icons (left = most valuable).
-    const tip = preferredComponentsLine(st, s);
-    if (!tip)
-      return actions;
-
-    let why: string | null = null;
-
-    if (s && s.id === "hyperpop-reroll" && typeof coachFormatter !== "undefined") {
-      const ranked = hyperpopComponentPicksPolicy.rank(st);
-      why = ranked
-        .picks
-        .length
-        ? coachFormatter.formatHyperpopComponentPickWhy(ranked.picks[0])
-        : null;
-    }
-
-    const row: SuggestedAction = { text: tip, craft: null, place: null, move: null, why: why };
-    const withoutDup = actions.filter((a) => !isPreferredComponentsTip(String(a.text || "")));
-    return [row].concat(withoutDup);
+    // Shared STRATEGY panel: GUIDANCE / PLAY / Unlock lines (see logic/guidance.ts).
+    return guidance.finalize(st, s, focus, actions, built);
   }
 
   eclipsePlan(owned: string[], spat: number, tear: number, stage: string, emblemWorn: boolean): EclipsePlan {

@@ -652,7 +652,10 @@ describe("set19-hyperpop-reroll", () => {
       .coachView
       .actionSection(a.text) === "strategy");
     assert.ok(stratTips.length >= 1);
-    assert.match(String(stratTips[0].text || ""), /^Preferred components:/);
+    assert.equal(suite.ctx.guidance.kindOf(String(stratTips[0].text || "")), "guidance");
+    assert.equal(actions
+      .filter((a) => /^(Preferred components|Need)\b/.test(String(a.text || "")))
+      .length, 0);
   });
 
   it("suggestBuilds parks components and can emit pickLine", () => {
@@ -2127,9 +2130,9 @@ describe("set19-hyperpop-reroll", () => {
     assert.equal(arc2?.on, true, "Ziggs + Swain activates Arcanist 2");
 
     // Tip clarifies Frontman 2 is Kobuko + Swain (not Garen) and Garen gives Choreographer 2
-    const blob = (f2.reasons || []).join(" | ");
-    assert.match(blob, /Frontman 2 is Kobuko \+ Swain \(not Garen\)/i);
-    assert.match(blob, /Choreographer 2 is Lulu \+ Garen/i);
+    const plays = Array.from((f2.play || []).map((e) => `${e.unit}: ${e.reason}`));
+    assert.deepEqual(plays, ["swain: Frontman 2 is Kobuko + Swain", "garen: Choreographer 2 is Lulu + Garen (Synthwave)"]);
+    assert.doesNotMatch((f2.reasons || []).join(" | "), /^PLAY /m);
 
     // Frontman Emblem can go on Garen (a non-Frontman frontline tank), preferring Garen over backline carries
     const fmLoot = suite.st({

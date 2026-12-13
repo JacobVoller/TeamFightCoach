@@ -313,18 +313,30 @@ The UI files a line by its wording (`actionSection` in `src/ui/view.ts`):
 | Callout | The line starts with |
 |---|---|
 | ORDER | `ORDER:` |
-| STRATEGY | `STRATEGY:`, `Preferred components`, `Do not buy XP`, `Do not push`, `SAVE`, `STAY`, `KEEP`, `HOLD`, `PIVOT`, `PLAY`, `BUILD`, `Need`, or a “Spend all gold” line that is not a `ROLL` |
+| STRATEGY | `STRATEGY:`, `GUIDANCE`, `PLAY`, `Unlock <Unit>`, `Do not buy XP`, `Do not push`, `SAVE`, `STAY`, `KEEP`, `HOLD`, `PIVOT`, `BUILD`, or a “Spend all gold” line that is not a `ROLL` |
 | ACTIONS | everything else, including `LEVEL`, `BUY XP`, `ROLL`, `PLACE`, `MOVE`, `REMOVE` |
+
+`GUIDANCE`, `PLAY` and `Unlock <Unit>` are structured STRATEGY bullets (shared encoder / decoder; see `req/strategy-template.md` §10).
+
+**PLAY entries** (`DecideResult.play`):
+
+| Condition | Unit id | Reason |
+|---|---|---|
+| this strategy is selected | vayne | Fast 8: level 9 push, 2★ Vayne, Zac, Graves and Yorick |
+
+**Unlock bullets** (`DecideResult.unlocks`): `none`. Zac, Vayne and Pyke stay in ORDER (§8, §9).
+
+**GUIDANCE data** (`guidanceNeeds`, `preferredComponentIds`; see `req/strategy-template.md` §5b): holder priority `vayne, graves, zac` using the core and fallback lists of §4; Vayne always counts, Graves and Zac once owned; generic tier-2 ranking `default`.
 
 Write the exact sentence. Name the callout. Say when it appears and when it disappears.
 
 | Callout | Exact sentence | Show when | Hide when |
 |---|---|---|---|
-| STRATEGY | PLAY Juggernaut Vayne: Fast 8, level 9 push, 2★ Vayne, Zac, Graves and Yorick. | this strategy is selected | never |
+| STRATEGY | PLAY (numbered sub-item) Vayne: Fast 8: level 9 push, 2★ Vayne, Zac, Graves and Yorick | this strategy is selected | never |
 | STRATEGY | BUILD Vayne: Guinsoo's Rageblade, Kraken's Fury, Last Whisper. | Vayne does not wear all three of rb, kraken, lw | Vayne wears all three |
 | STRATEGY | BUILD Graves: Hand Of Justice, Sterak's Gage, Striker's Flail. | Graves is owned and does not wear all three of hoj, sterak, flail | Graves wears all three, or Graves is not owned |
 | STRATEGY | BUILD Zac: Gargoyle Stoneplate, Crownguard, Protector's Vow. | Zac is owned and does not wear all three of gargoyle, crown, vow | Zac wears all three, or Zac is not owned |
-| STRATEGY | Preferred components: <up to 5 component display names from §5, in §5 order>. | the §5 pick returns at least one component | the §5 pick returns none |
+| STRATEGY | GUIDANCE: Components row (up to 5 component icons from §5) and Items row (exactly 10 completed-item icons) | always (first STRATEGY bullet) | never; Components shows "Any component — builds are covered" when the §5 pick returns none |
 | STRATEGY | SAVE to 50 gold. | level is 4, 5 or 6, the level gate from §9 has been met, and gold is below 50 | gold is 50 or more, or level is 7 or higher |
 | STRATEGY | Do not buy XP to level 9 while Vayne, Zac or Graves is not 2★. Roll at level 8. | level is 8 and any of Vayne, Zac, Graves is not owned or is 1★ | Vayne, Zac and Graves are all 2★, or level is 9 or higher |
 | ACTIONS | ROLL for 2★ Vayne, Zac, Graves and Yorick. Stop below 10 gold. | level is 8, gold is above 10, and any of Vayne, Zac, Graves, Yorick is not owned or is 1★ | all four are 2★, or gold is 10 or less |

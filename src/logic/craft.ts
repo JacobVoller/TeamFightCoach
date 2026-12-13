@@ -49,7 +49,7 @@ class ItemCraft {
     return `HOLD ${  compFull(aId)  } + ${  compFull(bId)  } \u2192 ${  name}`;
   }
 
-  /** Need coaching line for leftover comps + preferred partners. UI renders icons only. */
+  /** Debug/builds text for leftover comps + preferred partners (`SuggestBuildsResult.pickLine`). Not shown in the panel: GUIDANCE reads `need`. */
   needPairLine(heldIds: string[], pickIds: string[]): string {
     const held = (heldIds || []).filter(Boolean);
     const picks = (pickIds || []).filter(Boolean);
@@ -67,18 +67,16 @@ class ItemCraft {
   }
 
   /**
-   * Top components to chase for the active strategy (left = most valuable).
-   * Hyperpop uses its live component-picks policy; other strategies keep the shared BiS scorer.
+   * Top components to chase for the active strategy (left = most valuable): the base order of GUIDANCE Components.
+   * A strategy with its own `preferredComponentIds` hook (Hyperpop, Jhin) uses it; everyone else keeps the shared BiS scorer.
    */
   preferredComponentIds(st: CoachState, strat: StrategyDef | null | undefined, limit?: number): string[] {
-    return (strat && strat.id === "hyperpop-reroll")
-      ? hyperpopComponentPicksPolicy.preferredComponentIds(st, limit)
-      : (strat && typeof strat.preferredComponentIds === "function")
+    return (strat && typeof strat.preferredComponentIds === "function")
       ? strat.preferredComponentIds(st, limit)
       : this.sharedPreferredComponentIds(st, strat, limit);
   }
 
-  /** Shared scorer for non-Hyperpop strategies (pads to `limit` with COMP8). */
+  /** Shared scorer for strategies without their own hook (pads to `limit` with COMP8). */
   sharedPreferredComponentIds(st: CoachState, strat: StrategyDef | null | undefined, limit?: number): string[] {
     const n = Math.max(1, Math.min(8, limit == null
       ? 5
@@ -149,28 +147,6 @@ class ItemCraft {
       out.push(c);
     });
     return out;
-  }
-
-  /**
-   * STRATEGY tip line — UI renders as "Preferred components —" + icons (no STRATEGY verb).
-   * Hyperpop: formatter builds copy from the live picks policy. Other strategies: shared scorer.
-   */
-  preferredComponentsLine(st: CoachState, strat: StrategyDef | null | undefined): string | null {
-
-    if (strat && strat.id === "hyperpop-reroll") {
-      // Display copy lives in the formatter (policy returns structured reason codes only).
-      return typeof coachFormatter !== "undefined" && coachFormatter.formatHyperpopComponentPicksLine
-        ? coachFormatter.formatHyperpopComponentPicksLine(hyperpopComponentPicksPolicy.rank(st))
-        : null;
-    }
-
-    const own = strat && typeof strat.preferredComponentIds === "function";
-    const ids = own
-      ? this.preferredComponentIds(st, strat, 5)
-      : this.sharedPreferredComponentIds(st, strat, 5);
-    return (!ids.length)
-      ? null
-      : `Preferred components: ${ids.join(" \u2192 ")}`;
   }
 
   canMake(pool: CompBag, a: string | null | undefined, b: string | null | undefined): boolean {

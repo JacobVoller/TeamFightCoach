@@ -386,12 +386,6 @@ function preferredComponentIds(st: CoachState, strat: StrategyDef | null | undef
     .preferredComponentIds(st, strat, limit);
 }
 
-function preferredComponentsLine(st: CoachState, strat: StrategyDef | null | undefined): string | null {
-  return coach
-    .craft
-    .preferredComponentsLine(st, strat);
-}
-
 function canMake(pool: CompBag, a: string | null | undefined, b: string | null | undefined): boolean {
   return coach
     .craft

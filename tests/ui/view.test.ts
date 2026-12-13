@@ -245,7 +245,7 @@ describe("CoachView HTML helpers", () => {
     assert.match(hold, /tok/);
   });
 
-  it("holdRecipeIcons / needPairIcons / buildListIcons / entityIconOnly", () => {
+  it("holdRecipeIcons / guidanceIcons / buildListIcons / entityIconOnly", () => {
     const hold = suite
       .view
       .holdRecipeIcons("Spatula + Tear of the Goddess → Lunar Emblem", 22);
@@ -253,27 +253,12 @@ describe("CoachView HTML helpers", () => {
     assert.match(hold, /\+/);
     assert.equal(suite.view.holdRecipeIcons("only one entity Kayle", 22), null);
 
-    const need = suite
+    const icons = suite
       .view
-      .needPairIcons("Complete: Giant's Belt; Pick: Tear of the Goddess → Chain Vest", null);
-    assert.ok(need);
-    assert.match(need, /Complete:/);
-    assert.match(need, /Pick:/);
-    assert.equal(suite.view.needPairIcons("not a need line", 22), null);
-    assert.ok(suite.view.needPairIcons("Complete: Giant's Belt", 22));
-
-    const preferred = suite
-      .view
-      .preferredComponentsIcons(
-      "Preferred components: rod → belt → tear → bow → vest",
-      18
-    );
-    assert.ok(preferred);
-    assert.match(preferred!, /Preferred components/);
-    assert.match(preferred!, /\u2014/);
-    assert.match(preferred!, /tok/);
-    assert.doesNotMatch(preferred!, /<strong>[^<]*(?:Rod|Belt|Tear|Bow|Vest)/);
-    assert.equal(suite.view.preferredComponentsIcons("not preferred", 18), null);
+      .guidanceIcons("comp", ["rod", "belt", "tear"], 18);
+    assert.equal((icons.match(/class="tok"/g) || []).length, 3);
+    assert.doesNotMatch(icons, /<strong>/);
+    assert.equal(suite.view.guidanceIcons("item", [], 18), "");
 
     const build = suite
       .view
@@ -298,7 +283,7 @@ describe("CoachView HTML helpers", () => {
     );
   });
 
-  it("actionRichLine emphasizes verbs and HOLD/NEED/BUILD icon recipes", () => {
+  it("actionRichLine emphasizes verbs, HOLD/BUILD icon recipes and the GUIDANCE / PLAY / Unlock lines", () => {
     assert.match(suite.view.actionRichLine("ROLL for Kayle", 22, "tempo"), /<strong>ROLL<\/strong>/);
     assert.match(suite.view.actionRichLine("ROLL for Kayle", 22, "tempo"), /rl-why/);
     const hold = suite
@@ -309,25 +294,22 @@ describe("CoachView HTML helpers", () => {
       null
     );
     assert.match(hold, /HOLD/);
-    const need = suite
+    const guide = suite
       .view
-      .actionRichLine(
-      "NEED Complete: Giant's Belt; Pick: Tear of the Goddess",
-      22,
-      null
-    );
-    assert.match(need, /NEED/);
-    const preferred = suite
+      .actionRichLine(suite.ctx.guidance.encodeGuidance({ components: ["rod", "belt"], items: ["ie", "lw"], componentsCovered: false }), 18, null);
+    assert.match(guide, /<strong>GUIDANCE<\/strong>/);
+    assert.match(guide, /<ul class="action-list guidance-list">/);
+    assert.doesNotMatch(guide, /STRATEGY/);
+    const play = suite
       .view
-      .actionRichLine(
-      "Preferred components: rod → belt → tear",
-      18,
-      null
-    );
-    assert.doesNotMatch(preferred, /STRATEGY/);
-    assert.match(preferred, /Preferred components/);
-    assert.match(preferred, /\u2014/);
-    assert.match(preferred, /tok/);
+      .actionRichLine(suite.ctx.guidance.encodePlay([{ unit: "kayle", reason: "level 7" }]), 18, null);
+    assert.match(play, /<ol class="action-list action-list--numbered">/);
+    assert.match(play, /Kayle<\/strong>/);
+    const unlock = suite
+      .view
+      .actionRichLine(suite.ctx.guidance.encodeUnlock({ unit: "kayle", how: "with 900 Hype" }), 18, null);
+    assert.match(unlock, /<strong>Unlock<\/strong>/);
+    assert.match(unlock, /with 900 Hype/);
     const build = suite
       .view
       .actionRichLine(

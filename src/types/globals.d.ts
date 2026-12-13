@@ -117,7 +117,6 @@ declare function craftLine(item: ItemDef, unitName: string, swapPrefix: string |
 declare function holdRecipeLine(aId: string, bId: string, itemId: string): string;
 declare function needPairLine(heldIds: string[], pickIds: string[]): string;
 declare function preferredComponentIds(st: CoachState, strat: StrategyDef | null | undefined, limit?: number): string[];
-declare function preferredComponentsLine(st: CoachState, strat: StrategyDef | null | undefined): string | null;
 declare function holdsTg(st: HasGear | null | undefined, id: string): boolean;
 declare function freeSlots(st: HasGear | null | undefined, id: string): number;
 declare function wantsBisItem(st: HasGear | null | undefined, unitId: string, itemId: string): boolean;
@@ -184,7 +183,6 @@ declare function hasLunarEmblem(st: CoachState): boolean;
 declare function relocateDest(st: CoachState, it: ItemDef | null | undefined, fromId: string | null, eclipse: EclipsePlan, claimed: ClaimMap): string | null;
 declare function itemDest(it: ItemDef | null | undefined, fromId: string | null, st: CoachState, eclipse: EclipsePlan, claimed: ClaimMap): string | null;
 
-declare function isPreferredComponentsTip(text: string): boolean;
 declare function inferReasonFromSuggested(
   a: SuggestedAction,
   kind: RecommendedActionKind

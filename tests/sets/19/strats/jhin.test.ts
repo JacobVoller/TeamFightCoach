@@ -746,12 +746,16 @@ describe("set19-jhin (Jazz Jhin)", () => {
       .bad
       .katarina, false);
   });
-  it("Preferred components with nothing owned: sword, gloves, bow, vest, cloak", () => {
+  it("GUIDANCE Components with nothing owned: sword, gloves, bow, vest, cloak", () => {
     const lines = suite.lines(suite.st({
       stage: "2-1", level: "4", gold: "10", hp: "100", players: "8",
       stars: { katarina: 1 }, hexes: { katarina: [3, 2] }
     }));
-    assert.ok(lines.some((t) => /^Preferred components/.test(t)), lines.join(" | "));
+    assert.ok(lines.some((t) => suite
+      .ctx
+      .guidance
+      .kindOf(t) === "guidance"), lines.join(" | "));
+    assert.ok(!lines.some((t) => /^Preferred components|^Need\b/.test(t)), "legacy Preferred / Need lines are gone");
   });
 
   it("level 8 flows: both 2★ with 100 gold buys XP, level 4 gate holds until 2-1", () => {
@@ -824,7 +828,7 @@ describe("set19-jhin (Jazz Jhin)", () => {
     });
   });});
 
-describe("set19-jhin Preferred components are live", () => {
+describe("set19-jhin GUIDANCE Components are live", () => {
   const item = (id: string): Equip => ({ kind: "item", id: id });
   const comp = (id: string): Equip => ({ kind: "comp", id: id });
   const base = { stage: "2-1", level: "4", gold: "10", hp: "100", players: "8" };
@@ -838,16 +842,20 @@ describe("set19-jhin Preferred components are live", () => {
     hexes: { jhin: [3, 6] as PosCoord, thresh: [0, 3] as PosCoord, mel: [3, 5] as PosCoord, vladimir: [3, 4] as PosCoord, katarina: [0, 4] as PosCoord }
   };
 
-  /** The component ids in the "Preferred components: a → b → …" line. */
-  const pref = (over: Partial<CoachState> & { hexes?: Record<string, PosCoord> }): string[] => {
-    const lines = suite.lines(suite.st(Object.assign({}, base, over)));
-    const hit = lines.find((t) => /^Preferred components:/.test(t));
-    return hit
-      ? hit
-        .replace(/^Preferred components:\s*/, "")
-        .split(" \u2192 ")
-      : [];
+  /** The GUIDANCE sub-bullets (Components and Items) of a state. */
+  const guideOf = (s: CoachState): GuidanceResult => {
+    const hit = suite
+      .lines(s)
+      .map((t) => suite
+        .ctx
+        .guidance
+        .decodeGuidance(t))
+      .find(Boolean);
+    assert.ok(hit, "GUIDANCE line present");
+    return { components: Array.from(hit.components), items: Array.from(hit.items), componentsCovered: hit.componentsCovered };
   };
+  /** The component ids of the GUIDANCE Components sub-bullet (most valuable first). */
+  const pref = (over: Partial<CoachState> & { hexes?: Record<string, PosCoord> }): string[] => guideOf(suite.st(Object.assign({}, base, over))).components;
 
   it("nothing owned: the static order sword, gloves, bow, vest, cloak", () => {
     assert.deepEqual(pref({}), ["sword", "gloves", "bow", "vest", "cloak"]);
@@ -902,25 +910,16 @@ describe("set19-jhin Preferred components are live", () => {
     worn
       .gear
       .jhin = [comp("sword"), null, null];
-    const hit = suite
-      .lines(worn)
-      .find((t) => /^Preferred components:/.test(t)) || "";
-    assert.deepEqual(hit.replace(/^Preferred components:\s*/, "").split(" \u2192 ").slice(0, 2), ["gloves", "bow"]);
+    assert.deepEqual(guideOf(worn).components.slice(0, 2), ["gloves", "bow"]);
   });
 
   it("loot strip: a loose component counts as in hand and a finished item covers its need", () => {
     const lootComp = suite.st(Object.assign({}, base, late));
     lootComp.loot = [comp("sword")];
-    const l1 = suite
-      .lines(lootComp)
-      .find((t) => /^Preferred components:/.test(t)) || "";
-    assert.equal(l1.replace(/^Preferred components:\s*/, "").split(" \u2192 ")[0], "gloves");
+    assert.equal(guideOf(lootComp).components[0], "gloves");
     const lootItem = suite.st(Object.assign({}, base, late));
     lootItem.loot = [item("ie")];
-    const l2 = suite
-      .lines(lootItem)
-      .find((t) => /^Preferred components:/.test(t)) || "";
-    assert.deepEqual(l2.replace(/^Preferred components:\s*/, "").split(" \u2192 ").slice(0, 2), ["gloves", "bow"]);
+    assert.deepEqual(guideOf(lootItem).components.slice(0, 2), ["gloves", "bow"]);
   });
 
   it("units that are not owned never add their components (no unlock-quest unit before it is owned)", () => {
@@ -928,7 +927,7 @@ describe("set19-jhin Preferred components are live", () => {
     assert.deepEqual(got.filter((c) => c === "belt" || c === "tear" || c === "rod"), []);
   });
 
-  it("the line changes as the game progresses", () => {
+  it("the GUIDANCE sub-bullets change as the game progresses", () => {
     const a = pref(late);
     const b = pref(Object.assign({}, late, { gear: suite.gearOf({ jhin: ["ie", "lw", "db"] }) }));
     const c = pref(Object.assign({}, late, { gear: suite.gearOf({ jhin: ["ie", "lw", "db"], thresh: ["gargoyle", "visage", "crown"] }) }));

@@ -4,29 +4,6 @@
  */
 class CoachFormatter {
 
-  /** Hyperpop preferred-component tip from structured picks (no domain display strings). */
-  formatHyperpopComponentPicksLine(result: HyperpopComponentPicksResult): string {
-
-    if (!result || result.covered || !result.picks || !result
-      .picks
-      .length) {
-      return formatRecommendedActionText({
-        kind: "strategy",
-        reasonCode: "preferred.components.covered",
-        params: {}
-      });
-    }
-
-    const ids = result
-      .picks
-      .map((p) => p.compId);
-    return formatRecommendedActionText({
-      kind: "strategy",
-      reasonCode: "preferred.components",
-      params: { compIds: ids.join(",") }
-    });
-  }
-
   /** Why clause for the top Hyperpop component pick. */
   formatHyperpopComponentPickWhy(pick: HyperpopComponentPick | null | undefined): string | null {
     if (!pick)
