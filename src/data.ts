@@ -40,7 +40,7 @@ class GameData {
   BOARD_COLS = 7;
 
   SHEETS: SpriteSheets = {
-    unit: { src: "../assets/units.png", cols: 10, rows: 6 },
+    unit: { src: "../assets/units.png", cols: 10, rows: 7 },
     comp: { src: "../assets/comps.png", cols: 10, rows: 1 },
     item: { src: "../assets/items.png", cols: 8, rows: 11 }
   };

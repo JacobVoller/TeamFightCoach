@@ -95,8 +95,15 @@ describe("set registry / catalogs", () => {
         .emblems
         .includes(eid), `emblem id clash with set18: ${eid}`);
     }
-    // Real portraits on units.png rows 3–6 (sprites 20–53) — not letter monograms.
+    // Real portraits on units.png rows 3–6 (sprites 20–53). K/DA sprites 63–69 stay monograms until Square TFT tiles are fetched.
     for (const u of set19.units) {
+
+      if (u.sprite >= 63) {
+        assert.equal(u.fallback, true, `${u.id} uses a monogram until its tile is on the sheet`);
+        assert.ok(u.sprite <= 69, `${u.id} sprite ${u.sprite}`);
+        continue;
+      }
+
       assert.equal(u.fallback, undefined, `${u.id} should not use monogram fallback`);
       assert.ok(u.sprite >= 20 && u.sprite <= 53, `${u.id} sprite ${u.sprite}`);
     }
@@ -194,7 +201,7 @@ describe("set registry / catalogs", () => {
     const s18 = JSON.parse(JSON.stringify(suite.sets.strategiesForSet("set18").map((s) => s.id)));
     assert.deepEqual(s18, ["eclipse", "teemo"]);
     const s19 = JSON.parse(JSON.stringify(suite.sets.strategiesForSet("set19").map((s) => s.id)));
-    assert.deepEqual(s19, ["hyperpop-reroll", "ionic", "jhin"]);
+    assert.deepEqual(s19, ["hyperpop-reroll", "ionic", "jhin", "kda"]);
     assert.equal(suite
       .sets
       .strategiesForSet("set99")
@@ -643,7 +650,14 @@ describe("set registry / catalogs", () => {
       samira: { cost: 2, traits: ["Classical", "Renegade", "Trickshot"] },
       seraphine: { cost: 2, traits: ["Indie"] },
       braum: { cost: 3, traits: ["Illbeats", "Juggernaut"] },
-      yuumi: { cost: 4, traits: ["Illbeats", "Encore"] }
+      yuumi: { cost: 4, traits: ["Illbeats", "Encore"] },
+      lillia: { cost: 1, traits: ["K/DA", "Bodyguard"] },
+      neeko: { cost: 1, traits: ["K/DA", "Encore", "Prodigy"] },
+      gragas: { cost: 2, traits: ["K/DA", "Juggernaut"] },
+      evelynn: { cost: 3, traits: ["K/DA", "Renegade"] },
+      kaisa: { cost: 3, traits: ["K/DA", "Trickshot"] },
+      ekko: { cost: 3, traits: ["True Damage", "Juggernaut", "Prodigy"] },
+      akalikda: { cost: 5, traits: ["K/DA"] }
     };
 
     assert.deepEqual(

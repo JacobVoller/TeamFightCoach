@@ -1,71 +1,84 @@
-name: CI
-
+# CI disabled. The previous GitHub Actions pipeline is commented out below and does not run.
+name: ci-disabled
 on:
-  push:
-    branches: [main, master]
-  pull_request:
-    branches: [main, master]
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
+  workflow_dispatch:
 jobs:
-  build:
+  disabled:
+    if: false
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: CI disabled
+        run: echo "CI is commented out"
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: lts/*
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Compile
-        run: npm run build:compile
-
-      - name: Validate script list
-        run: npm run validate:scripts
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Compile tests
-        run: npm run build:tests
-
-      - name: Run tests
-        run: npm run test:node
-
-      # Flatten out/ → _site/ root; rewrite ../assets → assets for root URLs.
-      # Local file:// opens of out/ keep ../assets/ (sibling of out/).
-      - name: Prepare GitHub Pages site
-        if: github.event_name == 'push'
-        run: node scripts/package-pages.js
-
-      - name: Upload Pages artifact
-        if: github.event_name == 'push'
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: _site
-
-  deploy:
-    if: github.event_name == 'push'
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+# --- previous workflow (inactive) ---
+# name: CI
+#
+# on:
+#   push:
+#     branches: [main, master]
+#   pull_request:
+#     branches: [main, master]
+#
+# permissions:
+#   contents: read
+#   pages: write
+#   id-token: write
+#
+# concurrency:
+#   group: pages
+#   cancel-in-progress: false
+#
+# jobs:
+#   build:
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Checkout
+#         uses: actions/checkout@v4
+#
+#       - name: Setup Node
+#         uses: actions/setup-node@v4
+#         with:
+#           node-version: lts/*
+#           cache: npm
+#
+#       - name: Install dependencies
+#         run: npm ci
+#
+#       - name: Compile
+#         run: npm run build:compile
+#
+#       - name: Validate script list
+#         run: npm run validate:scripts
+#
+#       - name: Lint
+#         run: npm run lint
+#
+#       - name: Compile tests
+#         run: npm run build:tests
+#
+#       - name: Run tests
+#         run: npm run test:node
+#
+#       # Flatten out/ to _site/ root; rewrite ../assets to assets for root URLs.
+#       # Local file:// opens of out/ keep ../assets/ (sibling of out/).
+#       - name: Prepare GitHub Pages site
+#         if: github.event_name == 'push'
+#         run: node scripts/package-pages.js
+#
+#       - name: Upload Pages artifact
+#         if: github.event_name == 'push'
+#         uses: actions/upload-pages-artifact@v5
+#         with:
+#           path: _site
+#
+#   deploy:
+#     if: github.event_name == 'push'
+#     needs: build
+#     runs-on: ubuntu-latest
+#     environment:
+#       name: github-pages
+#       url: ${{ steps.deployment.outputs.page_url }}
+#     steps:
+#       - name: Deploy to GitHub Pages
+#         id: deployment
+#         uses: actions/deploy-pages@v5

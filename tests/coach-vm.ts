@@ -303,6 +303,15 @@ export interface CoachVm {
   };
   set19IonicStrategy: StrategyDef & { [key: string]: unknown };
   set19JhinStrategy: StrategyDef & { [key: string]: unknown };
+  set19KdaStrategy: {
+    kdaStarLevels: (st: CoachState) => number;
+    [key: string]: unknown;
+  };
+  set19Catalog: {
+    kda: string[];
+    traits: Array<{ name: string; ids: string[] }>;
+    units: UnitDef[];
+  };
   StrategyBase: new () => Strategy;
   coachView: {
     esc: (s: string) => string;

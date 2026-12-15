@@ -10,6 +10,8 @@
    - Tristana: 5 kills with Hyperpop active.
    - Teemo: 900 Hype.
    - Seraphine: reroll 4 times before the Stage 2 carousel.
+   - Evelynn: 3 unique K/DA or Renegade champions.
+   - Akali (K/DA, id akalikda): 12 unique star levels of K/DA while True Damage Akali is locked.
    - Jinx: level 7 with 3 items on one Ionic Spark or Hitmaker champion.
    - Tibbers: 2-star Annie + one item.
    - Smeech: level 9 with 9 or more non-unique traits active.
@@ -23,6 +25,7 @@ class Set19Catalog implements SetCatalog {
   readonly augments: AugmentDef[] = SET19_AUGMENTS.slice();
 
   readonly hyperpop = ["ziggs", "kobuko", "lulu", "tristana", "teemo"];
+  readonly kda = ["lillia", "neeko", "gragas", "evelynn", "kaisa", "leona19", "akalikda"];
   readonly frontman = ["kobuko", "swain", "elise", "shyvana", "thresh", "galio"]; // Garen is NOT Frontman
   readonly ionicSpark = ["elise", "yunara", "annie", "tibbers", "aurora", "shyvana", "jinx", "gwen", "lux"];
   readonly classical = ["katarina", "nasus", "renata", "samira", "jhin", "thresh", "vladimir"];
@@ -85,7 +88,16 @@ class Set19Catalog implements SetCatalog {
     // DATA GAP: no ranked items in the spec
     { id: "braum", name: "Braum", cost: 3, traits: ["Illbeats", "Juggernaut"], ranked: [], sprite: 52, range: 1 },
     // DATA GAP: no ranked items in the spec
-    { id: "yuumi", name: "Yuumi", cost: 4, traits: ["Illbeats", "Encore"], ranked: [], sprite: 53, range: 4 }
+    { id: "yuumi", name: "Yuumi", cost: 4, traits: ["Illbeats", "Encore"], ranked: [], sprite: 53, range: 4 },
+
+    /* K/DA Reroll (req/set19-kda.md) — sprites 63–69 */
+    { id: "lillia", name: "Lillia", cost: 1, traits: ["K/DA", "Bodyguard"], ranked: ["warmog", "gargoyle", "steadfast", "claw", "even"], sprite: 63, range: 1, fallback: true },
+    { id: "neeko", name: "Neeko", cost: 1, traits: ["K/DA", "Encore", "Prodigy"], ranked: ["shojin", "jg", "flail", "dcap", "arch", "blue"], sprite: 64, range: 4, fallback: true },
+    { id: "gragas", name: "Gragas", cost: 2, traits: ["K/DA", "Juggernaut"], ranked: ["gargoyle", "visage", "crown", "warmog", "steadfast", "even"], sprite: 65, range: 1, fallback: true },
+    { id: "evelynn", name: "Evelynn", cost: 3, traits: ["K/DA", "Renegade"], ranked: ["jg", "flail", "dcap", "gs", "hoj", "nashor"], sprite: 66, range: 1, fallback: true },
+    { id: "kaisa", name: "Kai'Sa", cost: 3, traits: ["K/DA", "Trickshot"], ranked: ["rb", "kraken", "lw"], sprite: 67, range: 5, fallback: true },
+    { id: "ekko", name: "Ekko", cost: 3, traits: ["True Damage", "Juggernaut", "Prodigy"], ranked: ["even", "warmog", "vow", "crown", "visage", "steadfast"], sprite: 68, range: 1, fallback: true },
+    { id: "akalikda", name: "Akali", cost: 5, traits: ["K/DA"], ranked: ["hoj", "eon", "red", "ie", "sterak", "db"], sprite: 69, range: 1, fallback: true }
   ];
 
   readonly traits: SetTraitDef[] = [
@@ -112,21 +124,21 @@ class Set19Catalog implements SetCatalog {
     // Melodic Heart 1
     { name: "Melodic Heart", ids: ["gwen"], color: "#ff7ab6" },
     // Juggernaut 2/4/6
-    { name: "Juggernaut", ids: ["annie", "braum"], color: "#e07a3a" },
+    { name: "Juggernaut", ids: ["annie", "braum", "gragas", "ekko"], color: "#e07a3a" },
     // Renegade 2/3/4/5
-    { name: "Renegade", ids: ["aurora", "samira"], color: "#9b59b6" },
+    { name: "Renegade", ids: ["aurora", "samira", "evelynn"], color: "#9b59b6" },
     // Bodyguard 2/4/6
-    { name: "Bodyguard", ids: ["nasus", "tibbers", "ksante", "leona19"], color: "#6bcb77" },
+    { name: "Bodyguard", ids: ["nasus", "tibbers", "ksante", "leona19", "lillia"], color: "#6bcb77" },
     // 8-Bit 1
     { name: "8-Bit", ids: ["missfortune"], color: "#56cfe1" },
     // Manager 2/3/4
     { name: "Manager", ids: ["leona19"], color: "#48bfe3" },
     // K/DA 3/5/7/10/13/15/21
-    { name: "K/DA", ids: ["leona19"], color: "#f72585" },
+    { name: "K/DA", ids: this.kda, color: "#f72585" },
     // Classical 2/4/6
     { name: "Classical", ids: this.classical, color: "#d4a373" },
     // Encore 2/4
-    { name: "Encore", ids: ["jhin", "lucian", "yuumi"], color: "#90e0ef" },
+    { name: "Encore", ids: ["jhin", "lucian", "yuumi", "neeko"], color: "#90e0ef" },
     // Jazz 2/3/4
     { name: "Jazz", ids: ["lucian", "galio", "smeech"], color: "#80ed99" },
     // Heartsteel 1/3/5/7
@@ -138,9 +150,9 @@ class Set19Catalog implements SetCatalog {
     // Slayer 2/4/6
     { name: "Slayer", ids: ["katarina", "smeech"], color: "#c1121f" },
     // Trickshot 2/3/4
-    { name: "Trickshot", ids: ["samira"], color: "#f4a261" },
+    { name: "Trickshot", ids: ["samira", "kaisa"], color: "#f4a261" },
     // Prodigy 2/3/4/5 (Lux)
-    { name: "Prodigy", ids: ["lux"], color: "#48cae4" },
+    { name: "Prodigy", ids: ["lux", "neeko", "ekko"], color: "#48cae4" },
     // Indie 1 (Seraphine)
     { name: "Indie", ids: ["seraphine"], color: "#f6a6ff" },
     // Illbeats 2/3/4 (Braum, Yuumi)
@@ -148,7 +160,7 @@ class Set19Catalog implements SetCatalog {
     // Emblem-only trait color entries (champions not in current Set 19 strategy rosters)
     { name: "Beach Pop", ids: [], color: "#48cae4" },
     { name: "Pentakill", ids: [], color: "#c1121f" },
-    { name: "True Damage", ids: [], color: "#72efdd" }
+    { name: "True Damage", ids: ["ekko"], color: "#72efdd" }
   ];
 
   /* Hyperpop BiS-forward strip + all 22 Set 19 Prismatic Tour emblems (patch 19.1, Dec 2 2026). */

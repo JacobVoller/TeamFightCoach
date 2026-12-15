@@ -136,7 +136,7 @@ describe("set19-jhin (Jazz Jhin)", () => {
       .sets
       .activeStrategy()
       .id, "jhin");
-    assert.deepEqual(JSON.parse(JSON.stringify(suite.sets.strategiesForSet("set19").map((s) => s.id))), ["hyperpop-reroll", "ionic", "jhin"]);
+    assert.deepEqual(JSON.parse(JSON.stringify(suite.sets.strategiesForSet("set19").map((s) => s.id))), ["hyperpop-reroll", "ionic", "jhin", "kda"]);
   });
 
   it("Units strip follows the most-likely-obtained order; fielding BOARD_PRIO is unchanged", () => {
