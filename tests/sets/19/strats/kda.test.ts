@@ -164,7 +164,7 @@ describe("K/DA Reroll registration", () => {
         assert.deepEqual(JSON.parse(JSON.stringify(u.traits)), want.traits, id);
         assert.equal(u.range, want.range, id);
         assert.equal(u.sprite, want.sprite, id);
-        assert.equal(u.fallback, true, id);
+        assert.equal(u.fallback, undefined, id);
       });
 
     const trait = (name: string): string[] => {

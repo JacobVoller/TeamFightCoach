@@ -90,14 +90,14 @@ class Set19Catalog implements SetCatalog {
     // DATA GAP: no ranked items in the spec
     { id: "yuumi", name: "Yuumi", cost: 4, traits: ["Illbeats", "Encore"], ranked: [], sprite: 53, range: 4 },
 
-    /* K/DA Reroll (req/set19-kda.md) — sprites 63–69 */
-    { id: "lillia", name: "Lillia", cost: 1, traits: ["K/DA", "Bodyguard"], ranked: ["warmog", "gargoyle", "steadfast", "claw", "even"], sprite: 63, range: 1, fallback: true },
-    { id: "neeko", name: "Neeko", cost: 1, traits: ["K/DA", "Encore", "Prodigy"], ranked: ["shojin", "jg", "flail", "dcap", "arch", "blue"], sprite: 64, range: 4, fallback: true },
-    { id: "gragas", name: "Gragas", cost: 2, traits: ["K/DA", "Juggernaut"], ranked: ["gargoyle", "visage", "crown", "warmog", "steadfast", "even"], sprite: 65, range: 1, fallback: true },
-    { id: "evelynn", name: "Evelynn", cost: 3, traits: ["K/DA", "Renegade"], ranked: ["jg", "flail", "dcap", "gs", "hoj", "nashor"], sprite: 66, range: 1, fallback: true },
-    { id: "kaisa", name: "Kai'Sa", cost: 3, traits: ["K/DA", "Trickshot"], ranked: ["rb", "kraken", "lw"], sprite: 67, range: 5, fallback: true },
-    { id: "ekko", name: "Ekko", cost: 3, traits: ["True Damage", "Juggernaut", "Prodigy"], ranked: ["even", "warmog", "vow", "crown", "visage", "steadfast"], sprite: 68, range: 1, fallback: true },
-    { id: "akalikda", name: "Akali", cost: 5, traits: ["K/DA"], ranked: ["hoj", "eon", "red", "ie", "sterak", "db"], sprite: 69, range: 1, fallback: true }
+    /* K/DA Reroll (req/set19-kda.md) — sprites 63–69 (Square TFT shop tiles from League Wiki) */
+    { id: "lillia", name: "Lillia", cost: 1, traits: ["K/DA", "Bodyguard"], ranked: ["warmog", "gargoyle", "steadfast", "claw", "even"], sprite: 63, range: 1 },
+    { id: "neeko", name: "Neeko", cost: 1, traits: ["K/DA", "Encore", "Prodigy"], ranked: ["shojin", "jg", "flail", "dcap", "arch", "blue"], sprite: 64, range: 4 },
+    { id: "gragas", name: "Gragas", cost: 2, traits: ["K/DA", "Juggernaut"], ranked: ["gargoyle", "visage", "crown", "warmog", "steadfast", "even"], sprite: 65, range: 1 },
+    { id: "evelynn", name: "Evelynn", cost: 3, traits: ["K/DA", "Renegade"], ranked: ["jg", "flail", "dcap", "gs", "hoj", "nashor"], sprite: 66, range: 1 },
+    { id: "kaisa", name: "Kai'Sa", cost: 3, traits: ["K/DA", "Trickshot"], ranked: ["rb", "kraken", "lw"], sprite: 67, range: 5 },
+    { id: "ekko", name: "Ekko", cost: 3, traits: ["True Damage", "Juggernaut", "Prodigy"], ranked: ["even", "warmog", "vow", "crown", "visage", "steadfast"], sprite: 68, range: 1 },
+    { id: "akalikda", name: "Akali", cost: 5, traits: ["K/DA"], ranked: ["hoj", "eon", "red", "ie", "sterak", "db"], sprite: 69, range: 1 }
   ];
 
   readonly traits: SetTraitDef[] = [

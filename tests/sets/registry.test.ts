@@ -95,16 +95,15 @@ describe("set registry / catalogs", () => {
         .emblems
         .includes(eid), `emblem id clash with set18: ${eid}`);
     }
-    // Real portraits on units.png rows 3–6 (sprites 20–53). K/DA sprites 63–69 stay monograms until Square TFT tiles are fetched.
+    // Real portraits on units.png: rows 3–6 (sprites 20–53) and K/DA row 7 (63–69). 54–62 reserved.
     for (const u of set19.units) {
+      assert.equal(u.fallback, undefined, `${u.id} should not use monogram fallback`);
 
       if (u.sprite >= 63) {
-        assert.equal(u.fallback, true, `${u.id} uses a monogram until its tile is on the sheet`);
         assert.ok(u.sprite <= 69, `${u.id} sprite ${u.sprite}`);
         continue;
       }
 
-      assert.equal(u.fallback, undefined, `${u.id} should not use monogram fallback`);
       assert.ok(u.sprite >= 20 && u.sprite <= 53, `${u.id} sprite ${u.sprite}`);
     }
     assert.ok(set19.units.some((u) => u.id === "leona19"));
