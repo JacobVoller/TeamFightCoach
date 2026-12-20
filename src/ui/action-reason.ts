@@ -1,28 +1,58 @@
 /* Classify legacy SuggestedAction lines → reason codes; format back to display text. */
 
-function findUnitIdByName(name: string): string | null {
+function findUnitIdByName(name: string, comps?: Array<string | null> | null): string | null {
   const n = String(name || "").trim();
   if (!n)
     return null;
 
-  const tryList = function(ids: string[]): string | null {
-    for (let i = 0; i < ids.length; i++) {
-      const u = UNIT[ids[i]];
-      if (u && u.name === n)
-        return ids[i];
-    }
-    return null;
-  };
-  const active = tryList(activeUnits().map((u) => u.id));
-  if (active)
-    return active;
+  const matches: string[] = [];
+  const seen: Record<string, boolean> = {};
+  const consider = function(id: string): void {
+    const u = UNIT[id];
+    if (!u || u.name !== n || seen[id])
+      return;
 
-  const keys = Object.keys(UNIT);
-  for (let i = 0; i < keys.length; i++) {
-    if (UNIT[keys[i]].name === n)
-      return keys[i];
+    seen[id] = true;
+    matches.push(id);
+  };
+  activeUnits().forEach((u) => { consider(u.id); });
+  Object
+    .keys(UNIT)
+    .forEach((id) => { consider(id); });
+  if (!matches.length)
+    return null;
+
+  const st = typeof coachApp !== "undefined" && coachApp
+    ? coachApp.st
+    : null;
+  const want = (comps || []).filter((c): c is string => !!c);
+
+  if (st && want.length && matches.length > 1) {
+    const wearer = matches.filter((id) => {
+      const bag: Record<string, number> = {};
+      worn(st, id).forEach((e) => {
+        if (e.kind === "comp")
+          bag[e.id] = (bag[e.id] || 0) + 1;
+      });
+      return want.every((c) => {
+        if ((bag[c] || 0) <= 0)
+          return false;
+
+        bag[c] -= 1;
+        return true;
+      });
+    })[0];
+    if (wearer)
+      return wearer;
   }
-  return null;
+
+  if (st && matches.length > 1) {
+    const owned = matches.filter((id) => (st.stars[id] || 0) > 0);
+    if (owned.length === 1)
+      return owned[0];
+  }
+
+  return matches[0];
 }
 
 function findItemIdByName(name: string): string | null {
@@ -329,14 +359,14 @@ function inferReasonFromSuggested(a: SuggestedAction, kind: RecommendedActionKin
 
   // "REMOVE <component> [and <component>] from <unit>": informational, precedes a COMBINE that pulls a worn component off that unit.
   const removeComp = /^REMOVE (.+) from (.+)$/.exec(text);
-  const removeUnit = removeComp
-    ? findUnitIdByName(removeComp[2])
-    : null;
   const removeIds = removeComp
     ? removeComp[1]
       .split(" and ")
       .map((x) => findCompIdByLabel(x))
     : [];
+  const removeUnit = removeComp
+    ? findUnitIdByName(removeComp[2], removeIds)
+    : null;
 
   if (removeComp && removeUnit && removeIds.length && removeIds.every(Boolean)) {
     return Object.assign({

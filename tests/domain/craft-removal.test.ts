@@ -113,24 +113,61 @@ class Suite {
   }
 
   /** `REMOVE <comps> from <unit>` lines, parsed (null when the line is something else, e.g. an item REMOVE). */
-  parseRemove(a: SuggestedAction): { unit: string; comps: string[] } | null {
+  parseRemove(a: SuggestedAction, st?: CoachState | null): { unit: string; comps: string[] } | null {
     const m = REMOVE_RE.exec(String(a.text || ""));
     if (!m)
       return null;
 
-    const unit = this
+    const comps = m[1]
+      .split(" and ")
+      .map((label) => this.ctx.COMPS.filter((c) => (c.full || c.name) === label || c.name === label)[0]);
+    if (!comps.every(Boolean))
+      return null;
+
+    const compIds = comps.map((c) => c.id);
+    const matches = this
       .ctx
       .coach
       .sets
       .activeUnits()
       .filter((u) => u.name === m[2])
-      .map((u) => u.id)[0];
-    const comps = m[1]
-      .split(" and ")
-      .map((label) => this.ctx.COMPS.filter((c) => (c.full || c.name) === label || c.name === label)[0]);
-    return unit && comps.every(Boolean)
-      ? { unit: unit, comps: comps.map((c) => c.id) }
+      .map((u) => u.id);
+    const unit = this.unitNamed(matches, st, compIds);
+    return unit
+      ? { unit: unit, comps: compIds }
       : null;
+  }
+
+  /** Duplicate display names (Akali) resolve to the unit that currently wears the removed components. */
+  unitNamed(matches: string[], st: CoachState | null | undefined, comps: string[]): string | null {
+    if (!matches.length)
+      return null;
+
+    if (st && matches.length > 1) {
+      const wearer = matches.filter((id) => {
+        const bag: Record<string, number> = {};
+        this
+          .ctx
+          .coach
+          .gear
+          .worn(st, id)
+          .forEach((e) => {
+          if (e.kind === "comp")
+            bag[e.id] = (bag[e.id] || 0) + 1;
+        });
+        return comps.every((c) => {
+          if ((bag[c] || 0) <= 0)
+            return false;
+
+          bag[c] -= 1;
+          return true;
+        });
+      })[0];
+      if (wearer)
+        return wearer;
+    }
+
+    return matches[0];
   }
 
   texts(list: SuggestedAction[]): string[] {
@@ -139,10 +176,10 @@ class Suite {
   }
 
   /** The REMOVE lines (comp removals only) directly before action `i`, nearest last. */
-  removalsBefore(list: SuggestedAction[], i: number): Array<{ unit: string; comps: string[] }> {
+  removalsBefore(list: SuggestedAction[], i: number, st?: CoachState | null): Array<{ unit: string; comps: string[] }> {
     const out: Array<{ unit: string; comps: string[] }> = [];
     for (let k = i - 1; k >= 0; k--) {
-      const r = this.parseRemove(list[k]);
+      const r = this.parseRemove(list[k], st);
       if (!r || list[k].craft != null)
         break;
 
@@ -191,7 +228,7 @@ class Suite {
       .actionCapacity
       .begin(st);
     actions.forEach((a, i) => {
-      const rm = this.parseRemove(a);
+      const rm = this.parseRemove(a, sim.st);
 
       if (rm) {
         const next = actions[i + 1];
@@ -201,7 +238,7 @@ class Suite {
         if (/^MOVE\b|^SWAP\b| off /.test(a.text))
           bad.push(`REMOVE line looks like a MOVE: ${a.text}`);
 
-        if (!next || (next.craft == null && !this.parseRemove(next)))
+        if (!next || (next.craft == null && !this.parseRemove(next, sim.st)))
           bad.push(`REMOVE not followed by a COMBINE: ${a.text}`);
 
         return;
@@ -215,7 +252,7 @@ class Suite {
         const lost = this.lostElsewhere(sim.st, b);
         const named: Record<string, string[]> = {};
         this
-          .removalsBefore(actions, i)
+          .removalsBefore(actions, i, sim.st)
           .forEach((r) => { named[r.unit] = (named[r.unit] || [])
             .concat(r.comps)
             .sort(); });

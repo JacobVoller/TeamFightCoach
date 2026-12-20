@@ -121,14 +121,14 @@ describe("CoachView HTML helpers", () => {
       .ctx
       .UNIT
       .kobuko?.id, "kobuko");
-    // Row 3 of a 10×7 sheet: index 20 → Y = 2/6 ≈ 33.3333%.
+    // Row 3 of a 10×8 sheet: index 20 → Y = 2/7 ≈ 28.5714%.
     const ziggsHtml = suite
       .view
       .unitPortrait(suite
       .ctx
       .UNIT
       .ziggs, 72, true);
-    assert.match(ziggsHtml, /background-position:[^;]*33\.3333%/);
+    assert.match(ziggsHtml, /background-position:[^;]*28\.5714%/);
     suite
       .ctx
       .coach
@@ -173,8 +173,8 @@ describe("CoachView HTML helpers", () => {
       .unitPortrait(teemo, 72, true);
     assert.match(html, /units\.png/);
     assert.doesNotMatch(html, /unit-mono/);
-    // Row 2 of a 10×7 sheet: index 10 → background-position Y = 1/6 ≈ 16.6667%.
-    assert.match(html, /background-position:[^;]*16\.6667%/);
+    // Row 2 of a 10×8 sheet: index 10 → background-position Y = 1/7 ≈ 14.2857%.
+    assert.match(html, /background-position:[^;]*14\.2857%/);
     const alistar = suite
       .ctx
       .UNIT
@@ -685,7 +685,7 @@ describe("CoachView HTML helpers", () => {
         .sets
         .strategiesForSet("set19")
         .map((s) => s.id))),
-      ["hyperpop-reroll", "ionic", "jhin", "kda"]
+      ["hyperpop-reroll", "ionic", "jhin", "kda", "jaxdd", "renegade-reroll"]
     );
   });
 

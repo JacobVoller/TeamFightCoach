@@ -130,7 +130,7 @@ describe("K/DA Reroll registration", () => {
       .sets
       .strategiesForSet("set19")
       .map((s) => s.id)));
-    assert.deepEqual(ids, ["hyperpop-reroll", "ionic", "jhin", "kda"]);
+    assert.deepEqual(ids, ["hyperpop-reroll", "ionic", "jhin", "kda", "jaxdd", "renegade-reroll"]);
     assert.equal(ids[0], "hyperpop-reroll");
     assert.equal(suite
       .sets
@@ -224,7 +224,7 @@ describe("K/DA Reroll registration", () => {
       .ctx
       .SHEETS
       .unit
-      .rows, 7);
+      .rows, 8);
     const state = suite
       .state
       .defaultState() as CoachState & { contested?: unknown };

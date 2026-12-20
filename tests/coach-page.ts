@@ -42,6 +42,8 @@ export class CoachPage {
       "sets/19/strats/ionic.js",
       "sets/19/strats/jhin.js",
       "sets/19/strats/kda.js",
+      "sets/19/strats/jaxdd.js",
+      "sets/19/strats/renegade-reroll.js",
       "domain/game-state-factory.js",
       "domain/game-engine.js",
       "domain/set-adapter.js",
@@ -52,6 +54,8 @@ export class CoachPage {
       "sets/19/strats/hyperpop-reroll/hyperpop-reroll-strategy.js",
       "sets/19/strats/jhin-strategy.js",
       "sets/19/strats/kda-strategy.js",
+      "sets/19/strats/jaxdd-strategy.js",
+      "sets/19/strats/renegade-reroll-strategy.js",
       // UI scripts (formatter before view) match index.html.
       "ui/formatter.js",
       "ui/view.js"

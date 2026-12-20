@@ -95,9 +95,14 @@ describe("set registry / catalogs", () => {
         .emblems
         .includes(eid), `emblem id clash with set18: ${eid}`);
     }
-    // Real portraits on units.png: rows 3–6 (sprites 20–53) and K/DA row 7 (63–69). 54–62 reserved.
+    // Real portraits on units.png: rows 3–6 (sprites 20–53), K/DA row 7 (63–69), JAXDD and Renegade row 8 (70–78). 54–62 reserved.
     for (const u of set19.units) {
       assert.equal(u.fallback, undefined, `${u.id} should not use monogram fallback`);
+
+      if (u.sprite >= 70) {
+        assert.ok(u.sprite <= 78, `${u.id} sprite ${u.sprite}`);
+        continue;
+      }
 
       if (u.sprite >= 63) {
         assert.ok(u.sprite <= 69, `${u.id} sprite ${u.sprite}`);
@@ -200,7 +205,7 @@ describe("set registry / catalogs", () => {
     const s18 = JSON.parse(JSON.stringify(suite.sets.strategiesForSet("set18").map((s) => s.id)));
     assert.deepEqual(s18, ["eclipse", "teemo"]);
     const s19 = JSON.parse(JSON.stringify(suite.sets.strategiesForSet("set19").map((s) => s.id)));
-    assert.deepEqual(s19, ["hyperpop-reroll", "ionic", "jhin", "kda"]);
+    assert.deepEqual(s19, ["hyperpop-reroll", "ionic", "jhin", "kda", "jaxdd", "renegade-reroll"]);
     assert.equal(suite
       .sets
       .strategiesForSet("set99")
@@ -656,7 +661,16 @@ describe("set registry / catalogs", () => {
       evelynn: { cost: 3, traits: ["K/DA", "Renegade"] },
       kaisa: { cost: 3, traits: ["K/DA", "Trickshot"] },
       ekko: { cost: 3, traits: ["True Damage", "Juggernaut", "Prodigy"] },
-      akalikda: { cost: 5, traits: ["K/DA"] }
+      akalikda: { cost: 5, traits: ["K/DA"] },
+      jax: { cost: 2, traits: ["EDM", "Bodyguard", "Swiftstriker"] },
+      kennen: { cost: 1, traits: ["True Damage", "Bodyguard"] },
+      vi: { cost: 5, traits: ["EDM", "Juggernaut"] },
+      zeri: { cost: 5, traits: ["Goth", "Swiftstriker"] },
+      qiyana: { cost: 2, traits: ["True Damage", "Renegade"] },
+      graves: { cost: 4, traits: ["Beach Pop", "Renegade"] },
+      pyke: { cost: 5, traits: ["Rock", "Renegade"] },
+      akalitd: { cost: 5, traits: ["True Damage", "Freestyle"] },
+      illaoi: { cost: 2, traits: ["Illbeats", "Frontman"] }
     };
 
     assert.deepEqual(

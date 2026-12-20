@@ -576,6 +576,125 @@
     ],
     "places": []
   },
+  "game-case:hyperpop-1star-ziggs-before-swain__set19__jaxdd": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: sword → bow → cloak → belt\n- Items: titan → bt → shojin → warmog → gs → eon → qss → gargoyle → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: sword → bow → cloak → belt\n- Items: titan → bt → shojin → warmog → gs → eon → qss → gargoyle → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD Tear of the Goddess on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Tear of the Goddess on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Chain Vest on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Chain Vest on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 10 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 10 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Seraphine — 4 rerolls before the 2-4 carousel",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Seraphine — 4 rerolls before the 2-4 carousel",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 4 at 2-3 (20+ gold)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 4 at 2-3 (20+ gold)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 10 gold.",
+        "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "ORDER: Unlock Seraphine — 4 rerolls before the 2-4 carousel",
+        "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "ORDER: Level 4 at 2-3 (20+ gold)"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "EDM",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Indie",
+          "need": 1,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
   "game-case:hyperpop-1star-ziggs-before-swain__set19__jhin": {
     "actions": [
       {
@@ -833,6 +952,159 @@
     "pickLine": null,
     "placementBad": [],
     "placementNotes": [],
+    "places": []
+  },
+  "game-case:hyperpop-1star-ziggs-before-swain__set19__renegade-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: gloves → sword\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: gloves → sword\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Swain to row 1, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Swain to row 1, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD Tear of the Goddess on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Tear of the Goddess on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Chain Vest on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Chain Vest on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 10 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 10 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 4 at 2-3 (20+ gold)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 4 at 2-3 (20+ gold)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 10 gold.",
+        "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "ORDER: Level 4 at 2-3 (20+ gold)",
+        "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Renegade",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "True Damage",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "K/DA",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "swain",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Swain to row 1, column 1",
+      "MOVE Ziggs to row 4, column 1"
+    ],
     "places": []
   },
   "game-case:hyperpop-tg-bench__set19__hyperpop-reroll": {
@@ -1136,6 +1408,107 @@
     ],
     "places": []
   },
+  "game-case:hyperpop-tg-bench__set19__jaxdd": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: tear → bow → vest → sword → cloak\n- Items: titan → bt → shojin → warmog → gs → eon → qss → gargoyle → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: tear → bow → vest → sword → cloak\n- Items: titan → bt → shojin → warmog → gs → eon → qss → gargoyle → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD B.F. Sword on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD B.F. Sword on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Thief's Gloves on bench (no Vi, Lillia, Kennen or K'Sante on your board)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Thief's Gloves on bench",
+        "why": "no Vi, Lillia, Kennen or K'Sante on your board"
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 6 (20 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 6 (20 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 6 at 3-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 6 at 3-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": null,
+      "reasons": [
+        "BUY XP to level 6 (20 gold). Do not roll",
+        "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "ORDER: Level 6 at 3-2"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "EDM",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Indie",
+          "need": 1,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
   "game-case:hyperpop-tg-bench__set19__jhin": {
     "actions": [
       {
@@ -1395,6 +1768,140 @@
     "placementNotes": [],
     "places": []
   },
+  "game-case:hyperpop-tg-bench__set19__renegade-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: gloves → tear → vest → sword\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: gloves → tear → vest → sword\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD B.F. Sword on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD B.F. Sword on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Thief's Gloves on bench (Graves is not on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Thief's Gloves on bench",
+        "why": "Graves is not on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 6 (20 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 6 (20 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 6 at 3-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 6 at 3-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": null,
+      "reasons": [
+        "BUY XP to level 6 (20 gold). Do not roll",
+        "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "ORDER: Level 6 at 3-2",
+        "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Renegade",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "True Damage",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "K/DA",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Ziggs to row 4, column 1"
+    ],
+    "places": []
+  },
   "game-case:hyperpop-vest-ziggs-seraphine-flip__set19__hyperpop-reroll": {
     "actions": [
       {
@@ -1645,6 +2152,151 @@
       "MOVE Ziggs to row 4, column 1",
       "MOVE Tristana to row 4, column 2",
       "MOVE Seraphine to row 4, column 3"
+    ],
+    "places": []
+  },
+  "game-case:hyperpop-vest-ziggs-seraphine-flip__set19__jaxdd": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: tear → sword → bow → cloak → belt\n- Items: titan → bt → shojin → warmog → morello → gs → eon → qss → blue → red",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: tear → sword → bow → cloak → belt\n- Items: titan → bt → shojin → warmog → morello → gs → eon → qss → blue → red",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Tristana to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Tristana to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 6 (20 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 6 (20 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUILD Seraphine: Morellonomicon, Void Staff, Spear of Shojin.",
+        "move": null,
+        "place": null,
+        "text": "BUILD Seraphine: Morellonomicon, Void Staff, Spear of Shojin.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Superstar needs 4 different 3-star champions (now 1). One of Kennen or Lillia is enough.",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Superstar needs 4 different 3-star champions (now 1). One of Kennen or Lillia is enough.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 6 at 3-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 6 at 3-2",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": null,
+      "reasons": [
+        "BUY XP to level 6 (20 gold). Do not roll",
+        "BUILD Seraphine: Morellonomicon, Void Staff, Spear of Shojin.",
+        "STRATEGY: Superstar needs 4 different 3-star champions (now 1). One of Kennen or Lillia is enough.",
+        "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "ORDER: Level 6 at 3-2"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "EDM",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Indie",
+          "need": 1,
+          "on": true
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "lulu",
+      "seraphine",
+      "tristana",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Seraphine to row 4, column 7",
+      "MOVE Lulu to row 4, column 6",
+      "MOVE Tristana to row 4, column 5",
+      "MOVE Ziggs to row 4, column 4"
     ],
     "places": []
   },
@@ -1948,6 +2600,164 @@
     ],
     "places": []
   },
+  "game-case:hyperpop-vest-ziggs-seraphine-flip__set19__renegade-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: gloves → tear → sword\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: gloves → tear → sword\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 1, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 1, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Tristana to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Tristana to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 6 (20 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 6 (20 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 6 at 3-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 6 at 3-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": null,
+      "reasons": [
+        "BUY XP to level 6 (20 gold). Do not roll",
+        "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "ORDER: Level 6 at 3-2",
+        "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Renegade",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "True Damage",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "K/DA",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "kobuko",
+      "lulu",
+      "seraphine",
+      "tristana",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Kobuko to row 1, column 1",
+      "MOVE Lulu to row 4, column 1",
+      "MOVE Seraphine to row 4, column 2",
+      "MOVE Tristana to row 4, column 7",
+      "MOVE Ziggs to row 4, column 3"
+    ],
+    "places": []
+  },
   "game-case:hyperpop-ziggs-sera-item-flip__set19__hyperpop-reroll": {
     "actions": [
       {
@@ -2216,6 +3026,140 @@
     ],
     "places": []
   },
+  "game-case:hyperpop-ziggs-sera-item-flip__set19__jaxdd": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: tear → sword → bow → vest → cloak\n- Items: titan → bt → shojin → warmog → morello → void → gs → eon → qss → blue",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: tear → sword → bow → vest → cloak\n- Items: titan → bt → shojin → warmog → morello → void → gs → eon → qss → blue",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 10 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 10 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUILD Seraphine: Morellonomicon, Void Staff, Spear of Shojin.",
+        "move": null,
+        "place": null,
+        "text": "BUILD Seraphine: Morellonomicon, Void Staff, Spear of Shojin.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Superstar needs 4 different 3-star champions (now 0). One of Kennen or Lillia is enough.",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Superstar needs 4 different 3-star champions (now 0). One of Kennen or Lillia is enough.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 4 at 2-3 (20+ gold)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 4 at 2-3 (20+ gold)",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 10 gold.",
+        "BUILD Seraphine: Morellonomicon, Void Staff, Spear of Shojin.",
+        "STRATEGY: Superstar needs 4 different 3-star champions (now 0). One of Kennen or Lillia is enough.",
+        "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "ORDER: Level 4 at 2-3 (20+ gold)"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "EDM",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Indie",
+          "need": 1,
+          "on": true
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "seraphine",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Seraphine to row 4, column 7",
+      "MOVE Ziggs to row 4, column 6"
+    ],
+    "places": []
+  },
   "game-case:hyperpop-ziggs-sera-item-flip__set19__jhin": {
     "actions": [
       {
@@ -2462,6 +3406,143 @@
     "placementNotes": [
       "MOVE Seraphine to row 4, column 7",
       "MOVE Ziggs to row 4, column 6"
+    ],
+    "places": []
+  },
+  "game-case:hyperpop-ziggs-sera-item-flip__set19__renegade-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: gloves → tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: gloves → tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 10 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 10 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 4 at 2-3 (20+ gold)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 4 at 2-3 (20+ gold)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 10 gold.",
+        "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "ORDER: Level 4 at 2-3 (20+ gold)",
+        "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Renegade",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "True Damage",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "K/DA",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "seraphine",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Seraphine to row 4, column 1",
+      "MOVE Ziggs to row 4, column 2"
     ],
     "places": []
   },
@@ -2732,6 +3813,151 @@
       "MOVE Kobuko to row 4, column 1",
       "MOVE Lulu to row 4, column 2",
       "MOVE Tristana to row 4, column 3"
+    ],
+    "places": []
+  },
+  "game-case:hyperpop-ziggs-trist-rb-flip__set19__jaxdd": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: tear → sword → bow → vest → cloak\n- Items: titan → bt → shojin → warmog → morello → void → gs → eon → qss → blue",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: tear → sword → bow → vest → cloak\n- Items: titan → bt → shojin → warmog → morello → void → gs → eon → qss → blue",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Tristana to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Tristana to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 6 (16 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 6 (16 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUILD Seraphine: Morellonomicon, Void Staff, Spear of Shojin.",
+        "move": null,
+        "place": null,
+        "text": "BUILD Seraphine: Morellonomicon, Void Staff, Spear of Shojin.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Superstar needs 4 different 3-star champions (now 1). One of Kennen or Lillia is enough.",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Superstar needs 4 different 3-star champions (now 1). One of Kennen or Lillia is enough.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 6 at 3-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 6 at 3-2",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": null,
+      "reasons": [
+        "BUY XP to level 6 (16 gold). Do not roll",
+        "BUILD Seraphine: Morellonomicon, Void Staff, Spear of Shojin.",
+        "STRATEGY: Superstar needs 4 different 3-star champions (now 1). One of Kennen or Lillia is enough.",
+        "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "ORDER: Level 6 at 3-2"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "EDM",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Indie",
+          "need": 1,
+          "on": true
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "lulu",
+      "seraphine",
+      "tristana",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Seraphine to row 4, column 7",
+      "MOVE Lulu to row 4, column 6",
+      "MOVE Tristana to row 4, column 5",
+      "MOVE Ziggs to row 4, column 4"
     ],
     "places": []
   },
@@ -3052,6 +4278,164 @@
       "MOVE Lulu to row 4, column 6",
       "MOVE Tristana to row 4, column 5",
       "MOVE Ziggs to row 4, column 4"
+    ],
+    "places": []
+  },
+  "game-case:hyperpop-ziggs-trist-rb-flip__set19__renegade-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: gloves → tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: gloves → tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 1, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 1, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Tristana to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Tristana to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 6 (16 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 6 (16 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 6 at 3-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 6 at 3-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": null,
+      "reasons": [
+        "BUY XP to level 6 (16 gold). Do not roll",
+        "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "ORDER: Level 6 at 3-2",
+        "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Renegade",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "True Damage",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "K/DA",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "kobuko",
+      "lulu",
+      "seraphine",
+      "tristana",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Kobuko to row 1, column 1",
+      "MOVE Lulu to row 4, column 1",
+      "MOVE Seraphine to row 4, column 2",
+      "MOVE Tristana to row 4, column 7",
+      "MOVE Ziggs to row 4, column 3"
     ],
     "places": []
   },
@@ -3392,6 +4776,187 @@
       "MOVE Seraphine to row 4, column 5",
       "MOVE Teemo to row 4, column 6",
       "MOVE Swain to row 4, column 7"
+    ],
+    "places": []
+  },
+  "hyperpop-caseA-reforger0__set19__jaxdd": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: tear → bow → vest → sword → belt\n- Items: titan → shojin → warmog → bt → gs → eon → qss → gargoyle → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: tear → bow → vest → sword → belt\n- Items: titan → shojin → warmog → bt → gs → eon → qss → gargoyle → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BENCH Garen",
+        "move": null,
+        "place": null,
+        "text": "BENCH Garen",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Swain to row 1, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Swain to row 1, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Teemo to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Teemo to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Tristana to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Tristana to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD B.F. Sword on bench (for Bloodthirster on Jax — waiting for Jax)",
+        "move": null,
+        "place": null,
+        "text": "HOLD B.F. Sword on bench",
+        "why": "for Bloodthirster on Jax — waiting for Jax"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Negatron Cloak on bench (waiting for Nasus)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Negatron Cloak on bench",
+        "why": "waiting for Nasus"
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 8 (36 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 8 (36 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUILD Seraphine: Morellonomicon, Void Staff, Spear of Shojin.",
+        "move": null,
+        "place": null,
+        "text": "BUILD Seraphine: Morellonomicon, Void Staff, Spear of Shojin.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Superstar needs 4 different 3-star champions (now 0). One of Kennen or Lillia is enough.",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Superstar needs 4 different 3-star champions (now 0). One of Kennen or Lillia is enough.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 8 at 5-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 8 at 5-2",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": null,
+      "reasons": [
+        "BUY XP to level 8 (36 gold). Do not roll",
+        "BUILD Seraphine: Morellonomicon, Void Staff, Spear of Shojin.",
+        "STRATEGY: Superstar needs 4 different 3-star champions (now 0). One of Kennen or Lillia is enough.",
+        "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "ORDER: Level 8 at 5-2"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "EDM",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Indie",
+          "need": 1,
+          "on": true
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "garen",
+      "lulu",
+      "swain",
+      "teemo",
+      "tristana",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "BENCH Garen",
+      "MOVE Swain to row 1, column 6",
+      "MOVE Lulu to row 4, column 6",
+      "MOVE Teemo to row 4, column 5",
+      "MOVE Tristana to row 4, column 4",
+      "MOVE Ziggs to row 4, column 3"
     ],
     "places": []
   },
@@ -3777,6 +5342,210 @@
     ],
     "places": []
   },
+  "hyperpop-caseA-reforger0__set19__renegade-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: gloves → tear → vest → sword\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: gloves → tear → vest → sword\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BENCH Garen",
+        "move": null,
+        "place": null,
+        "text": "BENCH Garen",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 1, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 1, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Swain to row 1, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Swain to row 1, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Teemo to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Teemo to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Tristana to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Tristana to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD B.F. Sword on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD B.F. Sword on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Negatron Cloak on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Negatron Cloak on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 8 (36 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 8 (36 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 8 at 5-1",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 8 at 5-1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": null,
+      "reasons": [
+        "BUY XP to level 8 (36 gold). Do not roll",
+        "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "ORDER: Level 8 at 5-1"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Renegade",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "True Damage",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "K/DA",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "garen",
+      "kobuko",
+      "lulu",
+      "seraphine",
+      "swain",
+      "teemo",
+      "tristana",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "BENCH Garen",
+      "MOVE Kobuko to row 1, column 1",
+      "MOVE Lulu to row 4, column 1",
+      "MOVE Seraphine to row 4, column 2",
+      "MOVE Swain to row 1, column 2",
+      "MOVE Teemo to row 4, column 7",
+      "MOVE Tristana to row 4, column 3",
+      "MOVE Ziggs to row 4, column 6"
+    ],
+    "places": []
+  },
   "hyperpop-midgame__set19__hyperpop-reroll": {
     "actions": [
       {
@@ -4037,6 +5806,120 @@
       "MOVE Ziggs to row 4, column 4",
       "MOVE Kobuko to row 4, column 1",
       "MOVE Lulu to row 4, column 2"
+    ],
+    "places": []
+  },
+  "hyperpop-midgame__set19__jaxdd": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: tear → sword → vest → cloak → belt\n- Items: titan → bt → shojin → warmog → gs → eon → qss → gargoyle → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: tear → sword → vest → cloak → belt\n- Items: titan → bt → shojin → warmog → gs → eon → qss → gargoyle → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD Recurve Bow on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Recurve Bow on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Needlessly Large Rod on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Needlessly Large Rod on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 8 at 5-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 8 at 5-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "ORDER: Level 8 at 5-2"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "EDM",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Indie",
+          "need": 1,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "lulu",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Lulu to row 4, column 7",
+      "MOVE Ziggs to row 4, column 6"
     ],
     "places": []
   },
@@ -4322,6 +6205,151 @@
     "placementNotes": [
       "MOVE Lulu to row 4, column 7",
       "MOVE Ziggs to row 4, column 6"
+    ],
+    "places": []
+  },
+  "hyperpop-midgame__set19__renegade-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: gloves → tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: gloves → tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 1, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 1, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD Recurve Bow on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Recurve Bow on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Needlessly Large Rod on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Needlessly Large Rod on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 8 at 5-1",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 8 at 5-1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "ORDER: Level 8 at 5-1"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Renegade",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "True Damage",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "K/DA",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "kobuko",
+      "lulu",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Kobuko to row 1, column 1",
+      "MOVE Lulu to row 4, column 1",
+      "MOVE Ziggs to row 4, column 2"
     ],
     "places": []
   },
@@ -4653,6 +6681,158 @@
       "MOVE Lulu to row 4, column 5"
     ],
     "places": []
+  },
+  "hyperpop-tear-seraphine-bench__set19__jaxdd": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: sword → bow → vest → cloak → belt\n- Items: titan → bt → shojin → warmog → void → gs → eon → qss → blue → red",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: sword → bow → vest → cloak → belt\n- Items: titan → bt → shojin → warmog → void → gs → eon → qss → blue → red",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Tristana to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Tristana to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLACE Tear of the Goddess on Seraphine",
+        "move": null,
+        "place": {
+          "comp": "tear",
+          "unit": "seraphine"
+        },
+        "text": "PLACE Tear of the Goddess on Seraphine",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 6 (20 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 6 (20 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUILD Seraphine: Morellonomicon, Void Staff, Spear of Shojin.",
+        "move": null,
+        "place": null,
+        "text": "BUILD Seraphine: Morellonomicon, Void Staff, Spear of Shojin.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Superstar needs 4 different 3-star champions (now 0). One of Kennen or Lillia is enough.",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Superstar needs 4 different 3-star champions (now 0). One of Kennen or Lillia is enough.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 6 at 3-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 6 at 3-2",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": null,
+      "reasons": [
+        "BUY XP to level 6 (20 gold). Do not roll",
+        "BUILD Seraphine: Morellonomicon, Void Staff, Spear of Shojin.",
+        "STRATEGY: Superstar needs 4 different 3-star champions (now 0). One of Kennen or Lillia is enough.",
+        "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "ORDER: Level 6 at 3-2"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "EDM",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Indie",
+          "need": 1,
+          "on": true
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "lulu",
+      "tristana",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Lulu to row 4, column 6",
+      "MOVE Tristana to row 4, column 5",
+      "MOVE Ziggs to row 4, column 4"
+    ],
+    "places": [
+      {
+        "comp": "tear",
+        "unit": "seraphine",
+        "why": ""
+      }
+    ]
   },
   "hyperpop-tear-seraphine-bench__set19__jhin": {
     "actions": [
@@ -4988,6 +7168,172 @@
       }
     ]
   },
+  "hyperpop-tear-seraphine-bench__set19__renegade-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: gloves → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: gloves → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 1, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 1, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lulu to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lulu to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Tristana to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Tristana to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD Tear of the Goddess on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Tear of the Goddess on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "BUY XP to level 6 (20 gold). Do not roll",
+        "move": null,
+        "place": null,
+        "text": "BUY XP to level 6 (20 gold). Do not roll",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 6 at 3-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 6 at 3-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "LEVEL",
+      "eclipse": null,
+      "reasons": [
+        "BUY XP to level 6 (20 gold). Do not roll",
+        "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "ORDER: Level 6 at 3-2",
+        "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Renegade",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "True Damage",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "K/DA",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "kobuko",
+      "lulu",
+      "seraphine",
+      "tristana",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Kobuko to row 1, column 1",
+      "MOVE Lulu to row 4, column 1",
+      "MOVE Seraphine to row 4, column 2",
+      "MOVE Tristana to row 4, column 7",
+      "MOVE Ziggs to row 4, column 3"
+    ],
+    "places": []
+  },
   "hyperpop-vest-kobuko-empty__set19__hyperpop-reroll": {
     "actions": [
       {
@@ -5287,6 +7633,138 @@
     ],
     "places": []
   },
+  "hyperpop-vest-kobuko-empty__set19__jaxdd": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: tear → sword → bow → cloak → belt\n- Items: titan → bt → shojin → warmog → morello → void → gs → eon → qss → blue",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: tear → sword → bow → cloak → belt\n- Items: titan → bt → shojin → warmog → morello → void → gs → eon → qss → blue",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD Chain Vest on bench (for Titan's Resolve on Jax — waiting for Jax)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Chain Vest on bench",
+        "why": "for Titan's Resolve on Jax — waiting for Jax"
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 10 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 10 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUILD Seraphine: Morellonomicon, Void Staff, Spear of Shojin.",
+        "move": null,
+        "place": null,
+        "text": "BUILD Seraphine: Morellonomicon, Void Staff, Spear of Shojin.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STRATEGY: Superstar needs 4 different 3-star champions (now 0). One of Kennen or Lillia is enough.",
+        "move": null,
+        "place": null,
+        "text": "STRATEGY: Superstar needs 4 different 3-star champions (now 0). One of Kennen or Lillia is enough.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 4 at 2-3 (20+ gold)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 4 at 2-3 (20+ gold)",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 10 gold.",
+        "BUILD Seraphine: Morellonomicon, Void Staff, Spear of Shojin.",
+        "STRATEGY: Superstar needs 4 different 3-star champions (now 0). One of Kennen or Lillia is enough.",
+        "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "ORDER: Level 4 at 2-3 (20+ gold)"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "EDM",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Indie",
+          "need": 1,
+          "on": true
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Ziggs to row 4, column 6"
+    ],
+    "places": []
+  },
   "hyperpop-vest-kobuko-empty__set19__jhin": {
     "actions": [
       {
@@ -5551,6 +8029,161 @@
     ],
     "placementNotes": [
       "MOVE Ziggs to row 4, column 6"
+    ],
+    "places": []
+  },
+  "hyperpop-vest-kobuko-empty__set19__renegade-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: gloves → tear → sword\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: gloves → tear → sword\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Kobuko to row 1, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Kobuko to row 1, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Seraphine to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Seraphine to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Ziggs to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Ziggs to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD Chain Vest on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Chain Vest on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 10 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 10 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 4 at 2-3 (20+ gold)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 4 at 2-3 (20+ gold)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 10 gold.",
+        "ORDER: Do not buy XP before 2-3 (keep 10+ gold at 2-1)",
+        "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "ORDER: Level 4 at 2-3 (20+ gold)",
+        "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Renegade",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "True Damage",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "K/DA",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "kobuko",
+      "seraphine",
+      "ziggs"
+    ],
+    "placementNotes": [
+      "MOVE Kobuko to row 1, column 1",
+      "MOVE Seraphine to row 4, column 1",
+      "MOVE Ziggs to row 4, column 2"
     ],
     "places": []
   },
@@ -5824,6 +8457,137 @@
         "why": ""
       }
     ]
+  },
+  "ionic-store-snap__set19__jaxdd": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: sword → bow → belt\n- Items: titan → bt → shojin → warmog → gs → eon → qss → gargoyle → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: sword → bow → belt\n- Items: titan → bt → shojin → warmog → gs → eon → qss → gargoyle → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Annie to row 1, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Annie to row 1, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Shyvana to row 1, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Shyvana to row 1, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD Tear of the Goddess on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Tear of the Goddess on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Chain Vest on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Chain Vest on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Negatron Cloak on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Negatron Cloak on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Tibbers — 2-star Annie holding 1 item",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Tibbers — 2-star Annie holding 1 item",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 8 at 5-2",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 8 at 5-2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "ORDER: Unlock Tibbers — 2-star Annie holding 1 item",
+        "ORDER: Level 8 at 5-2"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "EDM",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Indie",
+          "need": 1,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "annie",
+      "shyvana"
+    ],
+    "placementNotes": [
+      "MOVE Annie to row 1, column 4",
+      "MOVE Shyvana to row 1, column 6"
+    ],
+    "places": []
   },
   "ionic-store-snap__set19__jhin": {
     "actions": [
@@ -6126,6 +8890,159 @@
     ],
     "places": []
   },
+  "ionic-store-snap__set19__renegade-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: gloves → sword\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: gloves → sword\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Annie to row 1, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Annie to row 1, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Jinx to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Jinx to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Shyvana to row 1, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Shyvana to row 1, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD Tear of the Goddess on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Tear of the Goddess on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Chain Vest on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Chain Vest on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Negatron Cloak on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Negatron Cloak on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 8 at 5-1",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 8 at 5-1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "ORDER: Level 8 at 5-1"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Renegade",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "True Damage",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "K/DA",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "annie",
+      "jinx",
+      "shyvana"
+    ],
+    "placementNotes": [
+      "MOVE Annie to row 1, column 1",
+      "MOVE Jinx to row 4, column 1",
+      "MOVE Shyvana to row 1, column 2"
+    ],
+    "places": []
+  },
   "jhin-classical-off__set19__hyperpop-reroll": {
     "actions": [
       {
@@ -6415,6 +9332,122 @@
     ],
     "places": []
   },
+  "jhin-classical-off__set19__jaxdd": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: tear → sword → bow → vest → cloak\n- Items: titan → bt → shojin → warmog → gs → eon → qss → gargoyle → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: tear → sword → bow → vest → cloak\n- Items: titan → bt → shojin → warmog → gs → eon → qss → gargoyle → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Katarina to the front row",
+        "move": null,
+        "place": null,
+        "text": "MOVE Katarina to the front row",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE K'Sante to row 1, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE K'Sante to row 1, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STAY at level 6. Hold XP until Jax is 3-star",
+        "move": null,
+        "place": null,
+        "text": "STAY at level 6. Hold XP until Jax is 3-star",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 7 once Jax is 3★ — until then stay at 6 and only roll gold above 50",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 7 once Jax is 3★ — until then stay at 6 and only roll gold above 50",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "STAY",
+      "eclipse": null,
+      "reasons": [
+        "STAY at level 6. Hold XP until Jax is 3-star",
+        "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "ORDER: Level 7 once Jax is 3★ — until then stay at 6 and only roll gold above 50"
+      ],
+      "traits": [
+        {
+          "n": 1,
+          "name": "Bodyguard",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "EDM",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Indie",
+          "need": 1,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "katarina",
+      "ksante"
+    ],
+    "placementNotes": [
+      "MOVE Katarina to the front row",
+      "MOVE K'Sante to row 1, column 4"
+    ],
+    "places": []
+  },
   "jhin-classical-off__set19__jhin": {
     "actions": [
       {
@@ -6677,6 +9710,143 @@
     ],
     "places": []
   },
+  "jhin-classical-off__set19__renegade-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: gloves → tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: gloves → tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE K'Sante to row 1, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE K'Sante to row 1, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Katarina to row 1, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Katarina to row 1, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STAY at level 6. Hold XP until Qiyana and Gragas are 3-star",
+        "move": null,
+        "place": null,
+        "text": "STAY at level 6. Hold XP until Qiyana and Gragas are 3-star",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 7 once Qiyana and Gragas are 3★ — until then stay at 6 and only roll gold above 50",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 7 once Qiyana and Gragas are 3★ — until then stay at 6 and only roll gold above 50",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "STAY",
+      "eclipse": null,
+      "reasons": [
+        "STAY at level 6. Hold XP until Qiyana and Gragas are 3-star",
+        "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "ORDER: Level 7 once Qiyana and Gragas are 3★ — until then stay at 6 and only roll gold above 50",
+        "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Renegade",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "True Damage",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "K/DA",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "katarina",
+      "ksante"
+    ],
+    "placementNotes": [
+      "MOVE K'Sante to row 1, column 7",
+      "MOVE Katarina to row 1, column 1"
+    ],
+    "places": []
+  },
   "jhin-dead-hyperpop__set19__hyperpop-reroll": {
     "actions": [
       {
@@ -6878,6 +10048,100 @@
           "n": 0,
           "name": "Bodyguard",
           "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
+  "jhin-dead-hyperpop__set19__jaxdd": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: tear → sword → bow → vest → cloak\n- Items: titan → bt → shojin → warmog → gs → eon → qss → gargoyle → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: tear → sword → bow → vest → cloak\n- Items: titan → bt → shojin → warmog → gs → eon → qss → gargoyle → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STAY at level 6. Hold XP until Jax is 3-star",
+        "move": null,
+        "place": null,
+        "text": "STAY at level 6. Hold XP until Jax is 3-star",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 7 once Jax is 3★ — until then stay at 6 and only roll gold above 50",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 7 once Jax is 3★ — until then stay at 6 and only roll gold above 50",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "STAY",
+      "eclipse": null,
+      "reasons": [
+        "STAY at level 6. Hold XP until Jax is 3-star",
+        "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "ORDER: Level 7 once Jax is 3★ — until then stay at 6 and only roll gold above 50"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "EDM",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Indie",
+          "need": 1,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
           "on": false
         }
       ]
@@ -7124,6 +10388,121 @@
     "placementNotes": [],
     "places": []
   },
+  "jhin-dead-hyperpop__set19__renegade-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: gloves → tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: gloves → tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STAY at level 6. Hold XP until Qiyana and Gragas are 3-star",
+        "move": null,
+        "place": null,
+        "text": "STAY at level 6. Hold XP until Qiyana and Gragas are 3-star",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 7 once Qiyana and Gragas are 3★ — until then stay at 6 and only roll gold above 50",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 7 once Qiyana and Gragas are 3★ — until then stay at 6 and only roll gold above 50",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "STAY",
+      "eclipse": null,
+      "reasons": [
+        "STAY at level 6. Hold XP until Qiyana and Gragas are 3-star",
+        "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "ORDER: Level 7 once Qiyana and Gragas are 3★ — until then stay at 6 and only roll gold above 50",
+        "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Renegade",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "True Damage",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "K/DA",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
   "jhin-dead-ionic__set19__hyperpop-reroll": {
     "actions": [
       {
@@ -7279,6 +10658,109 @@
           "n": 0,
           "name": "Bodyguard",
           "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
+  "jhin-dead-ionic__set19__jaxdd": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: tear → sword → bow → vest → cloak\n- Items: titan → bt → shojin → warmog → gs → eon → qss → gargoyle → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: tear → sword → bow → vest → cloak\n- Items: titan → bt → shojin → warmog → gs → eon → qss → gargoyle → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STAY at level 6. Hold XP until Jax is 3-star",
+        "move": null,
+        "place": null,
+        "text": "STAY at level 6. Hold XP until Jax is 3-star",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 7 once Jax is 3★ — until then stay at 6 and only roll gold above 50",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 7 once Jax is 3★ — until then stay at 6 and only roll gold above 50",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Tibbers — 2-star Annie holding 1 item",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Tibbers — 2-star Annie holding 1 item",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "STAY",
+      "eclipse": null,
+      "reasons": [
+        "STAY at level 6. Hold XP until Jax is 3-star",
+        "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "ORDER: Level 7 once Jax is 3★ — until then stay at 6 and only roll gold above 50",
+        "ORDER: Unlock Tibbers — 2-star Annie holding 1 item"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "EDM",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Indie",
+          "need": 1,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
           "on": false
         }
       ]
@@ -7515,6 +10997,121 @@
           "n": 0,
           "name": "Prodigy",
           "need": 2,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [],
+    "placementNotes": [],
+    "places": []
+  },
+  "jhin-dead-ionic__set19__renegade-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: gloves → tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: gloves → tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STAY at level 6. Hold XP until Qiyana and Gragas are 3-star",
+        "move": null,
+        "place": null,
+        "text": "STAY at level 6. Hold XP until Qiyana and Gragas are 3-star",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 7 once Qiyana and Gragas are 3★ — until then stay at 6 and only roll gold above 50",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 7 once Qiyana and Gragas are 3★ — until then stay at 6 and only roll gold above 50",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "STAY",
+      "eclipse": null,
+      "reasons": [
+        "STAY at level 6. Hold XP until Qiyana and Gragas are 3-star",
+        "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "ORDER: Level 7 once Qiyana and Gragas are 3★ — until then stay at 6 and only roll gold above 50",
+        "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Renegade",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "True Damage",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "K/DA",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
           "on": false
         }
       ]
@@ -7813,6 +11410,119 @@
     ],
     "places": []
   },
+  "jhin-early-classical__set19__jaxdd": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: tear → bow → vest → sword → cloak\n- Items: titan → bt → shojin → warmog → gs → eon → qss → gargoyle → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: tear → bow → vest → sword → cloak\n- Items: titan → bt → shojin → warmog → gs → eon → qss → gargoyle → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Katarina to the front row",
+        "move": null,
+        "place": null,
+        "text": "MOVE Katarina to the front row",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD B.F. Sword on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD B.F. Sword on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Sparring Gloves on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Sparring Gloves on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 30 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 30 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 5 at 3-1 (30+ gold)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 5 at 3-1 (30+ gold)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 30 gold.",
+        "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "ORDER: Level 5 at 3-1 (30+ gold)"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "EDM",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Indie",
+          "need": 1,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "katarina"
+    ],
+    "placementNotes": [
+      "MOVE Katarina to the front row"
+    ],
+    "places": []
+  },
   "jhin-early-classical__set19__jhin": {
     "actions": [
       {
@@ -8078,6 +11788,140 @@
     ],
     "places": []
   },
+  "jhin-early-classical__set19__renegade-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: tear → vest → sword\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: tear → vest → sword\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Katarina to row 1, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Katarina to row 1, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD B.F. Sword on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD B.F. Sword on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Sparring Gloves on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Sparring Gloves on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "SAVE to 30 gold.",
+        "move": null,
+        "place": null,
+        "text": "SAVE to 30 gold.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 5 at 3-1 (30+ gold)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 5 at 3-1 (30+ gold)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "SAVE to 30 gold.",
+        "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "ORDER: Level 5 at 3-1 (30+ gold)",
+        "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Renegade",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "True Damage",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "K/DA",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "katarina"
+    ],
+    "placementNotes": [
+      "MOVE Katarina to row 1, column 1"
+    ],
+    "places": []
+  },
   "jhin-lvl8-roll__set19__hyperpop-reroll": {
     "actions": [
       {
@@ -8339,6 +12183,153 @@
       "MOVE Galio to row 4, column 5",
       "MOVE Jhin to row 4, column 6",
       "MOVE Mel to row 4, column 7"
+    ],
+    "places": []
+  },
+  "jhin-lvl8-roll__set19__jaxdd": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: tear → sword → bow → vest → cloak\n- Items: titan → bt → shojin → warmog → visage → crown → gs → eon → qss → gargoyle",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: tear → sword → bow → vest → cloak\n- Items: titan → bt → shojin → warmog → visage → crown → gs → eon → qss → gargoyle",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE K'Sante to row 1, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE K'Sante to row 1, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Nasus to row 1, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Nasus to row 1, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Galio to row 1, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Galio to row 1, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Thresh to row 1, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Thresh to row 1, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lucian to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lucian to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Mel to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Mel to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Play the board",
+        "move": null,
+        "place": null,
+        "text": "Play the board",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUILD Nasus: Warmog's Armor, Spirit Visage, Crownguard.",
+        "move": null,
+        "place": null,
+        "text": "BUILD Nasus: Warmog's Armor, Spirit Visage, Crownguard.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 9 at 6-5 — add Zeri",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 9 at 6-5 — add Zeri",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "Play the board",
+        "BUILD Nasus: Warmog's Armor, Spirit Visage, Crownguard.",
+        "ORDER: Level 9 at 6-5 — add Zeri"
+      ],
+      "traits": [
+        {
+          "n": 2,
+          "name": "Bodyguard",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "EDM",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Indie",
+          "need": 1,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "galio",
+      "ksante",
+      "lucian",
+      "mel",
+      "nasus",
+      "thresh"
+    ],
+    "placementNotes": [
+      "MOVE K'Sante to row 1, column 4",
+      "MOVE Nasus to row 1, column 6",
+      "MOVE Galio to row 1, column 2",
+      "MOVE Thresh to row 1, column 3",
+      "MOVE Lucian to row 4, column 6",
+      "MOVE Mel to row 4, column 5"
     ],
     "places": []
   },
@@ -8692,6 +12683,184 @@
     ],
     "places": []
   },
+  "jhin-lvl8-roll__set19__renegade-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: gloves → tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: gloves → tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE K'Sante to row 1, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE K'Sante to row 1, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Galio to row 1, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Galio to row 1, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Jhin to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Jhin to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lucian to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lucian to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Mel to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Mel to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Nasus to row 1, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Nasus to row 1, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Thresh to row 1, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Thresh to row 1, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Play the board",
+        "move": null,
+        "place": null,
+        "text": "Play the board",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Akali — 320 True Damage Bling",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Akali — 320 True Damage Bling",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "Play the board",
+        "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "ORDER: Unlock Akali — 320 True Damage Bling"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Renegade",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "True Damage",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "K/DA",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "galio",
+      "jhin",
+      "ksante",
+      "lucian",
+      "mel",
+      "nasus",
+      "thresh"
+    ],
+    "placementNotes": [
+      "MOVE K'Sante to row 1, column 7",
+      "MOVE Galio to row 1, column 1",
+      "MOVE Jhin to row 4, column 1",
+      "MOVE Lucian to row 4, column 2",
+      "MOVE Mel to row 4, column 7",
+      "MOVE Nasus to row 1, column 2",
+      "MOVE Thresh to row 1, column 3"
+    ],
+    "places": []
+  },
   "jhin-lvl9-roll__set19__hyperpop-reroll": {
     "actions": [
       {
@@ -8963,6 +13132,154 @@
       "MOVE Galio to row 4, column 6",
       "MOVE Mel to row 4, column 7",
       "MOVE Vladimir to row 1, column 1"
+    ],
+    "places": []
+  },
+  "jhin-lvl9-roll__set19__jaxdd": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: tear → sword → bow → vest → cloak\n- Items: titan → bt → shojin → warmog → visage → crown → gs → eon → qss → gargoyle",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: tear → sword → bow → vest → cloak\n- Items: titan → bt → shojin → warmog → visage → crown → gs → eon → qss → gargoyle",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE K'Sante to row 1, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE K'Sante to row 1, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Nasus to row 1, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Nasus to row 1, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Galio to row 1, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Galio to row 1, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Thresh to row 1, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Thresh to row 1, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lucian to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lucian to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Mel to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Mel to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Vladimir to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Vladimir to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Play the board",
+        "move": null,
+        "place": null,
+        "text": "Play the board",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUILD Nasus: Warmog's Armor, Spirit Visage, Crownguard.",
+        "move": null,
+        "place": null,
+        "text": "BUILD Nasus: Warmog's Armor, Spirit Visage, Crownguard.",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "Play the board",
+        "BUILD Nasus: Warmog's Armor, Spirit Visage, Crownguard."
+      ],
+      "traits": [
+        {
+          "n": 2,
+          "name": "Bodyguard",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "EDM",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Indie",
+          "need": 1,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "galio",
+      "ksante",
+      "lucian",
+      "mel",
+      "nasus",
+      "thresh",
+      "vladimir"
+    ],
+    "placementNotes": [
+      "MOVE K'Sante to row 1, column 4",
+      "MOVE Nasus to row 1, column 6",
+      "MOVE Galio to row 1, column 2",
+      "MOVE Thresh to row 1, column 3",
+      "MOVE Lucian to row 4, column 6",
+      "MOVE Mel to row 4, column 5",
+      "MOVE Vladimir to row 4, column 4"
     ],
     "places": []
   },
@@ -9328,6 +13645,194 @@
     ],
     "places": []
   },
+  "jhin-lvl9-roll__set19__renegade-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: gloves → tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: gloves → tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE K'Sante to row 1, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE K'Sante to row 1, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Galio to row 1, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Galio to row 1, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Jhin to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Jhin to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lucian to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lucian to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Mel to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Mel to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Nasus to row 1, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Nasus to row 1, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Thresh to row 1, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Thresh to row 1, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Vladimir to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Vladimir to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Play the board",
+        "move": null,
+        "place": null,
+        "text": "Play the board",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Akali — 320 True Damage Bling",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Akali — 320 True Damage Bling",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "Play the board",
+        "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "ORDER: Unlock Akali — 320 True Damage Bling"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Renegade",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "True Damage",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "K/DA",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "galio",
+      "jhin",
+      "ksante",
+      "lucian",
+      "mel",
+      "nasus",
+      "thresh",
+      "vladimir"
+    ],
+    "placementNotes": [
+      "MOVE K'Sante to row 1, column 7",
+      "MOVE Galio to row 1, column 1",
+      "MOVE Jhin to row 4, column 1",
+      "MOVE Lucian to row 4, column 2",
+      "MOVE Mel to row 4, column 7",
+      "MOVE Nasus to row 1, column 2",
+      "MOVE Thresh to row 1, column 3",
+      "MOVE Vladimir to row 4, column 3"
+    ],
+    "places": []
+  },
   "jhin-play-board__set19__hyperpop-reroll": {
     "actions": [
       {
@@ -9609,6 +14114,154 @@
       "MOVE Thresh to row 4, column 6",
       "MOVE Mel to row 4, column 7",
       "MOVE Vladimir to row 1, column 1"
+    ],
+    "places": []
+  },
+  "jhin-play-board__set19__jaxdd": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: tear → sword → bow → vest → cloak\n- Items: titan → bt → shojin → warmog → visage → crown → gs → eon → qss → gargoyle",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: tear → sword → bow → vest → cloak\n- Items: titan → bt → shojin → warmog → visage → crown → gs → eon → qss → gargoyle",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE K'Sante to row 1, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE K'Sante to row 1, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Nasus to row 1, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Nasus to row 1, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Galio to row 1, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Galio to row 1, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Thresh to row 1, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Thresh to row 1, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lucian to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lucian to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Mel to row 4, column 5",
+        "move": null,
+        "place": null,
+        "text": "MOVE Mel to row 4, column 5",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Vladimir to row 4, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Vladimir to row 4, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Play the board",
+        "move": null,
+        "place": null,
+        "text": "Play the board",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUILD Nasus: Warmog's Armor, Spirit Visage, Crownguard.",
+        "move": null,
+        "place": null,
+        "text": "BUILD Nasus: Warmog's Armor, Spirit Visage, Crownguard.",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "Play the board",
+        "BUILD Nasus: Warmog's Armor, Spirit Visage, Crownguard."
+      ],
+      "traits": [
+        {
+          "n": 2,
+          "name": "Bodyguard",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "EDM",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Indie",
+          "need": 1,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "galio",
+      "ksante",
+      "lucian",
+      "mel",
+      "nasus",
+      "thresh",
+      "vladimir"
+    ],
+    "placementNotes": [
+      "MOVE K'Sante to row 1, column 4",
+      "MOVE Nasus to row 1, column 6",
+      "MOVE Galio to row 1, column 2",
+      "MOVE Thresh to row 1, column 3",
+      "MOVE Lucian to row 4, column 6",
+      "MOVE Mel to row 4, column 5",
+      "MOVE Vladimir to row 4, column 4"
     ],
     "places": []
   },
@@ -9974,6 +14627,194 @@
     ],
     "places": []
   },
+  "jhin-play-board__set19__renegade-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: gloves → tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: gloves → tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE K'Sante to row 1, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE K'Sante to row 1, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Galio to row 1, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Galio to row 1, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Jhin to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Jhin to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Lucian to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Lucian to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Mel to row 4, column 7",
+        "move": null,
+        "place": null,
+        "text": "MOVE Mel to row 4, column 7",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Nasus to row 1, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Nasus to row 1, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Thresh to row 1, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Thresh to row 1, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Vladimir to row 4, column 3",
+        "move": null,
+        "place": null,
+        "text": "MOVE Vladimir to row 4, column 3",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "Play the board",
+        "move": null,
+        "place": null,
+        "text": "Play the board",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Akali — 320 True Damage Bling",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Akali — 320 True Damage Bling",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "Play the board",
+        "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "ORDER: Unlock Akali — 320 True Damage Bling"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Renegade",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "True Damage",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "K/DA",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 1,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": true
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "galio",
+      "jhin",
+      "ksante",
+      "lucian",
+      "mel",
+      "nasus",
+      "thresh",
+      "vladimir"
+    ],
+    "placementNotes": [
+      "MOVE K'Sante to row 1, column 7",
+      "MOVE Galio to row 1, column 1",
+      "MOVE Jhin to row 4, column 1",
+      "MOVE Lucian to row 4, column 2",
+      "MOVE Mel to row 4, column 7",
+      "MOVE Nasus to row 1, column 2",
+      "MOVE Thresh to row 1, column 3",
+      "MOVE Vladimir to row 4, column 3"
+    ],
+    "places": []
+  },
   "jhin-stabilize__set19__hyperpop-reroll": {
     "actions": [
       {
@@ -10291,6 +15132,122 @@
     ],
     "places": []
   },
+  "jhin-stabilize__set19__jaxdd": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: tear → sword → bow → vest → cloak\n- Items: titan → bt → shojin → warmog → visage → crown → gs → eon → qss → gargoyle",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: tear → sword → bow → vest → cloak\n- Items: titan → bt → shojin → warmog → visage → crown → gs → eon → qss → gargoyle",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Katarina to the front row",
+        "move": null,
+        "place": null,
+        "text": "MOVE Katarina to the front row",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Nasus to row 1, column 4",
+        "move": null,
+        "place": null,
+        "text": "MOVE Nasus to row 1, column 4",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STAY at level 6. Hold XP until Jax is 3-star",
+        "move": null,
+        "place": null,
+        "text": "STAY at level 6. Hold XP until Jax is 3-star",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "BUILD Nasus: Warmog's Armor, Spirit Visage, Crownguard.",
+        "move": null,
+        "place": null,
+        "text": "BUILD Nasus: Warmog's Armor, Spirit Visage, Crownguard.",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 7 once Jax is 3★ — until then stay at 6 and only roll gold above 50",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 7 once Jax is 3★ — until then stay at 6 and only roll gold above 50",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "STAY",
+      "eclipse": null,
+      "reasons": [
+        "STAY at level 6. Hold XP until Jax is 3-star",
+        "BUILD Nasus: Warmog's Armor, Spirit Visage, Crownguard.",
+        "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "ORDER: Level 7 once Jax is 3★ — until then stay at 6 and only roll gold above 50"
+      ],
+      "traits": [
+        {
+          "n": 1,
+          "name": "Bodyguard",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "EDM",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Indie",
+          "need": 1,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "katarina",
+      "nasus"
+    ],
+    "placementNotes": [
+      "MOVE Katarina to the front row",
+      "MOVE Nasus to row 1, column 4"
+    ],
+    "places": []
+  },
   "jhin-stabilize__set19__jhin": {
     "actions": [
       {
@@ -10552,6 +15509,143 @@
     ],
     "places": []
   },
+  "jhin-stabilize__set19__renegade-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: gloves → tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: gloves → tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Katarina to row 1, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Katarina to row 1, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Nasus to row 1, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Nasus to row 1, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "STAY at level 6. Hold XP until Qiyana and Gragas are 3-star",
+        "move": null,
+        "place": null,
+        "text": "STAY at level 6. Hold XP until Qiyana and Gragas are 3-star",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 7 once Qiyana and Gragas are 3★ — until then stay at 6 and only roll gold above 50",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 7 once Qiyana and Gragas are 3★ — until then stay at 6 and only roll gold above 50",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "STAY",
+      "eclipse": null,
+      "reasons": [
+        "STAY at level 6. Hold XP until Qiyana and Gragas are 3-star",
+        "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "ORDER: Stage 3 at level 6 — hit 50 gold first; each round only spend gold above 50 (e.g. 58 → 4 rolls, stop at 50)",
+        "ORDER: Level 7 once Qiyana and Gragas are 3★ — until then stay at 6 and only roll gold above 50",
+        "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Renegade",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "True Damage",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "K/DA",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "katarina",
+      "nasus"
+    ],
+    "placementNotes": [
+      "MOVE Katarina to row 1, column 1",
+      "MOVE Nasus to row 1, column 2"
+    ],
+    "places": []
+  },
   "jhin-store-snap__set19__hyperpop-reroll": {
     "actions": [
       {
@@ -10750,6 +15844,119 @@
       "MOVE Jhin to row 4, column 4",
       "MOVE Thresh to row 4, column 1",
       "MOVE Mel to row 4, column 2"
+    ],
+    "places": []
+  },
+  "jhin-store-snap__set19__jaxdd": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: tear → sword → vest → cloak → belt\n- Items: titan → bt → shojin → warmog → gs → eon → qss → gargoyle → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: tear → sword → vest → cloak → belt\n- Items: titan → bt → shojin → warmog → gs → eon → qss → gargoyle → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Mel to row 4, column 6",
+        "move": null,
+        "place": null,
+        "text": "MOVE Mel to row 4, column 6",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD Recurve Bow on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Recurve Bow on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Sparring Gloves on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Sparring Gloves on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "Play the board",
+        "move": null,
+        "place": null,
+        "text": "Play the board",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Level 9 at 6-5 — add Zeri",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Level 9 at 6-5 — add Zeri",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- jax: level 6 slow roll above 50 gold for 3★ Jax, Nasus and Seraphine, then 6 Bodyguard and Vi",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "Play the board",
+        "ORDER: Unlock Nasus — put 2 items on a Classical champion",
+        "ORDER: Level 9 at 6-5 — add Zeri"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 6,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "EDM",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Indie",
+          "need": 1,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "mel"
+    ],
+    "placementNotes": [
+      "MOVE Mel to row 4, column 6"
     ],
     "places": []
   },
@@ -11042,6 +16249,160 @@
     ],
     "placementNotes": [
       "MOVE Mel to row 4, column 6"
+    ],
+    "places": []
+  },
+  "jhin-store-snap__set19__renegade-reroll": {
+    "actions": [
+      {
+        "craft": null,
+        "label": "GUIDANCE\n- Components: tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "move": null,
+        "place": null,
+        "text": "GUIDANCE\n- Components: tear → sword → vest\n- Items: hoj → eon → db → ie → sterak → gargoyle → warmog → jg → visage → crown",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Jhin to row 4, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Jhin to row 4, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Mel to row 4, column 2",
+        "move": null,
+        "place": null,
+        "text": "MOVE Mel to row 4, column 2",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "MOVE Thresh to row 1, column 1",
+        "move": null,
+        "place": null,
+        "text": "MOVE Thresh to row 1, column 1",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "HOLD Recurve Bow on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Recurve Bow on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "HOLD Sparring Gloves on bench (no unit that can carry items is on your board yet)",
+        "move": null,
+        "place": null,
+        "text": "HOLD Sparring Gloves on bench",
+        "why": "no unit that can carry items is on your board yet"
+      },
+      {
+        "craft": null,
+        "label": "Play the board",
+        "move": null,
+        "place": null,
+        "text": "Play the board",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "ORDER: Unlock Akali — 320 True Damage Bling",
+        "move": null,
+        "place": null,
+        "text": "ORDER: Unlock Akali — 320 True Damage Bling",
+        "why": ""
+      },
+      {
+        "craft": null,
+        "label": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "move": null,
+        "place": null,
+        "text": "PLAY\n- qiyana: level 6 slow roll above 50 gold for 3★ Qiyana and Gragas, then Evelynn",
+        "why": ""
+      }
+    ],
+    "builds": [],
+    "decide": {
+      "action": "HOLD",
+      "eclipse": null,
+      "reasons": [
+        "Play the board",
+        "ORDER: Unlock Evelynn — field 3 different K/DA or Renegade champions",
+        "ORDER: Unlock Samira — put 2 items on a Classical, Renegade, or Trickshot champion",
+        "ORDER: Unlock Akali — 320 True Damage Bling"
+      ],
+      "traits": [
+        {
+          "n": 0,
+          "name": "Renegade",
+          "need": 4,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "True Damage",
+          "need": 3,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Bodyguard",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Juggernaut",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "K/DA",
+          "need": 2,
+          "on": false
+        },
+        {
+          "n": 0,
+          "name": "Heartsteel",
+          "need": 1,
+          "on": false
+        }
+      ]
+    },
+    "itemNotes": [],
+    "pickLine": null,
+    "placementBad": [
+      "jhin",
+      "mel",
+      "thresh"
+    ],
+    "placementNotes": [
+      "MOVE Jhin to row 4, column 1",
+      "MOVE Mel to row 4, column 2",
+      "MOVE Thresh to row 1, column 1"
     ],
     "places": []
   },

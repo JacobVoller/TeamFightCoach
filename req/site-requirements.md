@@ -105,6 +105,8 @@ A COMBINE line makes an item from two components. `craftResult` (what the COMBIN
 | **Ionic Spark** | `ionic` | Fast 9 Jinx + Gwen (Comp B) |
 | **Jazz Jhin** | `jhin` | Fast 8 Jhin carry; roll at 8 for 2★ Jhin and Thresh (`req/set19-jhin.md`) |
 | **K/DA Reroll** | `kda` | Level-5 slow roll for 3★ Neeko, Lillia, Gragas; push K/DA to 15 (`req/set19-kda.md`) |
+| **JAXDD** | `jaxdd` | Level-6 slow roll for 3★ Jax, Nasus and Seraphine; 6 Bodyguard and Vi (`req/set19-jaxdd.md`) |
+| **Renegade Reroll** | `renegade-reroll` | Level-6 slow roll for 3★ Qiyana and Gragas, then Evelynn; cap with Aurora and Graves (`req/set19-renegade-reroll.md`) |
 
 - **Hyperpop board:** Ziggs, Kobuko, Seraphine, Lulu, Tristana, Teemo, Swain, Garen. Traits: Hyperpop 5, Frontman 2 (**Kobuko + Swain** — Garen is Synthwave/Choreographer, not Frontman), Choreographer 2 (Lulu + Garen), Arcanist 2 (Ziggs + Swain). 3★: Ziggs/Kobuko/Lulu. Level 4@2-3, 5@3-2, slowroll above 50 until 3★s, then 6@~3-7 (latest 4-1) / 7@4-5 / 8@5-2 / 9@6-2.
 - **Hyperpop positioning (dynamic, no layout table):** `suggestPositions` computes hexes from the fielded units (`req/prompts/hyperpop-dynamic-positioning.md`; `[row, col]`, row 0 = front, UI 1-indexed). Unit selection is unchanged (`ownedPlacedPool` then `selectForBoard(BOARD_PRIO)`); then, on the id-sorted selection:
@@ -238,6 +240,8 @@ Backup when Eclipse units are contested (Kayle / Sejuani / Leona / Diana / Aphel
 | `tests/sets/19/strats/ionic.test.ts` | Ionic Spark: Fast 9 levels, no lv5 slowroll, positions/Annie, tank→Shyvana then Jinx crafts, dead-opener pivot |
 | `tests/sets/19/strats/jhin.test.ts` | Jazz Jhin: the 20 acceptance cases of `req/set19-jhin.md` (Fast 8 roll gate, Layout 1/2, item holders, ORDER/STRATEGY lines, pivots, Slayer Emblem) |
 | `tests/sets/19/strats/kda.test.ts` | K/DA Reroll: Cases 1–34 of `req/set19-kda.md` |
+| `tests/sets/19/strats/jaxdd.test.ts` | JAXDD: Cases 1–15 of `req/set19-jaxdd.md` |
+| `tests/sets/19/strats/renegade-reroll.test.ts` | Renegade Reroll: Cases 1–10 of `req/set19-renegade-reroll.md` |
 | `tsconfig.tests.json` | Compiles `tests/**/*.ts` → CommonJS under `out-tests/` |
 | `npm test` | `npm run prepare:test` (src + tests) then `node --test out-tests/game.test.js out-tests/sets` |
 | `.vscode` | Node.js Test Explorer (`connor4312.nodejs-testing`); `nodejs-testing.pretest` runs `npm run prepare:test` so harness sees fresh `out/` + `out-tests/` |

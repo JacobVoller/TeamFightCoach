@@ -11,8 +11,12 @@
    - Teemo: 900 Hype.
    - Seraphine: reroll 4 times before the Stage 2 carousel.
    - Evelynn: 3 unique K/DA or Renegade champions.
+   - Samira: 2 items on a Classical, Renegade, or Trickshot champion.
+   - Pyke: level 7 and 85 or more gold at the end of combat.
+   - Akali (True Damage, id akalitd): 320 True Damage Bling without K/DA Akali unlocked.
    - Akali (K/DA, id akalikda): 12 unique star levels of K/DA while True Damage Akali is locked.
    - Jinx: level 7 with 3 items on one Ionic Spark or Hitmaker champion.
+   - Nasus: 2 items on a Classical champion.
    - Tibbers: 2-star Annie + one item.
    - Smeech: level 9 with 9 or more non-unique traits active.
    - Galio: Bodyguard, Juggernaut, or Frontman traits active at level 7 (exact count not in riot string; verify in game).
@@ -26,9 +30,11 @@ class Set19Catalog implements SetCatalog {
 
   readonly hyperpop = ["ziggs", "kobuko", "lulu", "tristana", "teemo"];
   readonly kda = ["lillia", "neeko", "gragas", "evelynn", "kaisa", "leona19", "akalikda"];
-  readonly frontman = ["kobuko", "swain", "elise", "shyvana", "thresh", "galio"]; // Garen is NOT Frontman
+  readonly frontman = ["kobuko", "swain", "elise", "shyvana", "thresh", "galio", "illaoi"]; // Garen is NOT Frontman
   readonly ionicSpark = ["elise", "yunara", "annie", "tibbers", "aurora", "shyvana", "jinx", "gwen", "lux"];
   readonly classical = ["katarina", "nasus", "renata", "samira", "jhin", "thresh", "vladimir"];
+  readonly bodyguard = ["kennen", "lillia", "jax", "nasus", "ksante", "tibbers", "leona19"];
+  readonly edm = ["jax", "vi"];
 
   /**
    * Comp A/B/C rosters. Sprites 20–53 = rows 3–6 of assets/units.png
@@ -97,7 +103,25 @@ class Set19Catalog implements SetCatalog {
     { id: "evelynn", name: "Evelynn", cost: 3, traits: ["K/DA", "Renegade"], ranked: ["jg", "flail", "dcap", "gs", "hoj", "nashor"], sprite: 66, range: 1 },
     { id: "kaisa", name: "Kai'Sa", cost: 3, traits: ["K/DA", "Trickshot"], ranked: ["rb", "kraken", "lw"], sprite: 67, range: 5 },
     { id: "ekko", name: "Ekko", cost: 3, traits: ["True Damage", "Juggernaut", "Prodigy"], ranked: ["even", "warmog", "vow", "crown", "visage", "steadfast"], sprite: 68, range: 1 },
-    { id: "akalikda", name: "Akali", cost: 5, traits: ["K/DA"], ranked: ["hoj", "eon", "red", "ie", "sterak", "db"], sprite: 69, range: 1 }
+    { id: "akalikda", name: "Akali", cost: 5, traits: ["K/DA"], ranked: ["hoj", "eon", "red", "ie", "sterak", "db"], sprite: 69, range: 1 },
+
+    /* JAXDD (req/set19-jaxdd.md) — sprites 70–73 */
+    { id: "jax", name: "Jax", cost: 2, traits: ["EDM", "Bodyguard", "Swiftstriker"], ranked: ["titan", "bt", "shojin", "gs", "eon", "qss"], sprite: 70, range: 1 },
+    { id: "kennen", name: "Kennen", cost: 1, traits: ["True Damage", "Bodyguard"], ranked: ["gargoyle", "warmog", "visage", "tg", "crown", "steadfast"], sprite: 71, range: 1 },
+    { id: "vi", name: "Vi", cost: 5, traits: ["EDM", "Juggernaut"], ranked: ["tg", "sterak", "bt", "titan", "hoj", "eon"], sprite: 72, range: 1 },
+    { id: "zeri", name: "Zeri", cost: 5, traits: ["Goth", "Swiftstriker"], ranked: ["ie", "shojin", "lw", "gs", "rb", "db"], sprite: 73, range: 4 },
+
+    /* Renegade Reroll (req/set19-renegade-reroll.md) — sprites 74–78 */
+    // Core BiS (RR-ACADEMY): Hand of Justice / Edge of Night / Deathblade. Second HoJ is the first fallback (RR-HEXKEY, RR-CODEX).
+    { id: "qiyana", name: "Qiyana", cost: 2, traits: ["True Damage", "Renegade"], ranked: ["hoj", "eon", "db", "hoj", "ie", "sterak"], sprite: 74, range: 1 },
+    // Thief's Gloves (RR-ACADEMY), then HoJ / Sterak (RR-CODEX).
+    { id: "graves", name: "Graves", cost: 4, traits: ["Beach Pop", "Renegade"], ranked: ["tg", "hoj", "sterak", "ie", "lw", "db"], sprite: 75, range: 2 },
+    // UNGUIDED: Academy lists no Pyke items. Ranked order is a fallback only.
+    { id: "pyke", name: "Pyke", cost: 5, traits: ["Rock", "Renegade"], ranked: ["ie", "lw", "db", "gs", "eon", "hoj"], sprite: 76, range: 1 },
+    // UNGUIDED: Academy lists no Akali (True Damage) items. Ranked order is a fallback only.
+    { id: "akalitd", name: "Akali", cost: 5, traits: ["True Damage", "Freestyle"], ranked: ["jg", "dcap", "hoj", "nashor", "flail", "gs"], sprite: 77, range: 1 },
+    // UNGUIDED: leftover tank items. Academy names Illaoi only as a temporary tank.
+    { id: "illaoi", name: "Illaoi", cost: 2, traits: ["Illbeats", "Frontman"], ranked: ["gargoyle", "warmog", "visage", "crown", "steadfast", "claw"], sprite: 78, range: 1 }
   ];
 
   readonly traits: SetTraitDef[] = [
@@ -112,23 +136,23 @@ class Set19Catalog implements SetCatalog {
     // Arcanist 2/4/6
     { name: "Arcanist", ids: ["ziggs", "swain", "annie", "mel", "vladimir"], color: "#7d9bff" },
     // Swiftstriker 2/3/4/5
-    { name: "Swiftstriker", ids: ["ziggs", "yunara"], color: "#f0a020" },
+    { name: "Swiftstriker", ids: ["ziggs", "yunara", "jax", "zeri"], color: "#f0a020" },
     // Hitmaker 2/4
     { name: "Hitmaker", ids: ["tristana", "jinx", "lucian", "missfortune"], color: "#e4453a" },
     // Synthwave 1
     { name: "Synthwave", ids: ["garen"], color: "#5ec8ff" },
     // Rock 3/4/5/7
-    { name: "Rock", ids: ["swain"], color: "#b87333" },
+    { name: "Rock", ids: ["swain", "pyke"], color: "#b87333" },
     // Ionic Spark 3/5/7/10
     { name: "Ionic Spark", ids: ["elise", "yunara", "annie", "tibbers", "aurora", "shyvana", "jinx", "gwen", "lux"], color: "#ffd24a" },
     // Melodic Heart 1
     { name: "Melodic Heart", ids: ["gwen"], color: "#ff7ab6" },
     // Juggernaut 2/4/6
-    { name: "Juggernaut", ids: ["annie", "braum", "gragas", "ekko"], color: "#e07a3a" },
+    { name: "Juggernaut", ids: ["annie", "braum", "gragas", "ekko", "vi"], color: "#e07a3a" },
     // Renegade 2/3/4/5
-    { name: "Renegade", ids: ["aurora", "samira", "evelynn"], color: "#9b59b6" },
+    { name: "Renegade", ids: ["aurora", "samira", "evelynn", "qiyana", "graves", "pyke"], color: "#9b59b6" },
     // Bodyguard 2/4/6
-    { name: "Bodyguard", ids: ["nasus", "tibbers", "ksante", "leona19", "lillia"], color: "#6bcb77" },
+    { name: "Bodyguard", ids: ["nasus", "tibbers", "ksante", "leona19", "lillia", "jax", "kennen"], color: "#6bcb77" },
     // 8-Bit 1
     { name: "8-Bit", ids: ["missfortune"], color: "#56cfe1" },
     // Manager 2/3/4
@@ -156,11 +180,17 @@ class Set19Catalog implements SetCatalog {
     // Indie 1 (Seraphine)
     { name: "Indie", ids: ["seraphine"], color: "#f6a6ff" },
     // Illbeats 2/3/4 (Braum, Yuumi)
-    { name: "Illbeats", ids: ["braum", "yuumi"], color: "#ff8fa3" },
+    { name: "Illbeats", ids: ["braum", "yuumi", "illaoi"], color: "#ff8fa3" },
     // Emblem-only trait color entries (champions not in current Set 19 strategy rosters)
-    { name: "Beach Pop", ids: [], color: "#48cae4" },
+    { name: "Beach Pop", ids: ["graves"], color: "#48cae4" },
     { name: "Pentakill", ids: [], color: "#c1121f" },
-    { name: "True Damage", ids: ["ekko"], color: "#72efdd" }
+    { name: "True Damage", ids: ["ekko", "kennen", "qiyana", "akalitd"], color: "#72efdd" },
+    // Freestyle 1 (Akali True Damage). Guide: RR-NINJA-UNITS, RR-ACADEMY max cap.
+    { name: "Freestyle", ids: ["akalitd"], color: "#ff4d6d" },
+    // EDM 2
+    { name: "EDM", ids: this.edm, color: "#ff4d6d" },
+    // Goth 1 (Zeri)
+    { name: "Goth", ids: ["zeri"], color: "#7b2cbf" }
   ];
 
   /* Hyperpop BiS-forward strip + all 22 Set 19 Prismatic Tour emblems (patch 19.1, Dec 2 2026). */

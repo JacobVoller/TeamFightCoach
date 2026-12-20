@@ -84,7 +84,7 @@ describe("set19-hyperpop-reroll", () => {
       .sets
       .strategiesForSet("set19")
       .map((s) => s.id);
-    assert.deepEqual(JSON.parse(JSON.stringify(ids)), ["hyperpop-reroll", "ionic", "jhin", "kda"]);
+    assert.deepEqual(JSON.parse(JSON.stringify(ids)), ["hyperpop-reroll", "ionic", "jhin", "kda", "jaxdd", "renegade-reroll"]);
 
     const latest = suite
       .sets
