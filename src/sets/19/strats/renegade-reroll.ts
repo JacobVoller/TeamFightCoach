@@ -150,16 +150,38 @@ class Set19RenegadeRerollStrategy extends StrategyBase implements Strategy {
     return null;
   }
 
-  traitCounts(owned: string[]): TraitCountRow[] {
+  traitCounts(owned: string[], extra?: TraitBonus | null): TraitCountRow[] {
+    extra = extra || {};
     return set19RenegadeRerollStrategy
       .TARGET_TRAITS
       .map((r) => {
         const n = r
           .ids
           .filter((id) => owned.indexOf(id) >= 0)
-          .length;
+          .length + (extra[r.name] || 0);
         return { name: r.name, n: n, need: r.need, on: n >= r.need };
       });
+  }
+
+  /* Emblem on a unit that already has the trait adds no stack. Guide: RR-HEXKEY emblem breakpoints. */
+  emblemBonus(st: CoachState): TraitBonus {
+    const extra: TraitBonus = {};
+    activeUnits().forEach((u) => {
+      if (!set19RenegadeRerollStrategy.onBoard(st, u.id))
+        return;
+
+      worn(st, u.id).forEach((e) => {
+        const it = e.kind === "item"
+          ? ITEM[e.id]
+          : null;
+        const trait = it && it.trait;
+        if (!trait || set19RenegadeRerollStrategy.hasTrait(u.id, trait))
+          return;
+
+        extra[trait] = (extra[trait] || 0) + 1;
+      });
+    });
+    return extra;
   }
 
   occupiedItems(st: CoachState, uid: string): number {
@@ -544,6 +566,25 @@ class Set19RenegadeRerollStrategy extends StrategyBase implements Strategy {
       : 1;
   }
 
+  /* First HoJ copies go to every board holder that lists Hand of Justice. Qiyana takes a second copy only after that.
+     Guide: RR-ACADEMY Evelynn core HoJ; RR-HEXKEY / RR-CODEX second HoJ on Qiyana as fallback. */
+  otherHojHolderOpen(st: CoachState, virt?: Record<string, string[]>): boolean {
+    const s = set19RenegadeRerollStrategy;
+    return s
+      .ITEM_PRIO
+      .some((id) => {
+        return id !== "qiyana" && id !== "neeko" && s.lists(id, "hoj", st) && s.holderGate(st, id)
+          && s.copyCount(st, id, "hoj", virt) < 1 && s.itemTotal(st, id, virt) < s.ITEM_CAP && !holdsTg(st, id);
+      });
+  }
+
+  copyCapNow(st: CoachState, uid: string, iid: string, virt?: Record<string, string[]>): number {
+    const s = set19RenegadeRerollStrategy;
+    return (uid === "qiyana" && iid === "hoj" && s.otherHojHolderOpen(st, virt))
+      ? 1
+      : s.copyCap(uid, iid);
+  }
+
   copyCount(st: CoachState, uid: string, iid: string, virt?: Record<string, string[]>): number {
     const planned = (virt && virt[uid]) || [];
     const onUnit = worn(st, uid)
@@ -582,7 +623,7 @@ class Set19RenegadeRerollStrategy extends StrategyBase implements Strategy {
     const s = set19RenegadeRerollStrategy;
     return (!s.owns(st, prim) || !s.lists(prim, iid, st))
       ? false
-      : (s.copyCount(st, prim, iid, virt) >= s.copyCap(prim, iid))
+      : (s.copyCount(st, prim, iid, virt) >= s.copyCapNow(st, prim, iid, virt))
       ? false
       : s.itemTotal(st, prim, virt) < s.ITEM_CAP;
   }
@@ -603,7 +644,7 @@ class Set19RenegadeRerollStrategy extends StrategyBase implements Strategy {
     if (uid === "neeko" || !s.holderGate(st, uid) || !s.lists(uid, iid, st))
       return false;
 
-    if (s.copyCount(st, uid, iid, virt) >= s.copyCap(uid, iid))
+    if (s.copyCount(st, uid, iid, virt) >= s.copyCapNow(st, uid, iid, virt))
       return false;
 
     if (iid === "tg")
@@ -633,15 +674,19 @@ class Set19RenegadeRerollStrategy extends StrategyBase implements Strategy {
       : !s.blockedByPrimary(st, uid, iid, virt);
   }
 
+  /* Emblem only adds a stack on a unit that does not already have the trait. Prefer frontliners so carries keep item slots.
+     Guide: RR-HEXKEY Renegade 3 to 4, K/DA 2 to 3, Prodigy 1 to 2. UNGUIDED: exact holder order. */
   emblemHolder(st: CoachState, claimed: ClaimMap, emblemId: string): string | null {
     const s = set19RenegadeRerollStrategy;
-    const order = (emblemId === "s19-renegade")
-      ? ["aurora", "graves", "evelynn", "qiyana"]
-      : (emblemId === "s19-kda")
-        ? ["gragas", "evelynn"]
-        : [];
+    const it = ITEM[emblemId];
+    const trait = it && it.trait;
+    if (!trait)
+      return null;
+
+    const order = ["kennen", "ksante", "ekko", "gragas", "illaoi", "lillia", "aurora", "graves", "pyke", "akalitd", "samira", "evelynn", "qiyana"];
     const hit = order.filter((id) => {
-      return !claimed[id] && s.owns(st, id) && s.onBoard(st, id) && freeSlots(st, id) > 0 && !s.wearsItem(st, id, emblemId);
+      return !claimed[id] && id !== "neeko" && s.owns(st, id) && s.onBoard(st, id) && freeSlots(st, id) > 0
+        && !holdsTg(st, id) && !s.hasTrait(id, trait) && !s.wearsItem(st, id, emblemId);
     })[0];
     return hit || null;
   }
@@ -671,6 +716,28 @@ class Set19RenegadeRerollStrategy extends StrategyBase implements Strategy {
     const ok = function(id: string): boolean {
       return id !== fromId && id !== "neeko" && !claimed[id] && freeSlots(st, id) > 0 && s.holderAllowed(st, id, it.id);
     };
+    return s.ITEM_PRIO.filter(ok)[0] || s.leftoverDest(st, it, fromId, claimed);
+  }
+
+  /* Completed items that no BiS holder can take still go on a matching-line unit with a free slot.
+     UNGUIDED: slam leftover Bloodthirster / Rageblade for combat value instead of leaving them on the bench. */
+  leftoverDest(st: CoachState, it: ItemDef, fromId: string | null, claimed: ClaimMap): string | null {
+    const s = set19RenegadeRerollStrategy;
+    if (!it || it.emblem || it.id === "tg" || it.role === "SPECIAL")
+      return null;
+
+    const line = s.itemLine(it.id) || ((it.role === "TANK")
+      ? "tank"
+      : (it.role === "CARRY")
+        ? "damage"
+        : "");
+    if (!line)
+      return null;
+
+    const ok = function(id: string): boolean {
+      return id !== fromId && id !== "neeko" && !claimed[id] && s.holderGate(st, id) && freeSlots(st, id) > 0
+        && !holdsTg(st, id) && s.unitLine(id) === line;
+    };
     return s.ITEM_PRIO.filter(ok)[0] || null;
   }
 
@@ -685,10 +752,12 @@ class Set19RenegadeRerollStrategy extends StrategyBase implements Strategy {
     const primaryFrom = s
       .PRIMARY_HOLDERS
       .indexOf(fromId) >= 0;
+    const extraHoj = fromId === "qiyana" && iid === "hoj" && s.copyCount(st, "qiyana", "hoj", virt) > 1;
     const ok = function(id: string): boolean {
       const earlier = s.holderOrder(id) < fromOrder;
-      const higher = earlier || !fromLists;
-      const offPrimary = primaryFrom && s.holderOrder(id) > fromOrder;
+      const sendExtraHoj = extraHoj && s.lists(id, "hoj", st) && s.copyCount(st, id, "hoj", virt) < 1;
+      const higher = earlier || !fromLists || sendExtraHoj;
+      const offPrimary = primaryFrom && s.holderOrder(id) > fromOrder && !sendExtraHoj;
       const free = freeSlots(st, id) > 0;
       return id !== fromId && id !== "neeko" && !claimed[id] && higher && !offPrimary && free && s.holderAllowed(st, id, iid, virt);
     };
@@ -855,7 +924,7 @@ class Set19RenegadeRerollStrategy extends StrategyBase implements Strategy {
     const bleed = hp < hpCut;
     const spend = allIn || bleed;
     const noInterest = !!st.interestDisabled;
-    const traits = s.traitCounts(ownedIds(st.stars));
+    const traits = s.traitCounts(ownedIds(st.stars), s.emblemBonus(st));
     const lobby = allIn
       ? `${players} players left. Spend all gold`
       : null;
@@ -965,7 +1034,7 @@ class Set19RenegadeRerollStrategy extends StrategyBase implements Strategy {
           : s.owns(st, uid);
       };
       const covered = function(iid: string): boolean {
-        return s.copyCount(st, uid, iid) >= s.copyCap(uid, iid);
+        return s.copyCount(st, uid, iid) >= s.copyCapNow(st, uid, iid);
       };
       const push = function(ids: string[], tier: 0 | 1): void {
         ids.forEach((iid) => {
@@ -1020,7 +1089,7 @@ class Set19RenegadeRerollStrategy extends StrategyBase implements Strategy {
       if (!listed || !live || s.itemTotal(st, uid) >= s.ITEM_CAP)
         return false;
 
-      if (s.copyCount(st, uid, iid) >= s.copyCap(uid, iid))
+      if (s.copyCount(st, uid, iid) >= s.copyCapNow(st, uid, iid))
         return false;
 
       if ((lootItems[iid] || 0) > 0) {
@@ -1478,7 +1547,7 @@ class Set19RenegadeRerollStrategy extends StrategyBase implements Strategy {
             ? (!!row && (row.a === compId || row.b === compId))
             : iid === itemId;
           const skip = !row || row.emblem;
-          if (skip || !wants || s.copyCount(st, uid, iid) >= s.copyCap(uid, iid))
+          if (skip || !wants || s.copyCount(st, uid, iid) >= s.copyCapNow(st, uid, iid))
             return;
 
           const onBoard = s.holderGate(st, uid);
@@ -1520,10 +1589,9 @@ class Set19RenegadeRerollStrategy extends StrategyBase implements Strategy {
       : null;
 
     if (it && it.emblem) {
-      return (it.id !== "s19-renegade" && it.id !== "s19-kda")
-        ? `no use yet — this comp only uses the Renegade Emblem and the K/DA Emblem, keep the ${it.name} for another comp`
-        : (!s.emblemHolder(st, {}, it.id))
-        ? `for ${it.name} — no listed holder has a free slot`
+      const trait = it.trait || it.name;
+      return (!s.emblemHolder(st, {}, it.id))
+        ? `for ${it.name} — no board unit without ${trait} has a free slot`
         : `for ${it.name}`;
     }
 
@@ -1555,6 +1623,25 @@ class Set19RenegadeRerollStrategy extends StrategyBase implements Strategy {
         .indexOf(target.unit) >= 0)
         ? `${who} is not on your board yet`
         : `waiting for ${who}`;
+    }
+
+    if (!compId && it) {
+      const slam = s.leftoverDest(virt, it, null, {});
+
+      if (!slam) {
+        const line = s.itemLine(it.id) || ((it.role === "TANK")
+          ? "tank"
+          : (it.role === "CARRY")
+            ? "damage"
+            : "");
+        const holders = s
+          .ITEM_PRIO
+          .filter((id) => s.holderGate(st, id) && (!line || s.unitLine(id) === line));
+        return (!holders.length)
+          ? "no unit that can carry items is on your board yet"
+          : `${UNIT[holders[0]].name} has no free slot`;
+      }
+
     }
 
     return compId
@@ -1624,10 +1711,13 @@ class Set19RenegadeRerollStrategy extends StrategyBase implements Strategy {
         .trim()
         .replace(/\s+/g, " ")
         .toLowerCase();
-      if (!k || seen[k])
+      const uniq = (place && place.loot != null)
+        ? `${k}#loot${place.loot}`
+        : k;
+      if (!uniq || seen[uniq])
         return;
 
-      seen[k] = true;
+      seen[uniq] = true;
       buckets[classify(text || "", craft, place)].push({
         text: text,
         craft: craft == null

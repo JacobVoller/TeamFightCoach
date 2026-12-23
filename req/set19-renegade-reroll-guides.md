@@ -61,7 +61,7 @@ Not the same thing as the in-app **GUIDANCE** bullet (`req/prompts/strategy-guid
 | Tank Gragas, 3★ | same | agree | Gragas 3★ |
 | 3★ targets | Academy stars Qiyana, Gragas, Evelynn; Apex same | agree | those three |
 | Final 8 | Academy, Apex, tft.build | agree | Kennen, Qiyana, Gragas, Ekko, K'Sante, Evelynn, Aurora, Graves |
-| Qiyana BiS | Academy HoJ / EoN / DB; Apex same order different; Codex most played EoN + 2 HoJ; HexKey EoN + 2 HoJ | partial | Academy core; second HoJ and Codex/HexKey order are fallbacks |
+| Qiyana BiS | Academy HoJ / EoN / DB; Apex same order different; Codex most played EoN + 2 HoJ; HexKey EoN + 2 HoJ | partial | Academy core; second HoJ and Codex/HexKey order are fallbacks after Evelynn has her Hand of Justice |
 | Evelynn BiS | Academy JG / DCap / HoJ; Apex DCap / Nashor / HoJ; HexKey and Codex best avg Nashor / DCap / Flail | disagree | Academy core; Nashor and Flail are fallbacks |
 | Gragas BiS | Academy Gargoyle / Visage / Crown; HexKey Even / Spark / Sunfire; Codex Gargoyle / Even / Visage | disagree | Academy core; Even, Spark, Sunfire fallbacks |
 | Graves items | Academy Thief's Gloves; Codex HoJ / Sterak | partial | Thief's Gloves when Graves has 3 empty slots; otherwise HoJ / Sterak as fallback only if a guide named them — Codex named them, so they are fallbacks |
@@ -79,7 +79,7 @@ Not the same thing as the in-app **GUIDANCE** bullet (`req/prompts/strategy-guid
 
 1. **Evelynn items.** Academy wants Jeweled Gauntlet, Deathcap, Hand of Justice. Match-data pages prefer Nashor's, Deathcap, Striker's Flail. Spec uses Academy as the editorial source the user named, with the match-data trio as fallbacks.
 2. **Gragas items.** Academy wants Gargoyle, Visage, Crownguard. HexKey wants Evenshroud, Ionic Spark, Sunfire. Spec uses Academy core and the HexKey trio as fallbacks.
-3. **Qiyana third item.** Academy and Apex use Deathblade. HexKey and the most-played Codex build use a second Hand of Justice. Spec uses Deathblade as the third core item and allows a second Hand of Justice as the first fallback.
+3. **Qiyana third item.** Academy and Apex use Deathblade. HexKey and the most-played Codex build use a second Hand of Justice. Spec uses Deathblade as the third core item and allows a second Hand of Justice as the first fallback, after Evelynn has her Hand of Justice.
 4. **Level 8 date.** 5-1 versus 5-7. Spec levels to 8 at 5-1 once already level 7, and if still level 7 at 5-7, levels anyway.
 5. **Early levels.** Apex says level 4 at 2-1. Deadly Duet says do not buy XP at 2-1 and level 4 at 2-3. Spec follows Deadly Duet.
 

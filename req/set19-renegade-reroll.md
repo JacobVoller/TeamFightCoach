@@ -178,12 +178,12 @@ Qiyana core: `RR-ACADEMY`. Second HoJ fallback: `RR-HEXKEY`, `RR-CODEX`. Evelynn
 
 ```
 1. Only owned units on the board may hold a craft or a completed item. Evelynn, Samira, Pyke and Akali count only after they are owned. Neeko never holds an item.
-2. Holder priority is the ITEM_PRIO list. A holder that already wears the item id is skipped, except Qiyana may wear a second Hand of Justice.
+2. Holder priority is the ITEM_PRIO list. A holder that already wears the item id is skipped, except Qiyana may wear a second Hand of Justice after every other board holder that lists Hand of Justice already wears one.
 3. Fill Qiyana, then Evelynn, then Gragas to 3 completed items before a leftover holder of the same line gets a craft. A leftover receives an item only when the owned primary of that line is at 3, or does not list the item, or already wears it and cannot take another copy.
-4. Damage items go to carry ids. Tank items go to tank ids. An item only goes to a holder whose core or fallback list contains it, except Thief's Gloves which follow the TG rule.
+4. Damage items go to carry ids. Tank items go to tank ids. A craft goes only to a holder whose core or fallback list contains it, except Thief's Gloves which follow the TG rule. A completed item that no listed holder can take is still PLACEd on a matching-line unit with a free slot so the bench item is used in combat. Hold that completed item only when no matching-line unit has a free slot.
 5. Craft the missing core item of the first holder that is missing one and can take it now. Then craft a fallback. Otherwise hold the components.
-6. Max copies of each item id per unit: 1, except Qiyana Hand of Justice max 2. Different units may each hold Hand of Justice (Qiyana and Evelynn).
-7. A MOVE needs Reforger >= 1. The item must be in the target's core or fallback list. The target must be earlier in ITEM_PRIO than the source, or the source must not list the item. Items never move off Qiyana, Evelynn or Gragas onto a lower holder. One clickable MOVE per Reforger.
+6. Max copies of each item id per unit: 1, except Qiyana Hand of Justice max 2. The first Hand of Justice copies go to each board holder that lists it (Qiyana, then Evelynn, then Graves). Qiyana takes a second Hand of Justice only when no other board holder still needs a first copy.
+7. A MOVE needs Reforger >= 1. The item must be in the target's core or fallback list. The target must be earlier in ITEM_PRIO than the source, or the source must not list the item. Items never move off Qiyana, Evelynn or Gragas onto a lower holder, except a second Hand of Justice may MOVE from Qiyana to Evelynn when Evelynn is missing Hand of Justice. One clickable MOVE per Reforger.
 8. If Qiyana, Evelynn or Gragas is only on the bench, treat that unit as the holder anyway: field it first and do not craft its items onto another unit.
 9. Before Gragas is owned, tank items go to Kennen, then Illaoi, then Lillia. Once Gragas is owned, a tank item those temps hold that Gragas lists is MOVEd to Gragas when a Reforger pays; with 0 Reforgers the line is the non-clickable STRATEGY advisory.
 10. Never PLACE then REMOVE the same item on the same unit. Never put an item on Neeko. Never put a tank item on Kennen, Illaoi or Lillia while Gragas is owned, on the board, and missing that id.
@@ -233,10 +233,11 @@ Vest is tank-line here because Gragas core uses Vest (Gargoyle = vest + vest, Cr
 
 | Emblem id | Holder unit ids, in order | Does not go on | Trait effect |
 |---|---|---|---|
-| s19-renegade | aurora, graves, evelynn, qiyana | gragas, kennen, ekko, ksante | counts as a Renegade stack when the holder is not already Renegade; on a Renegade holder it does not add a stack |
-| s19-kda | gragas, evelynn | qiyana, graves, aurora | `RR-HEXKEY`, `RR-TFTFLOW`; counts as K/DA when the holder is not already K/DA |
+| s19-renegade | kennen, ksante, ekko, gragas, then other board units that are not Renegade | aurora, graves, evelynn, qiyana | `RR-HEXKEY` takes Renegade from 3 to 4. Counts as a Renegade stack only when the holder is not already Renegade |
+| s19-kda | kennen, ksante, ekko, qiyana, then other board units that are not K/DA | gragas, evelynn | `RR-HEXKEY`, `RR-TFTFLOW`; takes K/DA from 2 to 3. Counts as K/DA only when the holder is not already K/DA |
+| any other emblem, including Prodigy | board units that do not already have that trait, frontliners first | units that already have the trait | `RR-HEXKEY` lists Prodigy Emblem (Prodigy 1 to 2). Place every emblem that can add a stack |
 
-Other emblems stay on the bench. `RR-HEXKEY` also lists Prodigy Emblem; this spec skips it because Academy does not.
+Hold an emblem only when no board unit without that trait has a free slot.
 
 **Artifacts**
 

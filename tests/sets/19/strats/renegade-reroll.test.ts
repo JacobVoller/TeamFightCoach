@@ -302,3 +302,92 @@ describe("Renegade Reroll acceptance", () => {
       .id, "renegade-reroll");
   });
 });
+
+describe("Renegade Reroll item value", () => {
+  const board6 = {
+    stage: "3-2",
+    level: "6",
+    gold: "54",
+    hp: "70",
+    players: "8",
+    stars: { qiyana: 2, gragas: 2, evelynn: 2, kennen: 2, ekko: 1, ksante: 1 },
+    hexes: { qiyana: [0, 0] as PosCoord, gragas: [0, 1] as PosCoord, evelynn: [2, 0] as PosCoord, kennen: [1, 6] as PosCoord, ekko: [3, 6] as PosCoord, ksante: [0, 6] as PosCoord }
+  };
+
+  it("sends a second Hand of Justice to Evelynn when Qiyana already wears one", () => {
+    // Guide: RR-ACADEMY Evelynn core is Jeweled Gauntlet, Deathcap, Hand of Justice.
+    const lines = suite.lines(suite.st(Object.assign({}, board6, {
+      gear: suite.gearOf({ qiyana: ["hoj"] }),
+      loot: [{ kind: "item" as const, id: "hoj" }]
+    })));
+    assert.ok(lines.some((t) => t.indexOf("PLACE Hand of Justice on Evelynn") >= 0), lines.join(" | "));
+    assert.equal(lines.some((t) => t.indexOf("PLACE Hand of Justice on Qiyana") >= 0), false, lines.join(" | "));
+  });
+
+  it("crafts a second Hand of Justice onto Evelynn when Qiyana already wears one", () => {
+    // Guide: RR-ACADEMY
+    const lines = suite.lines(suite.st(Object.assign({}, board6, {
+      gear: suite.gearOf({ qiyana: ["hoj"] }),
+      comps: { gloves: 1, tear: 1 }
+    })));
+    assert.ok(lines.some((t) => /COMBINE .+ Hand of Justice, place it on Evelynn/.test(t)), lines.join(" | "));
+    assert.equal(lines.some((t) => /COMBINE .+ Hand of Justice, place it on Qiyana/.test(t)), false, lines.join(" | "));
+  });
+
+  it("lets Qiyana wear a second Hand of Justice when Evelynn is not on the board", () => {
+    // Guide: RR-HEXKEY, RR-CODEX second HoJ fallback.
+    const lines = suite.lines(suite.st({
+      stage: "3-2",
+      level: "6",
+      gold: "54",
+      hp: "70",
+      players: "8",
+      stars: { qiyana: 2, gragas: 2, kennen: 2, ekko: 1, ksante: 1 },
+      gear: suite.gearOf({ qiyana: ["hoj"] }),
+      loot: [{ kind: "item" as const, id: "hoj" }],
+      hexes: { qiyana: [0, 0], gragas: [0, 1], kennen: [1, 6], ekko: [3, 6], ksante: [0, 6] }
+    }));
+    assert.ok(lines.some((t) => t.indexOf("PLACE Hand of Justice on Qiyana") >= 0), lines.join(" | "));
+  });
+
+  it("places two bench Hands of Justice on Qiyana and Evelynn in one pass", () => {
+    const lines = suite.lines(suite.st(Object.assign({}, board6, {
+      loot: [{ kind: "item" as const, id: "hoj" }, { kind: "item" as const, id: "hoj" }]
+    })));
+    assert.ok(lines.some((t) => t.indexOf("PLACE Hand of Justice on Qiyana") >= 0), lines.join(" | "));
+    assert.ok(lines.some((t) => t.indexOf("PLACE Hand of Justice on Evelynn") >= 0), lines.join(" | "));
+  });
+
+  it("slams leftover Bloodthirster and Rageblade instead of holding them", () => {
+    // UNGUIDED: completed leftovers go on a matching-line unit with a free slot.
+    const lines = suite.lines(suite.st(Object.assign({}, board6, {
+      loot: [{ kind: "item" as const, id: "bt" }, { kind: "item" as const, id: "rb" }]
+    })));
+    assert.ok(lines.some((t) => t.indexOf("PLACE Bloodthirster on Qiyana") >= 0), lines.join(" | "));
+    assert.ok(lines.some((t) => /PLACE Guinsoo's Rageblade on (Qiyana|Evelynn)/.test(t)), lines.join(" | "));
+    assert.equal(lines.some((t) => t.indexOf("HOLD Bloodthirster on bench") >= 0), false, lines.join(" | "));
+    assert.equal(lines.some((t) => t.indexOf("HOLD Guinsoo's Rageblade on bench") >= 0), false, lines.join(" | "));
+  });
+
+  it("places emblems on units that do not already have the trait", () => {
+    // Guide: RR-HEXKEY Renegade, K/DA, and Prodigy emblems add a stack.
+    const lines = suite.lines(suite.st(Object.assign({}, board6, {
+      loot: [
+        { kind: "item" as const, id: "s19-renegade" },
+        { kind: "item" as const, id: "s19-kda" },
+        { kind: "item" as const, id: "s19-prodigy" },
+        { kind: "item" as const, id: "s19-truedamage" },
+        { kind: "item" as const, id: "s19-bodyguard" }
+      ]
+    })));
+    assert.ok(lines.some((t) => t.indexOf("PLACE Renegade Emblem on ") >= 0), lines.join(" | "));
+    assert.equal(lines.some((t) => t.indexOf("PLACE Renegade Emblem on Evelynn") >= 0 || t.indexOf("PLACE Renegade Emblem on Qiyana") >= 0), false, lines.join(" | "));
+    assert.ok(lines.some((t) => t.indexOf("PLACE K/DA Emblem on ") >= 0), lines.join(" | "));
+    assert.equal(lines.some((t) => t.indexOf("PLACE K/DA Emblem on Gragas") >= 0 || t.indexOf("PLACE K/DA Emblem on Evelynn") >= 0), false, lines.join(" | "));
+    assert.ok(lines.some((t) => t.indexOf("PLACE Prodigy Emblem on ") >= 0), lines.join(" | "));
+    assert.equal(lines.some((t) => t.indexOf("HOLD Prodigy Emblem on bench") >= 0), false, lines.join(" | "));
+    assert.ok(lines.some((t) => t.indexOf("PLACE True Damage Emblem on ") >= 0), lines.join(" | "));
+    assert.ok(lines.some((t) => t.indexOf("PLACE Bodyguard Emblem on ") >= 0), lines.join(" | "));
+    assert.equal(lines.some((t) => /^HOLD .+ Emblem on bench/.test(t)), false, lines.join(" | "));
+  });
+});
