@@ -1712,7 +1712,7 @@ class CoachView {
           `<span class="fold-arrow" aria-hidden="true"></span>${  title  }</button>` +
           `<div class="fold-body">${  body  }</div></div>`;
       }
-      const traits = foldCallout("traits", "TRAITS", `<div class="traits">${  focus
+      const traitsBody = `<div class="traits">${  focus
         .traits
         .map((t) => {
         const max = t.need || Math.max(t.n, 1);
@@ -1734,9 +1734,9 @@ class CoachView {
           `<span class="trait-fill" style="width:${  pct  }%;background:${  col  }"></span></div>` +
           `<span class="trait-count">${  label  }</span></div>`;
       })
-        .join("")  }</div>`);
+        .join("")  }</div>`;
       const artifactList = (activeStrategy() && activeStrategy().artifacts) || [];
-      const artifacts = foldCallout("artifacts", "ARTIFACT", artifactList.length
+      const artifactsBody = artifactList.length
         ? `<ol class="artifact-list">${  artifactList
           .map((a, i) => {
         const icon = a.icon
@@ -1747,7 +1747,7 @@ class CoachView {
           `<div class="artifact-meta"><span class="artifact-who">${  coachView.esc(a.holder)  }</span> ${  coachView.esc(a.note)  }</div></div></li>`;
       })
           .join("")  }</ol>`
-        : "");
+        : `<p class="action-empty">No artifact notes.</p>`;
 
       let moveIdx = 0;
       const renderActionItems = function(list: SuggestedAction[], plain?: boolean, compIconsOnly?: boolean): string {
@@ -1893,6 +1893,8 @@ class CoachView {
         coachApp.refTab = null;
 
       const railTabs = [
+        { id: "artifacts", label: "ARTIFACTS", icon: "../assets/rail-artifacts.png" },
+        { id: "traits", label: "TRAITS", icon: "../assets/rail-traits.png" },
         { id: "ranks", label: "SUGGESTED ITEMS", icon: "../assets/rail-list.png" },
         { id: "grid", label: "RECIPES", icon: "../assets/rail-grid.png?v=2" },
         { id: "effects", label: "ITEM EFFECTS", icon: "../assets/rail-effects.png" }
@@ -1946,23 +1948,31 @@ class CoachView {
           `<textarea class="game-file-area" id="game-file-export" readonly aria-label="Game file export">${  coachView.esc(gameFile)  }</textarea></div>` +
           `</div></div>`;
       } else if (coachApp.refTab) {
-        const modalTitle = coachApp.refTab === "ranks"
-          ? "SUGGESTED ITEMS"
-          : coachApp.refTab === "augments"
-            ? "AUGMENTS"
-            : coachApp.refTab === "effects"
-              ? "ITEM EFFECTS"
-              : "RECIPES";
+        const modalTitle = coachApp.refTab === "artifacts"
+          ? "ARTIFACTS"
+          : coachApp.refTab === "traits"
+            ? "TRAITS"
+            : coachApp.refTab === "ranks"
+              ? "SUGGESTED ITEMS"
+              : coachApp.refTab === "augments"
+                ? "AUGMENTS"
+                : coachApp.refTab === "effects"
+                  ? "ITEM EFFECTS"
+                  : "RECIPES";
         const craftLegend = coachApp.refTab === "grid"
           ? '<div class="craft-legend"><span class="craft-legend-chip carry">CARRY</span><span class="craft-legend-chip tank">TANK</span><span class="craft-legend-chip special">SPECIAL</span></div>'
           : "";
-        const body = coachApp.refTab === "ranks"
-          ? coachView.renderRanks()
-          : coachApp.refTab === "augments"
-            ? coachView.renderAugments()
-            : coachApp.refTab === "effects"
-              ? coachView.renderEffects()
-              : coachView.renderCraftGrid();
+        const body = coachApp.refTab === "artifacts"
+          ? artifactsBody
+          : coachApp.refTab === "traits"
+            ? traitsBody
+            : coachApp.refTab === "ranks"
+              ? coachView.renderRanks()
+              : coachApp.refTab === "augments"
+                ? coachView.renderAugments()
+                : coachApp.refTab === "effects"
+                  ? coachView.renderEffects()
+                  : coachView.renderCraftGrid();
         modal = `<div class="modal-scrim" data-act="close-modal" aria-hidden="true"></div>` +
           `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="${  modalTitle  }">` +
           `<div class="modal-head"><h2 class="modal-h">${  modalTitle  }</h2>${  craftLegend  }</div>` +
@@ -1978,10 +1988,7 @@ class CoachView {
         }<div class="callout">` +
         `<div class="board-actions"><span class="board-front">FRONT</span><button type="button" class="btn btn-accent" data-act="suggest">UPDATE</button></div>${ 
         coachView.renderHexBoard(placed, spots.bad)  }${picker 
-        }</div>${ 
-        traits 
-        }${artifacts 
-        }</div>` +
+        }</div></div>` +
         `<div class="left-col">` +
         `<div class="callout ctrl-card"><div class="ctrl-grid">` +
         `<div class="ctrl-col ctrl-col-main">` +

@@ -124,7 +124,7 @@ describe("set19-hyperpop-reroll", () => {
       .name, "Hyperpop Reroll");
   });
 
-  it("exposes an ordered Hyperpop artifact tip list for the ARTIFACT fold", () => {
+  it("exposes an ordered Hyperpop artifact tip list for the ARTIFACTS panel", () => {
     suite.activate();
     const arts = suite
       .sets

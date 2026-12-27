@@ -1205,6 +1205,66 @@ describe("CoachView HTML helpers", () => {
     assert.doesNotMatch(set18Html, /class="name"/);
   });
 
+  it("ARTIFACTS and TRAITS are the second and third rail icons and open as modals", () => {
+    const focus: DecideResult = { action: "HOLD", reasons: [], eclipse: true, traits: [{ name: "Hyperpop", n: 3, need: 5, on: true }] };
+    const spots: PlacementNotes = { notes: [], bad: {} };
+    const render = (refTab: string | null): string => {
+      suite
+        .ctx
+        .coachApp!.pick = null;
+      suite
+        .ctx
+        .coachApp!.refTab = refTab;
+      suite
+        .ctx
+        .coachApp!.historyOpen = false;
+      suite
+        .ctx
+        .coachApp!.loadOpen = false;
+      suite
+        .ctx
+        .coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), { set: "set19", strategy: "hyperpop-reroll" });
+      suite
+        .ctx
+        .coach
+        .sets
+        .applyActiveFromState({ set: "set19", strategy: "hyperpop-reroll" });
+      return suite
+        .view
+        .page([], focus, spots, []);
+    };
+
+    const html = render(null);
+    assert.doesNotMatch(html, /data-act="fold" data-id="traits"/);
+    assert.doesNotMatch(html, /data-act="fold" data-id="artifacts"/);
+    const railIds = [...html.matchAll(/data-act="rail" data-id="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(railIds.slice(0, 3), ["artifacts", "traits", "ranks"]);
+    assert.match(html, /rail-artifacts\.png/);
+    assert.match(html, /rail-traits\.png/);
+
+    const artifacts = render("artifacts");
+    assert.match(artifacts, /aria-label="ARTIFACTS"/);
+    assert.match(artifacts, /<h2 class="modal-h">ARTIFACTS<\/h2>/);
+    assert.match(artifacts, /class="artifact-list"/);
+
+    const traits = render("traits");
+    assert.match(traits, /aria-label="TRAITS"/);
+    assert.match(traits, /<h2 class="modal-h">TRAITS<\/h2>/);
+    assert.match(traits, /class="traits"/);
+    assert.match(traits, /Hyperpop/);
+    suite
+      .ctx
+      .coachApp!.refTab = null;
+    suite
+      .ctx
+      .coachApp!.st = Object.assign(suite.ctx.coach.state.defaultState(), { set: "set18", strategy: "eclipse" });
+    suite
+      .ctx
+      .coach
+      .sets
+      .applyActiveFromState({ set: "set18", strategy: "eclipse" });
+  });
+
   it("AUGMENTS rail icon shows only when strategy.rankAugments exists; modal lists priority order", () => {
     const focus: DecideResult = { action: "HOLD", reasons: [], eclipse: true, traits: [] };
     const spots: PlacementNotes = { notes: [], bad: {} };

@@ -461,6 +461,13 @@ button { color: inherit; }
 }
 @media (max-width: 900px) {
   .main-grid { grid-template-columns: 1fr; }
+  /* Normally-right column (controls, store, bench, units) leads the single stack. */
+  .left-col { order: -1; }
+  /* Full-width card still overflows if STAGE and SET share a row. */
+  .ctrl-grid { grid-template-columns: 1fr; }
+  .ctrl-col-stats { order: 1; }
+  .ctrl-col-main { order: 2; }
+  .ctrl-col-stats .toolbar { align-self: flex-start; }
 }
 .left-col { display: flex; flex-direction: column; gap: var(--page-pad); min-width: 0; }
 
@@ -1176,6 +1183,8 @@ button.fold-head {
   overflow: hidden;
 }
 .trait-fill { display: block; height: 100%; border-radius: 99px; }
+.modal .traits { min-width: min(320px, 80vw); }
+.modal .artifact-list { min-width: min(340px, 82vw); max-width: 520px; }
 
 .craft-list { display: flex; flex-direction: column; gap: 4px; }
 .craft-btn {
@@ -1752,13 +1761,4 @@ a.rail-btn { text-decoration: none; }
 
 @media (max-width: 720px) {
   .pad-rail { padding-left: calc(var(--rail-width) + var(--page-pad)); }
-  .ctrl-grid {
-    grid-template-columns: 1fr;
-  }
-  /* SET/STRATEGY + checkboxes on top; STAGE…XP column below when stacked. */
-  .ctrl-col-stats { order: 1; }
-  .ctrl-col-main { order: 2; }
-  .ctrl-col-stats .toolbar {
-    align-self: flex-start;
-  }
 }

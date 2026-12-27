@@ -66,4 +66,4 @@ After editing sources, run `npm run build` and refresh the browser.
 - Click a unit portrait to own or drop it; use 1 / 2 / 3 for stars.
 - Components and completed items: drag store → bench → unit slots (or off to remove). Numbered craft rows spend comps and can be undone.
 - Hex board: click to place / replace / remove; drag to swap. **UPDATE** re-packs via the active strategy’s placement rules.
-- Left rail opens reference panels (suggested items, recipes, traits). Esc or × closes them.
+- Left rail opens reference panels (artifacts, traits, suggested items, recipes). Esc or × closes them.
